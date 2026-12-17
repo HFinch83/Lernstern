@@ -18,6 +18,23 @@ const M={
 const SUB={3:[['m','Mathe'],['d3','Deutsch'],['e3','Englisch'],['s3','Sachunterricht']],
 6:[['m','Mathe'],['d6','Deutsch'],['e6','Englisch'],['s6','BNT'],['g6','Geschichte']]};
 const N=10,KEY='lernstern-v1';
+// Töne (WebAudio, ohne Dateien)
+let AC=null,snd=true;try{snd=localStorage.getItem('lernstern-snd')!=='0'}catch(e){}
+function sound(ok){
+ if(!snd)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const notes=ok?[[660,0,.14,'sine'],[880,.12,.14,'sine'],[1175,.24,.3,'sine']]:[[196,0,.2,'sawtooth'],[147,.18,.35,'sawtooth']];
+  for(const [f,t,d,type] of notes){
+   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
+   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);
+   g.gain.exponentialRampToValueAtTime(ok?.25:.12,t0+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+   o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.05);
+  }
+ }catch(e){}
+}
+
 let stars={};try{stars=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let S={view:'home'};
 const app=document.getElementById('app');
@@ -35,7 +52,7 @@ function answer(v){
  if(S.given!==null||v==='')return;
  const q=S.qs[S.i];
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
- S.given=v;S.ok=ok;
+ S.given=v;S.ok=ok;sound(ok);
  if(ok){S.right++;const k=S.cl+S.id;stars[k]=(stars[k]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
  render();
 }
@@ -44,6 +61,7 @@ function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
   list.append(btn('🦉 Johannes',()=>go({view:'class',cl:6,who:'Johannes'}),'pri'),btn('🦊 Alexander',()=>go({view:'class',cl:3,who:'Alexander'}),'pri'));
+  list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),list);
  }else if(S.view==='class'){
   for(const [id,name] of SUB[S.cl]){const b=btn('',()=>go({view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));list.append(b)}
