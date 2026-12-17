@@ -233,7 +233,7 @@ function wback(){if(S.res!==null)return;S.used.pop();render()}
 function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));return b};
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(avatarEl(name,'av',src),h('span',{textContent:name}));return b};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
   list.append(btn('👪 Elterneinstellung',()=>go({view:'pw'})));
@@ -244,12 +244,15 @@ function render(){
    const isG=id==='games',b=btn('',()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');
    b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
    list.append(b)}
-  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
+  if(kid){const fb=btn('',()=>go({view:'figur',cl:S.cl,who:kid.name,cat:'face'}),'row');fb.append(h('span',{textContent:'🧱 Meine Bausteinfigur'}),h('span',{className:'mut',textContent:'▶'}));list.append(fb)}
+  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[avatarEl(kid.name,'av-s',kid.img)]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
   list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t,()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
    const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
+ }else if(S.view==='figur'){
+  figRender(app);
  }else if(S.view==='explain'){
   exRender(app);
  }else if(S.view==='games'){
@@ -375,7 +378,9 @@ function render(){
    const n=btn('Weiter →',next,'pri');n.style.width='100%';f.setAttribute('role','status');app.append(f,n)}
  }else{
   list.append(btn('Noch eine Runde',()=>start(S.cl,S.id,S.name,S.t),'pri'),btn('Anderes Fach',()=>go({view:'class',cl:S.cl})));
-  app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}),list);
+  app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
+  if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.right,t)}if(S.nw)app.append(S.nw);
+  app.append(list);
  }
  badge();if(window.onRender)onRender();
 }
@@ -383,7 +388,7 @@ function render(){
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
  if(['home','pw','parent','pwchg','syncset'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
- app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
+ app.append(avatarEl(n,'badge',AV[n]));
 }
 function press(k){
  if(S.view!=='quiz'||S.given!==null)return;
@@ -401,4 +406,4 @@ const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='figur'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
