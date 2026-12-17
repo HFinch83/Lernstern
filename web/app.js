@@ -349,7 +349,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(S.view==='home')return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(S.view==='home'||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){

@@ -97,7 +97,7 @@ const FLAECHE=[
    `<text class="f" ${d(1.4)} x="220" y="155" font-size="22" text-anchor="middle" fill="${G}" font-weight="700">Länge × Breite, Einheit cm²</text>`)}
 ];
 
-window.EXPL={'6|m|Brüche':BRUECHE,'6|m|Flächeninhalt':FLAECHE};
+window.EXPL={'6|m|Brüche':BRUECHE,'6|m|Flächeninhalt':FLAECHE,'6|m|📐 Fläche und Umfang':FLAECHE};
 window.hasExpl=(cl,id,t)=>!!EXPL[cl+'|'+id+'|'+t];
 window.exRender=function(app){
  const sc=EXPL[S.key],k=S.k,s=sc[k];
