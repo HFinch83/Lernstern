@@ -165,10 +165,11 @@ function wback(){if(S.res!==null)return;S.used.pop();render()}
 function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  list.append(btn('🦉 Johannes',()=>go({view:'class',cl:6,who:'Johannes'}),'pri'),btn('🦊 Alexander',()=>go({view:'class',cl:3,who:'Alexander'}),'pri'));
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));return b};
+  const who=h('div',{className:'who'},mk('Johannes',6,'img/johannes.jpg'),mk('Alexander',3,'img/alexander.jpg'));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
   list.append(btn('🔒 Alle Sterne zurücksetzen',()=>go({view:'pw',act:'all',back:{view:'home'}})));
-  app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),list);
+  app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list);
  }else if(S.view==='class'){
   for(const [id,name] of [...SUB[S.cl],['games','🎮 Spiele']]){const b=btn('',()=>go(id==='games'?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${S.who||''}!`}),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
