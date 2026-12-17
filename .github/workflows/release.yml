@@ -1,9 +1,6 @@
 name: Release
 on:
-  push:
-    branches: [main]
-    paths: ['web/**', 'android/**', 'build.sh', '.github/workflows/release.yml']
-  workflow_dispatch:
+  workflow_dispatch:   # nur von Hand starten
 permissions:
   contents: write
 jobs:
