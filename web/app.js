@@ -40,7 +40,11 @@ const PWK='lernstern-pw';let pwFail=0,pwLock=0;
 function pwGet(){try{return JSON.parse(localStorage.getItem(PWK))}catch(e){return null}}
 function pwSet(p){const s=Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem(PWK,JSON.stringify({s,h:sha256(s+p)}))}catch(e){}}
 function pwOk(p){const o=pwGet();return !!o&&sha256(o.s+p)===o.h}
-function doReset(){if(S.act==='all')stars={};else delete stars[S.key];try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
+function doReset(){
+ if(S.act==='all'){const ks=new Set();for(const d in D.e)for(const k in D.e[d])ks.add(k);for(const k of ks)D.b[k]=earnedTotal(k);for(const cl of [3,6])D.ub[cl]=usedTotal(cl)}
+ else{const k=S.key,cl=Number(k[0]);D.b[k]=earnedTotal(k);recompute();const tot=marken(cl).tot,eff=Math.max(0,usedTotal(cl)-(D.ub[cl]||0));if(eff>tot)D.ub[cl]=usedTotal(cl)-tot}
+ recompute();saveD();
+}
 // Töne (WebAudio, ohne Dateien)
 let AC=null,snd=true;try{snd=localStorage.getItem('lernstern-snd')!=='0'}catch(e){}
 function sound(ok){
@@ -58,7 +62,52 @@ function sound(ok){
  }catch(e){}
 }
 
-let stars={};try{stars=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// ===== Daten: je Gerät gezählt, Abgleich per Max-Merge =====
+const DK='lernstern-v2',DEVK='lernstern-dev',SYNCK='lernstern-sync';
+let dev;try{dev=localStorage.getItem(DEVK);if(!dev){dev='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem(DEVK,dev)}}catch(e){dev='d'+Math.random().toString(36).slice(2,10)}
+const mx=(a,b)=>{
+ if((a&&typeof a==='object')||(b&&typeof b==='object')){const o={};for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})]))o[k]=mx((a||{})[k],(b||{})[k]);return o}
+ return Math.max(+a||0,+b||0);
+};
+let D={e:{},u:{},b:{},ub:{}},stars={};
+try{const r=localStorage.getItem(DK);
+ if(r)D=mx(D,JSON.parse(r));
+ else{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old){D.e[dev]={};for(const k in old)if(/^[36][a-z0-9]+$/.test(k)&&!/(games|used)$/.test(k))D.e[dev][k]=+old[k]||0}}}catch(e){}
+const earnedTotal=k=>{let t=0;for(const d in D.e)t+=D.e[d][k]||0;return t};
+const usedTotal=cl=>{let t=0;for(const d in D.u)t+=D.u[d][cl]||0;return t};
+function recompute(){stars={};const ks=new Set();for(const d in D.e)for(const k in D.e[d])ks.add(k);for(const k of ks)stars[k]=Math.max(0,earnedTotal(k)-(D.b[k]||0))}
+recompute();
+function saveD(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}schedSync()}
+function addStar(k){(D.e[dev]=D.e[dev]||{})[k]=(D.e[dev][k]||0)+1;recompute();saveD()}
+function addUsed(cl){(D.u[dev]=D.u[dev]||{})[cl]=(D.u[dev][cl]||0)+1;saveD()}
+// Spielmarken: je 10 Sterne in einem Fach = 1 Marke (Sterne bleiben erhalten)
+function marken(cl){
+ let tot=0;for(const [id] of SUB[cl])tot+=Math.floor((stars[cl+id]||0)/10);
+ const used=Math.min(Math.max(0,usedTotal(cl)-(D.ub[cl]||0)),tot);return {tot,used,avail:tot-used};
+}
+// Geräte-Sync über einen kleinen Cloudflare-Worker (siehe worker/)
+const SYNC_URL=(window.SYNC_URL||'').replace(/\/$/,'');
+let sync=null,syncMsg='',syncT=null,syncBusy=false;
+try{sync=JSON.parse(localStorage.getItem(SYNCK))}catch(e){}
+const CODE_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(){const a=new Uint8Array(20);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return [...a].map(x=>CODE_AL[x%32]).join('')}
+const fmtCode=c=>c.match(/.{4}/g).join('-');
+const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
+function setSync(code){sync={code};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
+function schedSync(){if(!sync||!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+async function syncNow(){
+ if(!sync||!SYNC_URL||syncBusy)return;syncBusy=true;
+ try{
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
+  const r=await fetch(SYNC_URL+'/sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sha256('lernstern:'+sync.code),data:D}),signal:c.signal});
+  clearTimeout(to);
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();D=mx(D,j.data);recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
+  syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
+ syncBusy=false;
+ if(['home','class','games','syncset'].includes(S.view))render();
+}
 let S={view:'home'};
 const app=document.getElementById('app');
 function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
@@ -76,14 +125,19 @@ function answer(v){
  const q=S.qs[S.i];
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
  S.given=v;S.ok=ok;sound(ok);
- if(ok){S.right++;const k=S.cl+S.id;stars[k]=(stars[k]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
+ if(ok){S.right++;const k=S.cl+S.id;addStar(k);}
  render();
 }
 function next(){S.i++;S.input='';S.given=null;if(S.i>=S.qs.length)S.view='end';render()}
 // ===== Spiele =====
 let tm=null,tEl=null;
 const GAMEV=['mem','blitz','sort','word'];
-const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}};
+const GOAL={3:10,6:8};
+const GT=cl=>({
+ mem:{t:90,txt:'Finde alle 6 Paare in 90 Sekunden.'},
+ blitz:{t:60,txt:`Löse ${GOAL[cl]} Aufgaben in 60 Sekunden.`},
+ sort:{t:60,txt:'Sortiere 12 Wörter in 60 Sekunden, höchstens 2 Fehler.'},
+ word:{t:120,txt:'Löse 5 Wörter in 2 Minuten, höchstens 1 Fehler.'}});
 const GAMES={
  3:[['mem','🃏 Englisch-Memory','en3'],['mem','🃏 Mal-Memory','mal3'],['blitz','⚡ Rechenblitz',''],['sort','🧺 Wortarten sortieren','wa3'],['sort','🧺 Tiere sortieren','tier'],['word','🔤 Buchstabensalat','']],
  6:[['mem','🃏 Verben-Memory','vb6'],['mem','🃏 Brüche-Memory','br6'],['blitz','⚡ Rechenblitz',''],['sort','🧺 Antike sortieren','ant6'],['sort','🧺 Tiere sortieren','tier6'],['word','🔤 Buchstabensalat','']]};
@@ -111,16 +165,25 @@ function newQ(cl){
  return {q:q.q,a:q.a,opts:mix([...opts])};
 }
 function wnew(w){let l;for(let k=0;k<12;k++){l=mix([...w[0]]);if(l.join('')!==w[0])break}return {tiles:l.map((ch,id)=>({ch,id})),used:[]}}
-function gstart(kind,id,title){
- const base={view:kind,cl:S.cl,who:S.who,title,id,score:0};
+function timerEl(){const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));tEl=h('span',{className:'stars',textContent:'⏱ '+left+' s'});return tEl}
+function gstart(kind,id,title,tries){
+ if(tries===undefined){if(marken(S.cl).avail<1)return;addUsed(S.cl);tries=2}
+ const base={view:kind,cl:S.cl,who:S.who,title,id,tries,end:Date.now()+GT(S.cl)[kind].t*1000,score:0,err:0};
  if(kind==='mem'){const cards=mix(memDeck(id).flatMap(([a,b],i)=>[{t:a,p:i},{t:b,p:i}]));go({...base,cards,open:[],done:[],moves:0,lock:false})}
- else if(kind==='blitz'){go({...base,end:Date.now()+60000,q:newQ(S.cl)});tm=setInterval(tick,250)}
+ else if(kind==='blitz'){go({...base,q:newQ(S.cl)})}
  else if(kind==='sort'){const cats=Object.keys(SORT[id]),items=mix(cats.flatMap(c=>mix(SORT[id][c]).slice(0,4).map(w=>({w,c}))));go({...base,cats,items,i:0,given:null})}
  else{const ws=mix(WORDS[S.cl]).slice(0,5);go({...base,ws,i:0,...wnew(ws[0]),correct:0,res:null})}
+ tm=setInterval(tick,250);
 }
-function gfinish(text,n){
- const o=S;stars[o.cl+'games']=(stars[o.cl+'games']||0)+n;sv();
- go({view:'gend',cl:o.cl,who:o.who,kind:o.view,id:o.id,title:o.title,text,n});
+function gend(ok,text,quiet){
+ const o=S;if(!quiet)sound(ok);
+ go({view:'gend',ok,cl:o.cl,who:o.who,kind:o.view,id:o.id,title:o.title,text,tries:ok?0:(o.tries||1)-1});
+}
+function tick(){
+ if(!GAMEV.includes(S.view))return;
+ const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+ if(tEl)tEl.textContent='⏱ '+left+' s';
+ if(left<=0)gend(false,'Die Zeit ist abgelaufen.');
 }
 function mclick(i){
  if(S.lock||S.open.includes(i)||S.done.includes(i))return;
@@ -129,23 +192,24 @@ function mclick(i){
   S.moves++;const [a,b]=S.open;
   if(S.cards[a].p===S.cards[b].p){
    sound(true);S.done.push(a,b);S.open=[];
-   if(S.done.length===S.cards.length){const m=S.moves,st=S;render();setTimeout(()=>{if(S===st)gfinish(`Geschafft in ${m} Zügen`,m<=9?3:m<=14?2:1)},700);return}
+   if(S.done.length===S.cards.length){const m=S.moves,st=S;render();setTimeout(()=>{if(S===st)gend(true,`Alle Paare in ${m} Zügen.`,true)},700);return}
   }else{sound(false);S.lock=true;const st=S;setTimeout(()=>{if(S===st){S.open=[];S.lock=false;render()}},800)}
  }
  render();
 }
-function bans(o){if(S.view!=='blitz')return;const ok=o===S.q.a;sound(ok);if(ok)S.score++;S.q=newQ(S.cl);render()}
-function tick(){
+function bans(o){
  if(S.view!=='blitz')return;
- const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
- if(tEl)tEl.textContent='⏱ '+left+' s';
- if(left<=0){const sc=S.score;gfinish(`${sc} richtig in 60 Sekunden`,sc>=15?3:sc>=10?2:sc>=5?1:0)}
+ const ok=o===S.q.a;sound(ok);if(ok)S.score++;
+ if(S.score>=GOAL[S.cl]){gend(true,`${S.score} Aufgaben richtig gelöst.`,true);return}
+ S.q=newQ(S.cl);render();
 }
 function sclick(c){
  if(S.given!==null)return;
- const ok=c===S.items[S.i].c;S.given=c;sound(ok);if(ok)S.score++;render();
- const st=S;setTimeout(()=>{if(S!==st)return;S.i++;S.given=null;
-  if(S.i>=S.items.length){const n=S.score;gfinish(`${n} von ${S.items.length} richtig`,n>=11?3:n>=9?2:n>=6?1:0)}else render()},700);
+ const ok=c===S.items[S.i].c;S.given=c;sound(ok);if(ok)S.score++;else S.err++;render();
+ const st=S;setTimeout(()=>{if(S!==st)return;
+  if(S.err>2){gend(false,'Zu viele Fehler.',true);return}
+  S.i++;S.given=null;
+  if(S.i>=S.items.length)gend(true,`Alle ${S.items.length} Wörter sortiert, ${S.err} Fehler.`,true);else render()},700);
 }
 function wtile(id){
  if(S.res!==null||S.used.includes(id))return;
@@ -153,9 +217,11 @@ function wtile(id){
  const word=S.ws[S.i][0];
  if(S.used.length===word.length){
   const built=S.used.map(u=>S.tiles.find(t=>t.id===u).ch).join(''),ok=built===word;
-  sound(ok);if(ok)S.correct++;S.res=ok?'ok':'no';render();
-  const st=S;setTimeout(()=>{if(S!==st)return;S.i++;
-   if(S.i>=S.ws.length){const c=S.correct;gfinish(`${c} von ${S.ws.length} Wörtern richtig`,c>=5?3:c>=4?2:c>=3?1:0)}
+  sound(ok);if(ok)S.correct++;else S.err++;S.res=ok?'ok':'no';render();
+  const st=S;setTimeout(()=>{if(S!==st)return;
+   if(S.err>=2){gend(false,'Zu viele Fehler.',true);return}
+   S.i++;
+   if(S.i>=S.ws.length)gend(true,`${S.correct} von ${S.ws.length} Wörtern richtig.`,true);
    else{Object.assign(S,wnew(S.ws[S.i]),{res:null});render()}},ok?800:1600);
   return;
  }
@@ -168,45 +234,79 @@ function render(){
   const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));return b};
   const who=h('div',{className:'who'},mk('Johannes',6,'img/johannes.jpg'),mk('Alexander',3,'img/alexander.jpg'));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
+  list.append(btn(sync?'☁ Geräte-Sync: '+(syncMsg||'verbunden'):'☁ Geräte-Sync einrichten',()=>go({view:'pw',act:'sync',back:{view:'home'}})));
   list.append(btn('🔒 Alle Sterne zurücksetzen',()=>go({view:'pw',act:'all',back:{view:'home'}})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list);
  }else if(S.view==='class'){
-  for(const [id,name] of [...SUB[S.cl],['games','🎮 Spiele']]){const b=btn('',()=>go(id==='games'?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
+  for(const [id,name] of [...SUB[S.cl],['games','🎮 Spiele']]){
+   const isG=id==='games',b=btn('',()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');
+   b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
+   if(isG){list.append(b);continue}
+   const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${S.who||''}!`}),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
   list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>btn(t,()=>start(cl,id,name,t))));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
  }else if(S.view==='games'){
-  for(const [kind,title,id] of GAMES[S.cl]){const b=btn('',()=>gstart(kind,id,title),'row');b.append(h('span',{textContent:title}),h('span',{className:'mut',textContent:'▶'}));list.append(b)}
-  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl})),h('h1',{textContent:'🎮 Spiele'}),h('p',{className:'mut',textContent:'Gewinne Sterne mit jedem Spiel!'}),list);
+  const mk2=marken(S.cl),gt=GT(S.cl);
+  for(const [kind,title,id] of GAMES[S.cl]){
+   const b=btn('',()=>gstart(kind,id,title),'row');b.disabled=mk2.avail<1;
+   b.append(h('span',{},title,h('br'),h('small',{className:'mut',textContent:gt[kind].txt})),h('span',{className:'mut',textContent:mk2.avail<1?'🔒':'▶'}));list.append(b)}
+  const prog=SUB[S.cl].map(([id,name])=>`${name} ${stars[S.cl+id]||0}`).join(' · ');
+  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl})),h('h1',{textContent:'🎮 Spiele'}),
+   h('p',{textContent:mk2.avail>0?`🎟 Du hast ${mk2.avail} Spielmarke${mk2.avail>1?'n':''}. Ein Spiel kostet 1 Marke und gibt dir 2 Versuche.`:'🔒 Sammle 10 ★ in einem Fach, dann bekommst du eine Spielmarke. Eine Marke = 1 Spiel mit 2 Versuchen.'}),
+   h('p',{className:'mut',textContent:'Deine Sterne: '+prog}),list);
  }else if(S.view==='mem'){
   const g=h('div',{className:'mgrid'});
   S.cards.forEach((c,i)=>{const done=S.done.includes(i),show=done||S.open.includes(i),b=btn(show?c.t:'❓',()=>mclick(i),done?'mcard ok':'mcard');b.setAttribute('aria-label',show?c.t:'verdeckte Karte');g.append(b)});
-  app.append(btn('✕ Beenden',()=>go({view:'games',cl:S.cl})),h('h1',{textContent:S.title}),h('p',{className:'mut',textContent:`Finde die Paare · Züge: ${S.moves}`}),g);
+  app.append(btn('✕ Aufgeben',()=>go({view:'games',cl:S.cl})),h('h1',{textContent:S.title}),h('p',{className:'mut'},timerEl(),` · Züge: ${S.moves} · Versuch ${3-S.tries} von 2`),g);
  }else if(S.view==='blitz'){
-  tEl=h('span',{className:'stars',textContent:'⏱ '+Math.max(0,Math.ceil((S.end-Date.now())/1000))+' s'});
   for(const o of S.q.opts)list.append(btn(o,()=>bans(o)));
-  app.append(btn('✕ Beenden',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut'},tEl,` · Richtig: ${S.score}`),h('div',{className:'q',textContent:S.q.q}),list);
+  app.append(btn('✕ Aufgeben',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut'},timerEl(),` · Richtig: ${S.score} von ${GOAL[S.cl]} · Versuch ${3-S.tries} von 2`),h('div',{className:'q',textContent:S.q.q}),list);
  }else if(S.view==='sort'){
   const it=S.items[S.i];
   for(const c of S.cats){const b=btn(c,()=>sclick(c),S.given===null?'':(c===it.c?'ok':c===S.given?'no':''));b.disabled=S.given!==null;list.append(b)}
   const w=h('div',{className:'q',textContent:it.w});w.style.textAlign='center';w.style.fontSize='1.8rem';
-  app.append(btn('✕ Beenden',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut',textContent:`Wort ${S.i+1} von ${S.items.length} · ✓ ${S.score}`}),w,h('p',{textContent:'Wohin gehört es?'}),list);
+  app.append(btn('✕ Aufgeben',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut'},timerEl(),` · Wort ${S.i+1} von ${S.items.length} · Fehler: ${S.err} von 2 erlaubt · Versuch ${3-S.tries} von 2`),w,h('p',{textContent:'Wohin gehört es?'}),list);
  }else if(S.view==='word'){
   const w=S.ws[S.i],arr=S.used.map(u=>S.tiles.find(t=>t.id===u).ch);while(arr.length<w[0].length)arr.push('_');
   const t=h('div',{className:'tiles'});
   S.tiles.forEach(x=>{const b=btn(x.ch,()=>wtile(x.id),'tile');b.disabled=S.used.includes(x.id)||S.res!==null;t.append(b)});
   const d=h('div',{className:'disp'+(S.res?(S.res==='ok'?' ok':' no'):''),textContent:arr.join(' ')});d.style.fontSize='1.3rem';
   const del=btn('⌫ Zurück',wback);del.style.width='100%';del.style.marginTop='10px';
-  app.append(btn('✕ Beenden',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut',textContent:`Wort ${S.i+1} von ${S.ws.length}`}),h('div',{className:'q',textContent:'💡 '+w[1]}),d,t);
+  app.append(btn('✕ Aufgeben',()=>go({view:'games',cl:S.cl})),h('p',{className:'mut'},timerEl(),` · Wort ${S.i+1} von ${S.ws.length} · Fehler: ${S.err} von 1 erlaubt · Versuch ${3-S.tries} von 2`),h('div',{className:'q',textContent:'💡 '+w[1]}),d,t);
   if(S.res==='no')app.append(h('p',{textContent:'Richtig: '+w[0]}));
   app.append(del);
  }else if(S.view==='gend'){
-  list.append(btn('Nochmal',()=>gstart(S.kind,S.id,S.title),'pri'),btn('Zur Spieleliste',()=>go({view:'games',cl:S.cl})));
-  app.append(h('h1',{textContent:S.title}),h('p',{textContent:S.text}),h('p',{className:'stars',textContent:S.n?`+${S.n} ${'★'.repeat(S.n)}`:'Diesmal keine Sterne – versuch es nochmal!'}),list);
+  if(S.ok){
+   list.append(btn('Zur Spieleliste',()=>go({view:'games',cl:S.cl}),'pri'));
+   app.append(h('h1',{textContent:'🎉 Geschafft!'}),h('p',{textContent:S.title+': '+S.text}),list);
+  }else if(S.tries>0){
+   list.append(btn('Nochmal versuchen',()=>gstart(S.kind,S.id,S.title,S.tries),'pri'),btn('Aufgeben',()=>go({view:'games',cl:S.cl})));
+   app.append(h('h1',{textContent:'⏰ Nicht geschafft'}),h('p',{textContent:S.text}),h('p',{textContent:`Du hast noch ${S.tries} Versuch.`}),list);
+  }else{
+   list.append(btn('Zur Spieleliste',()=>go({view:'games',cl:S.cl}),'pri'));
+   app.append(h('h1',{textContent:'Leider nicht geschafft'}),h('p',{textContent:S.text}),h('p',{textContent:'Sammle wieder 10 ★ in einem Fach für eine neue Spielmarke.'}),list);
+  }
+ }else if(S.view==='syncset'){
+  const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'☁ Geräte-Sync'})];
+  if(!SYNC_URL){parts.push(h('p',{textContent:'Der Sync-Server ist in dieser Version noch nicht eingetragen.'}))}
+  else if(sync){
+   const c=h('div',{className:'q',textContent:fmtCode(sync.code)});c.style.textAlign='center';c.style.fontWeight='700';c.style.userSelect='all';
+   parts.push(h('p',{textContent:'Dieses Gerät ist verbunden. Gib auf anderen Geräten diesen Familien-Code ein:'}),c,h('p',{className:'mut',textContent:syncMsg||'Noch nicht abgeglichen.'}));
+   list.append(btn('Jetzt abgleichen',async()=>{await syncNow();render()},'pri'),btn('Sync auf diesem Gerät ausschalten',()=>{sync=null;try{localStorage.removeItem(SYNCK)}catch(e){}render()}));
+   parts.push(list);
+  }else{
+   const inp=h('input',{type:'text',autocapitalize:'characters',autocomplete:'off',placeholder:'Code von einem anderen Gerät'});
+   list.append(btn('Neuen Familien-Code erzeugen',()=>{setSync(newCode());S.m='';render()},'pri'));
+   parts.push(h('p',{textContent:'Erstes Gerät? Erzeuge einen Familien-Code. Auf jedem weiteren Gerät gibst du denselben Code ein.'}),list,h('p',{textContent:'Oder mit vorhandenem Code verbinden:'}),inp);
+   if(S.m)parts.push(h('div',{className:'fb no',role:'alert',textContent:S.m}));
+   parts.push(btn('Mit Code verbinden',()=>{const c=normCode(inp.value);if(c.length!==20||[...c].some(ch=>!CODE_AL.includes(ch))){S.m='Der Code ist nicht gültig (20 Zeichen).';render();return}S.m='';setSync(c);render()}));
+  }
+  app.append(...parts);
  }else if(S.view==='pw'){
-  const has=!!pwGet(),what=S.act==='all'?'ALLE Sterne beider Profile':`die Sterne für „${S.name}“`;
+  const has=!!pwGet(),goal=S.act==='sync'?'den Geräte-Sync einzurichten':S.act==='all'?'ALLE Sterne beider Profile auf 0 zu setzen':`die Sterne für „${S.name}“ auf 0 zu setzen`;
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:has?'Eltern-Passwort':'Neues Eltern-Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Passwort wiederholen'});
   const fail=m=>{S.err=m;render()};
@@ -215,14 +315,14 @@ function render(){
    const p=i1.value;
    if(has){if(!pwOk(p)){if(++pwFail>=3){pwFail=0;pwLock=Date.now()+60000}return fail('Falsches Passwort.')}}
    else{if(p.length<4)return fail('Mindestens 4 Zeichen.');if(p!==i2.value)return fail('Die Passwörter sind nicht gleich.');pwSet(p)}
-   pwFail=0;doReset();go(S.back);
+   pwFail=0;if(S.act==='sync'){go({view:'syncset',who:S.who,m:''})}else{doReset();go(S.back)}
   };
   i1.onkeydown=e=>{if(e.key==='Enter'){has?submit():i2.focus()}};i2.onkeydown=e=>{if(e.key==='Enter')submit()};
   app.append(btn('← Abbrechen',()=>go(S.back)),h('h1',{textContent:'🔒 Nur für Eltern'}),
-   h('p',{textContent:has?`Passwort eingeben, um ${what} auf 0 zu setzen.`:`Lege einmalig ein Eltern-Passwort fest. Damit setzt du danach ${what} auf 0.`}),i1);
+   h('p',{textContent:has?`Passwort eingeben, um ${goal}.`:`Lege einmalig ein Eltern-Passwort fest. Damit kannst du danach ${goal}.`}),i1);
   if(!has)app.append(i2);
   if(S.err)app.append(h('div',{className:'fb no',role:'alert',textContent:S.err}));
-  const ok=btn(has?'Zurücksetzen':'Passwort speichern und zurücksetzen',submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
+  const ok=btn(S.act==='sync'?(has?'Weiter':'Passwort speichern und weiter'):(has?'Zurücksetzen':'Passwort speichern und zurücksetzen'),submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
   app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q',textContent:q.q}));
@@ -254,7 +354,8 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:d;render()};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:d;render();setTimeout(syncNow,600)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'){go(S.back);return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'){go(S.back);return true}if(S.view==='syncset'){go({view:'home'});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
