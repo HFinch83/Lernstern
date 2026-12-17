@@ -109,8 +109,10 @@ async function syncNow(){
  if(['home','class','games','syncset'].includes(S.view))render();
 }
 let S={view:'home'};
+const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
 const app=document.getElementById('app');
 function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const figEl=svg=>{const d=h('div',{className:'fig'});d.innerHTML=svg;return d};
 const btn=(text,fn,cls='')=>h('button',{type:'button',textContent:text,onclick:fn,className:cls});
 const go=s=>{if(s.view!=='home'&&!s.who)s.who=S.who;if(tm){clearInterval(tm);tm=null}S=s;render()};
 const topics=(cl,id)=>Object.keys(id==='m'?MT[cl]:T[id]);
@@ -158,7 +160,7 @@ const WORDS={
  3:[['SCHULE','Dort lernst du.'],['KATZE','Ein Haustier, das miaut.'],['SONNE','Sie scheint am Himmel.'],['FAHRRAD','Damit fährst du mit Pedalen.'],['GARTEN','Dort wachsen Blumen und Gemüse.'],['WINTER','Die kälteste Jahreszeit.'],['BLUME','Sie blüht und duftet.'],['APPLE','Englisch: Apfel'],['WATER','Englisch: Wasser'],['HOUSE','Englisch: Haus'],['FRIEND','Englisch: Freund']],
  6:[['ÄQUATOR','Linie, die die Erde in Nord und Süd teilt.'],['PYRAMIDE','Grabmal der Pharaonen.'],['KOLOSSEUM','Großes Theater in Rom.'],['DREIECK','Figur mit drei Ecken.'],['PROZENT','25 % ist ein Viertel.'],['ADJEKTIV','Wiewort.'],['LIBRARY','Englisch: Bücherei'],['TOMORROW','Englisch: morgen'],['BREAKFAST','Englisch: Frühstück'],['YESTERDAY','Englisch: gestern'],['FOTOSYNTHESE','Pflanzen stellen damit Zucker her.']]};
 function newQ(cl){
- let q;for(let k=0;k<12;k++){q=M[cl][R(0,M[cl].length-1)]();if(q.q.length<=45)break}
+ const gs=M[cl].filter(f=>!f.fig);let q;for(let k=0;k<12;k++){q=gs[R(0,gs.length-1)]();if(q.q.length<=45)break}
  const dec=q.a.includes(','),ans=Number(q.a.replace(',','.')),fmt=v=>dec?String(Math.round(v*10)/10).replace('.',','):String(v);
  const opts=new Set([q.a]),steps=dec?[.1,.2,1]:[1,2,3,10];let guard=0;
  while(opts.size<3&&guard++<80){const v=ans+steps[R(0,steps.length-1)]*(R(0,1)?1:-1);if(v<0)continue;opts.add(fmt(v))}
@@ -232,22 +234,26 @@ function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
   const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));return b};
-  const who=h('div',{className:'who'},mk('Johannes',6,'img/johannes.jpg'),mk('Alexander',3,'img/alexander.jpg'));
+  const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
   list.append(btn(sync?'☁ Geräte-Sync: '+(syncMsg||'verbunden'):'☁ Geräte-Sync einrichten',()=>go({view:'pw',act:'sync',back:{view:'home'}})));
   list.append(btn('🔒 Alle Sterne zurücksetzen',()=>go({view:'pw',act:'all',back:{view:'home'}})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list);
  }else if(S.view==='class'){
+  const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
   for(const [id,name] of [...SUB[S.cl],['games','🎮 Spiele']]){
    const isG=id==='games',b=btn('',()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');
    b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
    if(isG){list.append(b);continue}
    const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
-  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${S.who||''}!`}),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
+  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
-  list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>btn(t,()=>start(cl,id,name,t))));
+  list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t,()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
+   const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
+ }else if(S.view==='explain'){
+  exRender(app);
  }else if(S.view==='games'){
   const mk2=marken(S.cl),gt=GT(S.cl);
   for(const [kind,title,id] of GAMES[S.cl]){
@@ -325,7 +331,7 @@ function render(){
   const ok=btn(S.act==='sync'?(has?'Weiter':'Passwort speichern und weiter'):(has?'Zurücksetzen':'Passwort speichern und zurücksetzen'),submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
-  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q',textContent:q.q}));
+  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
   if(q.type==='num'){
    app.append(h('div',{className:'disp'+(done?(S.ok?' ok':' no'):''),textContent:S.input}));
    if(!done){const pad=h('div',{className:'pad'});
@@ -341,6 +347,13 @@ function render(){
   list.append(btn('Noch eine Runde',()=>start(S.cl,S.id,S.name,S.t),'pri'),btn('Anderes Fach',()=>go({view:'class',cl:S.cl})));
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}),list);
  }
+ badge();
+}
+// Avatar des Kindes, das gerade lernt, immer oben rechts
+const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
+function badge(){
+ if(S.view==='home'||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
  if(S.view!=='quiz'||S.given!==null)return;
