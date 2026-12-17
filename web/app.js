@@ -23,7 +23,7 @@ let S={view:'home'};
 const app=document.getElementById('app');
 function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const btn=(text,fn,cls='')=>h('button',{type:'button',textContent:text,onclick:fn,className:cls});
-const go=s=>{S=s;render()};
+const go=s=>{if(s.view!=='home'&&!s.who)s.who=S.who;S=s;render()};
 const topics=(cl,id)=>Object.keys(id==='m'?MT[cl]:T[id]);
 function start(cl,id,name,t){
  let qs;
@@ -43,11 +43,11 @@ function next(){S.i++;S.input='';S.given=null;if(S.i>=S.qs.length)S.view='end';r
 function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  list.append(btn('🦊 Klasse 3',()=>go({view:'class',cl:3}),'pri'),btn('🦉 Klasse 6',()=>go({view:'class',cl:6}),'pri'));
-  app.append(h('h1',{textContent:'⭐ Lernstern'}),h('p',{textContent:'Wer lernt heute?'}),list);
+  list.append(btn('🦉 Johannes',()=>go({view:'class',cl:6,who:'Johannes'}),'pri'),btn('🦊 Alexander',()=>go({view:'class',cl:3,who:'Alexander'}),'pri'));
+  app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),list);
  }else if(S.view==='class'){
   for(const [id,name] of SUB[S.cl]){const b=btn('',()=>go({view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));list.append(b)}
-  app.append(btn('← Zurück',()=>go({view:'home'})),h('h1',{textContent:'Klasse '+S.cl}),list);
+  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${S.who||''}!`}),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
   list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>btn(t,()=>start(cl,id,name,t))));
