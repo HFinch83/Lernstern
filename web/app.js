@@ -18,6 +18,29 @@ const M={
 const SUB={3:[['m','Mathe'],['d3','Deutsch'],['e3','Englisch'],['s3','Sachunterricht']],
 6:[['m','Mathe'],['d6','Deutsch'],['e6','Englisch'],['s6','BNT'],['g6','Geschichte']]};
 const N=10,KEY='lernstern-v1';
+// Eltern-Passwort (nur als Hash auf dem Gerät gespeichert)
+function sha256(msg){
+ const b=unescape(encodeURIComponent(msg)),H=[],K=[],l=b.length*8,rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let n=2,c=0;c<64;n++){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}
+  if(p){if(c<8)H[c]=Math.floor((Math.sqrt(n)%1)*4294967296)>>>0;K[c]=Math.floor((Math.cbrt(n)%1)*4294967296)>>>0;c++}}
+ const w=new Array((((l+64)>>9)<<4)+16).fill(0);
+ for(let i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+ w[l>>5]|=0x80<<(24-l%32);w[(((l+64)>>9)<<4)+15]=l;
+ for(let i=0;i<w.length;i+=16){
+  const W=[];let[a,b2,c,d,e,f,g,h]=H;
+  for(let t=0;t<64;t++){
+   if(t<16)W[t]=w[i+t];
+   else{const s0=rr(W[t-15],7)^rr(W[t-15],18)^(W[t-15]>>>3),s1=rr(W[t-2],17)^rr(W[t-2],19)^(W[t-2]>>>10);W[t]=((s1+W[t-7]|0)+(s0+W[t-16]|0))|0}
+   const T1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[t]+W[t])|0,T2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b2)^(a&c)^(b2&c)))|0;
+   h=g;g=f;f=e;e=(d+T1)|0;d=c;c=b2;b2=a;a=(T1+T2)|0}
+  [a,b2,c,d,e,f,g,h].forEach((x,j)=>H[j]=(H[j]+x)|0)}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const PWK='lernstern-pw';let pwFail=0,pwLock=0;
+function pwGet(){try{return JSON.parse(localStorage.getItem(PWK))}catch(e){return null}}
+function pwSet(p){const s=Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem(PWK,JSON.stringify({s,h:sha256(s+p)}))}catch(e){}}
+function pwOk(p){const o=pwGet();return !!o&&sha256(o.s+p)===o.h}
+function doReset(){if(S.act==='all')stars={};else delete stars[S.key];try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}}
 // Töne (WebAudio, ohne Dateien)
 let AC=null,snd=true;try{snd=localStorage.getItem('lernstern-snd')!=='0'}catch(e){}
 function sound(ok){
@@ -62,14 +85,33 @@ function render(){
  if(S.view==='home'){
   list.append(btn('🦉 Johannes',()=>go({view:'class',cl:6,who:'Johannes'}),'pri'),btn('🦊 Alexander',()=>go({view:'class',cl:3,who:'Alexander'}),'pri'));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
+  list.append(btn('🔒 Alle Sterne zurücksetzen',()=>go({view:'pw',act:'all',back:{view:'home'}})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),list);
  }else if(S.view==='class'){
-  for(const [id,name] of SUB[S.cl]){const b=btn('',()=>go({view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));list.append(b)}
+  for(const [id,name] of SUB[S.cl]){const b=btn('',()=>go({view:'topics',cl:S.cl,id,name}),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[S.cl+id]||0)}));const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${S.who||''}!`}),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
   list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>btn(t,()=>start(cl,id,name,t))));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
+ }else if(S.view==='pw'){
+  const has=!!pwGet(),what=S.act==='all'?'ALLE Sterne beider Profile':`die Sterne für „${S.name}“`;
+  const i1=h('input',{type:'password',autocomplete:'off',placeholder:has?'Eltern-Passwort':'Neues Eltern-Passwort (mind. 4 Zeichen)'});
+  const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Passwort wiederholen'});
+  const fail=m=>{S.err=m;render()};
+  const submit=()=>{
+   if(Date.now()<pwLock)return fail('Zu viele Versuche. Bitte eine Minute warten.');
+   const p=i1.value;
+   if(has){if(!pwOk(p)){if(++pwFail>=3){pwFail=0;pwLock=Date.now()+60000}return fail('Falsches Passwort.')}}
+   else{if(p.length<4)return fail('Mindestens 4 Zeichen.');if(p!==i2.value)return fail('Die Passwörter sind nicht gleich.');pwSet(p)}
+   pwFail=0;doReset();go(S.back);
+  };
+  i1.onkeydown=e=>{if(e.key==='Enter'){has?submit():i2.focus()}};i2.onkeydown=e=>{if(e.key==='Enter')submit()};
+  app.append(btn('← Abbrechen',()=>go(S.back)),h('h1',{textContent:'🔒 Nur für Eltern'}),
+   h('p',{textContent:has?`Passwort eingeben, um ${what} auf 0 zu setzen.`:`Lege einmalig ein Eltern-Passwort fest. Damit setzt du danach ${what} auf 0.`}),i1);
+  if(!has)app.append(i2);
+  if(S.err)app.append(h('div',{className:'fb no',role:'alert',textContent:S.err}));
+  const ok=btn(has?'Zurücksetzen':'Passwort speichern und zurücksetzen',submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
   app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q',textContent:q.q}));
@@ -104,4 +146,4 @@ window.claude?.hot?.snapshot(()=>S);
 const boot=d=>{if(d&&d.view)S=d;render()};
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'){go(S.back);return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
