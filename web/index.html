@@ -7,7 +7,9 @@
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--mut:#5d6680;--line:#dde2ee;--acc:#3b56d9;--ok:#16794a;--okbg:#e2f5ea;--no:#b3341f;--nobg:#fdeae6;--star:#d98e00}
 @media (prefers-color-scheme:dark){:root{--bg:#12162a;--card:#1c2240;--ink:#eef0fa;--mut:#a7aecb;--line:#323a60;--acc:#8fa2ff;--ok:#6fdca4;--okbg:#153a2b;--no:#ff9a86;--nobg:#44211d;--star:#ffc14d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}h1{font-size:1.7rem;margin:.3em 0}p{margin:.4em 0}.mut{color:var(--mut)}
+main{max-width:640px;margin:0 auto;padding:16px;position:relative}
+.badge{position:absolute;top:14px;right:16px;width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid var(--card);box-shadow:0 0 0 3px var(--acc),0 4px 12px rgba(0,0,0,.25);animation:exIn .5s}
+@keyframes exIn{to{opacity:1}}h1{font-size:1.7rem;margin:.3em 0}p{margin:.4em 0}.mut{color:var(--mut)}
 button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:54px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc)}button:disabled{cursor:default}
 .list{display:grid;gap:10px;margin-top:14px}.row{display:flex;justify-content:space-between;align-items:center;text-align:left}
