@@ -40,9 +40,9 @@ const PWK='lernstern-pw';let pwFail=0,pwLock=0;
 function pwGet(){try{return JSON.parse(localStorage.getItem(PWK))}catch(e){return null}}
 function pwSet(p){const s=Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem(PWK,JSON.stringify({s,h:sha256(s+p)}))}catch(e){}}
 function pwOk(p){const o=pwGet();return !!o&&sha256(o.s+p)===o.h}
-function doReset(){
- if(S.act==='all'){const ks=new Set();for(const d in D.e)for(const k in D.e[d])ks.add(k);for(const k of ks)D.b[k]=earnedTotal(k);for(const cl of [3,6])D.ub[cl]=usedTotal(cl)}
- else{const k=S.key,cl=Number(k[0]);D.b[k]=earnedTotal(k);recompute();const tot=marken(cl).tot,eff=Math.max(0,usedTotal(cl)-(D.ub[cl]||0));if(eff>tot)D.ub[cl]=usedTotal(cl)-tot}
+function doReset(key){
+ if(!key){const ks=new Set();for(const d in D.e)for(const k in D.e[d])ks.add(k);for(const k of ks)D.b[k]=earnedTotal(k);for(const cl of [3,6])D.ub[cl]=usedTotal(cl)}
+ else{const k=key,cl=Number(k[0]);D.b[k]=earnedTotal(k);recompute();const tot=marken(cl).tot,eff=Math.max(0,usedTotal(cl)-(D.ub[cl]||0));if(eff>tot)D.ub[cl]=usedTotal(cl)-tot}
  recompute();saveD();
 }
 // Töne (WebAudio, ohne Dateien)
@@ -106,7 +106,7 @@ async function syncNow(){
   syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
- if(['home','class','games','syncset'].includes(S.view))render();
+ if(['home','class','games','syncset','parent'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -236,16 +236,14 @@ function render(){
   const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));return b};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
-  list.append(btn(sync?'☁ Geräte-Sync: '+(syncMsg||'verbunden'):'☁ Geräte-Sync einrichten',()=>go({view:'pw',act:'sync',back:{view:'home'}})));
-  list.append(btn('🔒 Alle Sterne zurücksetzen',()=>go({view:'pw',act:'all',back:{view:'home'}})));
+  list.append(btn('👪 Elterneinstellung',()=>go({view:'pw'})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list);
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
   for(const [id,name] of [...SUB[S.cl],['games','🎮 Spiele']]){
    const isG=id==='games',b=btn('',()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');
    b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
-   if(isG){list.append(b);continue}
-   const r=btn('↺',()=>go({view:'pw',act:'one',key:S.cl+id,name,back:{view:'class',cl:S.cl,who:S.who}}));r.setAttribute('aria-label','Sterne zurücksetzen: '+name);r.style.minWidth='54px';list.append(h('div',{className:'subj'},b,r))}
+   list.append(b)}
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}),list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S;
@@ -296,7 +294,7 @@ function render(){
    app.append(h('h1',{textContent:'Leider nicht geschafft'}),h('p',{textContent:S.text}),h('p',{textContent:'Sammle wieder 10 ★ in einem Fach für eine neue Spielmarke.'}),list);
   }
  }else if(S.view==='syncset'){
-  const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'☁ Geräte-Sync'})];
+  const parts=[btn('← Elterneinstellung',()=>go({view:'parent'})),h('h1',{textContent:'☁ Geräte-Sync'})];
   if(!SYNC_URL){parts.push(h('p',{textContent:'Der Sync-Server ist in dieser Version noch nicht eingetragen.'}))}
   else if(sync){
    const c=h('div',{className:'q',textContent:fmtCode(sync.code)});c.style.textAlign='center';c.style.fontWeight='700';c.style.userSelect='all';
@@ -312,7 +310,8 @@ function render(){
   }
   app.append(...parts);
  }else if(S.view==='pw'){
-  const has=!!pwGet(),goal=S.act==='sync'?'den Geräte-Sync einzurichten':S.act==='all'?'ALLE Sterne beider Profile auf 0 zu setzen':`die Sterne für „${S.name}“ auf 0 zu setzen`;
+  // Eingang zur Elterneinstellung (beim ersten Mal wird das Passwort festgelegt)
+  const has=!!pwGet();
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:has?'Eltern-Passwort':'Neues Eltern-Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Passwort wiederholen'});
   const fail=m=>{S.err=m;render()};
@@ -321,14 +320,45 @@ function render(){
    const p=i1.value;
    if(has){if(!pwOk(p)){if(++pwFail>=3){pwFail=0;pwLock=Date.now()+60000}return fail('Falsches Passwort.')}}
    else{if(p.length<4)return fail('Mindestens 4 Zeichen.');if(p!==i2.value)return fail('Die Passwörter sind nicht gleich.');pwSet(p)}
-   pwFail=0;if(S.act==='sync'){go({view:'syncset',who:S.who,m:''})}else{doReset();go(S.back)}
+   pwFail=0;go({view:'parent'});
   };
   i1.onkeydown=e=>{if(e.key==='Enter'){has?submit():i2.focus()}};i2.onkeydown=e=>{if(e.key==='Enter')submit()};
-  app.append(btn('← Abbrechen',()=>go(S.back)),h('h1',{textContent:'🔒 Nur für Eltern'}),
-   h('p',{textContent:has?`Passwort eingeben, um ${goal}.`:`Lege einmalig ein Eltern-Passwort fest. Damit kannst du danach ${goal}.`}),i1);
+  app.append(btn('← Abbrechen',()=>go({view:'home'})),h('h1',{textContent:'🔒 Elterneinstellung'}),
+   h('p',{textContent:has?'Bitte das Eltern-Passwort eingeben.':'Lege einmalig ein Eltern-Passwort fest. Damit kommst du später in die Elterneinstellung.'}),i1);
   if(!has)app.append(i2);
   if(S.err)app.append(h('div',{className:'fb no',role:'alert',textContent:S.err}));
-  const ok=btn(S.act==='sync'?(has?'Weiter':'Passwort speichern und weiter'):(has?'Zurücksetzen':'Passwort speichern und zurücksetzen'),submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
+  const ok=btn(has?'Öffnen':'Passwort speichern',submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
+  setTimeout(()=>i1.focus(),0);
+ }else if(S.view==='parent'){
+  // Elternbereich: Geräte-Sync, Sterne zurücksetzen, Passwort ändern
+  const sec=t=>h('h2',{textContent:t,style:'font-size:1.2rem;margin:22px 0 0'});
+  const ask=(key,label)=>go({view:'parent',cf:{key,label}});
+  const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
+  if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
+  parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
+  parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an.'}));
+  if(S.cf){
+   const box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich ${S.cf.label} auf 0 setzen? Das kann man nicht rückgängig machen.`}));
+   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{doReset(S.cf.key);go({view:'parent',done:`✓ ${S.cf.label[0].toUpperCase()+S.cf.label.slice(1)} wurden zurückgesetzt.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
+   row.style.marginTop='8px';box.append(row);parts.push(box);
+  }else{
+   for(const k of KIDS){
+    const l=h('div',{className:'list'});
+    for(const [id,name] of SUB[k.cl]){const b=btn('',()=>ask(k.cl+id,`die Sterne von ${k.name} in ${name}`),'row');b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:'★ '+(stars[k.cl+id]||0)+' ↺'}));l.append(b)}
+    parts.push(h('p',{className:'hi',style:'margin-top:14px;font-weight:700'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:`${k.name} · Klasse ${k.cl}`})),l);
+   }
+   const all=btn('Alle Sterne beider Kinder zurücksetzen',()=>ask(null,'alle Sterne beider Kinder'),'no');all.style.width='100%';all.style.marginTop='12px';parts.push(all);
+  }
+  parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
+  app.append(...parts);
+ }else if(S.view==='pwchg'){
+  const i1=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort (mind. 4 Zeichen)'});
+  const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort wiederholen'});
+  const submit=()=>{const p=i1.value;if(p.length<4){S.err='Mindestens 4 Zeichen.';render();return}if(p!==i2.value){S.err='Die Passwörter sind nicht gleich.';render();return}pwSet(p);go({view:'parent',done:'✓ Neues Passwort gespeichert.'})};
+  i1.onkeydown=e=>{if(e.key==='Enter')i2.focus()};i2.onkeydown=e=>{if(e.key==='Enter')submit()};
+  app.append(btn('← Abbrechen',()=>go({view:'parent'})),h('h1',{textContent:'🔑 Passwort ändern'}),i1,i2);
+  if(S.err)app.append(h('div',{className:'fb no',role:'alert',textContent:S.err}));
+  const ok=btn('Speichern',submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
   app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
@@ -352,7 +382,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(S.view==='home'||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(['home','pw','parent','pwchg','syncset'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
@@ -367,8 +397,8 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:d;render();setTimeout(syncNow,600)};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'){go(S.back);return true}if(S.view==='syncset'){go({view:'home'});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
