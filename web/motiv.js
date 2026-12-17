@@ -1,0 +1,124 @@
+// Motivation: Tagesserie, Tagesziel, Level, Abzeichen und die Lernmaus.
+// Alles wird pro Gerät gespeichert (lernstern-motiv).
+(function(){
+const st=document.createElement('style');
+st.textContent=`.mbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}.mbar i{display:block;height:100%;background:var(--star);border-radius:7px;transition:width .4s}
+.mbar.ok i{background:var(--ok)}.kidm{display:block;font-size:.85rem;font-weight:400;color:var(--mut);margin-top:6px}
+.mcardx{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.mouse{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.mouse svg{width:58px;height:58px;flex:none}
+.bub{background:var(--bg);border:2px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-weight:700;animation:mPop .35s}
+@keyframes mPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.bdg{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.bdg b{display:block;font-size:2rem;line-height:1.2}.bdg.lock{opacity:.45;filter:grayscale(1)}.bdg small{display:block;color:var(--mut);font-size:.8rem}.bdg .rw{color:var(--star);font-size:.8rem;margin-top:4px}
+.bmini{display:flex;flex-wrap:wrap;gap:4px;font-size:1.4rem;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.bub{animation:none}}`;
+document.head.append(st);
+
+const MK='lernstern-motiv';
+let M={};try{M=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
+M.day=M.day||{};M.best=M.best||{};M.bad=M.bad||{};M.run=M.run||{};M.perf=M.perf||{};
+if(M.goal===undefined)M.goal=10;if(M.mouse===undefined)M.mouse=true;
+const save=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const dayOf=(n,d)=>((M.day[n]=M.day[n]||{})[d]=M.day[n][d]||{n:0,r:0,g:0});
+const todayRec=n=>(M.day[n]||{})[today()]||{n:0,r:0,g:0};
+// Serie: Tage in Folge mit geschafftem Tagesziel (heute zählt mit, sobald geschafft)
+function streak(n){
+ const D=M.day[n]||{},d=new Date();let c=0;
+ if(!(D[ds(d)]||{}).g)d.setDate(d.getDate()-1);
+ while((D[ds(d)]||{}).g){c++;d.setDate(d.getDate()-1)}
+ return c;
+}
+const goalDays=n=>Object.values(M.day[n]||{}).filter(x=>x.g).length;
+const answered=n=>Object.values(M.day[n]||{}).reduce((a,x)=>a+x.n,0);
+// Level aus der höchsten je erreichten Sternzahl: Level n braucht 5·(n−1)·(n+2) Sterne
+const need=l=>5*(l-1)*(l+2);
+function level(n){const p=window.figPeak?figPeak(n):0;let l=1;while(need(l+1)<=p)l++;return {l,p,from:need(l),to:need(l+1)}}
+const kidCl=n=>(KIDS.find(k=>k.name===n)||{}).cl;
+
+// Abzeichen: [id, Symbol, Name, wofür, Belohnung für die Bausteinfigur, Prüfung]
+const BADGES=[
+ ['start','🌱','Erste Schritte','Die erste Runde geschafft','',n=>answered(n)>=10],
+ ['streak3','🔥','Feuerstarter','3 Tage in Folge das Tagesziel','Feuerhaare',n=>(M.best[n]||0)>=3],
+ ['streak7','🔥','Wochen-Held','7 Tage in Folge das Tagesziel','Medaille',n=>(M.best[n]||0)>=7],
+ ['streak14','🔥','Dauerbrenner','14 Tage in Folge das Tagesziel','Goldumhang',n=>(M.best[n]||0)>=14],
+ ['perfect','🎯','Volltreffer','10 von 10 in einer Runde','Sternbrille',n=>(M.perf[n]||0)>=1],
+ ['inarow','⚡','Blitzmerker','20 richtig hintereinander','Blitz-Schuhe',n=>(M.run[n]||{}).best>=20],
+ ['goal5','✅','Zielstrebig','An 5 Tagen das Tagesziel','',n=>goalDays(n)>=5],
+ ['explorer','🧭','Entdecker','In jedem Fach mindestens 1 Stern','Landkarte',n=>{const c=kidCl(n);return !!c&&SUB[c].every(([id])=>(stars[c+id]||0)>0)}],
+ ['fleiss','📚','Fleißig','200 Fragen beantwortet','Doktorhut',n=>answered(n)>=200],
+ ['master','🏅','Fach-Meister','50 Sterne in einem Fach','',n=>{const c=kidCl(n);return !!c&&SUB[c].some(([id])=>(stars[c+id]||0)>=50)}],
+ ['level5','⭐','Level 5','Level 5 erreicht','',n=>level(n).l>=5],
+ ['level10','🌟','Level 10','Level 10 erreicht','Sternenumhang',n=>level(n).l>=10]];
+const hasBadge=(n,id)=>!!(M.bad[n]||{})[id];
+window.hasBadge=hasBadge;window.badgeName=id=>{const b=BADGES.find(b=>b[0]===id);return b?b[1]+' '+b[2]:id};
+// prüft und merkt neue Abzeichen; gibt die neuen zurück
+function checkBadges(n){const got=M.bad[n]=M.bad[n]||{},nw=[];for(const b of BADGES)if(!got[b[0]]&&b[5](n)){got[b[0]]=today();nw.push(b)}if(nw.length)save();return nw}
+
+// Wird bei jeder Antwort aufgerufen
+window.motAnswer=function(n,ok){
+ const r=dayOf(n,today());r.n++;if(ok)r.r++;
+ const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
+ if(!r.g&&r.n>=M.goal){r.g=1;S.goalNow=true}
+ M.best[n]=Math.max(M.best[n]||0,streak(n));save();
+};
+
+// Die Lernmaus (eigene Figur)
+const MOUSE='<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#1b1b1b" stroke-width="1.4"><circle cx="14" cy="16" r="11" fill="#b0bec5"/><circle cx="46" cy="16" r="11" fill="#b0bec5"/><circle cx="14" cy="16" r="6" fill="#f8bbd0" stroke="none"/><circle cx="46" cy="16" r="6" fill="#f8bbd0" stroke="none"/><ellipse cx="30" cy="34" rx="19" ry="17" fill="#cfd8dc"/></g><circle cx="23" cy="31" r="3" fill="#1b1b1b"/><circle cx="37" cy="31" r="3" fill="#1b1b1b"/><circle cx="24" cy="30" r="1" fill="#fff"/><circle cx="38" cy="30" r="1" fill="#fff"/><circle cx="30" cy="39" r="3" fill="#ec407a"/><path d="M25 44Q30 48 35 44" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/><path d="M20 39L8 37M20 41L9 43M40 39L52 37M40 41L51 43" stroke="#78909c" stroke-width="1"/></svg>';
+const LOB=['Super! 🎉','Klasse gemacht!','Richtig! Weiter so!','Stark!','Du bist spitze!','Genau so!','Toll gerechnet!'];
+const MUT=['Fast! Lies die Erklärung, dann klappt es.','Nicht schlimm, aus Fehlern lernt man.','Knapp daneben! Du schaffst das.','Kopf hoch, weiter geht’s!'];
+const pick=(a,i)=>a[i%a.length];
+window.motMouse=function(ok,seed,extra){
+ if(!M.mouse)return null;
+ let t=ok?pick(LOB,seed):pick(MUT,seed);if(extra)t=extra;
+ const d=h('div',{className:'mouse'});d.innerHTML=MOUSE;d.append(h('div',{className:'bub',textContent:t}));return d;
+};
+window.mouseOn=()=>M.mouse;
+
+const bar=(v,max,ok)=>{const b=h('div',{className:'mbar'+(ok?' ok':'')});const i=h('i');i.style.width=Math.min(100,Math.round(100*v/Math.max(1,max)))+'%';b.append(i);return b};
+// Kurzinfo unter dem Foto auf dem Startbild
+window.motKid=function(n){
+ const r=todayRec(n),s=streak(n);
+ return h('span',{className:'kidm'},h('span',{textContent:`🔥 ${s} · Heute ${Math.min(r.n,M.goal)}/${M.goal}`}),bar(r.n,M.goal,r.g));
+};
+// Karte auf der Kinderseite: Tagesziel, Serie, Level
+window.motClass=function(n){
+ checkBadges(n);
+ const r=todayRec(n),s=streak(n),L=level(n),got=BADGES.filter(b=>hasBadge(n,b[0]));
+ const c=h('div',{className:'mcardx'});
+ c.append(h('div',{className:'mrow'},h('span',{textContent:r.g?'✅ Tagesziel geschafft!':'🎯 Tagesziel'}),h('span',{className:'stars',textContent:`${Math.min(r.n,M.goal)} / ${M.goal} Fragen`})),bar(r.n,M.goal,r.g));
+ c.append(h('p',{className:'mut',style:'margin:6px 0 10px;font-size:.95rem',textContent:s?(r.g?`🔥 ${s} Tag${s>1?'e':''} in Folge. Super!`:`🔥 ${s} Tag${s>1?'e':''} in Folge. Schaffe heute dein Ziel, damit die Serie weiterläuft!`):'🔥 Schaffe dein Tagesziel an mehreren Tagen hintereinander für eine Serie.'}));
+ c.append(h('div',{className:'mrow'},h('span',{textContent:`⭐ Level ${L.l}`}),h('span',{className:'mut',style:'font-weight:400;font-size:.9rem',textContent:`noch ${L.to-L.p} ★ bis Level ${L.l+1}`})),bar(L.p-L.from,L.to-L.from));
+ const b=btn('',()=>go({view:'badges',cl:S.cl,who:n}),'row');b.style.width='100%';b.style.marginTop='10px';
+ b.append(h('span',{},`🏅 Abzeichen: ${got.length} von ${BADGES.length}`,h('span',{className:'bmini',textContent:got.map(x=>x[1]).join('')||'—'})),h('span',{className:'mut',textContent:'▶'}));
+ c.append(b);return c;
+};
+// Ergebnisseite: Tagesziel, Serie, neue Abzeichen
+window.motEnd=function(n,right,total){
+ if(right===total)M.perf[n]=(M.perf[n]||0)+1;save();
+ const nw=checkBadges(n),out=[],r=todayRec(n),s=streak(n);
+ let say=null;
+ if(S.goalNow){say=s>1?`Tagesziel geschafft! 🔥 ${s} Tage in Folge!`:'Tagesziel geschafft! 🎯'}
+ else if(!r.g)say=`Noch ${M.goal-r.n} Fragen bis zum Tagesziel.`;
+ if(say){const m=motMouse(true,0,say);out.push(m||h('p',{className:'stars',textContent:say}))}
+ for(const b of nw){out.push(h('div',{className:'fnew',role:'status'},h('p',{style:'font-weight:700',textContent:`${b[1]} Neues Abzeichen: ${b[2]}!`}),h('p',{className:'mut',textContent:b[3]+(b[4]?` · Für deine Bausteinfiguren: ${b[4]}`:'')})))}
+ return out;
+};
+window.badgesRender=function(app){
+ const n=S.who||AVCL[S.cl];checkBadges(n);
+ const g=h('div',{className:'bgrid'});
+ for(const [id,sym,name,why,rw] of BADGES){const on=hasBadge(n,id);g.append(h('div',{className:'bdg'+(on?'':' lock')},h('b',{textContent:on?sym:'🔒'}),h('span',{style:'font-weight:700',textContent:name}),h('small',{textContent:why}),...(rw?[h('div',{className:'rw',textContent:'🎁 '+rw})]:[])))}
+ const L=level(n);
+ app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏅 Meine Abzeichen'}),
+  h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${M.best[n]||0} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
+};
+// Elterneinstellung: Tagesziel und Maus
+window.motParent=function(){
+ const sec=h('h2',{textContent:'🎯 Motivation',style:'font-size:1.2rem;margin:22px 0 0'});
+ const gl=h('div',{className:'subj',style:'margin-top:8px'},...[5,10,20,30].map(v=>{const b=btn(v+' Fragen',()=>{M.goal=v;save();render()},M.goal===v?'pri':'');b.style.flex='1';b.style.padding='10px 4px';return b}));
+ const ms=btn(M.mouse?'🐭 Lernmaus: an':'🐭 Lernmaus: aus',()=>{M.mouse=!M.mouse;save();render()},'row');
+ return [sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
+};
+})();
