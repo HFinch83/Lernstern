@@ -4,9 +4,11 @@
 (function(){
 const st=document.createElement('style');
 st.textContent=`.fbox{display:flex;gap:12px;align-items:center;justify-content:center;background:var(--card);border-radius:18px;padding:10px;margin:10px 0}
-.fbox .big svg{display:block;width:150px;height:auto;border-radius:14px}.fav{display:block;border-radius:50%;overflow:hidden}
-.fav svg{display:block;width:100%;height:100%}.badge.fav{opacity:1}
-.av.fav{width:128px;height:128px;margin:0 auto 10px;border:4px solid var(--line)}.av-s.fav{border:3px solid var(--line)}
+.fbox .big svg{display:block;width:150px;height:auto;border-radius:14px}
+.flib{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}.flib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
+.flib .fl svg{display:block;width:100%;max-width:120px;height:auto;border-radius:10px}
+.fstrip{display:flex}.fstrip span{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--card);margin-left:-10px;flex:none}.fstrip svg{width:100%;height:100%;display:block}
+.subj .pri{flex:1}
 .ftabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}.ftabs button{flex:none;padding:8px 12px;min-height:44px;font-size:.95rem}
 .ftabs .on,.fsw .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -14,8 +16,7 @@ st.textContent=`.fbox{display:flex;gap:12px;align-items:center;justify-content:c
 .fgrid button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.fgrid svg{width:70px;height:70px;display:block}
 .fgrid button:disabled{opacity:.45}.fgrid .lk{color:var(--star);font-weight:700}
 .fsw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.fsw button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:.8rem}
-.fsw button:disabled{opacity:.35}.ftog{display:flex;gap:8px}.ftog button{flex:1;padding:10px}.ftog .on{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
-.fnew{background:var(--card);border:2px solid var(--star);border-radius:14px;padding:10px 12px;margin:10px 0}`;
+.fsw button:disabled{opacity:.35}.fnew{background:var(--card);border:2px solid var(--star);border-radius:14px;padding:10px 12px;margin:10px 0}`;
 document.head.append(st);
 
 const K='#1b1b1b';
@@ -221,7 +222,7 @@ function bg(t,c,x,y,w,hh){
  switch(t){
  case 'dots':for(let i=0;i<60;i++){const px=x+rnd(i)*w,py=y+rnd(i+99)*hh;s+=`<circle cx="${px}" cy="${py}" r="2.4" fill="${sh(c,lum(c)>.5?-.18:.25)}"/>`}return r+s;
  case 'stars':for(let i=0;i<22;i++){s+=star(x+rnd(i)*w,y+rnd(i+99)*hh,i%3?2.6:4,sh(c,lum(c)>.5?-.2:.45))}return r+s;
- case 'meadow':return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#8fd3ff"/><circle cx="${x+w-14}" cy="${y+16}" r="9" fill="#ffe066"/><rect x="${x}" y="150" width="${w}" height="${y+hh-150}" fill="#66bb6a"/><path d="M${x} 150Q${x+30} 140 ${x+60} 150T${x+w} 150" fill="#66bb6a"/>`;
+ case 'meadow':return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#8fd3ff"/><circle cx="${x+w-14}" cy="${y+16}" r="9" fill="#ffe066"/><rect x="${x}" y="150" width="${w}" height="${Math.max(0,y+hh-150)}" fill="#66bb6a"/><path d="M${x} 150Q${x+30} 140 ${x+60} 150T${x+w} 150" fill="#66bb6a"/>`;
  case 'rainbow':return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#bfe8ff"/>`+['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'].map((f,i)=>`<circle cx="60" cy="120" r="${100-i*9}" fill="none" stroke="${f}" stroke-width="9"/>`).join('');
  case 'space':for(let i=0;i<40;i++)s+=`<circle cx="${x+rnd(i)*w}" cy="${y+rnd(i+99)*hh}" r="${i%4?0.9:1.6}" fill="#fff"/>`;return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#141a3a"/>`+s+`<circle cx="${x+18}" cy="${y+22}" r="9" fill="#ffb74d"/><ellipse cx="${x+18}" cy="${y+23}" rx="15" ry="3.5" fill="none" stroke="#fafafa" stroke-width="1.4" transform="rotate(-15 ${x+18} ${y+23})"/>`;
  }
@@ -248,24 +249,19 @@ function figSvg(f,vb='0 -8 120 200',withBg=false){
  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${s}</svg>`;
 }
 
-// ---------- Speicher ----------
-const FK='lernstern-figur';
+// ---------- Speicher: Bibliothek mit Figuren je Kind ----------
+const FK='lernstern-figur',MAXF=24;
 let FS={};try{FS=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
-FS.fig=FS.fig||{};FS.mode=FS.mode||{};FS.peak=FS.peak||{};
+FS.lib=FS.lib||{};FS.peak=FS.peak||{};
 const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(FS))}catch(e){}};
 const kidOf=n=>KIDS.find(k=>k.name===n);
-function getFig(n){return Object.assign({},DEF[n]||DEF.Alexander,FS.fig[n]||{})}
+const lib=n=>FS.lib[n]=FS.lib[n]||[];
 function totalStars(n){const k=kidOf(n);if(!k)return 0;let t=0;for(const [id] of SUB[k.cl])t+=stars[k.cl+id]||0;return t}
 // Freischalten nach der höchsten je erreichten Sternzahl (Zurücksetzen nimmt nichts weg)
 function peak(n){const t=totalStars(n);if(t>(FS.peak[n]||0)){FS.peak[n]=t;saveF()}return FS.peak[n]||0}
-const useFig=n=>FS.mode[n]==='fig';
-const AVB='10 4 100 100';
-function avatarEl(n,cls,img){
- if(!useFig(n))return h('img',{className:cls,src:img,alt:'Foto von '+n,title:n});
- const d=h('div',{className:cls+' fav',title:n,role:'img'});d.setAttribute('aria-label','Bausteinfigur von '+n);d.innerHTML=figSvg(getFig(n),AVB,true);return d;
-}
-window.avatarEl=avatarEl;window.figStars=totalStars;
-window.figSvg=figSvg;
+window.figStars=totalStars;window.figSvg=figSvg;
+const FULL=()=>'-20 -8 160 200'; // gleiche Größe für alle Figuren, Platz für Begleiter
+const figBox=(f,cls)=>{const d=h('div',{className:cls});d.innerHTML=figSvg(f,FULL(f),true);return d};
 
 // Neu freigeschaltete Teile zwischen zwei Sternständen
 function unlockedBetween(a,b){const out=[];for(const c of CATS)for(const [id,name,s] of c.items)if(s>a&&s<=b)out.push(name);for(const p of [COL,SKIN,HAIRC])for(const [,name,s] of p)if(s&&s>a&&s<=b)out.push('Farbe '+name);return out}
@@ -273,17 +269,43 @@ function nextUnlock(p){let best=null;for(const c of CATS)for(const [,name,s] of 
 window.figNew=function(n,before,after){
  const list=unlockedBetween(Math.max(before,FS.peak[n]||0),after);peak(n);
  if(!list.length)return null;
- return h('div',{className:'fnew',role:'status'},h('p',{textContent:'🎁 Neu für deine Bausteinfigur: '+list.join(', ')+'!'}),btn('🧱 Jetzt anziehen',()=>go({view:'figur',cl:S.cl,who:n,cat:'face'}),'pri'));
+ return h('div',{className:'fnew',role:'status'},h('p',{textContent:'🎁 Neu für deine Bausteinfiguren: '+list.join(', ')+'!'}),btn('🧱 Zu meinen Figuren',()=>go({view:'figlib',cl:S.cl,who:n}),'pri'));
+};
+// Knopf auf der Kinderseite mit kleiner Vorschau der Bibliothek
+window.figRow=function(n){
+ const L=lib(n),b=btn('',()=>go({view:'figlib',cl:S.cl,who:n}),'row');
+ const strip=h('span',{className:'fstrip'});for(const x of L.slice(-5).reverse()){const d=h('span');d.innerHTML=figSvg(x.fig,'10 4 100 100',true);strip.append(d)}
+ b.append(h('span',{},'🧱 Meine Bausteinfiguren',h('br'),h('small',{className:'mut',textContent:L.length?`${L.length} Figur${L.length>1?'en':''} gebaut`:'Baue deine erste Figur!'})),L.length?strip:h('span',{className:'mut',textContent:'▶'}));
+ return b;
+};
+function newFig(n){const L=lib(n),base=Object.assign({},DEF[n]||DEF.Alexander);return {fid:null,name:'Figur '+(L.length+1),fig:base}}
+
+// ---------- Bibliothek ----------
+window.figLibRender=function(app){
+ const n=S.who||AVCL[S.cl],L=lib(n),p=peak(n),nx=nextUnlock(p);
+ const parts=[btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🧱 Meine Bausteinfiguren'}),
+  h('p',{className:'stars',textContent:`★ ${p} Sterne gesammelt`}),
+  h('p',{className:'mut',textContent:'Baue Figuren und sammle sie hier. Mit mehr Sternen bekommst du neue Teile, deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Teil: ${nx[0]} ab ${nx[1]} ★.`:'')})];
+ if(S.msg)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
+ const add=btn(L.length<MAXF?'＋ Neue Figur bauen':`Bibliothek voll (${MAXF} Figuren)`,()=>go({view:'figur',cl:S.cl,who:n,cat:'face',ed:newFig(n)}),'pri');
+ add.disabled=L.length>=MAXF;add.style.width='100%';parts.push(add);
+ const grid=h('div',{className:'flib'});
+ L.slice().reverse().forEach(x=>{const b=h('button',{type:'button',onclick:()=>go({view:'figur',cl:S.cl,who:n,cat:'face',ed:{fid:x.id,name:x.name,fig:Object.assign({},x.fig)}})});
+  b.append(figBox(x.fig,'fl'),h('span',{textContent:x.name}));b.setAttribute('aria-label',x.name+' bearbeiten');grid.append(b)});
+ if(L.length)parts.push(grid,h('p',{className:'mut',textContent:`${L.length} von ${MAXF} Plätzen belegt. Tippe auf eine Figur, um sie zu ändern.`}));
+ else parts.push(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Figuren. Leg los! 🎨'}));
+ app.append(...parts);
 };
 
-// ---------- Baukasten ----------
+// ---------- Baukasten (bearbeitet einen Entwurf, gespeichert wird erst mit „Speichern“) ----------
 window.figRender=function(app){
- const n=S.who||AVCL[S.cl],f=getFig(n),p=peak(n),cat=CATS.find(c=>c.id===S.cat)||CATS[0];
- const set=(k,v)=>{FS.fig[n]=Object.assign(getFig(n),{[k]:v});saveF();render()};
- const big=h('div',{className:'big'});big.innerHTML=figSvg(f,f.pet!=='none'?'0 -8 140 200':'0 -8 120 200',true);
- const box=h('div',{className:'fbox'},big);
- const nx=nextUnlock(p);
- const tog=h('div',{className:'ftog'},btn('📷 Foto',()=>{FS.mode[n]='foto';saveF();render()},useFig(n)?'':'on'),btn('🧱 Figur',()=>{FS.mode[n]='fig';saveF();render()},useFig(n)?'on':''));
+ const n=S.who||AVCL[S.cl],p=peak(n),cat=CATS.find(c=>c.id===S.cat)||CATS[0];
+ if(!S.ed)S.ed=newFig(n);
+ const ed=S.ed,f=Object.assign({},DEF.Alexander,ed.fig);
+ const set=(k,v)=>{ed.fig=Object.assign({},f,{[k]:v});render()};
+ const box=h('div',{className:'fbox'},figBox(f,'big'));
+ const nm=h('input',{type:'text',maxLength:20,value:ed.name,placeholder:'Name der Figur',oninput:e=>{ed.name=e.target.value}});
+ nm.setAttribute('aria-label','Name der Figur');
  const tabs=h('div',{className:'ftabs'},...CATS.map(c=>btn(c.name,()=>{S.cat=c.id;render()},c===cat?'on':'')));
  const grid=h('div',{className:'fgrid'});
  for(const [id,name,s] of cat.items){
@@ -293,10 +315,14 @@ window.figRender=function(app){
   if(lock)b.append(h('span',{className:'lk',textContent:'🔒 '+s+' ★'}));
   b.setAttribute('aria-label',name+(lock?', ab '+s+' Sternen':''));grid.append(b);
  }
- const parts=[btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🧱 Meine Bausteinfigur'}),
-  h('p',{className:'stars',textContent:`★ ${p} Sterne gesammelt`}),
-  h('p',{className:'mut',textContent:'Mit mehr Sternen schaltest du neue Teile frei. Deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Teil: ${nx[0]} ab ${nx[1]} ★.`:'')}),
-  box,h('p',{style:'margin:4px 0',textContent:'Oben rechts zeigen:'}),tog,
+ const save=()=>{const L=lib(n),name=(ed.name||'').trim()||'Figur '+(L.length+1);
+  if(ed.fid){const x=L.find(x=>x.id===ed.fid);if(x){x.name=name;x.fig=f}}
+  else{if(L.length>=MAXF)return;L.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,fig:f})}
+  saveF();go({view:'figlib',cl:S.cl,who:n,msg:`✓ „${name}“ ist in deiner Bibliothek.`})};
+ const sv=btn('💾 Speichern',save,'pri');
+ const parts=[btn('← Abbrechen',()=>go({view:'figlib',cl:S.cl,who:n})),h('h1',{textContent:ed.fid?'🧱 Figur ändern':'🧱 Neue Figur'}),box,nm,
+  h('div',{className:'subj'},sv,btn('🎲 Zufall',()=>{const o={},pick=a=>{const ok=a.filter(x=>!(x[2]||0)||x[2]<=p);return ok[Math.floor(Math.random()*ok.length)]};
+   for(const c of CATS){o[c.id]=pick(c.items)[0];if(c.col)o[c.col]=pick(c.pal)[0]}ed.fig=o;render()})),
   h('div',{style:'margin-top:14px'},tabs),grid];
  if(cat.col){
   const sw=h('div',{className:'fsw'});
@@ -304,9 +330,11 @@ window.figRender=function(app){
    b.style.background=c;b.style.borderColor=lum(c)>.85?'#9e9e9e':c;if(lock){b.textContent='🔒';b.style.color=on(c)}b.setAttribute('aria-label',name+(lock?', ab '+s+' Sternen':''));sw.append(b)}
   parts.push(h('p',{style:'margin:14px 0 0;font-weight:700',textContent:cat.cname}),sw);
  }
- const rnd=btn('🎲 Zufällig anziehen',()=>{const o=getFig(n),pick=a=>{const ok=a.filter(x=>!(x[2]||0)||x[2]<=p);return ok[Math.floor(Math.random()*ok.length)]};
-  for(const c of CATS){o[c.id]=pick(c.items)[0];if(c.col)o[c.col]=pick(c.pal)[0]}FS.fig[n]=o;saveF();render()});
- rnd.style.width='100%';rnd.style.marginTop='10px';parts.push(rnd);
+ if(ed.fid){
+  if(S.del){const bx=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${ed.name}“ wirklich löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{FS.lib[n]=lib(n).filter(x=>x.id!==ed.fid);saveF();go({view:'figlib',cl:S.cl,who:n,msg:'Figur gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()})));parts.push(bx)}
+  else{const d=btn('🗑 Figur löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
+ }
+ const sv2=btn('💾 Speichern',save,'pri');sv2.style.width='100%';sv2.style.marginTop='10px';parts.push(sv2);
  app.append(...parts);
 };
 })();
