@@ -38,13 +38,13 @@ const rnd=i=>{const x=Math.sin(i*12.9898+7.233)*43758.5453;return x-Math.floor(x
 // ---------- Teile ----------
 // [id, Name, Sterne zum Freischalten]
 const FACE=[['smile','Lächeln',0],['grin','Grinsen',0],['wink','Zwinkern',10],['wow','Staunen',20],['freck','Sommersprossen',30],['tongue','Zunge raus',40],['brave','Mutig',60],['beard','Bart',80],['stache','Schnurrbart',100],['vamp','Vampir',200],['robo','Roboter',300]];
-const HAIR=[['none','Glatze',0],['short','Kurz',0],['side','Seitenscheitel',0],['long','Lang',10],['ponytail','Pferdeschwanz',15],['pigtail','Zöpfe',20],['cap','Kappe',25],['spiky','Stachelig',35],['beanie','Wollmütze',45],['curly','Locken',55],['party','Partyhut',70],['bunny','Hasenohren',90],['chef','Kochmütze',110],['cowboy','Cowboyhut',130],['pirate','Piratenhut',160],['knight','Ritterhelm',190],['viking','Wikingerhelm',230],['wizard','Zauberhut',280],['crown','Krone',350],['astro','Raumhelm',450]];
-const TOP=[['plain','Einfarbig',0],['stripes','Streifen',0],['star','Stern',5],['heart','Herz',10],['shirt','Hemd',20],['hoodie','Kapuzenpulli',30],['jersey','Trikot',40],['planet','Planet',55],['suit','Anzug',75],['bolt','Superheld',100],['pirate','Pirat',130],['knight','Rüstung',170],['robe','Zaubermantel',220],['space','Raumanzug',300],['rainbow','Regenbogen',400]];
+const HAIR=[['none','Glatze',0],['short','Kurz',0],['side','Seitenscheitel',0],['long','Lang',10],['ponytail','Pferdeschwanz',15],['pigtail','Zöpfe',20],['cap','Kappe',25],['spiky','Stachelig',35],['beanie','Wollmütze',45],['curly','Locken',55],['party','Partyhut',70],['bunny','Hasenohren',90],['chef','Kochmütze',110],['cowboy','Cowboyhut',130],['pirate','Piratenhut',160],['knight','Ritterhelm',190],['viking','Wikingerhelm',230],['wizard','Zauberhut',280],['crown','Krone',350],['astro','Raumhelm',450],['fire','Feuerhaare','streak3'],['grad','Doktorhut','fleiss']];
+const TOP=[['plain','Einfarbig',0],['stripes','Streifen',0],['star','Stern',5],['heart','Herz',10],['shirt','Hemd',20],['hoodie','Kapuzenpulli',30],['jersey','Trikot',40],['planet','Planet',55],['suit','Anzug',75],['bolt','Superheld',100],['pirate','Pirat',130],['knight','Rüstung',170],['robe','Zaubermantel',220],['space','Raumanzug',300],['rainbow','Regenbogen',400],['medal','Medaille','streak7']];
 const LEGS=[['plain','Einfarbig',0],['shorts','Kurze Hose',0],['belt','Mit Gürtel',10],['jeans','Flicken',25],['track','Sporthose',40],['two','Zweifarbig',60],['skirt','Rock',80],['knight','Beinschienen',170]];
-const SHOE=[['plain','Schuhe',0],['sneak','Turnschuhe',0],['boots','Stiefel',20],['sandal','Sandalen',35],['flip','Schwimmflossen',120],['rocket','Raketenschuhe',400]];
-const EYES=[['none','Nichts',0],['glasses','Brille',0],['sun','Sonnenbrille',20],['mask','Heldenmaske',90],['goggle','Taucherbrille',120],['patch','Augenklappe',150],['mono','Monokel',250]];
-const HAND=[['none','Nichts',0],['book','Buch',0],['pencil','Stift',5],['ice','Eis',15],['magni','Lupe',30],['balloon','Luftballon',45],['racket','Schläger',65],['flag','Fahne',85],['fish','Angel',110],['shield','Schild',140],['sword','Schwert',180],['wand','Zauberstab',240],['cup','Pokal',500]];
-const BACK=[['none','Nichts',0],['bag','Rucksack',0],['cape','Umhang',50],['quiver','Köcher',150],['wings','Flügel',300],['jet','Raketenrucksack',450]];
+const SHOE=[['plain','Schuhe',0],['sneak','Turnschuhe',0],['boots','Stiefel',20],['sandal','Sandalen',35],['flip','Schwimmflossen',120],['rocket','Raketenschuhe',400],['bolt','Blitz-Schuhe','inarow']];
+const EYES=[['none','Nichts',0],['glasses','Brille',0],['sun','Sonnenbrille',20],['mask','Heldenmaske',90],['goggle','Taucherbrille',120],['patch','Augenklappe',150],['mono','Monokel',250],['starg','Sternbrille','perfect']];
+const HAND=[['none','Nichts',0],['book','Buch',0],['pencil','Stift',5],['ice','Eis',15],['magni','Lupe',30],['balloon','Luftballon',45],['racket','Schläger',65],['flag','Fahne',85],['fish','Angel',110],['shield','Schild',140],['sword','Schwert',180],['wand','Zauberstab',240],['cup','Pokal',500],['map','Landkarte','explorer']];
+const BACK=[['none','Nichts',0],['bag','Rucksack',0],['cape','Umhang',50],['quiver','Köcher',150],['wings','Flügel',300],['jet','Raketenrucksack',450],['gold','Goldumhang','streak14'],['starcape','Sternenumhang','level10']];
 const PET=[['none','Nichts',0],['ball','Fußball',10],['bball','Basketball',25],['cat','Katze',50],['dog','Hund',75],['mouse','Maus',100],['turtle','Schildkröte',150],['owl','Eule',220],['dino','Dino',320]];
 const BG=[['plain','Einfarbig',0],['dots','Punkte',0],['stars','Sterne',40],['meadow','Wiese',100],['rainbow','Regenbogen',200],['space','Weltall',300]];
 
@@ -90,6 +90,7 @@ function eyes(e){
  case 'mask':return '<path d="M39 44Q50 38 60 43Q70 38 81 44L80 52Q70 56 60 51Q50 56 40 52Z" fill="#c62828" stroke="#1b1b1b" stroke-width="1.2"/><ellipse cx="52" cy="47.5" rx="4" ry="3" fill="#fff"/><ellipse cx="68" cy="47.5" rx="4" ry="3" fill="#fff"/><circle cx="52" cy="47.8" r="1.8" fill="#1b1b1b"/><circle cx="68" cy="47.8" r="1.8" fill="#1b1b1b"/>';
  case 'goggle':return '<rect x="38.5" y="44" width="43" height="4" fill="#26a69a" stroke="#1b1b1b" stroke-width="1"/><rect x="43" y="40" width="34" height="15" rx="6" fill="rgba(128,222,234,.55)" stroke="#1b1b1b" stroke-width="2"/><path d="M47 43L51 43" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
  case 'patch':return '<path d="M38.5 38L81.5 52" stroke="#1b1b1b" stroke-width="1.6"/><path d="M63 43H74V49Q74 54 68.5 54Q63 54 63 49Z" fill="#1b1b1b"/>';
+ case 'starg':return star(52,48,7.5,'#fdd835','stroke="#1b1b1b" stroke-width="1.3"')+star(68,48,7.5,'#fdd835','stroke="#1b1b1b" stroke-width="1.3"')+'<path d="M57 47.5H63" stroke="#1b1b1b" stroke-width="1.6"/>';
  case 'mono':return '<circle cx="68" cy="48" r="6" fill="rgba(255,255,255,.3)" stroke="#e3b23c" stroke-width="2"/><path d="M74 49Q79 58 77 68" fill="none" stroke="#e3b23c" stroke-width="1" stroke-dasharray="1.5 1.5"/>';
  }
  return '';
@@ -117,6 +118,8 @@ function hair(t,c){
  case 'viking':return ['',`<g ${g}><path d="M37 42Q37 20 60 20Q83 20 83 42Z" fill="#90a4ae"/><path d="M38 34Q26 30 24 14Q32 26 42 27Z" fill="#fafafa"/><path d="M82 34Q94 30 96 14Q88 26 78 27Z" fill="#fafafa"/><rect x="35.5" y="38" width="49" height="6" rx="2" fill="#6d4c41"/></g><path d="M60 20v18" stroke="#6d4c41" stroke-width="3"/>`];
  case 'wizard':return ['',`<g ${g}><path d="M40 37L58 -2Q62 -4 63 2L80 37Z" fill="#3949ab"/><ellipse cx="60" cy="37" rx="28" ry="5" fill="#303f9f"/></g>`+star(56,22,4,'#fdd835')+star(66,12,2.6,'#fdd835')+star(70,28,2.2,'#fdd835')];
  case 'crown':return ['',`<path d="M40 36L40 16L48 24L54 10L60 21L66 10L72 24L80 16L80 36Z" fill="#e3b23c" ${g}/><rect x="40" y="30" width="40" height="6" fill="#c99a1e" ${g}/><circle cx="60" cy="33" r="2.4" fill="#e53935"/><circle cx="49" cy="33" r="2" fill="#1e88e5"/><circle cx="71" cy="33" r="2" fill="#43a047"/>`];
+ case 'fire':return ['',`<path d="M37 46L35 28Q42 34 43 20Q50 30 52 12Q57 26 60 6Q64 24 68 12Q72 28 77 18Q78 32 85 26L83 46Q60 36 37 46Z" fill="#ff7043" ${g}/><path d="M42 40Q45 32 47 26Q51 33 55 22Q59 32 62 18Q65 30 70 24Q72 33 77 32L78 40Q60 34 42 40Z" fill="#fdd835"/>`];
+ case 'grad':return ['',`<g ${g}><rect x="40" y="27" width="40" height="11" fill="#263238"/><path d="M28 27L60 16L92 27L60 36Z" fill="#37474f"/></g><path d="M60 26L86 30V42" fill="none" stroke="#fdd835" stroke-width="1.8"/><circle cx="86" cy="43" r="2.4" fill="#fdd835"/>`];
  case 'astro':return ['',`<circle cx="60" cy="49" r="29" fill="rgba(178,235,255,.28)" stroke="#eceff1" stroke-width="3"/><circle cx="60" cy="49" r="29" fill="none" stroke="${K}" stroke-width="1"/><path d="M42 34Q48 27 56 26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`];
  }
  return ['',''];
@@ -137,6 +140,7 @@ function top(t,c){
  case 'knight':return `<path d="M46 76H74L77 104Q60 118 43 104Z" fill="#cfd8dc" stroke="${K}" stroke-width="1"/><path d="M60 80V108M50 92H70" stroke="${c}" stroke-width="5"/>`;
  case 'robe':return tz(104,109,'#e3b23c',N)+'<rect x="57" y="103" width="6" height="7" fill="#c99a1e"/>'+star(51,88,3.5,'#fdd835')+star(69,94,2.6,'#fdd835')+star(57,117,2.4,'#fdd835')+star(72,115,2.2,'#fdd835')+`<path d="M60 74V104" stroke="${d}" stroke-width="1.2"/>`;
  case 'space':return '<rect x="50" y="86" width="20" height="16" rx="2" fill="#eceff1" stroke="#1b1b1b" stroke-width="1"/><circle cx="55" cy="91" r="2" fill="#e53935"/><circle cx="61" cy="91" r="2" fill="#43a047"/><circle cx="67" cy="91" r="2" fill="#fdd835"/><rect x="53" y="96" width="14" height="3" rx="1" fill="#1e88e5"/>'+tz(108,113,'#eceff1',N);
+ case 'medal':return '<path d="M50 74L60 97M70 74L60 97" stroke="#e53935" stroke-width="4.5"/><path d="M55 74L60 90L65 74" fill="none" stroke="#1e88e5" stroke-width="3"/><circle cx="60" cy="102" r="8" fill="#e3b23c" stroke="#1b1b1b" stroke-width="1"/>'+star(60,102,4.6,'#fff3c4');
  case 'rainbow':return ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'].map((f,i)=>`<path d="M${42+i*3} 108A${18-i*3} ${18-i*3} 0 0 1 ${78-i*3} 108" fill="none" stroke="${f}" stroke-width="3"/>`).join('');
  }
  return '';
@@ -162,6 +166,7 @@ function shoes(t,c){
  case 'boots':return pair(x=>`<rect x="${x}" y="157" width="25" height="22" rx="3" fill="${c}" ${g}/><rect x="${x}" y="157" width="25" height="5" fill="${d}" ${g}/>`);
  case 'sandal':return pair(x=>`<rect x="${x+1}" y="167" width="23" height="10" rx="3" fill="#f6d1b3" ${g}/><rect x="${x}" y="176" width="25" height="3.5" rx="1.5" fill="${c}" ${g}/><path d="M${x+3} 171h19" stroke="${c}" stroke-width="2.6"/>`);
  case 'flip':return pair(x=>`<rect x="${x}" y="167" width="25" height="10" rx="3" fill="${c}" ${g}/><path d="M${x-3} 186L${x+2} 176H${x+23}L${x+28} 186Z" fill="${d}" ${g}/>`);
+ case 'bolt':return pair(x=>`<rect x="${x}" y="166" width="25" height="12" rx="3" fill="#fdd835" ${g}/><path d="M${x+14} 167L${x+8} 173H${x+13}L${x+10} 178L${x+18} 171H${x+13}Z" fill="#1e88e5"/>`);
  case 'rocket':return pair(x=>`<path d="M${x+5} 180L${x+12.5} 194L${x+20} 180Z" fill="#ff9800"/><path d="M${x+9} 180L${x+12.5} 189L${x+16} 180Z" fill="#fdd835"/><rect x="${x}" y="164" width="25" height="16" rx="4" fill="#cfd8dc" ${g}/><rect x="${x+4}" y="168" width="17" height="4" rx="2" fill="${c}"/>`);
  }
  return pair(x=>`<rect x="${x}" y="168" width="25" height="10" rx="3" fill="${c}" ${g}/>`);
@@ -172,6 +177,8 @@ function backB(t,c){ // hinter dem Körper
  case 'bag':return `<rect x="27" y="68" width="66" height="50" rx="9" fill="${c}" ${g}/>`;
  case 'cape':return `<path d="M44 74L76 74L98 178Q60 186 22 178Z" fill="${c}" ${g}/><path d="M36 150L32 178M84 150L88 178" stroke="${d}" stroke-width="1.2"/>`;
  case 'quiver':return `<g ${g}><path d="M78 56L84 50L88 54L82 60Z M84 52L92 44M80 54L86 44" fill="#e53935"/><rect x="70" y="58" width="12" height="44" rx="3" fill="#8d5524" transform="rotate(30 76 80)"/></g>`;
+ case 'gold':return backB('cape','#e3b23c');
+ case 'starcape':return backB('cape','#1a237e')+star(30,160,3,'#fdd835')+star(90,164,3.4,'#fdd835')+star(26,138,2.2,'#fdd835')+star(94,140,2.6,'#fdd835')+star(40,176,2.2,'#fdd835');
  case 'wings':return `<g fill="#fafafa" ${g}><path d="M46 82Q20 50 4 66Q14 72 8 82Q20 84 14 96Q30 98 30 110Q40 100 46 96Z"/><path d="M74 82Q100 50 116 66Q106 72 112 82Q100 84 106 96Q90 98 90 110Q80 100 74 96Z"/></g>`;
  case 'jet':return `<path d="M16 112L23 150L30 112Z M90 112L97 150L104 112Z" fill="#ff9800"/><path d="M19 112L23 134L27 112Z M93 112L97 134L101 112Z" fill="#fdd835"/><g ${g}><rect x="14" y="66" width="18" height="46" rx="8" fill="#b0bec5"/><rect x="88" y="66" width="18" height="46" rx="8" fill="#b0bec5"/><rect x="30" y="76" width="60" height="30" rx="5" fill="#90a4ae"/></g><rect x="14" y="74" width="18" height="6" fill="${c}"/><rect x="88" y="74" width="18" height="6" fill="${c}"/>`;
  }
@@ -180,7 +187,7 @@ function backB(t,c){ // hinter dem Körper
 function backF(t,c){ // Träger vorne
  if(t==='bag'||t==='jet')return `<path d="M49 74L47 110M71 74L73 110" stroke="${sh(c,-.35)}" stroke-width="3.4"/>`;
  if(t==='quiver')return '<path d="M74 74L46 120" stroke="#5d4037" stroke-width="3"/>';
- if(t==='cape')return `<path d="M44 74Q60 82 76 74" fill="none" stroke="#e3b23c" stroke-width="2.4"/><circle cx="50" cy="77" r="2.2" fill="#e3b23c"/><circle cx="70" cy="77" r="2.2" fill="#e3b23c"/>`;
+ if(t==='cape'||t==='gold'||t==='starcape')return `<path d="M44 74Q60 82 76 74" fill="none" stroke="#e3b23c" stroke-width="2.4"/><circle cx="50" cy="77" r="2.2" fill="#e3b23c"/><circle cx="70" cy="77" r="2.2" fill="#e3b23c"/>`;
  return '';
 }
 // Gegenstand in der rechten Hand (Hand bei 90,116); Schild in der linken (30,116)
@@ -198,6 +205,7 @@ function hand(t){
  case 'shield':return `<path d="M18 102H42V118Q42 130 30 136Q18 130 18 118Z" fill="#1e88e5" stroke="${K}" stroke-width="1.4"/><path d="M30 104V134M20 115H40" stroke="#fdd835" stroke-width="3"/>`;
  case 'sword':return `<g ${g}><path d="M87 104L88 64L91 58L94 64L95 104Z" fill="#cfd8dc"/><rect x="83" y="104" width="16" height="4" rx="1.5" fill="#e3b23c"/><rect x="88.5" y="108" width="5" height="12" fill="#6d4c41"/></g>`;
  case 'wand':return '<path d="M90 120L100 78" stroke="#4e342e" stroke-width="3" stroke-linecap="round"/>'+star(101,74,8,'#fdd835','stroke="#1b1b1b" stroke-width="1"')+'<circle cx="112" cy="66" r="1.4" fill="#fdd835"/><circle cx="91" cy="66" r="1" fill="#fdd835"/>';
+ case 'map':return `<g ${g}><path d="M78 96L86 92L94 96L102 92V114L94 118L86 114L78 118Z" fill="#fff3c4"/></g><path d="M86 92V114M94 96V118" stroke="#d7c48a" stroke-width="1"/><path d="M81 112Q86 104 92 108T99 100" fill="none" stroke="#e53935" stroke-width="1.2" stroke-dasharray="2 1.5"/><path d="M97 97l4 4M101 97l-4 4" stroke="#e53935" stroke-width="1.4"/>`;
  case 'cup':return `<g ${g}><path d="M78 84H102Q102 104 90 106Q78 104 78 84Z" fill="#e3b23c"/><path d="M78 88Q70 88 72 95Q74 100 80 99M102 88Q110 88 108 95Q106 100 100 99" fill="none" stroke="#c99a1e" stroke-width="2.4"/><rect x="87" y="106" width="6" height="8" fill="#c99a1e"/><rect x="82" y="113" width="16" height="6" rx="1" fill="#6d4c41"/></g>`+star(90,93,4.5,'#fff3c4');
  }
  return '';
@@ -259,13 +267,15 @@ const lib=n=>FS.lib[n]=FS.lib[n]||[];
 function totalStars(n){const k=kidOf(n);if(!k)return 0;let t=0;for(const [id] of SUB[k.cl])t+=stars[k.cl+id]||0;return t}
 // Freischalten nach der höchsten je erreichten Sternzahl (Zurücksetzen nimmt nichts weg)
 function peak(n){const t=totalStars(n);if(t>(FS.peak[n]||0)){FS.peak[n]=t;saveF()}return FS.peak[n]||0}
-window.figStars=totalStars;window.figSvg=figSvg;
+window.figStars=totalStars;window.figPeak=peak;
+const isLock=(n,s,p)=>typeof s==='string'?!(window.hasBadge&&hasBadge(n,s)):(s||0)>p;
+const lockTxt=s=>typeof s==='string'?'🔒 '+(window.badgeName?badgeName(s):s):'🔒 '+s+' ★';window.figSvg=figSvg;
 const FULL=()=>'-20 -8 160 200'; // gleiche Größe für alle Figuren, Platz für Begleiter
 const figBox=(f,cls)=>{const d=h('div',{className:cls});d.innerHTML=figSvg(f,FULL(f),true);return d};
 
 // Neu freigeschaltete Teile zwischen zwei Sternständen
-function unlockedBetween(a,b){const out=[];for(const c of CATS)for(const [id,name,s] of c.items)if(s>a&&s<=b)out.push(name);for(const p of [COL,SKIN,HAIRC])for(const [,name,s] of p)if(s&&s>a&&s<=b)out.push('Farbe '+name);return out}
-function nextUnlock(p){let best=null;for(const c of CATS)for(const [,name,s] of c.items)if(s>p&&(!best||s<best[1]))best=[name,s];return best}
+function unlockedBetween(a,b){const out=[];for(const c of CATS)for(const [id,name,s] of c.items)if(typeof s==='number'&&s>a&&s<=b)out.push(name);for(const p of [COL,SKIN,HAIRC])for(const [,name,s] of p)if(s&&s>a&&s<=b)out.push('Farbe '+name);return out}
+function nextUnlock(p){let best=null;for(const c of CATS)for(const [,name,s] of c.items)if(typeof s==='number'&&s>p&&(!best||s<best[1]))best=[name,s];return best}
 window.figNew=function(n,before,after){
  const list=unlockedBetween(Math.max(before,FS.peak[n]||0),after);peak(n);
  if(!list.length)return null;
@@ -309,11 +319,11 @@ window.figRender=function(app){
  const tabs=h('div',{className:'ftabs'},...CATS.map(c=>btn(c.name,()=>{S.cat=c.id;render()},c===cat?'on':'')));
  const grid=h('div',{className:'fgrid'});
  for(const [id,name,s] of cat.items){
-  const lock=s>p,t=Object.assign({},f,{hand:'none',back:'none',pet:'none'},{[cat.id]:id});
+  const lock=isLock(n,s,p),t=Object.assign({},f,{hand:'none',back:'none',pet:'none'},{[cat.id]:id});
   const b=h('button',{type:'button',className:f[cat.id]===id?'on':'',disabled:lock,onclick:()=>set(cat.id,id)});
   const ic=h('div');ic.innerHTML=figSvg(t,cat.crop,cat.id==='bg');b.append(ic,h('span',{textContent:name}));
-  if(lock)b.append(h('span',{className:'lk',textContent:'🔒 '+s+' ★'}));
-  b.setAttribute('aria-label',name+(lock?', ab '+s+' Sternen':''));grid.append(b);
+  if(lock)b.append(h('span',{className:'lk',textContent:lockTxt(s)}));
+  b.setAttribute('aria-label',name+(lock?', gesperrt: '+lockTxt(s).slice(3):''));grid.append(b);
  }
  const save=()=>{const L=lib(n),name=(ed.name||'').trim()||'Figur '+(L.length+1);
   if(ed.fid){const x=L.find(x=>x.id===ed.fid);if(x){x.name=name;x.fig=f}}
@@ -321,7 +331,7 @@ window.figRender=function(app){
   saveF();go({view:'figlib',cl:S.cl,who:n,msg:`✓ „${name}“ ist in deiner Bibliothek.`})};
  const sv=btn('💾 Speichern',save,'pri');
  const parts=[btn('← Abbrechen',()=>go({view:'figlib',cl:S.cl,who:n})),h('h1',{textContent:ed.fid?'🧱 Figur ändern':'🧱 Neue Figur'}),box,nm,
-  h('div',{className:'subj'},sv,btn('🎲 Zufall',()=>{const o={},pick=a=>{const ok=a.filter(x=>!(x[2]||0)||x[2]<=p);return ok[Math.floor(Math.random()*ok.length)]};
+  h('div',{className:'subj'},sv,btn('🎲 Zufall',()=>{const o={},pick=a=>{const ok=a.filter(x=>!isLock(n,x[2],p));return ok[Math.floor(Math.random()*ok.length)]};
    for(const c of CATS){o[c.id]=pick(c.items)[0];if(c.col)o[c.col]=pick(c.pal)[0]}ed.fig=o;render()})),
   h('div',{style:'margin-top:14px'},tabs),grid];
  if(cat.col){
