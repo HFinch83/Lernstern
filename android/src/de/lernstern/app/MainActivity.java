@@ -1,18 +1,62 @@
 package de.lernstern.app;
 import android.app.Activity;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import java.util.Locale;
 public class MainActivity extends Activity {
   private WebView web;
+  private Voice voice;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);
+    voice = new Voice(this, web);
+    web.addJavascriptInterface(voice, "LernTTS");
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
   }
+  @Override protected void onPause() { super.onPause(); voice.pause(); }
+  @Override protected void onDestroy() { voice.shutdown(); super.onDestroy(); }
   @Override public void onBackPressed() {
     web.evaluateJavascript("window.back()", r -> { if (!"true".equals(r)) finish(); });
   }
+}
+// Vorlese-Stimme: die Sprachausgabe des Geräts (funktioniert offline). In JavaScript als window.LernTTS.
+class Voice extends UtteranceProgressListener implements TextToSpeech.OnInitListener {
+  private final Activity act;
+  private final WebView web;
+  private TextToSpeech tts;
+  private int state = 0; // 0 = startet, 1 = bereit, -1 = keine deutsche Stimme
+  private String pending;
+  Voice(Activity act, WebView web) { this.act = act; this.web = web; }
+  @Override public void onInit(int status) {
+    if (status != TextToSpeech.SUCCESS) { fail(); return; }
+    int r = tts.setLanguage(Locale.GERMANY);
+    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { fail(); return; }
+    tts.setSpeechRate(0.9f);
+    tts.setOnUtteranceProgressListener(this);
+    state = 1;
+    if (pending != null) { say(pending); pending = null; }
+  }
+  private void fail() { state = -1; pending = null; js("ttsErr"); }
+  private void say(String text) { tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lernstern"); }
+  private void js(String fn) { act.runOnUiThread(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "()", null)); }
+  @JavascriptInterface public void speak(String text) {
+    act.runOnUiThread(() -> {
+      if (tts == null) tts = new TextToSpeech(act, this);
+      if (state == 1) say(text); else if (state == 0) pending = text; else js("ttsErr");
+    });
+  }
+  @JavascriptInterface public void stop() {
+    act.runOnUiThread(() -> { pending = null; if (state == 1) tts.stop(); });
+  }
+  void pause() { if (state == 1) tts.stop(); }
+  void shutdown() { if (tts != null) tts.shutdown(); }
+  @Override public void onStart(String id) {}
+  @Override public void onDone(String id) { js("ttsDone"); }
+  @Override public void onError(String id) { js("ttsDone"); }
 }
