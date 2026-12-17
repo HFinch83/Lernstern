@@ -111,6 +111,7 @@ async function syncNow(){
 let S={view:'home'};
 const app=document.getElementById('app');
 function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const figEl=svg=>{const d=h('div',{className:'fig'});d.innerHTML=svg;return d};
 const btn=(text,fn,cls='')=>h('button',{type:'button',textContent:text,onclick:fn,className:cls});
 const go=s=>{if(s.view!=='home'&&!s.who)s.who=S.who;if(tm){clearInterval(tm);tm=null}S=s;render()};
 const topics=(cl,id)=>Object.keys(id==='m'?MT[cl]:T[id]);
@@ -158,7 +159,7 @@ const WORDS={
  3:[['SCHULE','Dort lernst du.'],['KATZE','Ein Haustier, das miaut.'],['SONNE','Sie scheint am Himmel.'],['FAHRRAD','Damit fährst du mit Pedalen.'],['GARTEN','Dort wachsen Blumen und Gemüse.'],['WINTER','Die kälteste Jahreszeit.'],['BLUME','Sie blüht und duftet.'],['APPLE','Englisch: Apfel'],['WATER','Englisch: Wasser'],['HOUSE','Englisch: Haus'],['FRIEND','Englisch: Freund']],
  6:[['ÄQUATOR','Linie, die die Erde in Nord und Süd teilt.'],['PYRAMIDE','Grabmal der Pharaonen.'],['KOLOSSEUM','Großes Theater in Rom.'],['DREIECK','Figur mit drei Ecken.'],['PROZENT','25 % ist ein Viertel.'],['ADJEKTIV','Wiewort.'],['LIBRARY','Englisch: Bücherei'],['TOMORROW','Englisch: morgen'],['BREAKFAST','Englisch: Frühstück'],['YESTERDAY','Englisch: gestern'],['FOTOSYNTHESE','Pflanzen stellen damit Zucker her.']]};
 function newQ(cl){
- let q;for(let k=0;k<12;k++){q=M[cl][R(0,M[cl].length-1)]();if(q.q.length<=45)break}
+ const gs=M[cl].filter(f=>!f.fig);let q;for(let k=0;k<12;k++){q=gs[R(0,gs.length-1)]();if(q.q.length<=45)break}
  const dec=q.a.includes(','),ans=Number(q.a.replace(',','.')),fmt=v=>dec?String(Math.round(v*10)/10).replace('.',','):String(v);
  const opts=new Set([q.a]),steps=dec?[.1,.2,1]:[1,2,3,10];let guard=0;
  while(opts.size<3&&guard++<80){const v=ans+steps[R(0,steps.length-1)]*(R(0,1)?1:-1);if(v<0)continue;opts.add(fmt(v))}
@@ -325,7 +326,7 @@ function render(){
   const ok=btn(S.act==='sync'?(has?'Weiter':'Passwort speichern und weiter'):(has?'Zurücksetzen':'Passwort speichern und zurücksetzen'),submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
-  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q',textContent:q.q}));
+  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
   if(q.type==='num'){
    app.append(h('div',{className:'disp'+(done?(S.ok?' ok':' no'):''),textContent:S.input}));
    if(!done){const pad=h('div',{className:'pad'});
