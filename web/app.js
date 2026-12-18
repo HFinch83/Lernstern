@@ -246,6 +246,7 @@ function render(){
    b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
    list.append(b)}
   if(kid&&window.figRow)list.append(figRow(kid.name));
+  if(kid&&window.bwRow)list.append(bwRow(kid.name));
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}));
   if(kid&&window.motClass)app.append(motClass(kid.name));
   app.append(list);
@@ -258,6 +259,10 @@ function render(){
   figRender(app);
  }else if(S.view==='figlib'){
   figLibRender(app);
+ }else if(S.view==='bauwelt'){
+  bwLibRender(app);
+ }else if(S.view==='bau'){
+  bwRender(app);
  }else if(S.view==='badges'){
   badgesRender(app);
  }else if(S.view==='explain'){
