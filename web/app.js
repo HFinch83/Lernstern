@@ -44,6 +44,7 @@ function doReset(key){
  if(!key){const ks=new Set();for(const d in D.e)for(const k in D.e[d])ks.add(k);for(const k of ks)D.b[k]=earnedTotal(k);for(const cl of [3,6])D.ub[cl]=usedTotal(cl)}
  else{const k=key,cl=Number(k[0]);D.b[k]=earnedTotal(k);recompute();const tot=marken(cl).tot,eff=Math.max(0,usedTotal(cl)-(D.ub[cl]||0));if(eff>tot)D.ub[cl]=usedTotal(cl)-tot}
  recompute();saveD();
+ if(window.motReset)motReset(key);
 }
 // Töne (WebAudio, ohne Dateien)
 let AC=null,snd=true;try{snd=localStorage.getItem('lernstern-snd')!=='0'}catch(e){}
@@ -128,7 +129,7 @@ function answer(v){
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
  S.given=v;S.ok=ok;sound(ok);
  if(ok){S.right++;const k=S.cl+S.id;addStar(k);}
- if(window.motAnswer)motAnswer(AV[S.who]?S.who:AVCL[S.cl],ok);
+ if(window.motAnswer)motAnswer(AV[S.who]?S.who:AVCL[S.cl],ok,S.cl+S.id);
  render();
 }
 function next(){S.i++;S.input='';S.given=null;if(S.i>=S.qs.length)S.view='end';render()}
@@ -351,7 +352,7 @@ function render(){
   const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
   if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
-  parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an.'}));
+  parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an. Heute in diesem Fach beantwortete Fragen zählen nicht mehr fürs Tagesziel.'}));
   if(S.cf){
    const box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich ${S.cf.label} auf 0 setzen? Das kann man nicht rückgängig machen.`}));
    const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{doReset(S.cf.key);go({view:'parent',done:`✓ ${S.cf.label[0].toUpperCase()+S.cf.label.slice(1)} wurden zurückgesetzt.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
