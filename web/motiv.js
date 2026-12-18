@@ -57,12 +57,39 @@ window.hasBadge=hasBadge;window.badgeName=id=>{const b=BADGES.find(b=>b[0]===id)
 // prüft und merkt neue Abzeichen; gibt die neuen zurück
 function checkBadges(n){const got=M.bad[n]=M.bad[n]||{},nw=[];for(const b of BADGES)if(!got[b[0]]&&b[5](n)){got[b[0]]=today();nw.push(b)}if(nw.length)save();return nw}
 
-// Wird bei jeder Antwort aufgerufen
-window.motAnswer=function(n,ok){
+// Längste Serie über alle gespeicherten Tage
+function bestStreak(n){
+ const D=M.day[n]||{};let b=0,c=0,prev=null;
+ for(const k of Object.keys(D).sort()){
+  if(!D[k].g){c=0;prev=null;continue}
+  const d=new Date(k+'T12:00:00');if(prev){const p=new Date(prev);p.setDate(p.getDate()+1);c=ds(p)===k?c+1:1}else c=1;
+  prev=d;b=Math.max(b,c);
+ }
+ return b;
+}
+
+// Wird bei jeder Antwort aufgerufen; key = Fach (z. B. "6m"), damit das Zurücksetzen es abziehen kann
+window.motAnswer=function(n,ok,key){
  const r=dayOf(n,today());r.n++;if(ok)r.r++;
+ if(key){const t=(r.t=r.t||{})[key]=r.t[key]||{n:0,r:0};t.n++;if(ok)t.r++}
  const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
  if(!r.g&&r.n>=M.goal){r.g=1;S.goalNow=true}
  M.best[n]=Math.max(M.best[n]||0,streak(n));save();
+};
+
+// Sterne zurückgesetzt (Elterneinstellung): heutige Fragen in diesem Fach zählen nicht mehr fürs Tagesziel.
+// key=null heißt: alle Sterne beider Kinder, dann zählt heute gar nichts mehr.
+// Frühere Tage bleiben, wie sie waren. Ist das Ziel danach nicht mehr erreicht, zählt heute nicht für die Serie.
+window.motReset=function(key){
+ const d=today();
+ for(const n in M.day){
+  const r=M.day[n][d];if(!r)continue;
+  if(!key){r.n=0;r.r=0;r.t={}}
+  else{const t=(r.t||{})[key];if(!t)continue;r.n=Math.max(0,r.n-t.n);r.r=Math.max(0,r.r-t.r);delete r.t[key]}
+  if(r.g&&r.n<M.goal)r.g=0;
+  M.best[n]=bestStreak(n);
+ }
+ save();
 };
 
 // Die Lernmaus (eigene Figur)
