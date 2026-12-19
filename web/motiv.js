@@ -103,6 +103,11 @@ window.motMouse=function(ok,seed,extra){
  const d=h('div',{className:'mouse'});d.innerHTML=MOUSE;d.append(h('div',{className:'bub',textContent:t}));return d;
 };
 window.mouseOn=()=>M.mouse;
+// Gefühls-Avatar des Kindes; die Maus sitzt (wenn an) klein daneben und sagt den Spruch
+window.motFeel=function(n,ok,seed,r){
+ if(!window.feelFace)return motMouse(ok,seed);
+ return feelFace(n,ok,r,M.mouse?(ok?pick(LOB,seed):pick(MUT,seed)):null,M.mouse?MOUSE:null);
+};
 
 const bar=(v,max,ok)=>{const b=h('div',{className:'mbar'+(ok?' ok':'')});const i=h('i');i.style.width=Math.min(100,Math.round(100*v/Math.max(1,max)))+'%';b.append(i);return b};
 // Kurzinfo unter dem Foto auf dem Startbild

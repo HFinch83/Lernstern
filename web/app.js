@@ -389,7 +389,9 @@ function render(){
    app.append(list);
   }
   if(done){const f=h('div',{className:'fb '+(S.ok?'ok':'no')},h('p',{textContent:S.ok?'Richtig! 🎉':`Noch nicht. Richtig ist: ${q.a}`}),h('p',{textContent:q.why}));
-   const mm=window.motMouse&&motMouse(S.ok,S.i*3+S.right);if(mm)f.append(mm);
+   const kid=AV[S.who]?S.who:AVCL[S.cl];
+   if(S.feelI!==S.i){S.feelI=S.i;S.feel=kid&&window.motFeel?motFeel(kid,S.ok,S.i*3+S.right,Math.random()):(window.motMouse&&motMouse(S.ok,S.i*3+S.right))}
+   if(S.feel)f.append(S.feel);
    const n=btn('Weiter →',next,'pri');n.style.width='100%';f.setAttribute('role','status');app.append(f,n)}
  }else{
   list.append(btn('Noch eine Runde',()=>start(S.cl,S.id,S.name,S.t),'pri'),btn('Anderes Fach',()=>go({view:'class',cl:S.cl})));
