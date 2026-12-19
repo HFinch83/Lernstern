@@ -36,7 +36,21 @@ st.textContent=`.feel{display:flex;align-items:center;gap:12px;margin-top:10px}
 .fx .sw{font-style:normal;font-size:22px;right:-6px;top:4px;animation:fSw 1.4s ease-in infinite}
 @keyframes fSw{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
 .fx .sob{font-style:normal;font-size:26px;right:-16px;top:-12px;animation:mPop .4s}
-@media (prefers-reduced-motion:reduce){.fx,.fx *{animation:none!important}.fx .cf,.fx .ht,.fx .rd,.fx .tr,.fx .sw{opacity:1}}`;
+.fx-sun::before{content:'';position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(rgba(255,202,40,.75) 0 10deg,transparent 10deg 30deg);animation:fSpin 6s linear infinite;z-index:-1}
+.fx{z-index:0}
+@keyframes fSpin{to{transform:rotate(360deg)}}
+.fx .crown{width:52px;height:34px;left:22px;top:-26px;animation:fHat .6s ease-in-out 3 alternate}
+.fx .rb{width:140px;height:72px;left:-22px;top:-34px;z-index:-1;animation:mPop .6s}
+.fx .big{font-style:normal;font-size:30px;right:-18px;top:-12px;animation:fHop .7s ease-out 2}
+.fx-sink{animation:fSink 1.2s ease-in-out forwards}
+@keyframes fSink{to{transform:translateY(8px) rotate(-5deg)}}
+.fx .sig{font-style:normal;right:-22px;top:-14px;background:#fff;color:#455a64;border:2px solid #90a4ae;border-radius:14px;padding:0 8px;font-weight:700;font-size:18px;animation:mPop .5s}
+.fx-grey img.ph{filter:grayscale(.85)}
+.fx .lf{font-style:normal;font-size:18px;top:-14px;opacity:0;animation:fLeaf 2.6s ease-in-out infinite}
+@keyframes fLeaf{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}50%{transform:translate(14px,50px) rotate(90deg)}100%{opacity:0;transform:translate(-6px,110px) rotate(200deg)}}
+.fx .pd{width:110px;height:16px;left:-7px;bottom:-12px;border-radius:50%;background:radial-gradient(#90caf9,rgba(100,181,246,.35));z-index:-1;animation:fPud 2s ease-out forwards;transform:scale(.3)}
+@keyframes fPud{to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fx,.fx *{animation:none!important}.fx .cf,.fx .ht,.fx .rd,.fx .tr,.fx .sw,.fx .lf{opacity:1}}`;
 document.head.append(st);
 
 // Augenposition (Prozent des Fotos) für die Tränen
@@ -47,16 +61,26 @@ const ring=(n,R)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2-Math.PI/2;
 const HAT='<svg class="hat" viewBox="0 0 46 50"><path d="M23 2L42 46H4Z" fill="#ab47bc" stroke="#1b1b1b" stroke-width="1.5"/><path d="M14 24L30 20M10 34L35 29" stroke="#ffca28" stroke-width="4"/><circle cx="23" cy="3" r="5" fill="#ffca28" stroke="#1b1b1b" stroke-width="1.2"/></svg>';
 const CLOUD='<svg class="cl" viewBox="0 0 76 44"><path d="M16 40a12 12 0 0 1 0-24a16 16 0 0 1 30-6a13 13 0 0 1 20 10a10 10 0 0 1-2 20Z" fill="#90a4ae" stroke="#455a64" stroke-width="1.6"/></svg>';
 
+const CROWN='<svg class="crown" viewBox="0 0 52 34"><path d="M4 30L2 8L15 18L26 2L37 18L50 8L48 30Z" fill="#ffca28" stroke="#1b1b1b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15" cy="24" r="3" fill="#e53935"/><circle cx="26" cy="23" r="3.4" fill="#42a5f5"/><circle cx="37" cy="24" r="3" fill="#66bb6a"/></svg>';
+const RAINBOW='<svg class="rb" viewBox="0 0 140 72" fill="none" stroke-width="7">'+['#ef5350','#ffa726','#ffee58','#66bb6a','#42a5f5','#ab47bc'].map((c,i)=>`<path d="M${6+i*7} 72A${64-i*7} ${64-i*7} 0 0 1 ${134-i*7} 72" stroke="${c}"/>`).join('')+'</svg>';
 const HAPPY={
  konfetti(w){w.classList.add('fx-hop');ring(14,62).forEach(([x,y],i)=>w.append(el('i','cf',`background:${COLS[i%8]};--x:${x}px;--y:${y}px;--r:${i*97%360+180}deg;animation-delay:${i%3*.08}s`)))},
  sterne(w){w.classList.add('fx-glow');[[-14,-8],[80,-14],[90,56],[-16,64],[38,-26]].forEach(([x,y],i)=>w.append(el('i','st',`left:${x}px;top:${y}px;animation-delay:${i*.2}s`,'⭐')))},
  party(w){w.classList.add('fx-hop');w.insertAdjacentHTML('beforeend',HAT);ring(10,58).forEach(([x,y],i)=>w.append(el('i','cf',`background:${COLS[(i+3)%8]};--x:${x}px;--y:${y}px;--r:${i*131%360}deg;animation-delay:.3s`)))},
+ krone(w){w.classList.add('fx-glow');w.insertAdjacentHTML('beforeend',CROWN)},
+ regenbogen(w){w.insertAdjacentHTML('afterbegin',RAINBOW);w.classList.add('fx-hop')},
+ sonne(w){w.classList.add('fx-sun','fx-hop')},
+ pokal(w){w.append(el('i','big','','🏆'));[[-16,-4],[-18,62],[84,70],[36,-30]].forEach(([x,y],i)=>w.append(el('i','st',`left:${x}px;top:${y}px;font-size:18px;animation-delay:${i*.25}s`,'✨')))},
  herzen(w){w.append(el('i','thumb','','👍'));[[-14,0],[80,.5],[-8,1],[86,1.3],[-18,.8]].forEach(([x,d])=>w.append(el('i','ht',`left:${x}px;animation-delay:${d}s`,'❤️')))}
 };
 const SAD={
  traenen(w,n){(EYES[n]||[[38,44],[56,44]]).forEach(([x,y],i)=>{for(const d of [0,.8])w.append(el('i','tr',`left:calc(${x}% - 3px);top:${y+2}%;animation-delay:${d+i*.35}s`))})},
  wolke(w,n){w.classList.add('fx-blue');w.insertAdjacentHTML('beforeend',CLOUD);[[24,0],[38,.35],[52,.7],[31,.55],[45,.15],[60,.85]].forEach(([x,d])=>w.append(el('i','rd',`left:${x}px;animation-delay:${d}s`)))},
  wackeln(w,n){w.classList.add('fx-shake');w.append(el('i','sw','','💧'));SAD.traenen(w,n)},
+ pfuetze(w,n){w.append(el('i','pd'));SAD.traenen(w,n)},
+ seufzer(w){w.classList.add('fx-sink','fx-grey');w.append(el('i','sig','','seufz …'))},
+ herbst(w){w.classList.add('fx-grey');[[6,0],[44,.9],[78,1.7]].forEach(([x,d])=>w.append(el('i','lf',`left:${x}px;animation-delay:${d}s`,'🍂')))},
+ taschentuch(w,n){w.append(el('i','big','','🤧'));SAD.traenen(w,n)},
  schluchz(w,n){w.classList.add('fx-blue');w.append(el('i','sob','','😢'));SAD.traenen(w,n)}
 };
 let last={};
