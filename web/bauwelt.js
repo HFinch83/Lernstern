@@ -104,6 +104,26 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 // ---------- Zeichnen ----------
 const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];
 const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
+// Stadt-Geste: ein Finger waagerecht wischen = drehen (je 70 px ein Viertel), zwei Finger = zoomen und schieben.
+// Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
+function camGesture(cv,cam,redraw,onTap,onDown){
+ const pts=new Map();let start=null,moved=false,acc=0,pinch=0,mid=null;
+ const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
+ const zoomBy=f=>{const s=Math.max(.15,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
+ cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false;acc=0}
+  if(pts.size===2){mid=two();pinch=mid[2]}};
+ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
+  if(pts.size!==1)return;
+  if(!moved&&Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
+  moved=true;acc+=e.offsetX-o[0];
+  while(acc>=70){cam.r=(cam.r+1)%4;acc-=70;redraw()}
+  while(acc<=-70){cam.r=(cam.r+3)%4;acc+=70;redraw()}
+ };
+ cv.onpointerup=e=>{if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);pts.delete(e.pointerId);if(!pts.size)pinch=0};
+ cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+}
 const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
@@ -663,15 +683,8 @@ window.bwRender=function(app){
   if(ED.undo.length>200)ED.undo.shift();
   tell('');store();upd();redraw();
  }
- // Wischen = verschieben, zwei Finger = zoomen, Tippen = bauen
- const pts=new Map();let moved=false,pinch=0,start=null;
- cv.onpointerdown=e=>{if(B.city&&window.cityTone)cityTone.tap();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1){moved=false;start=[e.offsetX,e.offsetY]}if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}};
- cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
-  if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoom(d/pinch)}pinch=d;return}
-  const dx=e.offsetX-o[0],dy=e.offsetY-o[1];if(!moved&&Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
-  moved=true;ED.cam.ox+=dx;ED.cam.oy+=dy;pts.set(e.pointerId,[e.offsetX,e.offsetY]);redraw()};
- cv.onpointerup=e=>{if(pts.size===1&&!moved)act(e.offsetX,e.offsetY);pts.delete(e.pointerId);if(!pts.size)pinch=0};
- cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+ // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
+ camGesture(cv,ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
@@ -756,7 +769,7 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Mit ↻ drehst du es. Wischen schiebt, zwei Finger zoomen.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Wischen schiebt, zwei Finger zoomen.'+(DEF[ED.sel]&&DEF[ED.sel].dir?' Mit ↻ drehst du Dach und Treppe.':''):B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Mit ↻ drehst du es. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.'+(DEF[ED.sel]&&DEF[ED.sel].dir?' Mit ↻ drehst du Dach und Treppe.':''):B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
@@ -819,12 +832,7 @@ window.bwVisitView=function(B,head){
  if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{night:VE.nv,mov,t:performance.now()})};
- const pts=new Map();let pinch=0;
- cv.onpointerdown=e=>{if(B.city&&window.cityTone)cityTone.tap();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}};
- cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
-  if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;return}
-  VE.cam.ox+=e.offsetX-o[0];VE.cam.oy+=e.offsetY-o[1];pts.set(e.pointerId,[e.offsetX,e.offsetY]);redraw()};
- cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)pinch=0};
+ camGesture(cv,VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('⟲',()=>{VE.cam.r=(VE.cam.r+3)%4;redraw()}),btn('⟳',()=>{VE.cam.r=(VE.cam.r+1)%4;redraw()}),btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
@@ -845,7 +853,7 @@ window.bwVisitView=function(B,head){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
- return [top,cv,h('p',{className:'mut bwhint',textContent:'Wischen schiebt, zwei Finger zoomen. Hier kannst du nur schauen, nicht bauen.'}),bar];
+ return [top,cv,h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
