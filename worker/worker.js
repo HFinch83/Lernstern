@@ -14,9 +14,10 @@ const num = v => (Number.isFinite(v) && v >= 0 && v <= 1e6 ? Math.floor(v) : 0);
 
 // Nur die erwartete Struktur durchlassen: e{gerät{fach:n}}, u{gerät{klasse:n}}, b{fach:n}, ub{klasse:n},
 // g{kind:n} = alle Taler, die die Eltern dem Kind bisher geschenkt haben (wächst nur, deshalb passt Max-Merge)
+// gs{kind_tag:zeit}, gu{kind_tag:zeit} = Tagesziel erreicht bzw. zurückgenommen (für die Serie)
 // mg{gerät{"g"+ziel:zeit}} = Tagesziel-Einstellungen, mq{gerät{id:n}} = heutige Antworten je Gerät, mqb{id:n} = Abzug durch Zurücksetzen
 function clean(d) {
-  const out = { e: {}, u: {}, b: {}, ub: {}, g: {}, mg: {}, mq: {}, mqb: {} };
+  const out = { e: {}, u: {}, b: {}, ub: {}, g: {}, mg: {}, mq: {}, mqb: {}, gs: {}, gu: {} };
   if (!d || typeof d !== 'object') return out;
   for (const sec of ['e', 'u', 'mg', 'mq']) {
     const s = d[sec];
@@ -27,7 +28,7 @@ function clean(d) {
       out[sec][dv] = o;
     }
   }
-  for (const sec of ['b', 'ub', 'g', 'mqb']) {
+  for (const sec of ['b', 'ub', 'g', 'mqb', 'gs', 'gu']) {
     const s = d[sec];
     if (s && typeof s === 'object') for (const k of Object.keys(s).filter(x => K.test(x)).slice(0, 60)) out[sec][k] = num(s[k]);
   }
@@ -97,6 +98,9 @@ export default {
     const oldDay = k => +k.split('_').pop() < cut;
     for (const dv of Object.keys(merged.mq)) { for (const k of Object.keys(merged.mq[dv])) if (oldDay(k)) delete merged.mq[dv][k]; }
     for (const k of Object.keys(merged.mqb)) if (oldDay(k)) delete merged.mqb[k];
+    // Serie: Tagesziel-Zeitstempel nur 60 Tage behalten
+    const cut60 = cut + 2 - 60;
+    for (const sec of ['gs', 'gu']) for (const k of Object.keys(merged[sec])) if (+k.split('_').pop() < cut60) delete merged[sec][k];
     const s = ss(merged);
     if (s.length > MAX) return J({ error: 'too large' }, 413);
     if (s !== ss(old)) await env.KV.put(key, s);   // KV nur bei Änderung beschreiben
