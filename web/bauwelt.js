@@ -106,7 +106,7 @@ const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];
 const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
 // Stadt-Geste: ein Finger waagerecht wischen = drehen (je 70 px ein Viertel), zwei Finger = zoomen und schieben.
 // Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
-function camGesture(cv,cam,redraw,onTap,onDown){
+function camGesture(cv,cam,redraw,onTap,onDown,onRot){
  const pts=new Map();let start=null,moved=false,acc=0,pinch=0,mid=null;
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
  const zoomBy=f=>{const s=Math.max(.15,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
@@ -118,8 +118,10 @@ function camGesture(cv,cam,redraw,onTap,onDown){
   if(pts.size!==1)return;
   if(!moved&&Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
   moved=true;acc+=e.offsetX-o[0];
-  while(acc>=70){cam.r=(cam.r+1)%4;acc-=70;redraw()}
-  while(acc<=-70){cam.r=(cam.r+3)%4;acc+=70;redraw()}
+  // onRot(s) darf statt der Stadt ein Bau drehen; gibt es true zurück, bleibt die Stadt stehen
+  const turn=s=>{if(!(onRot&&onRot(s)))cam.r=(cam.r+s+4)%4;redraw()};
+  while(acc>=70){turn(1);acc-=70}
+  while(acc<=-70){turn(-1);acc+=70}
  };
  cv.onpointerup=e=>{if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);pts.delete(e.pointerId);if(!pts.size)pinch=0};
  cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
@@ -684,7 +686,7 @@ window.bwRender=function(app){
   tell('');store();upd();redraw();
  }
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
- camGesture(cv,ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ camGesture(cv,ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()},s=>{if(placing()||(DEF[ED.sel]&&DEF[ED.sel].dir)){ED.dir=(ED.dir+s+4)%4;return true}return false});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
@@ -768,7 +770,7 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Wischen dreht das Gebäude, zwei Finger zoomen und schieben.':ED.mode==='build'?(DEF[ED.sel]&&DEF[ED.sel].dir?'Tippe auf den Boden oder einen Block. Wischen dreht Dach oder Treppe, zwei Finger zoomen und schieben.':'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Stadt, zwei Finger zoomen und schieben.'):B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
