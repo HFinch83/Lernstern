@@ -459,6 +459,7 @@ window.bwLibRender=function(app){
  const add=btn(L.length<MAXB?'＋ Neuen Bauplatz anlegen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Bau '+(L.length+1),b:{},f:{}};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  add.disabled=L.length>=MAXB;add.style.width='100%';app.append(add,city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${coins(n)} Taler in deiner Stadtkasse`}));
+ if(window.bsBox)app.append(bsBox(n));
  if(!L.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch nichts gebaut. Leg los! 🧱'}));return}
  const grid=h('div',{className:'bwlib'}),cvs=[];
  L.slice().reverse().forEach(B=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])});
@@ -601,6 +602,59 @@ window.bwRender=function(app){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
+};
+// ---------- Besuch: Welt des Geschwisterkinds nur ansehen (Daten kommen aus besuch.js) ----------
+window.bwMine=n=>lib(n);
+// Fremde Daten prüfen: nur bekannte Bauteile, gültige Felder, Figuren als Objekt
+window.bwClean=function(L){
+ if(!Array.isArray(L))return [];const out=[],KK=/^\d{1,2},\d{1,2},\d{1,2}$/;
+ for(const B of L.slice(0,MAXB)){if(!B||typeof B!=='object')continue;
+  const o={id:'v'+String(B.id||'').replace(/[^a-z0-9]/gi,'').slice(0,20),name:String(B.name||'Bau').slice(0,24),b:{},f:{},city:!!B.city,n:Math.max(4,Math.min(24,+B.n||12)),t:+B.t||0,dmg:{}};
+  for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
+  for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
+  for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
+  out.push(o)}
+ return out;
+};
+// Bibliothek des Geschwisterkinds als Kacheln
+window.bwVisitGrid=function(L,open){
+ const grid=h('div',{className:'bwlib'}),cvs=[];
+ L.slice().reverse().forEach(B=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>open(B)});b.append(c,h('span',{textContent:(B.city?'🏙️ ':'')+B.name}));b.setAttribute('aria-label',B.name+' ansehen');grid.append(b);cvs.push([c,B])});
+ requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
+ return grid;
+};
+// Ein Bau zum Ansehen: drehen, zoomen, schieben, Tag und Nacht, Autos fahren. Nichts wird verändert.
+let VE=null;
+window.bwVisitView=function(B,head){
+ if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
+ const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
+ let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{night:VE.nv,mov,t:performance.now()})};
+ const pts=new Map();let pinch=0;
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}};
+ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
+  if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;return}
+  VE.cam.ox+=e.offsetX-o[0];VE.cam.oy+=e.offsetY-o[1];pts.set(e.pointerId,[e.offsetX,e.offsetY]);redraw()};
+ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(!pts.size)pinch=0};
+ cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
+ const zoom=f=>{const c=VE.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
+ const bar=h('div',{className:'bwbar'},btn('⟲',()=>{VE.cam.r=(VE.cam.r+3)%4;redraw()}),btn('⟳',()=>{VE.cam.r=(VE.cam.r+1)%4;redraw()}),btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
+ [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
+ const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
+ const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
+ const view=S.view;
+ requestAnimationFrame(()=>{if(!VE.cam){VE.cam=fit(cv,B);if(B.city){VE.cam.s*=1.7;VE.cam.oy*=1.7}}redraw();kick()});
+ let last=0,lastDraw=0,running=false;
+ function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
+ function loop(ts){
+  if(!cv.isConnected||S.view!==view){running=false;return}
+  const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
+  if(VE.nv!==VE.nt)VE.nv=moving?(VE.nt>VE.nv?Math.min(VE.nt,VE.nv+dt/1.2):Math.max(VE.nt,VE.nv-dt/1.2)):VE.nt;
+  if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0):mov;
+  const busy=(B.city&&moving)||VE.nv!==VE.nt;
+  if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
+  if(busy)requestAnimationFrame(loop);else running=false;
+ }
+ return [top,cv,h('p',{className:'mut bwhint',textContent:'Wischen schiebt, zwei Finger zoomen. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App

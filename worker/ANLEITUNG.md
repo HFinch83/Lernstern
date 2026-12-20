@@ -1,6 +1,6 @@
 # Lernstern-Sync einrichten (einmalig, ca. 5 Minuten)
 
-Der Worker speichert nur Sternezahlen unter einem Hash des Familien-Codes. Keine Namen, keine Fotos.
+Der Worker speichert Sternezahlen und (für den Besuch bei den Geschwistern) die Bauwelten der Kinder unter einem Hash des Familien-Codes. Keine Namen im Klartext, keine Fotos, keine Taler.
 
 ## Variante A: im Cloudflare-Dashboard
 
@@ -26,3 +26,17 @@ npx wrangler deploy
 - Der Code ist die einzige Zugangsberechtigung. Nicht veröffentlichen.
 
 Kostenlos reicht: KV erlaubt 1000 Schreibzugriffe pro Tag, der Worker schreibt nur bei Änderungen.
+
+## Worker aktualisieren (für „Besuch bei den Geschwistern“)
+
+Die Funktion braucht die neue `worker.js` (zusätzliche Adresse `/welt`). Die Sterne-Daten bleiben dabei erhalten.
+
+1. Cloudflare-Dashboard → **Workers & Pages** → `lernstern-sync` öffnen.
+2. **Edit code** (oben rechts), den alten Code ganz löschen und den kompletten Inhalt der neuen `worker.js` einfügen.
+3. **Deploy** drücken. Fertig, die KV-Bindung `KV` bleibt wie sie ist.
+
+Oder mit wrangler: `cd worker && npx wrangler deploy`.
+
+Solange der alte Worker läuft, zeigt die App beim Besuch „Der Sync-Server muss noch aktualisiert werden“.
+
+Schreibzugriffe: „online“ wird pro Kind höchstens alle 90 Sekunden gespeichert, die Bauwelt höchstens alle 100 Sekunden und nur wenn sich etwas geändert hat. Zwei Kinder, die je 3 Stunden spielen, brauchen damit höchstens etwa 400 der 1000 kostenlosen Schreibzugriffe am Tag.
