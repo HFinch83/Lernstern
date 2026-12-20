@@ -53,6 +53,71 @@ const BG=[['plain','Einfarbig',0],['dots','Punkte',0],['stars','Sterne',40],['me
 const NECK=[['none','Nichts',0],['tie','Krawatte',10],['bow','Fliege',15],['scarf','Ringelschal',20],['kerchief','Halstuch',30],['whistle','Trillerpfeife',50],['lei','Blumenkette',70],['pearls','Perlenkette',90],['cam','Kamera',120],['ruff','Rüschenkragen',150],['chain','Goldkette',200]];
 const GLOVE=[['none','Nichts',0],['gloves','Handschuhe',10],['mitts','Fäustlinge',20],['oven','Ofenhandschuhe',60],['boxing','Boxhandschuhe',80],['hero','Heldenhandschuhe',100],['paws','Tatzen',150],['robot','Roboterklauen',260],['armor','Panzerhandschuhe',300]];
 
+// ---------- Länder-Trikots: eigene Trikots in Landesfarben mit kleiner Flagge (keine Wappen, Logos oder Hersteller-Designs) ----------
+const FLx=(u,y)=>lx(y)+(rx(y)-lx(y))*u; // Punkt auf dem Rumpf: u=0 links, u=1 rechts
+const FLAG={
+ h:(...c)=>(x,y,w,hh)=>c.map((f,i)=>`<rect x="${x}" y="${(y+hh*i/c.length).toFixed(2)}" width="${w}" height="${(hh/c.length+.05).toFixed(2)}" fill="${f}"/>`).join(''),
+ v:(...c)=>(x,y,w,hh)=>c.map((f,i)=>`<rect x="${(x+w*i/c.length).toFixed(2)}" y="${y}" width="${(w/c.length+.05).toFixed(2)}" height="${hh}" fill="${f}"/>`).join(''),
+ nord:(b,f,i)=>(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${b}"/><rect x="${x+w*.28}" y="${y}" width="${w*.16}" height="${hh}" fill="${f}"/><rect x="${x}" y="${y+hh*.38}" width="${w}" height="${hh*.24}" fill="${f}"/>`+(i?`<rect x="${x+w*.32}" y="${y}" width="${w*.08}" height="${hh}" fill="${i}"/><rect x="${x}" y="${y+hh*.44}" width="${w}" height="${hh*.12}" fill="${i}"/>`:''),
+ cross:(b,f)=>(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${b}"/><rect x="${x+w*.42}" y="${y}" width="${w*.16}" height="${hh}" fill="${f}"/><rect x="${x}" y="${y+hh*.38}" width="${w}" height="${hh*.24}" fill="${f}"/>`,
+ swiss:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#d52b1e"/><rect x="${x+w/2-.9}" y="${y+hh/2-2.6}" width="1.8" height="5.2" fill="#fff"/><rect x="${x+w/2-2.6}" y="${y+hh/2-.9}" width="5.2" height="1.8" fill="#fff"/>`,
+ es:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#c60b1e"/><rect x="${x}" y="${y+hh/4}" width="${w}" height="${hh/2}" fill="#ffc400"/>`,
+ pt:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#da291c"/><rect x="${x}" y="${y}" width="${w*.4}" height="${hh}" fill="#046a38"/><circle cx="${x+w*.4}" cy="${y+hh/2}" r="${hh*.22}" fill="#ffe900"/>`,
+ jp:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#fff"/><circle cx="${x+w/2}" cy="${y+hh/2}" r="${hh*.3}" fill="#bc002d"/>`,
+ br:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#009b3a"/><path d="M${x+w/2} ${y+.7}L${x+w-.8} ${y+hh/2}L${x+w/2} ${y+hh-.7}L${x+.8} ${y+hh/2}Z" fill="#fedf00"/><circle cx="${x+w/2}" cy="${y+hh/2}" r="${hh*.24}" fill="#002776"/>`,
+ ar:(x,y,w,hh)=>FLAG.h('#74acdf','#fff','#74acdf')(x,y,w,hh)+`<circle cx="${x+w/2}" cy="${y+hh/2}" r="${hh*.12}" fill="#f6b40e"/>`,
+ us:(x,y,w,hh)=>FLAG.h('#b22234','#fff','#b22234','#fff','#b22234','#fff','#b22234')(x,y,w,hh)+`<rect x="${x}" y="${y}" width="${w*.42}" height="${hh*.54}" fill="#3c3b6e"/>`,
+ tr:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#e30a17"/><circle cx="${x+w*.38}" cy="${y+hh/2}" r="${hh*.27}" fill="#fff"/><circle cx="${x+w*.44}" cy="${y+hh/2}" r="${hh*.22}" fill="#e30a17"/>`+star(x+w*.63,y+hh/2,hh*.15,'#fff'),
+ ma:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#c1272d"/>`+star(x+w/2,y+hh/2+.2,hh*.3,'none','stroke="#006233" stroke-width=".7"'),
+ hr:(x,y,w,hh)=>FLAG.h('#ff0000','#fff','#171796')(x,y,w,hh)+`<rect x="${x+w*.4}" y="${y+hh*.25}" width="${w*.2}" height="${hh*.4}" fill="#fff" stroke="#ff0000" stroke-width=".4"/>`,
+ au:(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#012169"/>`+FLAG.cross('#012169','#c8102e')(x,y,w*.45,hh*.5)+star(x+w*.25,y+hh*.77,hh*.12,'#fff')+star(x+w*.75,y+hh*.3,hh*.1,'#fff')+star(x+w*.7,y+hh*.75,hh*.1,'#fff'),
+ gb:(x,y,w,hh)=>FLAG.cross('#fff','#ce1124')(x,y,w,hh)
+};
+// [Kürzel, Land, Sterne, Trikotfarbe, Ärmel, Kragen/Bündchen, Nummernfarbe, Nummer, Muster, Flagge]
+const NATL=[
+ ['de','Deutschland',45,'#fafafa','#fafafa','#263238','#263238',13,{band:['#263238','#e53935','#fdd835']},FLAG.h('#000','#dd0000','#ffce00')],
+ ['at','Österreich',50,'#e53935','#e53935','#fafafa','#fafafa',8,{},FLAG.h('#ed2939','#fff','#ed2939')],
+ ['ch','Schweiz',55,'#d32f2f','#d32f2f','#fafafa','#fafafa',10,{},FLAG.swiss],
+ ['br','Brasilien',60,'#fdd835','#fdd835','#2e7d32','#1a237e',10,{},FLAG.br],
+ ['ar','Argentinien',70,'#fafafa','#8ec5ef','#263238','#263238',10,{vs:'#8ec5ef'},FLAG.ar],
+ ['fr','Frankreich',80,'#1a237e','#1a237e','#e53935','#fafafa',10,{},FLAG.v('#002395','#fff','#ed2939')],
+ ['it','Italien',90,'#1e6fd9','#1e6fd9','#fafafa','#fafafa',10,{},FLAG.v('#009246','#fff','#ce2b37')],
+ ['es','Spanien',100,'#c62828','#c62828','#fdd835','#fdd835',9,{},FLAG.es],
+ ['en','England',110,'#fafafa','#fafafa','#1a237e','#1a237e',9,{},FLAG.gb],
+ ['nl','Niederlande',120,'#fb8c00','#fb8c00','#263238','#263238',4,{},FLAG.h('#ae1c28','#fff','#21468b')],
+ ['pt','Portugal',130,'#b71c1c','#b71c1c','#1b5e20','#fdd835',7,{},FLAG.pt],
+ ['hr','Kroatien',150,'#fafafa','#e53935','#1a237e','#1a237e',10,{check:'#e53935'},FLAG.hr],
+ ['jp','Japan',160,'#1a3a8c','#1a3a8c','#fafafa','#fafafa',11,{},FLAG.jp],
+ ['us','USA',170,'#fafafa','#fafafa','#1a237e','#1a237e',10,{band:['#1a237e','#c62828']},FLAG.us],
+ ['mx','Mexiko',180,'#1b7a3a','#1b7a3a','#fafafa','#fafafa',14,{},FLAG.v('#006847','#fff','#ce1126')],
+ ['be','Belgien',190,'#c62828','#c62828','#263238','#fdd835',7,{},FLAG.v('#000','#fdda24','#ef3340')],
+ ['dk','Dänemark',200,'#c8102e','#c8102e','#fafafa','#fafafa',10,{},FLAG.nord('#c8102e','#fff')],
+ ['se','Schweden',210,'#fdd835','#fdd835','#1565c0','#1565c0',9,{},FLAG.nord('#006aa7','#fecc00')],
+ ['no','Norwegen',220,'#c62828','#c62828','#fafafa','#fafafa',9,{},FLAG.nord('#ba0c2f','#fff','#00205b')],
+ ['pl','Polen',230,'#fafafa','#fafafa','#e53935','#e53935',9,{},FLAG.h('#fff','#dc143c')],
+ ['tr','Türkei',240,'#e53935','#e53935','#fafafa','#fafafa',10,{},FLAG.tr],
+ ['ma','Marokko',250,'#c62828','#c62828','#1b7a3a','#fafafa',7,{},FLAG.ma],
+ ['ua','Ukraine',260,'#fdd835','#fdd835','#1565c0','#1565c0',7,{},FLAG.h('#0057b7','#ffd700')],
+ ['pe','Peru',280,'#fafafa','#fafafa','#e53935','#263238',10,{sash:'#e53935'},FLAG.v('#d91023','#fff','#d91023')],
+ ['au','Australien',300,'#fdd835','#fdd835','#1b7a3a','#1b7a3a',10,{},FLAG.au]];
+const NAT={};for(const [id,name,s,c,sl,tr,nc,no,pat,fl] of NATL)NAT['nt_'+id]={name,s,c,sl,tr,nc,no,pat,fl};
+const natOf=t=>NAT[t]||null;
+function natTop(J){
+ const P=pts=>`<path d="M${pts.map(([u,y])=>FLx(u,y).toFixed(1)+' '+y).join('L')}Z" `;
+ let s='',p=J.pat;
+ if(p.vs)for(let i=1;i<6;i+=2)s+=P([[i/6,74],[(i+1)/6,74],[(i+1)/6,122],[i/6,122]])+`fill="${p.vs}" ${N}/>`;
+ if(p.check)for(let r=0;r<6;r++)for(let k=0;k<6;k++)if((r+k)%2===0){const y1=74+r*8,y2=y1+8;s+=P([[k/6,y1],[(k+1)/6,y1],[(k+1)/6,y2],[k/6,y2]])+`fill="${p.check}" ${N}/>`}
+ if(p.sash)s+=P([[0,74],[.3,74],[1,108],[1,122],[.72,122],[0,86]])+`fill="${p.sash}" ${N}/>`;
+ if(p.band)p.band.forEach((f,i)=>{s+=tz(88+i*3,91+i*3,f,N)});
+ // Kragen, Saum, Flagge auf der Brust, Nummer
+ s+=`<path d="M52 74L60 82L68 74" fill="none" stroke="${J.tr}" stroke-width="2.6"/>`+tz(118,122,J.tr,N);
+ s+=`<g>${J.fl(64.5,79,10,6.6)}<rect x="64.5" y="79" width="10" height="6.6" fill="none" stroke="${K}" stroke-width=".6"/></g>`;
+ const ny=p.band?112:110,big=J.no>9?16:18;
+ s+=`<text x="60" y="${ny}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${big}" fill="${J.nc}" stroke="${lum(J.nc)>.6?'#263238':'#fafafa'}" stroke-width=".6" paint-order="stroke">${J.no}</text>`;
+ return s;
+}
+TOP.push(...NATL.map(([id,name,st])=>['nt_'+id,'Trikot '+name,st]));
+
 const CATS=[
  {id:'kit',name:'🎭 Kostüme',kit:true,crop:'-20 -8 160 200'},
  {id:'face',name:'🙂 Gesicht',items:FACE,col:'skin',pal:SKIN,cname:'Hautfarbe',crop:'26 22 68 56'},
@@ -320,6 +385,7 @@ function hair(t,c){
  return hair0(t,c);
 }
 function top(t,c){
+ if(NAT[t])return natTop(NAT[t]);
  const d=sh(c,-.25),o=on(c),w='#fafafa';
  const lap=f=>`<path d="M51 74L57 96L48 88Z M69 74L63 96L72 88Z" fill="${f}" stroke="${K}" stroke-width=".8"/>`;
  switch(t){
@@ -520,6 +586,7 @@ const KITS=[
  ['vamp','Vampir',{face:'vamp',hair:'side',hairC:'#1d1d1d',top:'tux',topC:'#263238',legs:'plain',legsC:'#263238',shoes:'plain',shoesC:'#263238',back:'cape',backC:'#e53935',neck:'ruff',neckC:'#fafafa',pet:'bat',bg:'stars',bgC:'#263238'}],
  ['clown','Clown',{face:'clown',hair:'clown',hairC:'#fb8c00',top:'stripes',topC:'#fdd835',legs:'two',legsC:'#1e88e5',shoes:'clown',shoesC:'#e53935',neck:'bow',neckC:'#e53935',gloves:'gloves',glovesC:'#fafafa',hand:'balloon',bg:'stage',bgC:'#8e24aa'}],
  ['cowboy','Cowboy / Cowgirl',{hair:'cowboy',top:'shirt',topC:'#e53935',legs:'belt',legsC:'#1e88e5',shoes:'boots',shoesC:'#6d4c41',neck:'kerchief',neckC:'#e53935',pet:'dog',bg:'meadow',bgC:'#43a047'}],
+ ['natstar','Nationalspieler/in',{hair:'headband',hairC:'#5a3a1e',face:'fan',top:'nt_de',legs:'shorts',legsC:'#263238',shoes:'studs',shoesC:'#263238',neck:'none',pet:'ball',bg:'pitch',bgC:'#43a047'}],
  ['skeleton','Gruselskelett',{face:'grin',top:'skel',topC:'#263238',legs:'plain',legsC:'#263238',shoes:'plain',shoesC:'#263238',gloves:'gloves',glovesC:'#fafafa',hand:'lantern',pet:'bat',bg:'stars',bgC:'#263238'}]];
 CATS.find(c=>c.kit).items=KITS.map(([id,name])=>[id,name,null]);
 // Teile nach Sternen sortieren, Abzeichen-Teile ans Ende
@@ -530,14 +597,14 @@ function kitNeed(set){let need=0;for(const k in set){const c=CATS.find(c=>c.id==
 function figSvg(f,vb='0 -8 120 200',withBg=false){
  f=Object.assign({neck:'none',neckC:'#e53935',gloves:'none',glovesC:'#fafafa'},f);
  const g=`stroke="${K}" stroke-width="1.3" stroke-linejoin="round"`,v=vb.split(' ').map(Number);
- const tc=f.topC,td=sh(tc,-.18),pc=f.legsC,skin=f.skin,[hb,hf]=hair(f.hair,f.hairC);
+ const J=natOf(f.top),tc=J?J.c:f.topC,td=J?sh(J.sl,-.12):sh(tc,-.18),pc=f.legsC,skin=f.skin,[hb,hf]=hair(f.hair,f.hairC);
  let s=withBg?bg(f.bg,f.bgC,v[0]-2,v[1]-2,v[2]+4,v[3]+4):'';
  s+=backB(f.back,f.backC)+hb;
  // Beine, Hüfte
  s+=`<g ${g}><rect x="36" y="131" width="23" height="42" fill="${pc}"/><rect x="61" y="131" width="23" height="42" fill="${pc}"/><rect x="36" y="121" width="48" height="11" rx="1.5" fill="${sh(pc,-.15)}"/></g>`;
  s+=legs(f.legs,pc,skin)+shoes(f.shoes,f.shoesC);
  // Arme und Hände
- s+=`<g ${g}><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(42 78) rotate(18)"/><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(78 78) rotate(-18)"/>`;
+ s+=`<g ${g}><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(42 78) rotate(18)"/><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(78 78) rotate(-18)"/>`+(J?`<rect x="-6" y="28" width="12" height="4" fill="${J.tr}" transform="translate(42 78) rotate(18)"/><rect x="-6" y="28" width="12" height="4" fill="${J.tr}" transform="translate(78 78) rotate(-18)"/>`:'');
  s+=`<circle cx="30" cy="116" r="6.5" fill="${skin}"/><circle cx="90" cy="116" r="6.5" fill="${skin}"/></g>`;
  s+=gloves(f.gloves,f.glovesC);
  // Rumpf
@@ -633,7 +700,8 @@ window.figRender=function(app){
   h('div',{className:'subj'},sv,btn('🎲 Zufall',()=>{const o={},pick=a=>{const ok=a.filter(x=>!isLock(n,x[2],p));return ok[Math.floor(Math.random()*ok.length)]};
    for(const c of CATS){if(c.kit)continue;o[c.id]=pick(c.items)[0];if(c.col)o[c.col]=pick(c.pal)[0]}ed.fig=o;render()})),
   h('div',{style:'margin-top:14px'},tabs),...(cat.kit?[h('p',{className:'mut',textContent:'Tippe auf ein Kostüm, dann ziehst du alles auf einmal an. Danach kannst du jedes Teil einzeln ändern.'})]:[]),grid];
- if(cat.col){
+ if(cat.col&&cat.id==='top'&&natOf(f.top))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'⚽ Länder-Trikots haben die Farben ihres Landes und eine kleine Flagge.'}));
+ else if(cat.col){
   const sw=h('div',{className:'fsw'});
   for(const [c,name,s] of cat.pal){const lock=(s||0)>p;const b=h('button',{type:'button',className:f[cat.col]===c?'on':'',disabled:lock,onclick:()=>set(cat.col,c),title:name+(lock?' (ab '+s+' ★)':'')});
    b.style.background=c;b.style.borderColor=lum(c)>.85?'#9e9e9e':c;if(lock){b.textContent='🔒';b.style.color=on(c)}b.setAttribute('aria-label',name+(lock?', ab '+s+' Sternen':''));sw.append(b)}
