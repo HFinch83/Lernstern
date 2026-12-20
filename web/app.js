@@ -97,8 +97,11 @@ const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
 // base: beim ersten Abgleich nur merken, welche Taler-Geschenke es schon gab (nicht noch einmal gutschreiben)
 function setSync(code){sync={code,base:1};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
 function schedSync(){if(!sync||!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+let syncAgain=false;
 async function syncNow(){
- if(!sync||!SYNC_URL||syncBusy)return;syncBusy=true;
+ if(!sync||!SYNC_URL)return;
+ // Läuft schon ein Abgleich, wird nach dessen Ende nochmal abgeglichen (sonst geht z. B. ein Zurücksetzen verloren)
+ if(syncBusy){syncAgain=true;return}syncBusy=true;
  try{
   const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
   const r=await fetch(SYNC_URL+'/sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sha256('lernstern:'+sync.code),data:D}),signal:c.signal});
@@ -112,6 +115,7 @@ async function syncNow(){
   syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
+ if(syncAgain){syncAgain=false;schedSync()}
  if(['home','class','games','syncset','parent','bauwelt'].includes(S.view))render();
 }
 let S={view:'home'};
