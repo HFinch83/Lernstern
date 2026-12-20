@@ -73,13 +73,31 @@ function bestStreak(n){
  return b;
 }
 
+// ---- Synchronisierte Tageszählung (D.mq, D.mqb) und Tagesziel (D.mg) ----
+// mq[gerät][kind+fach+_Tag] = Antworten dieses Geräts; mqb = Abzug durch Zurücksetzen (wächst nur).
+// Heute = Summe aller Geräte minus Abzug. mg[gerät]["g"+Ziel] = Zeit der letzten Änderung (10-Minuten-Schritte).
+const MEP=Date.UTC(2020,0,1);
+const dIdx=d=>Math.floor((Date.parse(d+'T00:00:00Z')-MEP)/86400000);
+const qid=(n,key,d)=>n.toLowerCase()+key+'_'+dIdx(d);
+const qsum=id=>{let t=0;for(const v in (D.mq||{}))t+=((D.mq[v])||{})[id]||0;return t};
+const qCount=(n,key)=>{const id=qid(n,key,today());return Math.max(0,qsum(id)-((D.mqb||{})[id]||0))};
+const todayN=n=>keysOf(n).reduce((a,k)=>a+qCount(n,k),0);
+function motGoal(){let best=null;for(const dv in (D.mg||{}))for(const k in D.mg[dv]){if(k[0]!=='g')continue;const v=+k.slice(1),t=D.mg[dv][k];if(!best||t>best.t||(t===best.t&&v>best.v))best={v,t}}return best?best.v:(M.goal||10)}
+const motDone=n=>todayN(n)>=motGoal();
+function setGoal(v){const t=Math.floor((Date.now()-MEP)/600000);D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+v]=Math.max(t,D.mg[dev]['g'+v]||0);M.goal=v;saveD();save()}
+// alte Tage aus dem Zähler entfernen (Sync-Server behält ohnehin nur die letzten Tage)
+function pruneMq(){const cut=dIdx(today())-2;for(const dv in (D.mq||{}))for(const k in D.mq[dv])if(+k.split('_').pop()<cut)delete D.mq[dv][k];for(const k in (D.mqb||{}))if(+k.split('_').pop()<cut)delete D.mqb[k]}
+// Ein Tagesziel als Startwert, falls noch keines synchronisiert ist (alter lokaler Wert)
+if(!Object.values(D.mg||{}).some(o=>Object.keys(o).some(k=>k[0]==='g'))){D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+(M.goal||10)]=1;saveD()}
+
 // Wird bei jeder Antwort aufgerufen; key = Fach (z. B. "6m"), damit das Zurücksetzen es abziehen kann
 window.motAnswer=function(n,ok,key){
- const r=dayOf(n,today());r.n++;if(ok)r.r++;
- if(key){const t=(r.t=r.t||{})[key]=r.t[key]||{n:0,r:0};t.n++;if(ok)t.r++}
+ const d=today();const r=dayOf(n,d);r.n++;if(ok)r.r++;
+ if(key){const t=(r.t=r.t||{})[key]=r.t[key]||{n:0,r:0};t.n++;if(ok)t.r++;
+  const id=qid(n,key,d);D.mq=D.mq||{};D.mq[dev]=D.mq[dev]||{};D.mq[dev][id]=(D.mq[dev][id]||0)+1}
  const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
- if(!r.g&&r.n>=M.goal){r.g=1;S.goalNow=true}
- M.best[n]=Math.max(M.best[n]||0,streak(n));save();
+ if(!r.g&&motDone(n)){r.g=1;S.goalNow=true}
+ M.best[n]=Math.max(M.best[n]||0,streak(n));pruneMq();save();saveD();
 };
 
 // Sterne zurückgesetzt (Elterneinstellung): heutige Fragen in diesem Fach zählen nicht mehr fürs Tagesziel.
@@ -87,13 +105,18 @@ window.motAnswer=function(n,ok,key){
 // Frühere Tage bleiben, wie sie waren. Ist das Ziel danach nicht mehr erreicht, zählt heute nicht für die Serie.
 window.motReset=function(key){
  const d=today();
+ // Synchronisiert: heutige Fragen (aller Geräte) bis zum Zurücksetzen abziehen
+ const targets=key?KIDS.filter(k=>k.cl===Number(key[0])).map(k=>[k.name,[key]]):KIDS.map(k=>[k.name,keysOf(k.name)]);
+ D.mqb=D.mqb||{};
+ for(const [n,ks] of targets)for(const kk of ks){const id=qid(n,kk,d);D.mqb[id]=Math.max(D.mqb[id]||0,qsum(id))}
  for(const n in M.day){
   const r=M.day[n][d];if(!r)continue;
   if(!key){r.n=0;r.r=0;r.t={}}
   else{const t=(r.t||{})[key];if(!t)continue;r.n=Math.max(0,r.n-t.n);r.r=Math.max(0,r.r-t.r);delete r.t[key]}
-  if(r.g&&r.n<M.goal)r.g=0;
+  if(r.g&&todayN(n)<motGoal())r.g=0;
   M.best[n]=bestStreak(n);
  }
+ saveD();
  // weniger Sterne heißt auch weniger Level: Level-Basis darf nicht über dem neuen Sternstand liegen
  for(const k in M.lb)if(M.lb[k]>(stars[k]||0))M.lb[k]=stars[k]||0;
  save();
@@ -119,16 +142,17 @@ window.motFeel=function(n,ok,seed,r){
 const bar=(v,max,ok)=>{const b=h('div',{className:'mbar'+(ok?' ok':'')});const i=h('i');i.style.width=Math.min(100,Math.round(100*v/Math.max(1,max)))+'%';b.append(i);return b};
 // Kurzinfo unter dem Foto auf dem Startbild
 window.motKid=function(n){
- const r=todayRec(n),s=streak(n);
- return h('span',{className:'kidm'},h('span',{textContent:`🔥 ${s} · Heute ${Math.min(r.n,M.goal)}/${M.goal}`}),bar(r.n,M.goal,r.g));
+ const s=streak(n),G=motGoal(),c=todayN(n);
+ return h('span',{className:'kidm'},h('span',{textContent:`🔥 ${s} · Heute ${Math.min(c,G)}/${G}`}),bar(c,G,c>=G));
 };
 // Karte auf der Kinderseite: Tagesziel, Serie, Level
 window.motClass=function(n){
  checkBadges(n);
- const r=todayRec(n),s=streak(n),L=level(n),got=BADGES.filter(b=>hasBadge(n,b[0]));
+ const s=streak(n),L=level(n),got=BADGES.filter(b=>hasBadge(n,b[0]));
+ const G=motGoal(),cnt=todayN(n),g=cnt>=G;
  const c=h('div',{className:'mcardx'});
- c.append(h('div',{className:'mrow'},h('span',{textContent:r.g?'✅ Tagesziel geschafft!':'🎯 Tagesziel'}),h('span',{className:'stars',textContent:`${Math.min(r.n,M.goal)} / ${M.goal} Fragen`})),bar(r.n,M.goal,r.g));
- c.append(h('p',{className:'mut',style:'margin:6px 0 10px;font-size:.95rem',textContent:s?(r.g?`🔥 ${s} Tag${s>1?'e':''} in Folge. Super!`:`🔥 ${s} Tag${s>1?'e':''} in Folge. Schaffe heute dein Ziel, damit die Serie weiterläuft!`):'🔥 Schaffe dein Tagesziel an mehreren Tagen hintereinander für eine Serie.'}));
+ c.append(h('div',{className:'mrow'},h('span',{textContent:g?'✅ Tagesziel geschafft!':'🎯 Tagesziel'}),h('span',{className:'stars',textContent:`${Math.min(cnt,G)} / ${G} Fragen`})),bar(cnt,G,g));
+ c.append(h('p',{className:'mut',style:'margin:6px 0 10px;font-size:.95rem',textContent:s?(g?`🔥 ${s} Tag${s>1?'e':''} in Folge. Super!`:`🔥 ${s} Tag${s>1?'e':''} in Folge. Schaffe heute dein Ziel, damit die Serie weiterläuft!`):'🔥 Schaffe dein Tagesziel an mehreren Tagen hintereinander für eine Serie.'}));
  c.append(h('div',{className:'mrow'},h('span',{textContent:`⭐ Level ${L.l}`}),h('span',{className:'mut',style:'font-weight:400;font-size:.9rem',textContent:`noch ${L.to-L.p} ★ bis Level ${L.l+1}`})),bar(L.p-L.from,L.to-L.from));
  const b=btn('',()=>go({view:'badges',cl:S.cl,who:n}),'row');b.style.width='100%';b.style.marginTop='10px';
  b.append(h('span',{},`🏅 Abzeichen: ${got.length} von ${BADGES.length}`,h('span',{className:'bmini',textContent:got.map(x=>x[1]).join('')||'—'})),h('span',{className:'mut',textContent:'▶'}));
@@ -137,10 +161,10 @@ window.motClass=function(n){
 // Ergebnisseite: Tagesziel, Serie, neue Abzeichen
 window.motEnd=function(n,right,total){
  if(right===total)M.perf[n]=(M.perf[n]||0)+1;save();
- const nw=checkBadges(n),out=[],r=todayRec(n),s=streak(n);
+ const nw=checkBadges(n),out=[],s=streak(n),G=motGoal(),cnt=todayN(n);
  let say=null;
  if(S.goalNow){say=s>1?`Tagesziel geschafft! 🔥 ${s} Tage in Folge!`:'Tagesziel geschafft! 🎯'}
- else if(!r.g)say=`Noch ${M.goal-r.n} Fragen bis zum Tagesziel.`;
+ else if(cnt<G)say=`Noch ${G-cnt} Fragen bis zum Tagesziel.`;
  if(say){const m=motMouse(true,0,say);out.push(m||h('p',{className:'stars',textContent:say}))}
  for(const b of nw){out.push(h('div',{className:'fnew',role:'status'},h('p',{style:'font-weight:700',textContent:`${b[1]} Neues Abzeichen: ${b[2]}!`}),h('p',{className:'mut',textContent:b[3]+(b[4]?` · Für deine Bausteinfiguren: ${b[4]}`:'')})))}
  return out;
@@ -169,7 +193,7 @@ window.motParent=function(){
   const all=btn('Level beider Kinder zurücksetzen',()=>go({view:'parent',lvcf:'*'}),'no');all.style.width='100%';all.style.marginTop='12px';
   lsec.push(l,all);
  }
- const gl=h('div',{className:'subj',style:'margin-top:8px'},...[5,10,20,30].map(v=>{const b=btn(v+' Fragen',()=>{M.goal=v;save();render()},M.goal===v?'pri':'');b.style.flex='1';b.style.padding='10px 4px';return b}));
+ const gl=h('div',{className:'subj',style:'margin-top:8px'},...[5,10,20,30].map(v=>{const b=btn(v+' Fragen',()=>{setGoal(v);render()},motGoal()===v?'pri':'');b.style.flex='1';b.style.padding='10px 4px';return b}));
  const ms=btn(M.mouse?'🐭 Lernmaus: an':'🐭 Lernmaus: aus',()=>{M.mouse=!M.mouse;save();render()},'row');
  return [...lsec,sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
 };

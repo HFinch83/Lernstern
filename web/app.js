@@ -88,7 +88,7 @@ function marken(cl){
 }
 // Geräte-Sync über einen kleinen Cloudflare-Worker (siehe worker/)
 const SYNC_URL=(window.SYNC_URL||'').replace(/\/$/,'');
-let sync=null,syncMsg='',syncT=null,syncBusy=false,giftOld=false;
+let sync=null,syncMsg='',syncT=null,syncBusy=false,giftOld=false,motOld=false;
 try{sync=JSON.parse(localStorage.getItem(SYNCK))}catch(e){}
 const CODE_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint8Array(20);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return [...a].map(x=>CODE_AL[x%32]).join('')}
@@ -110,6 +110,8 @@ async function syncNow(){
   const j=await r.json();D=mx(D,j.data);recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
   // Taler-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
   giftOld=!!(j.data&&!('g' in j.data));
+  // Tagesziel und Tageszählung brauchen den neuen Sync-Worker (Abschnitte mg, mq)
+  motOld=!!(j.data&&!('mg' in j.data));
   if(window.bwGifts)bwGifts(!!sync.base);
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
   syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -328,6 +330,7 @@ function render(){
   else if(sync){
    const c=h('div',{className:'q',textContent:fmtCode(sync.code)});c.style.textAlign='center';c.style.fontWeight='700';c.style.userSelect='all';
    parts.push(h('p',{textContent:'Dieses Gerät ist verbunden. Gib auf anderen Geräten diesen Familien-Code ein:'}),c,h('p',{className:'mut',textContent:syncMsg||'Noch nicht abgeglichen.'}));
+   if(motOld)parts.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Tagesziel und Tageszählung gleichen sich erst aus, wenn er aktualisiert ist.'}));
    list.append(btn('Jetzt abgleichen',async()=>{await syncNow();render()},'pri'),btn('Sync auf diesem Gerät ausschalten',()=>{sync=null;try{localStorage.removeItem(SYNCK)}catch(e){}render()}));
    parts.push(list);
   }else{
