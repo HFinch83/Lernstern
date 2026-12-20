@@ -128,7 +128,7 @@ function answer(v){
  const q=S.qs[S.i];
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
  S.given=v;S.ok=ok;sound(ok);
- if(ok){S.right++;const k=S.cl+S.id;addStar(k);}
+ if(ok){S.right++;const k=S.cl+S.id;addStar(k);if(window.bwEarn)bwEarn(AV[S.who]?S.who:AVCL[S.cl]);}
  if(window.motAnswer)motAnswer(AV[S.who]?S.who:AVCL[S.cl],ok,S.cl+S.id);
  render();
 }
@@ -366,6 +366,8 @@ function render(){
    const all=btn('Alle Sterne beider Kinder zurücksetzen',()=>ask(null,'alle Sterne beider Kinder'),'no');all.style.width='100%';all.style.marginTop='12px';parts.push(all);
   }
   if(window.motParent)parts.push(...motParent());
+  if(window.bwParent)parts.push(...bwParent());
+  if(window.animParent)parts.push(...animParent());
   parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
   app.append(...parts);
  }else if(S.view==='pwchg'){
@@ -398,6 +400,7 @@ function render(){
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.right,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.right,t)}if(S.nw)app.append(S.nw);
+  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.right):null;if(S.bwn)app.append(S.bwn);
   app.append(list);
  }
  badge();if(window.onRender)onRender();
