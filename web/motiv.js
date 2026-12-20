@@ -26,9 +26,9 @@ const dayOf=(n,d)=>((M.day[n]=M.day[n]||{})[d]=M.day[n][d]||{n:0,r:0,g:0});
 const todayRec=n=>(M.day[n]||{})[today()]||{n:0,r:0,g:0};
 // Serie: Tage in Folge mit geschafftem Tagesziel (heute zählt mit, sobald geschafft)
 function streak(n){
- const D=M.day[n]||{},d=new Date();let c=0;
- if(!(D[ds(d)]||{}).g)d.setDate(d.getDate()-1);
- while((D[ds(d)]||{}).g){c++;d.setDate(d.getDate()-1)}
+ const d=new Date();let c=0;
+ if(!achieved(n,ds(d)))d.setDate(d.getDate()-1);
+ while(achieved(n,ds(d))){c++;d.setDate(d.getDate()-1)}
  return c;
 }
 const goalDays=n=>Object.values(M.day[n]||{}).filter(x=>x.g).length;
@@ -86,7 +86,13 @@ function motGoal(){let best=null;for(const dv in (D.mg||{}))for(const k in D.mg[
 const motDone=n=>todayN(n)>=motGoal();
 function setGoal(v){const t=Math.floor((Date.now()-MEP)/600000);D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+v]=Math.max(t,D.mg[dev]['g'+v]||0);M.goal=v;saveD();save()}
 // alte Tage aus dem Zähler entfernen (Sync-Server behält ohnehin nur die letzten Tage)
-function pruneMq(){const cut=dIdx(today())-2;for(const dv in (D.mq||{}))for(const k in D.mq[dv])if(+k.split('_').pop()<cut)delete D.mq[dv][k];for(const k in (D.mqb||{}))if(+k.split('_').pop()<cut)delete D.mqb[k]}
+function pruneMq(){const cut=dIdx(today())-2,cut60=dIdx(today())-60;for(const dv in (D.mq||{}))for(const k in D.mq[dv])if(+k.split('_').pop()<cut)delete D.mq[dv][k];for(const k in (D.mqb||{}))if(+k.split('_').pop()<cut)delete D.mqb[k];for(const sec of ['gs','gu'])for(const k in (D[sec]||{}))if(+k.split('_').pop()<cut60)delete D[sec][k]}
+// Tagesziel erreicht (Serie): gs = Zeit der letzten Erreichung, gu = Zeit der letzten Rücknahme durch Zurücksetzen. Erreicht = gs > gu.
+const gid=(n,d)=>n.toLowerCase()+'_'+dIdx(d);
+const stampNow=()=>Math.floor((Date.now()-MEP)/600000);
+function achieved(n,d){const id=gid(n,d);return ((D.gs||{})[id]||0)>((D.gu||{})[id]||0)}
+function markDone(n){if(!motDone(n))return;const id=gid(n,today());D.gs=D.gs||{};D.gs[id]=Math.max(D.gs[id]||0,stampNow())}
+function unmarkDone(n){const id=gid(n,today());if(achieved(n,today())&&todayN(n)<motGoal()){D.gu=D.gu||{};D.gu[id]=Math.max(D.gu[id]||0,stampNow())}}
 // Ein Tagesziel als Startwert, falls noch keines synchronisiert ist (alter lokaler Wert)
 if(!Object.values(D.mg||{}).some(o=>Object.keys(o).some(k=>k[0]==='g'))){D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+(M.goal||10)]=1;saveD()}
 
@@ -97,6 +103,7 @@ window.motAnswer=function(n,ok,key){
   const id=qid(n,key,d);D.mq=D.mq||{};D.mq[dev]=D.mq[dev]||{};D.mq[dev][id]=(D.mq[dev][id]||0)+1}
  const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
  if(!r.g&&motDone(n)){r.g=1;S.goalNow=true}
+ markDone(n);
  M.best[n]=Math.max(M.best[n]||0,streak(n));pruneMq();save();saveD();
 };
 
@@ -109,6 +116,7 @@ window.motReset=function(key){
  const targets=key?KIDS.filter(k=>k.cl===Number(key[0])).map(k=>[k.name,[key]]):KIDS.map(k=>[k.name,keysOf(k.name)]);
  D.mqb=D.mqb||{};
  for(const [n,ks] of targets)for(const kk of ks){const id=qid(n,kk,d);D.mqb[id]=Math.max(D.mqb[id]||0,qsum(id))}
+ for(const [n] of targets)unmarkDone(n);
  for(const n in M.day){
   const r=M.day[n][d];if(!r)continue;
   if(!key){r.n=0;r.r=0;r.t={}}
