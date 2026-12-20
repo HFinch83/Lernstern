@@ -768,13 +768,11 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Mit ↻ drehst du es. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.'+(DEF[ED.sel]&&DEF[ED.sel].dir?' Mit ↻ drehst du Dach und Treppe.':''):B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
   for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
-  if(placing()){const b=btn('↻ Gebäude drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Gebäude drehen');tabs.append(b)}
-  else if(DEF[ED.sel]&&DEF[ED.sel].dir){const b=btn('↻ Drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Dach oder Treppe drehen');tabs.append(b)}
  }
  const home=B.city?'bauwelt':'werkstatt';
  const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...(tabs?[tabs]:[]),pal];
