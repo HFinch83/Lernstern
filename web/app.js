@@ -264,6 +264,8 @@ function render(){
   bwLibRender(app);
  }else if(S.view==='bau'){
   bwRender(app);
+ }else if(S.view==='besuch'||S.view==='besuchbau'){
+  if(window.bsRender)bsRender(app);
  }else if(S.view==='badges'){
   badgesRender(app);
  }else if(S.view==='explain'){
@@ -368,6 +370,7 @@ function render(){
   if(window.motParent)parts.push(...motParent());
   if(window.bwParent)parts.push(...bwParent());
   if(window.animParent)parts.push(...animParent());
+  if(window.toneParent)parts.push(...toneParent());
   parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
   app.append(...parts);
  }else if(S.view==='pwchg'){

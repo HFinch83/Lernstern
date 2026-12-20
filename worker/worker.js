@@ -1,6 +1,6 @@
-// Lernstern-Sync: speichert nur Sternezahlen (keine Namen, keine Fotos).
-// Jeder Eintrag liegt unter dem SHA-256 des Familien-Codes. Alle Werte wachsen nur,
-// deshalb genügt beim Abgleich "größter Wert gewinnt" (Max-Merge).
+// Lernstern-Sync: speichert Sternezahlen (/sync) und die Bauwelten der Kinder zum Besuchen (/welt).
+// Keine Namen im Klartext, keine Fotos. Jeder Eintrag liegt unter dem SHA-256 des Familien-Codes.
+// Sterne wachsen nur, deshalb genügt beim Abgleich "größter Wert gewinnt" (Max-Merge).
 const MAX = 16384;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -41,16 +41,52 @@ const mx = (a, b) => {
 };
 const ss = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
 
+// ---------- Besuch: Bauwelt je Kind ----------
+// Das Kind ist nur ein Kürzel (20 Hex-Zeichen, Hash aus Familien-Code und Name).
+// p:<familie>   {kind:{s:zuletzt online (0 = getrennt), w:Welt zuletzt geändert}}  (höchstens 6 Kinder)
+// Online ist nur, wer in der App „Verbinden“ gedrückt hat; „Trennen“ (off) löscht die geteilte Welt.
+// w:<familie>:<kind>   {t, w:[Bauten]}   (Taler und Sterne gehören nicht dazu)
+const MAXW = 480000, KID = /^[a-f0-9]{20}$/, SEEN = 90000;
+const ts = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+async function welt(body, env) {
+  if (!KID.test(body.me || '')) return J({ error: 'bad kid' }, 400);
+  const now = Date.now(), pk = 'p:' + body.id, raw = await env.KV.get(pk, 'json'), p = {};
+  if (raw && typeof raw === 'object') for (const k of Object.keys(raw).filter(x => KID.test(x)).slice(0, 6)) p[k] = { s: ts(raw[k] && raw[k].s), w: ts(raw[k] && raw[k].w) };
+  if (!p[body.me]) { if (Object.keys(p).length >= 6) return J({ error: 'full' }, 400); p[body.me] = { s: 0, w: 0 }; }
+  const e = p[body.me];
+  let dirty = false;
+  if (body.off) {   // "Trennen": sofort offline, geteilte Welt löschen
+    await env.KV.delete('w:' + body.id + ':' + body.me);
+    p[body.me] = { s: 0, w: 0 };
+    await env.KV.put(pk, JSON.stringify(p));
+    return J({ now, p });
+  }
+  if (body.w !== undefined) {
+    if (!Array.isArray(body.w) || body.w.length > 24) return J({ error: 'bad world' }, 400);
+    const s = JSON.stringify({ t: now, w: body.w });
+    if (s.length > MAXW) return J({ error: 'too large' }, 413);
+    await env.KV.put('w:' + body.id + ':' + body.me, s);
+    e.w = now; dirty = true;
+  }
+  if (now - e.s > SEEN) { e.s = now; dirty = true; }   // "online" höchstens alle 90 s schreiben (KV-Limit)
+  if (dirty) await env.KV.put(pk, JSON.stringify(p));
+  const out = { now, p };
+  if (KID.test(body.get || '')) out.w = await env.KV.get('w:' + body.id + ':' + body.get, 'json');
+  return J(out);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
-    if (req.method !== 'POST' || url.pathname !== '/sync') return J({ error: 'not found' }, 404);
+    const isW = url.pathname === '/welt';
+    if (req.method !== 'POST' || (url.pathname !== '/sync' && !isW)) return J({ error: 'not found' }, 404);
     const txt = await req.text();
-    if (txt.length > MAX) return J({ error: 'too large' }, 413);
+    if (txt.length > (isW ? MAXW + 2000 : MAX)) return J({ error: 'too large' }, 413);
     let body;
     try { body = JSON.parse(txt); } catch { return J({ error: 'bad json' }, 400); }
     if (!body || !/^[a-f0-9]{64}$/.test(body.id || '')) return J({ error: 'bad id' }, 400);
+    if (isW) return welt(body, env);
     const key = 'f:' + body.id;
     const old = clean(await env.KV.get(key, 'json'));
     const merged = mx(old, clean(body.data));
