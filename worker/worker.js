@@ -14,10 +14,11 @@ const num = v => (Number.isFinite(v) && v >= 0 && v <= 1e6 ? Math.floor(v) : 0);
 
 // Nur die erwartete Struktur durchlassen: e{gerät{fach:n}}, u{gerät{klasse:n}}, b{fach:n}, ub{klasse:n},
 // g{kind:n} = alle Taler, die die Eltern dem Kind bisher geschenkt haben (wächst nur, deshalb passt Max-Merge)
+// mg{gerät{"g"+ziel:zeit}} = Tagesziel-Einstellungen, mq{gerät{id:n}} = heutige Antworten je Gerät, mqb{id:n} = Abzug durch Zurücksetzen
 function clean(d) {
-  const out = { e: {}, u: {}, b: {}, ub: {}, g: {} };
+  const out = { e: {}, u: {}, b: {}, ub: {}, g: {}, mg: {}, mq: {}, mqb: {} };
   if (!d || typeof d !== 'object') return out;
-  for (const sec of ['e', 'u']) {
+  for (const sec of ['e', 'u', 'mg', 'mq']) {
     const s = d[sec];
     if (!s || typeof s !== 'object') continue;
     for (const dv of Object.keys(s).filter(x => K.test(x)).slice(0, 20)) {
@@ -26,7 +27,7 @@ function clean(d) {
       out[sec][dv] = o;
     }
   }
-  for (const sec of ['b', 'ub', 'g']) {
+  for (const sec of ['b', 'ub', 'g', 'mqb']) {
     const s = d[sec];
     if (s && typeof s === 'object') for (const k of Object.keys(s).filter(x => K.test(x)).slice(0, 60)) out[sec][k] = num(s[k]);
   }
@@ -91,6 +92,11 @@ export default {
     const key = 'f:' + body.id;
     const old = clean(await env.KV.get(key, 'json'));
     const merged = mx(old, clean(body.data));
+    // Tageszählung: nur die letzten Tage behalten (Tag = Tage seit 2020-01-01, wie in motiv.js)
+    const cut = Math.floor((Date.now() - Date.UTC(2020, 0, 1)) / 86400000) - 2;
+    const oldDay = k => +k.split('_').pop() < cut;
+    for (const dv of Object.keys(merged.mq)) { for (const k of Object.keys(merged.mq[dv])) if (oldDay(k)) delete merged.mq[dv][k]; }
+    for (const k of Object.keys(merged.mqb)) if (oldDay(k)) delete merged.mqb[k];
     const s = ss(merged);
     if (s.length > MAX) return J({ error: 'too large' }, 413);
     if (s !== ss(old)) await env.KV.put(key, s);   // KV nur bei Änderung beschreiben
