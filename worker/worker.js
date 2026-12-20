@@ -43,7 +43,8 @@ const ss = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Arra
 
 // ---------- Besuch: Bauwelt je Kind ----------
 // Das Kind ist nur ein Kürzel (20 Hex-Zeichen, Hash aus Familien-Code und Name).
-// p:<familie>   {kind:{s:zuletzt online, w:Welt zuletzt geändert}}  (höchstens 6 Kinder)
+// p:<familie>   {kind:{s:zuletzt online (0 = getrennt), w:Welt zuletzt geändert}}  (höchstens 6 Kinder)
+// Online ist nur, wer in der App „Verbinden“ gedrückt hat; „Trennen“ (off) löscht die geteilte Welt.
 // w:<familie>:<kind>   {t, w:[Bauten]}   (Taler und Sterne gehören nicht dazu)
 const MAXW = 480000, KID = /^[a-f0-9]{20}$/, SEEN = 90000;
 const ts = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
@@ -54,6 +55,12 @@ async function welt(body, env) {
   if (!p[body.me]) { if (Object.keys(p).length >= 6) return J({ error: 'full' }, 400); p[body.me] = { s: 0, w: 0 }; }
   const e = p[body.me];
   let dirty = false;
+  if (body.off) {   // "Trennen": sofort offline, geteilte Welt löschen
+    await env.KV.delete('w:' + body.id + ':' + body.me);
+    p[body.me] = { s: 0, w: 0 };
+    await env.KV.put(pk, JSON.stringify(p));
+    return J({ now, p });
+  }
   if (body.w !== undefined) {
     if (!Array.isArray(body.w) || body.w.length > 24) return J({ error: 'bad world' }, 400);
     const s = JSON.stringify({ t: now, w: body.w });

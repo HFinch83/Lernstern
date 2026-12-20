@@ -37,6 +37,8 @@ Die Funktion braucht die neue `worker.js` (zusätzliche Adresse `/welt`). Die St
 
 Oder mit wrangler: `cd worker && npx wrangler deploy`.
 
+Die Kinder sind standardmäßig offline. In „Meine Bauwelt“ drückt ein Kind **🔌 Verbinden**, um online zu gehen, und **⏻ Trennen**, um wieder offline zu sein (dabei wird seine geteilte Welt vom Server gelöscht).
+
 Solange der alte Worker läuft, zeigt die App beim Besuch „Der Sync-Server muss noch aktualisiert werden“.
 
 Schreibzugriffe: „online“ wird pro Kind höchstens alle 90 Sekunden gespeichert, die Bauwelt höchstens alle 100 Sekunden und nur wenn sich etwas geändert hat. Zwei Kinder, die je 3 Stunden spielen, brauchen damit höchstens etwa 400 der 1000 kostenlosen Schreibzugriffe am Tag.
