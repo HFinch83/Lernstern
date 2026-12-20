@@ -16,7 +16,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -282,6 +282,25 @@ function walker(ctx,P,m,vx,vy,z,t,u){
  ctx.fillStyle='#37474f';ctx.fillRect(x-3*k+sw,y-9*k,2.4*k,9*k);ctx.fillRect(x+.6*k-sw,y-9*k,2.4*k,9*k);
  ctx.fillStyle=m.c;ctx.fillRect(x-4*k,y-19*k,8*k,10.5*k);ctx.beginPath();ctx.arc(x,y-22.5*k,3.6*k,0,7);ctx.fillStyle=m.s;ctx.fill();
 }
+// Der Räuber: lustige Comicfigur mit Ringelpulli, Augenmaske und Taler-Sack
+function robber(ctx,P,m,vx,vy,z,t,u){
+ const [x,y]=P(vx,vy,z),k=u/30,sw=m.caught?0:Math.sin(t/90)*.09*u;
+ ctx.fillStyle='#263238';ctx.fillRect(x-3*k+sw,y-9*k,2.6*k,9*k);ctx.fillRect(x+.4*k-sw,y-9*k,2.6*k,9*k);
+ for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#fafafa':'#212121';ctx.fillRect(x-4.5*k,y-(19.5-i*2.1)*k,9*k,2.1*k)}
+ ctx.beginPath();ctx.arc(x+6.5*k,y-14*k,4*k,0,7);ctx.fillStyle='#a1683a';ctx.fill();ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(x+6.5*k,y-13.5*k,1.6*k,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(x,y-23*k,3.8*k,0,7);ctx.fillStyle='#ffcc99';ctx.fill();
+ ctx.fillStyle='#111';ctx.fillRect(x-4*k,y-24.5*k,8*k,2*k);ctx.fillStyle='#fff';ctx.fillRect(x-2.4*k,y-24.1*k,1.2*k,1.2*k);ctx.fillRect(x+1.2*k,y-24.1*k,1.2*k,1.2*k);
+ ctx.fillStyle='#212121';ctx.beginPath();ctx.arc(x,y-26*k,3.9*k,Math.PI,0);ctx.fill();ctx.fillRect(x-1*k,y-26.4*k,6*k,1.2*k);
+ if(m.caught)for(let i=0;i<3;i++){const a=t/300+i*2.1;ctx.fillStyle='#ffd54f';ctx.font=Math.round(6*k)+'px sans-serif';ctx.fillText('★',x+Math.cos(a)*7*k-2*k,y-31*k+Math.sin(a)*2*k)}
+}
+function flames(ctx,cx,cy,u,t,water,night){
+ for(let i=0;i<4;i++){const a=(t/700+i*.37)%1,sx=cx+(i-1.5)*u*.12+Math.sin(t/300+i)*u*.05,sy=cy-u*(.5+a*1.3);ctx.globalAlpha=(1-a)*(water?.8:.55);ctx.beginPath();ctx.arc(sx,sy,u*(.12+a*.2),0,7);ctx.fillStyle=water?'#eceff1':'#78909c';ctx.fill()}
+ ctx.globalAlpha=1;
+ if(!water||t%1000<700)for(let i=0;i<3;i++){const ox=(i-1)*u*.3,h=u*(.9+.35*Math.sin(t/110+i*2))*(water?.6:1),w=u*.28;
+  for(const [f,c] of [[1,'#ff5722'],[.62,'#ffca28']]){ctx.beginPath();ctx.moveTo(cx+ox-w*f,cy);ctx.quadraticCurveTo(cx+ox-w*f,cy-h*f*.6,cx+ox+Math.sin(t/90+i)*w*.4,cy-h*f);ctx.quadraticCurveTo(cx+ox+w*f,cy-h*f*.6,cx+ox+w*f,cy);ctx.closePath();ctx.fillStyle=c;ctx.fill()}}
+ if(night>.05||!water){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-u*.3,0,cx,cy-u*.3,u*1.2);g.addColorStop(0,`rgba(255,140,40,${.35+.4*night})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-u*.3,u*1.2,0,7);ctx.fill();ctx.restore()}
+ if(water)for(let i=0;i<10;i++){const a=((t/500)+i/10)%1;ctx.fillStyle='#64b5f6';ctx.beginPath();ctx.arc(cx-u*(1.1-a*1.1)+i%3*2,cy-u*(1.4-a*a*1.2)-i%2*3,u*.05,0,7);ctx.fill()}
+}
 // fx: {night 0..1, mov [Fahrzeuge/Leute], drop {k,t0}, t Zeit in ms}
 function draw(cv,B,cam,redraw,fx){
  fx=fx||{};N=B.n||12;CLK=fx.t||0;const night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
@@ -303,7 +322,7 @@ function draw(cv,B,cam,redraw,fx){
  // Blöcke, Figuren, Fahrzeuge und Leute in Blickrichtung
  const V=new Map(),items=[];
  const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,k===dropK?lift:0])}
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,k===dropK?lift:0,null,0,0,k])}
  for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,k===dropK?lift:0])}
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r);items.push([Math.floor(vx),Math.floor(vy),m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy])}
  items.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[2]-b[2]);
@@ -311,8 +330,9 @@ function draw(cv,B,cam,redraw,fx){
  const isRoad=(x,y,z)=>{const e=V.get(x+','+y+','+z);return !!e&&e.p==='road'};
  const sprF=night>.01&&'filter' in ctx?`brightness(${(1-.6*night).toFixed(2)})`:null;
  const glows=[];
- for(const [x,y,z,d0,fg,o,lf,m,mx,my] of items){
-  if(m){if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);continue}
+ const fire=fx.fire,dmg=B.dmg||{};
+ for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of items){
+  if(m){if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);continue}
   let d=d0;
   if(d&&d.p==='road'){const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z);d=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!d.rx&&!d.ry)d.rx=true}
   if(d&&d.k!=='x'){
@@ -320,7 +340,10 @@ function draw(cv,B,cam,redraw,fx){
    for(const t of out)hits.push({poly:t.poly,c:[x,y,z],n:t.n});
    if(dim){ctx.fillStyle=dim;for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fill()}
     const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
-     L.forEach(([u0,v0,u1,v1],i)=>{if(d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;const q=[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)];ctx.globalAlpha=night*.92;ctx.beginPath();q.forEach((a,j)=>j?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
+     L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;const q=[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)];ctx.globalAlpha=night*.92;ctx.beginPath();q.forEach((a,j)=>j?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
+   if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
+    if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
+   if(fire&&wk===fire.k){const [fxp,fyp]=P(x+.5,y+.5,z+(d.hh||1));flames(ctx,fxp,fyp,TW/2*s,CLK,fire.water,night)}
   }else{
    const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
    if(sprF)ctx.filter=sprF;
@@ -358,7 +381,7 @@ const hasCity=n=>lib(n).some(B=>B.city);
 window.bwEarn=function(n){if(!n)return;addCoin(n,PER);saveB()};
 window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${coins(n)})`})};
 function census(B){
- const c={};for(const k in B.b){const [id]=parseB(B.b[k]);c[id]=(c[id]||0)+1}
+ const c={};for(const k in B.b){if(B.dmg&&B.dmg[k])continue;const [id]=parseB(B.b[k]);c[id]=(c[id]||0)+1}
  const g=id=>c[id]||0,inc=Math.floor(Object.keys(TAX).reduce((a,id)=>a+TAX[id]*g(id),0)),out=Object.keys(WAGE).reduce((a,id)=>a+(g(id)?WAGE[id]:0),0);
  const people=g('wohnung')*4+(g('tuer')+g('tuerrot')+g('glastuer'))*3;
  const green=['baum','stadtbaum','apfel','tanne','busch','hecke','blume','tulpe','sonnenbl','palme'].reduce((a,id)=>a+g(id),0);
@@ -384,8 +407,10 @@ function simStep(B,dt){
  const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),hh=DEF[parseB(B.b[key])[0]].hh||1;
   return {k,fx:x,fy:y,tx:x,ty:y,z:z+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk))]}
- for(const m of sm.mov){const set=m.k==='geh'?walk:road;
-  if(!set.size)continue;
+ sm.road=road;sm.walk=walk;const both=new Set([...road,...walk]);
+ if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
+ for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='rb'?both:road;
+  if(!set.size||m.hold)continue;
   m.p+=m.sp*dt;
   while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;const zz=[...set].find(k=>k.startsWith(m.fx+','+m.fy+','));
    if(!zz){Object.assign(m,spawn(m.k,set));break}
@@ -396,8 +421,13 @@ function simStep(B,dt){
   }
   const [dx,dy]=DIRV[m.d];m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
  }
- return sm.mov;
+ return sm.rb?[...sm.mov,sm.rb]:sm.mov;
 }
+// Fahrzeug zu einer Straße neben einem Ziel schicken und dort halten
+function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;const m=sm.mov.find(v=>v.k===kind);if(!m)return null;
+ let best=null,bd=1e9;for(const k of sm.road){const [x,y,z]=k.split(',').map(Number),dd=Math.abs(x-tx)+Math.abs(y-ty);if(dd<bd){bd=dd;best=[x,y,z]}}
+ if(!best)return null;const [x,y,z]=best;Object.assign(m,{fx:x,fy:y,tx:x,ty:y,p:0,hold:1,x:x+.5,y:y+.5,z:z+(DEF.strasse.hh)});return m}
+const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}return sm};
 window.bwParent=function(){
  const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
@@ -446,7 +476,7 @@ window.bwRender=function(app){
  if(!B.city&&ED.cat==='s')ED.cat='b';
  if(B.city)settle(B,n);
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
- let hits=[],mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{night:ED.nv,mov,drop:ED.drop,t:performance.now()})};
+ let hits=[],mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
  const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
@@ -457,7 +487,7 @@ window.bwRender=function(app){
   const [vx,vy,vz]=t.c;
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
-   ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);delete B.b[k];delete B.f[k];store();upd();redraw();return;
+   ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
   }
   if(!t.n){tell('Hier ist schon etwas. Tippe auf einen Block, um daneben zu bauen.');return}
   const tx=vx+t.n[0],ty=vy+t.n[1],tz=vz+t.n[2];
@@ -505,6 +535,37 @@ window.bwRender=function(app){
  function upd(){if(!B.city)return;const C=census(B);kasse.textContent=`🪙 ${coins(n)} Taler · 👥 ${C.people} · 😊 ${C.happy}/5`}
  if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
+ // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
+ const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
+ const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
+ const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
+ const rep=btn('',()=>{const c=repCost();if(c>coins(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
+ if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
+ const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])});
+ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+ if(ED.evNext===undefined)ED.evNext=performance.now()+25000+Math.random()*20000;
+ function startFire(k){const C=census(B);ED.ev={type:'fire',k,t0:performance.now(),fw:!!C.c.feuerwehr};say(ED.ev.fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
+ function startRob(){const C=census(B),sm=simOf(B);sm.rb={k:'rb'};ED.ev={type:'rob',t0:performance.now(),pol:!!C.c.polizei};say(ED.ev.pol?'🦹 Ein Räuber schleicht durch die Stadt! Die Polizei sucht ihn schon …':'🦹 Ein Räuber schleicht durch die Stadt! Es gibt keine Polizei, die ihn fängt …')}
+ window.bwEvent=t=>{if(S.view!=='bau'||!B.city)return;ED.ev=null;const a=bigs();if(t==='fire'&&a.length)startFire(pickOne(a));else startRob();kick()};
+ function evTick(ts){
+  const E=ED.ev;
+  if(!E){if(ts>ED.evNext&&bigs().length>=8){Math.random()<.5?startFire(pickOne(bigs())):startRob()}return}
+  const el=ts-E.t0,sm=simOf(B);
+  if(E.type==='fire'){const [fx,fy]=E.k.split(',').map(Number);
+   if(!B.b[E.k]){ED.ev=null;return}
+   if(E.fw){if(el>1500&&!E.truck)E.truck=park(B,'fw',fx,fy)||1;if(el>3000)E.water=1;
+    if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
+   else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
+  }else{const r=sm.rb;if(!r){ED.ev=null;return}
+   if(E.pol){if(el>2000&&!E.car)E.car=park(B,'pol',Math.floor(r.x),Math.floor(r.y))||1;if(el>3500)r.caught=r.hold=1;
+    if(el>6500){if(E.car&&E.car.hold)E.car.hold=0;sm.rb=null;addCoin(n,5);saveB();end('🚓 Die Polizei hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.',1)}}
+   else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
+    if(w===0||!a.length){const st=Math.min(coins(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 Der Räuber hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else{startFire(pickOne(a));say('🦹🔥 Der Räuber hat ein Feuer gelegt und ist weggerannt!'+(ED.ev.fw?' Die Feuerwehr kommt!':''))}}
+  }
+ }
+ function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${coins(n)} Taler in der Stadtkasse`}),
@@ -521,7 +582,7 @@ window.bwRender=function(app){
   for(const [g,t] of GR){if(g==='s'&&!B.city)continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
   if(DEF[ED.sel]&&DEF[ED.sel].dir){const b=btn('↻ Drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Dach oder Treppe drehen');tabs.append(b)}
  }
- const parts=[btn('← Fertig',()=>go({view:'bauwelt',cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🏰 Bauen'}),nm,top,...(info?[info]:[]),cv,hint,bar,...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:'bauwelt',cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🏰 Bauen'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),cv,hint,bar,...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:'bauwelt',cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{const d=btn('🗑 Bau löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
  app.append(...parts);
@@ -534,6 +595,7 @@ window.bwRender=function(app){
   const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0):mov;
+  if(B.city&&moving)evTick(ts);
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
