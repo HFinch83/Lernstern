@@ -264,6 +264,8 @@ function render(){
   bwLibRender(app);
  }else if(S.view==='bau'){
   bwRender(app);
+ }else if(S.view==='werkstatt'){
+  bwShopRender(app);
  }else if(S.view==='besuch'||S.view==='besuchbau'){
   if(window.bsRender)bsRender(app);
  }else if(S.view==='badges'){
