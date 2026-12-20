@@ -693,7 +693,6 @@ window.bwRender=function(app){
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>coins(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
    const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
-  btn('⟲',()=>{ED.cam.r=(ED.cam.r+3)%4;redraw()}),btn('⟳',()=>{ED.cam.r=(ED.cam.r+1)%4;redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
@@ -835,7 +834,7 @@ window.bwVisitView=function(B,head){
  camGesture(cv,VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
- const bar=h('div',{className:'bwbar'},btn('⟲',()=>{VE.cam.r=(VE.cam.r+3)%4;redraw()}),btn('⟳',()=>{VE.cam.r=(VE.cam.r+1)%4;redraw()}),btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
+ const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
