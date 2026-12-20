@@ -450,20 +450,23 @@ window.bwLibRender=function(app){
  const n=kidName(),L=lib(n),p=peak(n),nx=nextUnlock(n,p),free=Object.values(DEF).filter(d=>!isLock(n,d.u,p)).length;
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏰 Meine Bauwelt'}),
   h('p',{className:'stars',textContent:`★ ${p} Sterne · ${free} von ${Object.keys(DEF).length} Bausteinen frei`}),
-  h('p',{className:'mut',textContent:'Baue auf deinem eigenen Bauplatz. Mit mehr Sternen und Abzeichen bekommst du neue Bauteile, deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Bauteil: ${nx.name} ab ${nx.u} ★.`:'')}));
+  h('p',{className:'mut',textContent:'Baue deine eigene Stadt. Mit mehr Sternen und Abzeichen bekommst du neue Bauteile, deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Bauteil: ${nx.name} ab ${nx.u} ★.`:'')}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const city=btn(L.length<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city).length+1),b:{},f:{},city:true,n:CITYN};
   for(let i=4;i<16;i++)for(const [x,y] of [[i,4],[i,15],[4,i],[15,i],[i,10]])B.b[x+','+y+',0']='strasse';
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
- city.disabled=L.length>=MAXB;city.style.width='100%';city.style.marginTop='8px';
- const add=btn(L.length<MAXB?'＋ Neuen Bauplatz anlegen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Bau '+(L.length+1),b:{},f:{}};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
- add.disabled=L.length>=MAXB;add.style.width='100%';app.append(add,city);
+ city.disabled=L.length>=MAXB;city.style.width='100%';
+ app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${coins(n)} Taler in deiner Stadtkasse`}));
  if(window.bsBox)app.append(bsBox(n));
- if(!L.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch nichts gebaut. Leg los! 🧱'}));return}
- const grid=h('div',{className:'bwlib'}),cvs=[];
- L.slice().reverse().forEach(B=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])});
- app.append(grid,h('p',{className:'mut',textContent:`${L.length} von ${MAXB} Bauplätzen belegt. Tippe auf einen Bau, um weiterzubauen.`}));
+ if(!L.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Stadt. Gründe deine erste Stadt! 🏙️'}));return}
+ // Städte zuerst; alte Einzelbauten (von früher) bleiben erhalten und können weiter bearbeitet werden
+ const cvs=[],tile=(grid,B)=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])};
+ const cs=L.filter(B=>B.city).reverse(),old=L.filter(B=>!B.city).reverse();
+ if(cs.length){const g=h('div',{className:'bwlib'});cs.forEach(B=>tile(g,B));app.append(g)}
+ else app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Stadt. Gründe deine erste Stadt! 🏙️'}));
+ if(old.length){const g=h('div',{className:'bwlib'});old.forEach(B=>tile(g,B));app.append(h('h2',{textContent:'🏠 Deine früheren Bauten',style:'margin-top:20px;font-size:1.1rem'}),g)}
+ app.append(h('p',{className:'mut',textContent:`${L.length} von ${MAXB} Plätzen belegt. Tippe auf eine Stadt, um weiterzubauen.`}));
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
