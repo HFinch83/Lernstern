@@ -14,7 +14,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
 .bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
@@ -250,7 +250,7 @@ function part(ctx,P,x,y,z,d,v,seed,cov){
 }
 let CLK=0;
 const figImg=new Map();
-function figPic(f,redraw){const k=JSON.stringify(f);let im=figImg.get(k);if(!im&&window.figSvg){im=new Image();im.onload=()=>redraw&&redraw();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figSvg(f,'-20 -8 160 200',false));figImg.set(k,im)}return im}
+function figPic(f,redraw,step){const k=JSON.stringify(f)+'|'+(step||0);let im=figImg.get(k);if(!im&&window.figSvg){im=new Image();im.onload=()=>redraw&&redraw();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figSvg(f,'-20 -8 160 200',false,step||0));figImg.set(k,im)}return im}
 
 // Zeichnet einen Bau; gibt die antippbaren Flächen zurück (in Zeichenreihenfolge)
 // Fenster, die nachts leuchten (Bereiche auf der Seitenfläche, u0 v0 u1 v1)
@@ -283,6 +283,14 @@ function walker(ctx,P,m,vx,vy,z,t,u){
  const [x,y]=P(vx,vy,z),sw=Math.sin(t/120+m.ph)*.08*u,k=u/30;
  ctx.fillStyle='#37474f';ctx.fillRect(x-3*k+sw,y-9*k,2.4*k,9*k);ctx.fillRect(x+.6*k-sw,y-9*k,2.4*k,9*k);
  ctx.fillStyle=m.c;ctx.fillRect(x-4*k,y-19*k,8*k,10.5*k);ctx.beginPath();ctx.arc(x,y-22.5*k,3.6*k,0,7);ctx.fillStyle=m.s;ctx.fill();
+}
+// Eigene Bausteinfigur läuft durch die Stadt: zwei Laufbilder, leichtes Wippen, schaut in Laufrichtung
+function walkFig(ctx,P,m,vx,vy,z,t,u,o,redraw,s){
+ const [x,y]=P(vx,vy,z),st=m.hold?0:1+(Math.floor(t/210+m.ph)%2),im=figPic(m.f,redraw,st);
+ if(!im||!im.complete||!im.naturalWidth)return;
+ const hh=BH*s*1.8,w=hh*.8,bob=st?Math.abs(Math.sin(t/210*Math.PI+m.ph*Math.PI))*hh*.035:0,flip=DIRV[o][0]-DIRV[o][1]<0;
+ ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y,w*.22,w*.08,0,0,7);ctx.fill();
+ ctx.translate(x,y-bob);if(flip)ctx.scale(-1,1);ctx.rotate((st===1?1:-1)*.035);ctx.drawImage(im,-w/2,-hh*.95,w,hh);ctx.restore();
 }
 // Der Räuber: lustige Comicfigur mit Ringelpulli, Augenmaske und Taler-Sack
 function robber(ctx,P,m,vx,vy,z,t,u){
@@ -334,7 +342,7 @@ function draw(cv,B,cam,redraw,fx){
  const glows=[];
  const fire=fx.fire,dmg=B.dmg||{};
  for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of items){
-  if(m){if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);continue}
+  if(m){if(m.k==='fig'){if(sprF)ctx.filter=sprF;walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s);if(sprF)ctx.filter='none'}else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);continue}
   let d=d0;
   if(d&&d.p==='road'){const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z);d=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!d.rx&&!d.ry)d.rx=true}
   if(d&&d.k!=='x'){
@@ -442,6 +450,23 @@ const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
 const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hasCity=n=>lib(n).some(B=>B.city);
+// ---------- Taler-Geschenke der Eltern ----------
+// D.g[kind] = alle bisher geschenkten Taler (wächst nur, läuft über den Geräte-Sync).
+// BS.gseen[name] = davon auf diesem Gerät schon gutgeschrieben; BS.gnote[name] = noch nicht gezeigtes Geschenk.
+// Geschenkte Taler landen in der Stadtkasse dieses Kindes und lassen sich nicht an Geschwister weitergeben.
+const gKey=n=>n.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,24);
+window.bwGifts=function(base){
+ const G=(D&&D.g)||{};if(!BS.gseen){BS.gseen={};base=true}
+ let ch=false;
+ for(const k of KIDS){const tot=Math.floor(+G[gKey(k.name)]||0),seen=BS.gseen[k.name]||0;
+  if(tot>seen){if(!base){addCoin(k.name,tot-seen);BS.gnote=BS.gnote||{};BS.gnote[k.name]=(BS.gnote[k.name]||0)+tot-seen}BS.gseen[k.name]=tot;ch=true}}
+ if(ch)saveB();
+};
+bwGifts();
+const GIFTS=[5,10,20,50,100];
+function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
+// Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
+const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${v} Taler für deine Stadtkasse!`};
 // richtige Antwort: Taler für die Stadtkasse
 window.bwEarn=function(n){if(!n)return;addCoin(n,PER);saveB()};
 window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${coins(n)})`})};
@@ -461,20 +486,24 @@ function settle(B,n){
 }
 const SIM=new Map();
 const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4','#546e7a','#fdd835'];
-function simStep(B,dt){
+// figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
+function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
  const road=new Set(),walk=new Set(),C={};
  for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
  const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
   const n=Math.min(8,Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
  const nw=walk.size>=2?Math.min(10,Math.ceil(walk.size/3)):0;
- const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw;
+ const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
+ const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
  const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),hh=DEF[parseB(B.b[key])[0]].hh||1;
   return {k,fx:x,fy:y,tx:x,ty:y,z:z+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
- if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk))]}
- sm.road=road;sm.walk=walk;const both=new Set([...road,...walk]);
+ if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
+  ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
+ sm.road=road;sm.walk=walk;sm.fset=fset;const both=new Set([...road,...walk]);
  if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
- for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='rb'?both:road;
+ for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
+  if(!set)continue;
   if(!set.size||m.hold)continue;
   m.p+=m.sp*dt;
   while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;const zz=[...set].find(k=>k.startsWith(m.fx+','+m.fy+','));
@@ -499,13 +528,26 @@ window.bwParent=function(){
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Taler von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
  const l=h('div',{className:'list'});
  for(const k of KIDS){const b=btn('',()=>go({view:'parent',bwcf:k.name}),'row');b.append(h('span',{className:'hi'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name})),h('span',{className:'stars',textContent:`🪙 ${coins(k.name)} ↺`}));l.append(b)}
- out.push(l);return out;
+ out.push(l);
+ // Taler schenken (nur hier, hinter dem Eltern-Passwort)
+ out.push(h('h2',{textContent:'🎁 Taler schenken',style:'font-size:1.2rem;margin:22px 0 0'}),h('p',{className:'mut',textContent:'Schenke einem Kind Taler für seine Stadtkasse. Die Taler gehören dann nur diesem Kind, sie können nicht an Geschwister weitergegeben werden. Die Sterne bleiben unverändert.'}));
+ if(S.gift){const {n,v}=S.gift,box=h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${n} ${v} Taler schenken?`}));
+  const row=h('div',{className:'subj'},btn('Ja, schenken',()=>{giveTaler(n,v);
+    const where=!sync?'Der Geräte-Sync ist aus, deshalb kommen sie nur auf diesem Gerät an.':giftOld?'Auf den anderen Geräten kommen sie erst an, wenn der Sync-Server aktualisiert ist (siehe Anleitung).':'Auf den anderen Geräten kommen sie beim nächsten Abgleich an.';
+    go({view:'parent',done:`✓ ${n} bekommt ${v} Taler. ${where}`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
+  row.style.marginTop='8px';box.append(row);out.push(box);return out}
+ for(const k of KIDS){const r=h('div',{className:'bwgift'});
+  for(const v of GIFTS){const b=btn('🪙 '+v,()=>go({view:'parent',gift:{n:k.name,v}}));b.setAttribute('aria-label',`${k.name} ${v} Taler schenken`);r.append(b)}
+  const tot=Math.floor(+((D.g||{})[gKey(k.name)])||0);
+  out.push(h('p',{className:'hi',style:'margin-top:12px;font-weight:700'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name+(tot?` · bisher ${tot} Taler geschenkt`:'')})),r)}
+ if(sync&&giftOld)out.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Geschenke kommen erst auf den anderen Geräten an, wenn er aktualisiert ist.'}));
+ return out;
 };
 
 // ---------- Kinderseite ----------
 window.bwRow=function(n){
  const L=lib(n),b=btn('',()=>go({view:'bauwelt',cl:S.cl,who:n}),'row');
- b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
+ b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:BS.gnote&&BS.gnote[n]?`🎁 Ein Geschenk wartet: ${BS.gnote[n]} Taler!`:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
  return b;
 };
 function nextUnlock(n,p){let best=null;for(const d of Object.values(DEF))if(typeof d.u==='number'&&d.u>p&&(!best||d.u<best.u))best=d;return best}
@@ -517,6 +559,7 @@ window.bwLibRender=function(app){
   h('p',{className:'stars',textContent:`★ ${p} Sterne · ${free} von ${Object.keys(DEF).length} Bausteinen frei`}),
   h('p',{className:'mut',textContent:'Baue deine eigene Stadt. Mit mehr Sternen und Abzeichen bekommst du neue Bauteile, deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Bauteil: ${nx.name} ab ${nx.u} ★.`:'')}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
+ const gn=giftNote(n);if(gn)app.append(h('div',{className:'fb ok bwgn',role:'status',textContent:gn}));
  const city=btn(L.length<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city).length+1),b:{},f:{},city:true,n:CITYN};
   for(let i=4;i<16;i++)for(const [x,y] of [[i,4],[i,15],[4,i],[15,i],[i,10]])B.b[x+','+y+',0']='strasse';
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
@@ -675,6 +718,7 @@ window.bwRender=function(app){
  // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
  const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
  const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
+ if(B.city){const gn=giftNote(n);if(gn)say(gn)}
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
  const rep=btn('',()=>{const c=repCost();if(c>coins(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
  if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
@@ -738,7 +782,7 @@ window.bwRender=function(app){
   if(!cv.isConnected||S.view!=='bau'){running=false;return}
   const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
-  if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0):mov;
+  if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,figs.map(x=>x.fig)):mov;
   if(B.city&&moving)evTick(ts);
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
@@ -747,7 +791,9 @@ window.bwRender=function(app){
  }
 };
 // ---------- Besuch: Welt des Geschwisterkinds nur ansehen (Daten kommen aus besuch.js) ----------
-window.bwMine=n=>lib(n);
+// Städte nehmen die eigenen Figuren mit (wf), damit sie auch beim Besuch herumlaufen
+window.bwMine=n=>{const F=myFigs(n).slice(-6).map(x=>x.fig);return lib(n).map(B=>B.city&&F.length?Object.assign({},B,{wf:F}):B)};
+const figOk=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return null;const o={};for(const k of Object.keys(v).slice(0,40))if(/^[a-zA-Z]{1,12}$/.test(k)&&typeof v[k]==='string'&&/^[#a-zA-Z0-9_]{1,24}$/.test(v[k]))o[k]=v[k];return o};
 // Fremde Daten prüfen: nur bekannte Bauteile, gültige Felder, Figuren als Objekt
 window.bwClean=function(L){
  if(!Array.isArray(L))return [];const out=[],KK=/^\d{1,2},\d{1,2},\d{1,2}$/;
@@ -756,6 +802,7 @@ window.bwClean=function(L){
   for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
+  if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
   out.push(o)}
  return out;
 };
@@ -793,7 +840,7 @@ window.bwVisitView=function(B,head){
   if(!cv.isConnected||S.view!==view){running=false;return}
   const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
   if(VE.nv!==VE.nt)VE.nv=moving?(VE.nt>VE.nv?Math.min(VE.nt,VE.nv+dt/1.2):Math.max(VE.nt,VE.nv-dt/1.2)):VE.nt;
-  if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0):mov;
+  if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,B.wf):mov;
   const busy=(B.city&&moving)||VE.nv!==VE.nt;
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
