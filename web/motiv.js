@@ -17,7 +17,7 @@ document.head.append(st);
 
 const MK='lernstern-motiv';
 let M={};try{M=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
-M.day=M.day||{};M.best=M.best||{};M.bad=M.bad||{};M.run=M.run||{};M.perf=M.perf||{};
+M.day=M.day||{};M.lb=M.lb||{};M.best=M.best||{};M.bad=M.bad||{};M.run=M.run||{};M.perf=M.perf||{};
 if(M.goal===undefined)M.goal=10;if(M.mouse===undefined)M.mouse=true;
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -33,9 +33,14 @@ function streak(n){
 }
 const goalDays=n=>Object.values(M.day[n]||{}).filter(x=>x.g).length;
 const answered=n=>Object.values(M.day[n]||{}).reduce((a,x)=>a+x.n,0);
-// Level aus der höchsten je erreichten Sternzahl: Level n braucht 5·(n−1)·(n+2) Sterne
+// Level aus den Sternen seit dem letzten Level-Reset. M.lb[Fach] = Sternstand des Fachs beim Reset.
+// Werden Sterne eines Fachs zurückgesetzt, sinkt das Level mit. Level n braucht 5·(n−1)·(n+2) Sterne.
 const need=l=>5*(l-1)*(l+2);
-function level(n){const p=window.figPeak?figPeak(n):0;let l=1;while(need(l+1)<=p)l++;return {l,p,from:need(l),to:need(l+1)}}
+const keysOf=n=>{const k=KIDS.find(k=>k.name===n);return k?SUB[k.cl].map(([id])=>k.cl+id):[]};
+function lvStars(n){let t=0,ch=0;for(const k of keysOf(n)){const s=stars[k]||0;if((M.lb[k]||0)>s){M.lb[k]=s;ch=1}t+=s-(M.lb[k]||0)}if(ch)save();return t}
+function level(n){const p=lvStars(n);let l=1;while(need(l+1)<=p)l++;return {l,p,from:need(l),to:need(l+1)}}
+// Level eines Kindes (null = beide) auf 1 setzen; Sterne, Figurenteile, Blöcke und Abzeichen bleiben
+window.motLevelReset=function(n){for(const k of n?[n]:KIDS.map(k=>k.name))for(const key of keysOf(k))M.lb[key]=stars[key]||0;save()};
 const kidCl=n=>(KIDS.find(k=>k.name===n)||{}).cl;
 
 // Abzeichen: [id, Symbol, Name, wofür, Belohnung für die Bausteinfigur, Prüfung]
@@ -89,6 +94,8 @@ window.motReset=function(key){
   if(r.g&&r.n<M.goal)r.g=0;
   M.best[n]=bestStreak(n);
  }
+ // weniger Sterne heißt auch weniger Level: Level-Basis darf nicht über dem neuen Sternstand liegen
+ for(const k in M.lb)if(M.lb[k]>(stars[k]||0))M.lb[k]=stars[k]||0;
  save();
 };
 
@@ -146,11 +153,24 @@ window.badgesRender=function(app){
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏅 Meine Abzeichen'}),
   h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${M.best[n]||0} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
 };
-// Elterneinstellung: Tagesziel und Maus
+// Elterneinstellung: Level zurücksetzen, Tagesziel und Maus
 window.motParent=function(){
  const sec=h('h2',{textContent:'🎯 Motivation',style:'font-size:1.2rem;margin:22px 0 0'});
+ const lsec=[h('h2',{textContent:'⭐ Level zurücksetzen',style:'font-size:1.2rem;margin:22px 0 0'}),
+  h('p',{className:'mut',textContent:'Setzt das Level auf 1. Die Sterne bleiben, ab jetzt zählen neue Sterne fürs Level. Figurenteile, Bausteine und Abzeichen bleiben. Beim Zurücksetzen von Sternen sinkt das Level automatisch mit.'})];
+ if(S.lvcf){
+  const who=S.lvcf==='*'?null:S.lvcf,label=who?`das Level von ${who}`:'die Level beider Kinder';
+  const box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich ${label} auf 1 setzen? Das kann man nicht rückgängig machen.`}));
+  const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{motLevelReset(who);go({view:'parent',done:`✓ ${label[0].toUpperCase()+label.slice(1)} ${who?'wurde':'wurden'} auf 1 gesetzt.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
+  row.style.marginTop='8px';box.append(row);lsec.push(box);
+ }else{
+  const l=h('div',{className:'list'});
+  for(const k of KIDS){const L=level(k.name),b=btn('',()=>go({view:'parent',lvcf:k.name}),'row');b.append(h('span',{className:'hi'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name})),h('span',{className:'stars',textContent:`Level ${L.l} ↺`}));l.append(b)}
+  const all=btn('Level beider Kinder zurücksetzen',()=>go({view:'parent',lvcf:'*'}),'no');all.style.width='100%';all.style.marginTop='12px';
+  lsec.push(l,all);
+ }
  const gl=h('div',{className:'subj',style:'margin-top:8px'},...[5,10,20,30].map(v=>{const b=btn(v+' Fragen',()=>{M.goal=v;save();render()},M.goal===v?'pri':'');b.style.flex='1';b.style.padding='10px 4px';return b}));
  const ms=btn(M.mouse?'🐭 Lernmaus: an':'🐭 Lernmaus: aus',()=>{M.mouse=!M.mouse;save();render()},'row');
- return [sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
+ return [...lsec,sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
 };
 })();
