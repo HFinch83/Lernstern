@@ -76,7 +76,9 @@ const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','
  ['kaktus','Kaktus',80],['huette','Hundehütte',85],['schaukel','Schaukel',95],['pilz','Pilz',100],['schirm','Sonnenschirm',105],
  ['zwerg','Gartenzwerg',120],['baum','Bäumchen',140],['rosen','Rosenbogen',150],['palme','Palme',170],['schneem','Schneemann',200],['fackel','Fackel','streak7']];
 const TALL=new Set(['ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
-const GR=[['s','🏙️ Stadt'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Dienste'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+// In der Stadt: fertige Gebäude, Straßen, eigene Häuser, Garten. Einzelteile gibt es in der Haus-Werkstatt.
+const CITYG=new Set(['h','s','m','g']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name] of CSP)DEF[id]={id,name,u:0,k:'s2',g:'s'};
 for(const d of Object.values(DEF)){d.dir=d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
@@ -369,6 +371,69 @@ function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getCon
  else sprite(ctx,d.id,48,86,TALL.has(d.id)?44:62);return c}
 const icons={};const iconOf=(id,v)=>{const k=DEF[id].dir?id+':'+(v||0):id;return icons[k]=icons[k]||icon(DEF[id],v)};
 
+// ---------- Fertige Gebäude für die Stadt (eigene Entwürfe aus den Bauteilen) ----------
+// Vorne ist y=d-1 (links unten im Bild), rechts ist x=w-1. Gebäude werden als Gruppe in die Stadt gesetzt.
+function mkT(w,d,f){
+ const b={},S=(x,y,z,id)=>{const k=x+','+y+','+z;if(id)b[k]=id;else delete b[k]};
+ const box=(x0,y0,z0,x1,y1,z1,id)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)S(x,y,z,id)};
+ // Außenwände eines Stockwerks, Fenster abwechselnd vorne und rechts
+ const floor=(z,wall,win,x0=0,y0=0,x1=w-1,y1=d-1)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){if(x>x0&&x<x1&&y>y0&&y<y1)continue;
+  const fr=(y===y1&&x>x0&&x<x1&&(x-x0)%2===1)||(x===x1&&y>y0&&y<y1&&(y-y0)%2===1);S(x,y,z,fr&&win?win:wall)}};
+ const flat=(z,id,x0=0,y0=0,x1=w-1,y1=d-1)=>box(x0,y0,z,x1,y1,z,id);
+ // Satteldach: Schrägen nach vorne und hinten, First in der Mitte, Giebelwände an den Seiten
+ const gable=(z,id,ridge,wall,x0=0,y0=0,x1=w-1,y1=d-1)=>{const dd=y1-y0+1,hf=Math.floor(dd/2);
+  for(let i=0;i<hf;i++)for(let x=x0;x<=x1;x++){S(x,y0+i,z+i,id+':3');S(x,y1-i,z+i,id+':1');for(let j=0;j<i;j++)for(const xx of [x0,x1]){S(xx,y0+i,z+j,wall);S(xx,y1-i,z+j,wall)}}
+  if(dd%2){const y=y0+hf;for(let x=x0;x<=x1;x++){S(x,y,z+hf-1,ridge);for(let j=0;j<hf-1;j++)for(const xx of [x0,x1])S(xx,y,z+j,wall)}}};
+ f({S,box,floor,flat,gable});return {w,d,b};
+}
+// [id, Name, Freischaltung ★, Preis 🪙, Zeichen, Breite, Tiefe, Bauplan]
+const GEB=[
+ ['wohnhaus','Wohnhaus',0,10,'🏠',3,3,t=>{t.floor(0,'putz','wfenster');t.S(1,2,0,'tuer');t.floor(1,'putz','wfenster');t.gable(2,'dachr','dach','putz')}],
+ ['mehrfam','Mehrfamilienhaus',0,18,'🏢',3,3,t=>{for(let z=0;z<4;z++)t.floor(z,'beton','wohnung');t.S(1,2,0,'glastuer');t.flat(4,'flach')}],
+ ['baeckerei','Bäckerei',0,14,'🥐',3,3,t=>{t.floor(0,'putz','laden');t.S(0,2,0,'laden');t.S(2,1,0,'glastuer');t.floor(1,'putz','blumenf');t.gable(2,'dachh','holz','putz')}],
+ ['schule','Schule',0,26,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
+ ['krankenhaus','Krankenhaus',0,34,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
+ ['polizei','Polizeiwache',0,24,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
+ ['feuerwache','Feuerwache',0,24,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
+ ['park','Park',0,8,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
+  for(const [x,y,id] of [[0,0,'baum'],[2,0,'busch'],[3,0,'apfel'],[0,1,'blume'],[2,1,'bank'],[3,1,'tulpe'],[0,3,'tanne'],[2,3,'brunnen'],[3,3,'sonnenbl']])t.S(x,y,0,id)}],
+ ['spielplatz','Spielplatz',5,10,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
+  for(const [x,y,id] of [[3,0,'schaukel'],[3,2,'schaukel'],[3,1,'bank'],[3,3,'stadtbaum'],[0,2,'busch'],[1,2,'steine'],[0,3,'baum'],[1,3,'blume']])t.S(x,y,0,id)}],
+ ['supermarkt','Supermarkt',10,22,'🛒',5,4,t=>{t.floor(0,'beton','laden');t.S(2,3,0,'glastuer');t.S(4,2,0,'laden');t.floor(1,'beton','');t.flat(2,'flach')}],
+ ['kindergarten','Kindergarten',10,16,'🧸',4,3,t=>{t.floor(0,'gelb','rundf');t.S(2,2,0,'tuerrot');t.S(0,2,0,'blau');t.S(3,2,0,'rot');t.gable(1,'dachb','blau','gelb')}],
+ ['eiscafe','Eiscafé',15,12,'🍦',3,3,t=>{t.floor(0,'putz','laden',0,0,2,1);t.S(0,1,0,'glastuer');t.S(2,1,0,'laden');t.floor(1,'putz','wfenster',0,0,2,1);t.gable(2,'dachr','dach','putz',0,0,2,1);
+  t.S(0,2,0,'schirm');t.S(1,2,0,'weg');t.S(2,2,0,'schirm')}],
+ ['fachwerkhaus','Fachwerkhaus',20,12,'🏡',3,3,t=>{t.floor(0,'fachwerk','laden');t.S(1,2,0,'tuerrot');t.floor(1,'fachwerk','laden');t.gable(2,'dachr','dach','fachwerk')}],
+ ['marktplatz','Marktplatz',20,12,'⛲',4,4,t=>{t.box(0,0,0,3,3,0,'weg');for(const [x,y,id] of [[1,1,'brunnen'],[0,0,'laterne'],[3,3,'laterne'],[3,0,'stadtbaum'],[0,3,'stadtbaum'],[2,2,'bank']])t.S(x,y,0,id)}],
+ ['buecherei','Bücherei',25,18,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
+ ['buerohaus','Bürohaus',30,22,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
+ ['freibad','Freibad',30,18,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
+ ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
+ ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
+ ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}]
+].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
+const GEBD={};for(const T of GEB)GEBD[T.id]=T;
+// eigenes Haus aus der Haus-Werkstatt als Bauplan: zusammengeschoben auf die kleinste Fläche
+function houseT(H){
+ const ks=[...Object.keys(H.b||{}),...Object.keys(H.f||{})].map(k=>k.split(',').map(Number));if(!ks.length)return null;
+ const mx=Math.min(...ks.map(a=>a[0])),my=Math.min(...ks.map(a=>a[1])),mz=Math.min(...ks.map(a=>a[2]));
+ const mv=o=>{const r={};for(const k in o||{}){const [x,y,z]=k.split(',').map(Number);r[(x-mx)+','+(y-my)+','+(z-mz)]=o[k]}return r};
+ const nb=Object.keys(H.b||{}).length;
+ return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(3,Math.ceil(nb/2)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
+}
+// Bauplan um q Vierteldrehungen drehen (auch Dach und Treppe drehen mit)
+function rotT(T,q){
+ let w=T.w,d=T.d,b=T.b,f=T.f||{};
+ for(let i=0;i<q;i++){const nb={},nf={};
+  for(const k in b){const [x,y,z]=k.split(',').map(Number),[id,o]=parseB(b[k]);nb[(d-1-y)+','+x+','+z]=DEF[id]&&DEF[id].dir?id+':'+((o+1)%4):b[k]}
+  for(const k in f){const [x,y,z]=k.split(',').map(Number);nf[(d-1-y)+','+x+','+z]=f[k]}
+  b=nb;f=nf;[w,d]=[d,w]}
+ return {w,d,b,f};
+}
+// Vorschaubild eines Bauplans
+const tIcons={};
+function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h('canvas');c.width=96;c.height=96;const B={b:T.b,f:T.f||{},n:Math.max(T.w,T.d)};draw(c,B,fit(c,B));return tIcons[key]=c}
+
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
 const PER=2,START=40;
@@ -459,14 +524,34 @@ window.bwLibRender=function(app){
  app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${coins(n)} Taler in deiner Stadtkasse`}));
  if(window.bsBox)app.append(bsBox(n));
- if(!L.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Stadt. Gründe deine erste Stadt! 🏙️'}));return}
  // Städte zuerst; alte Einzelbauten (von früher) bleiben erhalten und können weiter bearbeitet werden
  const cvs=[],tile=(grid,B)=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])};
  const cs=L.filter(B=>B.city).reverse(),old=L.filter(B=>!B.city).reverse();
  if(cs.length){const g=h('div',{className:'bwlib'});cs.forEach(B=>tile(g,B));app.append(g)}
  else app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Stadt. Gründe deine erste Stadt! 🏙️'}));
- if(old.length){const g=h('div',{className:'bwlib'});old.forEach(B=>tile(g,B));app.append(h('h2',{textContent:'🏠 Deine früheren Bauten',style:'margin-top:20px;font-size:1.1rem'}),g)}
- app.append(h('p',{className:'mut',textContent:`${L.length} von ${MAXB} Plätzen belegt. Tippe auf eine Stadt, um weiterzubauen.`}));
+ // Eigene Häuser (auch die früheren Einzelbauten) entstehen in der Haus-Werkstatt
+ const ws=btn('',()=>go({view:'werkstatt',cl:S.cl,who:n}),'row');ws.style.marginTop='16px';
+ ws.append(h('span',{},'🛠️ Haus-Werkstatt',h('br'),h('small',{className:'mut',textContent:old.length?`${old.length} eigene${old.length>1?' Häuser':'s Haus'} · selbst bauen und in die Stadt stellen`:'Baue dein eigenes Haus aus Einzelteilen'})),h('span',{className:'mut',textContent:'▶'}));
+ app.append(ws);
+ app.append(h('p',{className:'mut',textContent:`${L.length} von ${MAXB} Plätzen belegt (Städte und Häuser). Tippe auf eine Stadt, um weiterzubauen.`}));
+ requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
+};
+
+// ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
+let PEND=null;
+const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
+window.bwShopRender=function(app){
+ const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
+ app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
+  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Taler, je mehr Teile, desto teurer.'}));
+ if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
+ const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
+ nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
+ if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
+ const g=h('div',{className:'bwlib'}),cvs=[];
+ for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});
+  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:T?`in der Stadt 🪙 ${T.p}`:'noch leer'}));b.setAttribute('aria-label',B.name+' öffnen');g.append(b);cvs.push([c,B])}
+ app.append(g);
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
@@ -476,8 +561,15 @@ window.bwRender=function(app){
  const n=kidName(),L=lib(n),B=L.find(x=>x.id===S.bid);
  if(!B){go({view:'bauwelt',cl:S.cl,who:n});return}
  B.f=B.f||{};
- if(!ED||ED.id!==B.id)ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'s':'b',dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
- if(!B.city&&ED.cat==='s')ED.cat='b';
+ if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'h':'b',gsel:'wohnhaus',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
+ if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel;PEND=null}
+ if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
+ if(B.city&&!(DEF[ED.sel]&&(DEF[ED.sel].g==='s'||DEF[ED.sel].g==='g')))ED.sel='strasse';
+ B.grp=B.grp||{};B.gp=B.gp||{};
+ const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
+ if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
+ const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
+ const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
  if(B.city)settle(B,n);
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=[],mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
@@ -486,13 +578,34 @@ window.bwRender=function(app){
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
  const tell=t=>{hint.textContent=t};
+ // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
+ function takeGroup(gid){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
+  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];addCoin(n,m.p||0);return {gid,keys,m}}
+ function putGroup(gid,keys,m){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}B.gp[gid]=m;addCoin(n,-(m.p||0))}
+ function placeT(vx,vy,vz){
+  const T0=tplNow();if(!T0){tell(ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
+  if(vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
+  const T=rotT(T0,(ED.dir-ED.cam.r+4)%4),[cx,cy]=unrot(vx,vy,ED.cam.r),x0=cx-Math.floor((T.w-1)/2),y0=cy-Math.floor((T.d-1)/2);
+  if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
+  const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
+  for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
+  if(T0.p>coins(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${coins(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+  const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
+  for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
+  const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
+  putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
+  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`);store();upd();redraw();
+ }
  function act(px,py){
-  const t=pick(hits,px,py);if(!t)return;
+  N=B.n||12;const t=pick(hits,px,py);if(!t)return;
   const [vx,vy,vz]=t.c;
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
+   // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
+   if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
    ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
   }
+  if(placing()){placeT(vx,vy,vz);return}
   if(!t.n){tell('Hier ist schon etwas. Tippe auf einen Block, um daneben zu bauen.');return}
   const tx=vx+t.n[0],ty=vy+t.n[1],tz=vz+t.n[2];
   if(tx<0||ty<0||tx>=N||ty>=N||tz>=HMAX){tell('Hier ist der Bauplatz zu Ende.');return}
@@ -521,7 +634,9 @@ window.bwRender=function(app){
  // Werkzeuge
  const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);return b};
  const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
-  btn('↶',()=>{const u=ED.undo.pop();if(!u)return;const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
+  btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
+   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>coins(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
+   const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
   btn('⟲',()=>{ED.cam.r=(ED.cam.r+3)%4;redraw()}),btn('⟳',()=>{ED.cam.r=(ED.cam.r+1)%4;redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
@@ -529,6 +644,18 @@ window.bwRender=function(app){
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
   figs.forEach((F,i)=>{const b=h('button',{type:'button',className:ED.fig===i?'on':'',onclick:()=>{ED.fig=i;render()}}),d=h('div',{className:'fi'});d.innerHTML=window.figSvg?figSvg(F.fig,'-20 -8 160 200',false):'';b.append(d,h('span',{textContent:F.name}));pal.append(b)});
+ }else if(placing()&&ED.cat==='h'){
+  for(const T of GEB){const lk=isLock(n,T.u,p),b=h('button',{type:'button',className:ED.gsel===T.id?'on':'',disabled:lk,onclick:()=>{ED.gsel=T.id;tell(`${T.e} ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`)
+    ;[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
+   const src=tIcon(T),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:T.name}),h('span',{className:'lk',textContent:lk?lockTxt(T.u):'🪙 '+T.p}));
+   b.setAttribute('aria-label',T.name+(lk?', gesperrt':', kostet '+T.p+' Taler'));pal.append(b)}
+ }else if(placing()&&ED.cat==='m'){
+  const hs=houses();
+  if(!hs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch kein eigenes Haus. In der Haus-Werkstatt kannst du eins aus Einzelteilen bauen.'}));
+  for(const H of hs){const T=houseT(H),b=h('button',{type:'button',className:ED.hsel===H.id?'on':'',onclick:()=>{ED.hsel=H.id;tell(`🏡 ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
+   const src=tIcon(T,'h:'+H.id+':'+(H.t||0)),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:H.name}),h('span',{className:'lk',textContent:'🪙 '+T.p}));
+   b.setAttribute('aria-label',H.name+', kostet '+T.p+' Taler');pal.append(b)}
+  const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));wb.style.cssText='width:100%;flex:1 1 100%;min-height:44px;font-size:.95rem;flex-direction:row;justify-content:center';pal.append(wb);
  }else if(ED.mode==='build'){
   const ord=d=>typeof d.u==='number'?d.u:1e4;
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
@@ -584,17 +711,24 @@ window.bwRender=function(app){
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
- const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:'Name des Baus',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:ED.mode==='build'?'Tippe auf den Boden oder einen Block. Wischen schiebt, zwei Finger zoomen.'+(DEF[ED.sel]&&DEF[ED.sel].dir?' Mit ↻ drehst du Dach und Treppe.':''):''});
+ const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Mit ↻ drehst du es. Wischen schiebt, zwei Finger zoomen.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Wischen schiebt, zwei Finger zoomen.'+(DEF[ED.sel]&&DEF[ED.sel].dir?' Mit ↻ drehst du Dach und Treppe.':''):B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
-  for(const [g,t] of GR){if(g==='s'&&!B.city)continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
-  if(DEF[ED.sel]&&DEF[ED.sel].dir){const b=btn('↻ Drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Dach oder Treppe drehen');tabs.append(b)}
+  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
+  if(placing()){const b=btn('↻ Gebäude drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Gebäude drehen');tabs.append(b)}
+  else if(DEF[ED.sel]&&DEF[ED.sel].dir){const b=btn('↻ Drehen '+['↘','↙','↖','↗'][ED.dir],()=>{ED.dir=(ED.dir+1)%4;render()},'dreh');b.setAttribute('aria-label','Dach oder Treppe drehen');tabs.append(b)}
  }
- const parts=[btn('← Fertig',()=>go({view:'bauwelt',cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🏰 Bauen'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...(tabs?[tabs]:[]),pal];
- if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:'bauwelt',cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
- else{const d=btn('🗑 Bau löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
+ const home=B.city?'bauwelt':'werkstatt';
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...(tabs?[tabs]:[]),pal];
+ if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
+ else{
+  // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
+  const C=!B.city&&latestCity(n),T=C&&houseT(B);
+  if(T){const g=btn(`🏙️ In „${C.name}“ hinstellen · 🪙 ${T.p}`,()=>{B.t=Date.now();saveB();PEND={bid:C.id,cat:'m',hsel:B.id};go({view:'bau',cl:S.cl,who:n,bid:C.id})},'pri');g.style.width='100%';g.style.marginTop='14px';parts.push(g)}
+  else if(!B.city&&!latestCity(n))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'Gründe zuerst eine Stadt, dann kannst du dein Haus dort hinstellen.'}));
+  const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
  app.append(...parts);
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam){ED.cam=fit(cv,B);if(B.city){ED.cam.s*=1.7;ED.cam.oy*=1.7}}redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
@@ -669,5 +803,5 @@ window.bwVisitView=function(B,head){
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;
-window.back=()=>{if(S.view==='bau'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
+window.back=()=>{if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
 })();
