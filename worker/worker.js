@@ -12,9 +12,10 @@ const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: 
 const K = /^[a-z0-9_]{1,24}$/;
 const num = v => (Number.isFinite(v) && v >= 0 && v <= 1e6 ? Math.floor(v) : 0);
 
-// Nur die erwartete Struktur durchlassen: e{gerät{fach:n}}, u{gerät{klasse:n}}, b{fach:n}, ub{klasse:n}
+// Nur die erwartete Struktur durchlassen: e{gerät{fach:n}}, u{gerät{klasse:n}}, b{fach:n}, ub{klasse:n},
+// g{kind:n} = alle Taler, die die Eltern dem Kind bisher geschenkt haben (wächst nur, deshalb passt Max-Merge)
 function clean(d) {
-  const out = { e: {}, u: {}, b: {}, ub: {} };
+  const out = { e: {}, u: {}, b: {}, ub: {}, g: {} };
   if (!d || typeof d !== 'object') return out;
   for (const sec of ['e', 'u']) {
     const s = d[sec];
@@ -25,7 +26,7 @@ function clean(d) {
       out[sec][dv] = o;
     }
   }
-  for (const sec of ['b', 'ub']) {
+  for (const sec of ['b', 'ub', 'g']) {
     const s = d[sec];
     if (s && typeof s === 'object') for (const k of Object.keys(s).filter(x => K.test(x)).slice(0, 60)) out[sec][k] = num(s[k]);
   }

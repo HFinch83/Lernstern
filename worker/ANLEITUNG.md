@@ -42,3 +42,9 @@ Die Kinder sind standardmäßig offline. In „Meine Bauwelt“ drückt ein Kind
 Solange der alte Worker läuft, zeigt die App beim Besuch „Der Sync-Server muss noch aktualisiert werden“.
 
 Schreibzugriffe: „online“ wird pro Kind höchstens alle 90 Sekunden gespeichert, die Bauwelt höchstens alle 100 Sekunden und nur wenn sich etwas geändert hat. Zwei Kinder, die je 3 Stunden spielen, brauchen damit höchstens etwa 400 der 1000 kostenlosen Schreibzugriffe am Tag.
+
+## Worker aktualisieren (für „Taler schenken“)
+
+Damit ein Taler-Geschenk aus der Elterneinstellung auch auf den anderen Geräten ankommt, braucht der Sync-Worker die neue `worker.js` (er gibt jetzt zusätzlich `g` durch: wie viele Taler jedes Kind insgesamt geschenkt bekommen hat). Hochladen genauso wie oben: **Edit code** → alles ersetzen → **Deploy**. Sterne und Welten bleiben erhalten.
+
+Solange der alte Worker läuft, kommt das Geschenk nur auf dem Gerät an, auf dem es verschenkt wurde, und die Elterneinstellung sagt das.

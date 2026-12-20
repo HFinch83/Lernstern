@@ -594,15 +594,19 @@ for(const c of CATS)if(!c.kit)c.items.sort((a,b)=>(typeof a[2]==='string'?1e9:a[
 // Sterne, die ein Kostüm braucht: das teuerste Teil bzw. die teuerste Farbe darin
 function kitNeed(set){let need=0;for(const k in set){const c=CATS.find(c=>c.id===k&&!c.kit);if(c){const it=c.items.find(i=>i[0]===set[k]);if(it&&typeof it[2]==='number')need=Math.max(need,it[2])}const cc=CATS.find(c=>c.col===k);if(cc){const it=cc.pal.find(i=>i[0]===set[k]);if(it)need=Math.max(need,it[2]||0)}}return need}
 // Ganze Figur als SVG. vb = Ausschnitt, back = Hintergrund zeichnen
-function figSvg(f,vb='0 -8 120 200',withBg=false){
+// step 1/2: Laufbild (ein Bein angehoben, für die Figuren, die durch die Stadt laufen)
+function figSvg(f,vb='0 -8 120 200',withBg=false,step=0){
  f=Object.assign({neck:'none',neckC:'#e53935',gloves:'none',glovesC:'#fafafa'},f);
  const g=`stroke="${K}" stroke-width="1.3" stroke-linejoin="round"`,v=vb.split(' ').map(Number);
  const J=natOf(f.top),tc=J?J.c:f.topC,td=J?sh(J.sl,-.12):sh(tc,-.18),pc=f.legsC,skin=f.skin,[hb,hf]=hair(f.hair,f.hairC);
  let s=withBg?bg(f.bg,f.bgC,v[0]-2,v[1]-2,v[2]+4,v[3]+4):'';
  s+=backB(f.back,f.backC)+hb;
  // Beine, Hüfte
- s+=`<g ${g}><rect x="36" y="131" width="23" height="42" fill="${pc}"/><rect x="61" y="131" width="23" height="42" fill="${pc}"/><rect x="36" y="121" width="48" height="11" rx="1.5" fill="${sh(pc,-.15)}"/></g>`;
- s+=legs(f.legs,pc,skin)+shoes(f.shoes,f.shoesC);
+ const lg=`<g ${g}><rect x="36" y="131" width="23" height="42" fill="${pc}"/><rect x="61" y="131" width="23" height="42" fill="${pc}"/><rect x="36" y="121" width="48" height="11" rx="1.5" fill="${sh(pc,-.15)}"/></g>`+legs(f.legs,pc,skin)+shoes(f.shoes,f.shoesC);
+ if(step){const id='st'+step,L=step===1?-7:0,R=step===1?0:-7,hip=`<g clip-path="url(#${id}t)">${lg}</g>`;
+  s+=`<defs><clipPath id="${id}l"><rect x="-40" y="128" width="100" height="130"/></clipPath><clipPath id="${id}r"><rect x="60" y="128" width="100" height="130"/></clipPath><clipPath id="${id}t"><rect x="-40" y="-60" width="200" height="188"/></clipPath></defs>`+
+   `<g clip-path="url(#${id}l)"><g transform="translate(0 ${L})">${lg}</g></g><g clip-path="url(#${id}r)"><g transform="translate(0 ${R})">${lg}</g></g>${hip}`}
+ else s+=lg;
  // Arme und Hände
  s+=`<g ${g}><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(42 78) rotate(18)"/><rect x="-6" y="-2" width="12" height="38" rx="5.5" fill="${td}" transform="translate(78 78) rotate(-18)"/>`+(J?`<rect x="-6" y="28" width="12" height="4" fill="${J.tr}" transform="translate(42 78) rotate(18)"/><rect x="-6" y="28" width="12" height="4" fill="${J.tr}" transform="translate(78 78) rotate(-18)"/>`:'');
  s+=`<circle cx="30" cy="116" r="6.5" fill="${skin}"/><circle cx="90" cy="116" r="6.5" fill="${skin}"/></g>`;

@@ -88,13 +88,14 @@ function marken(cl){
 }
 // Geräte-Sync über einen kleinen Cloudflare-Worker (siehe worker/)
 const SYNC_URL=(window.SYNC_URL||'').replace(/\/$/,'');
-let sync=null,syncMsg='',syncT=null,syncBusy=false;
+let sync=null,syncMsg='',syncT=null,syncBusy=false,giftOld=false;
 try{sync=JSON.parse(localStorage.getItem(SYNCK))}catch(e){}
 const CODE_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint8Array(20);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return [...a].map(x=>CODE_AL[x%32]).join('')}
 const fmtCode=c=>c.match(/.{4}/g).join('-');
 const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
-function setSync(code){sync={code};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
+// base: beim ersten Abgleich nur merken, welche Taler-Geschenke es schon gab (nicht noch einmal gutschreiben)
+function setSync(code){sync={code,base:1};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
 function schedSync(){if(!sync||!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
 async function syncNow(){
  if(!sync||!SYNC_URL||syncBusy)return;syncBusy=true;
@@ -104,10 +105,14 @@ async function syncNow(){
   clearTimeout(to);
   if(!r.ok)throw new Error('http '+r.status);
   const j=await r.json();D=mx(D,j.data);recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
+  // Taler-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
+  giftOld=!!(j.data&&!('g' in j.data));
+  if(window.bwGifts)bwGifts(!!sync.base);
+  if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
   syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
- if(['home','class','games','syncset','parent'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
