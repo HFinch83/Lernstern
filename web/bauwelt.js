@@ -509,7 +509,7 @@ window.bwRender=function(app){
  }
  // Wischen = verschieben, zwei Finger = zoomen, Tippen = bauen
  const pts=new Map();let moved=false,pinch=0,start=null;
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1){moved=false;start=[e.offsetX,e.offsetY]}if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}};
+ cv.onpointerdown=e=>{if(B.city&&window.cityTone)cityTone.tap();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1){moved=false;start=[e.offsetX,e.offsetY]}if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}};
  cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
   if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoom(d/pinch)}pinch=d;return}
   const dx=e.offsetX-o[0],dy=e.offsetY-o[1];if(!moved&&Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
@@ -543,6 +543,8 @@ window.bwRender=function(app){
   if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
  if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
+ // Musik und Stadtgeräusche (startet beim ersten Tippen)
+ if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
  // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
  const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
  const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
@@ -561,11 +563,11 @@ window.bwRender=function(app){
   const el=ts-E.t0,sm=simOf(B);
   if(E.type==='fire'){const [fx,fy]=E.k.split(',').map(Number);
    if(!B.b[E.k]){ED.ev=null;return}
-   if(E.fw){if(el>1500&&!E.truck)E.truck=park(B,'fw',fx,fy)||1;if(el>3000)E.water=1;
+   if(E.fw){if(el>1500&&!E.truck){E.truck=park(B,'fw',fx,fy)||1;if(window.cityTone)cityTone.siren('fw')}if(el>3000)E.water=1;
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
   }else{const r=sm.rb;if(!r){ED.ev=null;return}
-   if(E.pol){if(el>2000&&!E.car)E.car=park(B,'pol',Math.floor(r.x),Math.floor(r.y))||1;if(el>3500)r.caught=r.hold=1;
+   if(E.pol){if(el>2000&&!E.car){E.car=park(B,'pol',Math.floor(r.x),Math.floor(r.y))||1;if(window.cityTone)cityTone.siren('pol')}if(el>3500)r.caught=r.hold=1;
     if(el>6500){if(E.car&&E.car.hold)E.car.hold=0;sm.rb=null;addCoin(n,5);saveB();end('🚓 Die Polizei hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.',1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
     if(w===0||!a.length){const st=Math.min(coins(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
@@ -637,7 +639,7 @@ window.bwVisitView=function(B,head){
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{night:VE.nv,mov,t:performance.now()})};
  const pts=new Map();let pinch=0;
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}};
+ cv.onpointerdown=e=>{if(B.city&&window.cityTone)cityTone.tap();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}};
  cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
   if(pts.size===2){pts.set(e.pointerId,[e.offsetX,e.offsetY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(d/pinch);pinch=d;return}
   VE.cam.ox+=e.offsetX-o[0];VE.cam.oy+=e.offsetY-o[1];pts.set(e.pointerId,[e.offsetX,e.offsetY]);redraw()};
@@ -649,6 +651,7 @@ window.bwVisitView=function(B,head){
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
+ if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv)}
  requestAnimationFrame(()=>{if(!VE.cam){VE.cam=fit(cv,B);if(B.city){VE.cam.s*=1.7;VE.cam.oy*=1.7}}redraw();kick()});
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
