@@ -116,8 +116,12 @@ async function cityCall(body){
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
 // Lokale Änderung: Stand merken (neue Zeit), dann hochladen
-function cityPush(){
- if(!sync||!SYNC_URL||!BS.pulled)return;const now=Date.now();let ch=false;   // erst holen, dann hochladen (sonst überschreibt ein leeres Gerät die Stadt)
+let cityBusy=false;
+async function cityPush(){
+ if(!sync||!SYNC_URL||cityBusy)return;cityBusy=true;
+ // immer erst den Cloud-Stand holen: ist er neuer, gilt er (sonst überschreibt ein Gerät mit altem Stand die Stadt)
+ try{await window.cityPull()}finally{cityBusy=false}
+ if(!BS.pulled)return;const now=Date.now();let ch=false;
  for(const k of KIDS){const n=k.name,js=JSON.stringify(cityState(n));if(BS.sent[n+'_js']!==js){BS.sent[n+'_js']=js;BS.tk[n]=now;ch=true}}
  if(ch)saveB();
  for(const k of KIDS){const n=k.name;if(!BS.tk[n]||BS.sent[n]===BS.tk[n])continue;
