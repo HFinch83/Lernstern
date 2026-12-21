@@ -78,18 +78,38 @@ async function welt(body, env) {
   return J(out);
 }
 
+// ---------- Stadt je Kind (/stadt) ----------
+// st:<familie>:<kind>  {t, lib, coin, start, gseen, gnote}. Wer zuletzt geändert hat (größere Zeit t), gewinnt.
+const KIDN = /^[a-z]{1,16}$/;
+async function stadt(body, env) {
+  if (!KIDN.test(body.kid || '')) return J({ error: 'bad kid' }, 400);
+  const key = 'st:' + body.id + ':' + body.kid;
+  const cur = await env.KV.get(key, 'json');
+  if (body.put) {
+    const p = body.put || {};
+    const st = { t: ts(p.t), lib: Array.isArray(p.lib) ? p.lib : [], coin: num(p.coin), start: num(p.start), gseen: num(p.gseen), gnote: num(p.gnote) };
+    const s = JSON.stringify(st);
+    if (s.length > MAXW) return J({ error: 'too large' }, 413);
+    if (!cur || st.t >= ts(cur.t)) { await env.KV.put(key, s); return J({ state: st }); }
+    return J({ state: cur });
+  }
+  return J({ state: cur || null });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
     const isW = url.pathname === '/welt';
-    if (req.method !== 'POST' || (url.pathname !== '/sync' && !isW)) return J({ error: 'not found' }, 404);
+    const isS = url.pathname === '/stadt';
+    if (req.method !== 'POST' || (url.pathname !== '/sync' && !isW && !isS)) return J({ error: 'not found' }, 404);
     const txt = await req.text();
-    if (txt.length > (isW ? MAXW + 2000 : MAX)) return J({ error: 'too large' }, 413);
+    if (txt.length > ((isW || isS) ? MAXW + 2000 : MAX)) return J({ error: 'too large' }, 413);
     let body;
     try { body = JSON.parse(txt); } catch { return J({ error: 'bad json' }, 400); }
     if (!body || !/^[a-f0-9]{64}$/.test(body.id || '')) return J({ error: 'bad id' }, 400);
     if (isW) return welt(body, env);
+    if (isS) return stadt(body, env);
     const key = 'f:' + body.id;
     const old = clean(await env.KV.get(key, 'json'));
     const merged = mx(old, clean(body.data));
