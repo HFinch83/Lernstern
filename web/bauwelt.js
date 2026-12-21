@@ -104,26 +104,31 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 // ---------- Zeichnen ----------
 const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];
 const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
-// Stadt-Geste: ein Finger waagerecht wischen = drehen (je 70 px ein Viertel), zwei Finger = zoomen und schieben.
-// Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
+// Stadt-Geste: ein Finger wischt waagerecht = die ganze Ansicht dreht sich mit dem Finger (Vorschau in Echtzeit).
+// Beim Loslassen rastet sie auf den nächsten Viertelkreis ein (die Bauten haben nur vier Lagen).
+// Zwei Finger = zoomen und schieben. Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
+const CAM_PX=150;   // Wischweg für eine Vierteldrehung
 function camGesture(cv,cam,redraw,onTap,onDown){
- const pts=new Map();let start=null,moved=false,acc=0,pinch=0,mid=null;
+ const pts=new Map();let start=null,moved=false,pinch=0,mid=null,snap=null,ang=0;
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
  const zoomBy=f=>{const s=Math.max(.15,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
+ const preview=a=>{const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.translate(cv.width/2,cv.height/2);ctx.rotate(a);ctx.drawImage(snap,-cv.width/2,-cv.height/2);ctx.setTransform(1,0,0,1,0,0)};
  cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false;acc=0}
-  if(pts.size===2){mid=two();pinch=mid[2]}};
+  if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false;ang=0;snap=null}
+  if(pts.size===2){mid=two();pinch=mid[2];if(snap){snap=null;redraw()}}};
  cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
   if(pts.size!==1)return;
-  if(!moved&&Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
-  moved=true;acc+=e.offsetX-o[0];
-  const turn=s=>{cam.r=(cam.r+s+4)%4;redraw()};
-  while(acc>=70){turn(1);acc-=70}
-  while(acc<=-70){turn(-1);acc+=70}
+  if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
+   moved=true;snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0)}
+  ang=(e.offsetX-start[0])/CAM_PX*(Math.PI/2);
+  preview(ang);
  };
- cv.onpointerup=e=>{if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);pts.delete(e.pointerId);if(!pts.size)pinch=0};
- cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+ cv.onpointerup=e=>{
+  if(pts.size===1&&!moved&&onTap){onTap(e.offsetX,e.offsetY)}
+  else if(pts.size===1&&moved){cam.r=(cam.r+Math.round(ang/(Math.PI/2))+8)%4;snap=null;ang=0;redraw()}
+  pts.delete(e.pointerId);if(!pts.size)pinch=0};
+ cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(snap){snap=null;ang=0;redraw()}};
 }
 const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts

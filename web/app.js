@@ -246,7 +246,10 @@ function wback(){if(S.res!==null)return;S.used.pop();render()}
 function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));if(window.motKid)b.append(motKid(name));return b};
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));if(window.motKid)b.append(motKid(name));
+   // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Taler-Geschenke)
+   const r=h('button',{type:'button',className:'kidref',style:'width:100%;padding:8px;font-size:1rem;margin-top:6px',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
+   const w=h('div',{className:'kidw'});w.append(b,r);return w};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
   list.append(btn('👪 Elterneinstellung',()=>go({view:'pw'})));
