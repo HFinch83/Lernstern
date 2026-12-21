@@ -98,8 +98,40 @@ const myFigs=n=>{try{return ((JSON.parse(localStorage.getItem('lernstern-figur')
 const BK='lernstern-bau';
 let BS={};try{BS=JSON.parse(localStorage.getItem(BK))||{}}catch(e){}
 BS.lib=BS.lib||{};
-const saveB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}};
+const saveB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}if(window.cityKick)cityKick()};
 const lib=n=>BS.lib[n]=BS.lib[n]||[];
+
+// ---------- Stadt-Abgleich über die Cloud ----------
+// Stadt, Taler, Startgeld und Geschenk-Stand je Kind liegen als ein Stand im Worker (/stadt).
+// Wer zuletzt geändert hat, gewinnt (t = Zeit der Änderung). Steuern und Ereignisse stehen in der Stadt selbst,
+// deshalb werden sie nur einmal gebucht, egal welches Gerät sie zuerst ausrechnet.
+BS.tk=BS.tk||{};BS.sent=BS.sent||{};
+const cityState=n=>({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0});
+let cityTimer=null;
+window.cityKick=()=>{clearTimeout(cityTimer);cityTimer=setTimeout(cityPush,1500)};
+async function cityCall(body){
+ if(!sync||!SYNC_URL)return null;
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
+ try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
+  clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+// Lokale Änderung: Stand merken (neue Zeit), dann hochladen
+function cityPush(){
+ if(!sync||!SYNC_URL||!BS.pulled)return;const now=Date.now();let ch=false;   // erst holen, dann hochladen (sonst überschreibt ein leeres Gerät die Stadt)
+ for(const k of KIDS){const n=k.name,js=JSON.stringify(cityState(n));if(BS.sent[n+'_js']!==js){BS.sent[n+'_js']=js;BS.tk[n]=now;ch=true}}
+ if(ch)saveB();
+ for(const k of KIDS){const n=k.name;if(!BS.tk[n]||BS.sent[n]===BS.tk[n])continue;
+  cityCall({kid:n.toLowerCase(),put:Object.assign({t:BS.tk[n]},cityState(n))}).then(r=>{if(r){BS.sent[n]=BS.tk[n];saveB()}})}
+}
+// Vom Server holen: neuerer Stand ersetzt den lokalen
+window.cityPull=async function(){
+ if(!sync||!SYNC_URL)return;let ch=false,ok=true;
+ for(const k of KIDS){const n=k.name;const r=await cityCall({kid:n.toLowerCase(),get:1});if(r===null){ok=false;continue}const st=r.state;if(!st||!st.t)continue;
+  if(st.t>(BS.tk[n]||0)){BS.lib[n]=st.lib||[];BS.coin[n]=st.coin||0;BS.start[n]=st.start||0;BS.gseen=BS.gseen||{};BS.gseen[n]=st.gseen||0;BS.gnote=BS.gnote||{};BS.gnote[n]=st.gnote||0;
+   BS.tk[n]=st.t;BS.sent[n]=st.t;BS.sent[n+'_js']=JSON.stringify(cityState(n));ch=true}}
+ if(ok)BS.pulled=true;
+ if(ch){saveB();if(S&&['bauwelt','class','home'].includes(S.view))render()}
+};
 
 // ---------- Zeichnen ----------
 const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];

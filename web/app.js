@@ -113,6 +113,7 @@ async function syncNow(){
   // Tagesziel und Tageszählung brauchen den neuen Sync-Worker (Abschnitte mg, mq)
   motOld=!!(j.data&&!('mg' in j.data));
   if(window.bwGifts)bwGifts(!!sync.base);
+  if(window.cityPull)cityPull();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
   syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
