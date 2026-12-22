@@ -140,39 +140,44 @@ window.cityPull=async function(){
 // ---------- Zeichnen ----------
 const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];
 const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
-// Stadt-Geste: ein Finger wischt waagerecht = die ganze Ansicht dreht sich mit dem Finger (Vorschau in Echtzeit).
-// Beim Loslassen rastet sie auf den nächsten Viertelkreis ein (die Bauten haben nur vier Lagen).
+// Stadt-Geste: ein Finger wischt waagerecht = die Stadt dreht sich stufenlos wie ein Drehteller mit dem Finger.
+// Beim Loslassen gleitet sie sanft in die nächste Viertel-Lage (dort wird gebaut).
 // Zwei Finger = zoomen und schieben. Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
-const CAM_PX=150;   // Wischweg für eine Vierteldrehung
+const CAM_PX=140;   // Wischweg für eine Vierteldrehung
+const Q4=Math.PI/2;
+function camNorm(cam){cam.a=cam.a||0;while(cam.a>Q4/2){cam.a-=Q4;cam.r=(cam.r+1)%4}while(cam.a<-Q4/2){cam.a+=Q4;cam.r=(cam.r+3)%4}}
 function camGesture(cv,cam,redraw,onTap,onDown){
- const pts=new Map();let start=null,moved=false,pinch=0,mid=null,snap=null,ang=0;
+ const pts=new Map();let start=null,moved=false,pinch=0,mid=null,anim=0;
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
  const zoomBy=f=>{const s=Math.max(.15,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
- const preview=a=>{const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.translate(cv.width/2,cv.height/2);ctx.rotate(a);ctx.drawImage(snap,-cv.width/2,-cv.height/2);ctx.setTransform(1,0,0,1,0,0)};
- cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false;ang=0;snap=null}
-  if(pts.size===2){mid=two();pinch=mid[2];if(snap){snap=null;redraw()}}};
+ const settle=()=>{const id=++anim,a0=cam.a||0,t0=performance.now(),T=Math.min(260,60+Math.abs(a0)/(Q4/2)*200);if(!a0)return;
+  const step=t=>{if(id!==anim)return;const k=Math.min(1,(t-t0)/T),e=1-(1-k)*(1-k);cam.a=a0*(1-e);if(k>=1)cam.a=0;redraw();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+ cv.onpointerdown=e=>{anim++;if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false}
+  if(pts.size===2){mid=two();pinch=mid[2];if(cam.a)settle()}};
  cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
   if(pts.size!==1)return;
-  if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;
-   moved=true;snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0)}
-  ang=(e.offsetX-start[0])/CAM_PX*(Math.PI/2);
-  preview(ang);
+  if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;moved=true}
+  cam.a=(cam.a||0)+(e.offsetX-o[0])/CAM_PX*Q4;camNorm(cam);redraw();
  };
  cv.onpointerup=e=>{
-  if(pts.size===1&&!moved&&onTap){onTap(e.offsetX,e.offsetY)}
-  else if(pts.size===1&&moved){cam.r=(cam.r+Math.round(ang/(Math.PI/2))+8)%4;snap=null;ang=0;redraw()}
+  if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);
+  else if(pts.size===1&&moved)settle();
   pts.delete(e.pointerId);if(!pts.size)pinch=0};
- cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(snap){snap=null;ang=0;redraw()}};
+ cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(cam.a)settle()};
 }
 const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
+// Schattierung der Seitenflächen folgt dem Drehwinkel (SHA), damit beim Drehen nichts springt.
+// f=1 linke Seite (Normale +y), f=2 rechte Seite (Normale +x); a/b = Helligkeit ganz links/ganz rechts.
+let SHA=0;
+const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return a+(b-a)*t};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
  const P=(u,v)=>[o[0]+u*e1[0]+v*e2[0],o[1]+u*e1[1]+v*e2[1]];
  const quad=(u0,v0,u1,v1,col)=>{ctx.beginPath();const a=P(u0,v0),b=P(u1,v0),c=P(u1,v1),e=P(u0,v1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
  const line=(u0,v0,u1,v1,col,w)=>{const a=P(u0,v0),b=P(u1,v1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.stroke()};
- const k=[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
+ const k=f===1||f===2?sideK(f,-.16,-.32):[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
  const lw=Math.max(.6,Math.hypot(e1[0],e1[1])/40);
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
  const pg=(pts,c)=>{ctx.beginPath();pts.forEach((q,i)=>{const a=P(q[0],q[1]);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill()};
@@ -305,7 +310,7 @@ function part(ctx,P,x,y,z,d,v,seed,cov){
   const S=[[[x,y,z+1],[x,y+1,z+1],[x+1,y,z]],[[x,y,z+1],[x+1,y,z+1],[x,y+1,z]],[[x+1,y,z+1],[x+1,y+1,z+1],[x,y,z]],[[x,y+1,z+1],[x+1,y+1,z+1],[x,y,z]]][v];
   F(S[0],S[1],S[2],3+v,[0,0,1]);
   const wall=(ids,f,n)=>{const pts=[[X[ids[0]],Y[ids[0]],z],[X[ids[1]],Y[ids[1]],z]];for(const i of [ids[1],ids[0]])if(H[i])pts.push([X[i],Y[i],z+1]);if(pts.length<3)return;
-   const q=pts.map(p=>P(...p));ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle=sh(d.c,f===1?-.2:-.36);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
+   const q=pts.map(p=>P(...p));ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle=sh(d.c,sideK(f,-.2,-.36));ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
   if(!cov(0,1,0))wall([2,3],1,[0,1,0]);if(!cov(1,0,0))wall([3,1],2,[1,0,0]);
  }else box(x,y,z,x+1,y+1,z+(d.hh||1));
  return out;
@@ -381,7 +386,11 @@ function draw(cv,B,cam,redraw,fx){
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
  if(night>.01){ctx.fillStyle=`rgba(8,12,40,${(.85*night).toFixed(3)})`;ctx.fillRect(0,0,W,Hh);ctx.fillStyle=`rgba(255,255,255,${(.8*night).toFixed(3)})`;for(let i=0;i<40;i++)ctx.fillRect(rnd(i)*W,rnd(i+99)*Hh*.6,1.4,1.4)}
  const s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-N*TH*s/2;
- const P=(x,y,z)=>[ox+(x-y)*TW/2*s,oy+(x+y)*TH/2*s-z*BH*s];
+ // Stufenlos drehen: cam.r = Viertel (0..3), cam.a = Restwinkel (−45° bis +45°) um die Mitte des Bauplatzes.
+ // Bis 45° bleiben dieselben Seitenflächen sichtbar, deshalb stimmt die Zeichnung in jedem Winkel.
+ const ga=cam.a||0,gc=Math.cos(ga),gs=Math.sin(ga),gm=N/2;SHA=ga;
+ const P=ga?(x,y,z)=>{const dx=x-gm,dy=y-gm,X=gm+dx*gc-dy*gs,Y=gm+dx*gs+dy*gc;return [ox+(X-Y)*TW/2*s,oy+(X+Y)*TH/2*s-z*BH*s]}:(x,y,z)=>[ox+(x-y)*TW/2*s,oy+(x+y)*TH/2*s-z*BH*s];
+ const depth=(x,y)=>{const dx=x+.5-gm,dy=y+.5-gm;return Math.round((dx*(gc+gs)+dy*(gc-gs))*1000)};
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],hits=[];
  // Boden
  for(let x=0;x<N;x++)for(let y=0;y<N;y++){
@@ -397,7 +406,7 @@ function draw(cv,B,cam,redraw,fx){
  for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,k===dropK?lift:0,null,0,0,k])}
  for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,k===dropK?lift:0])}
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r);items.push([Math.floor(vx),Math.floor(vy),m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy])}
- items.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[2]-b[2]);
+ items.sort((a,b)=>depth(a[0],a[1])-depth(b[0],b[1])||a[2]-b[2]);
  const cov=(d,x,y,z)=>{const e=V.get(x+','+y+','+z);return solid(e)||(e&&d.a&&e.id===d.id)};
  const isRoad=(x,y,z)=>{const e=V.get(x+','+y+','+z);return !!e&&e.p==='road'};
  const sprF=night>.01&&'filter' in ctx?`brightness(${(1-.6*night).toFixed(2)})`:null;
@@ -425,6 +434,7 @@ function draw(cv,B,cam,redraw,fx){
   }
  }
  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
+ SHA=0;
  return hits;
 }
 function inPoly(p,q){let sgn=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(Math.abs(c)<1e-9)continue;const s=c>0?1:-1;if(sgn&&s!==sgn)return false;sgn=s}return true}
