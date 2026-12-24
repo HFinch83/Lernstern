@@ -12,6 +12,8 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - name: SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: esbuild
+        run: npm install -g esbuild@0.24.2 > /dev/null
       - name: Build
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
