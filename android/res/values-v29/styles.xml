@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ab Android 10: wie bisher hell oder dunkel nach Systemeinstellung -->
+<resources>
+ <style name="Lernstern" parent="android:Theme.DeviceDefault.DayNight"/>
+</resources>
