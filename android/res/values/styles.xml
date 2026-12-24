@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7 bis 9: helles Design (DayNight gibt es erst ab Android 10) -->
+<resources>
+ <style name="Lernstern" parent="android:Theme.DeviceDefault.Light"/>
+</resources>

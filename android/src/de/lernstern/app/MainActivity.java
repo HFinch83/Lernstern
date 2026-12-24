@@ -5,12 +5,18 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.TextView;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Locale;
 public class MainActivity extends Activity {
   private WebView web;
   private Voice voice;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    try { start(); } catch (Throwable t) { showError(t); }
+  }
+  private void start() {
     web = new WebView(this);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);
@@ -19,9 +25,17 @@ public class MainActivity extends Activity {
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
   }
-  @Override protected void onPause() { super.onPause(); voice.pause(); }
-  @Override protected void onDestroy() { voice.shutdown(); super.onDestroy(); }
+  // Statt still abzustürzen: Fehler anzeigen (z. B. fehlende Web-Ansicht auf alten Geräten)
+  private void showError(Throwable t) {
+    StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w));
+    TextView v = new TextView(this); v.setPadding(32, 32, 32, 32); v.setTextIsSelectable(true);
+    v.setText("Lernstern konnte nicht starten.\nBitte ein Foto davon an die Eltern schicken.\n\n" + w);
+    setContentView(v);
+  }
+  @Override protected void onPause() { super.onPause(); if (voice != null) voice.pause(); }
+  @Override protected void onDestroy() { if (voice != null) voice.shutdown(); super.onDestroy(); }
   @Override public void onBackPressed() {
+    if (web == null) { finish(); return; }
     web.evaluateJavascript("window.back()", r -> { if (!"true".equals(r)) finish(); });
   }
 }
