@@ -82,6 +82,7 @@ const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydran
 const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
+CB.push(...Kino.BL);CSP.push(['popcorn','Popcorn','x']);   // Kino: siehe kino.js
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
 const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','Tulpe',10],['sonnenbl','Sonnenblume',10],['bank','Gartenbank',15],
  ['busch','Busch',20],['wzaun','Weißer Zaun',20],['vogelhaus','Vogelhaus',25],['briefk','Briefkasten',30],['kanne','Gießkanne',35],
@@ -290,6 +291,7 @@ function face(ctx,o,e1,e2,d,f,seed){
   if(u[1])quad(0,1-W*.8,1,1,K('#e3cf8f'));if(u[0])quad(1-W*.8,0,1,1,K('#e3cf8f'));
   return q}
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
+ if(d.p==='kino'&&(f===1||f===2)){Kino.face(ctx,P,o,e1,e2,d,f,k,lw,sh);quad(0,0,1,1,'rgba(0,0,0,0)');ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
   ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
   if((f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
@@ -352,6 +354,7 @@ function face(ctx,o,e1,e2,d,f,seed){
  case 'platform':if(!side){quad(0,0,1,1,sh(base,.12));for(const u of [.33,.66])line(u,0,u,1,dk,lw);line(0,.5,1,.5,dk,lw);for(const [a,b,c,e] of [[0,.05,1,.1],[0,.9,1,.95]])quad(a,b,c,e,'#fafafa')}break;
  case 'apron':if(!side){line(.5,0,.5,1,dk,lw);line(0,.5,1,.5,dk,lw)}break;
  case 'piste':if(!side){const b=(a0,b0,a1,b1,c)=>d.q?quad(b0,a0,b1,a1,c):quad(a0,b0,a1,b1,c);b(.2,.46,.8,.54,'#fafafa');b(0,.03,1,.07,'#fafafa');b(0,.93,1,.97,'#fafafa')}break;
+ case 'teppich':if(!side){quad(.05,.05,.95,.95,'#d32f2f');for(const u of [.1,.9])line(u,0,u,1,'#f2c230',lw*1.6)}break;
  case 'sidewalk':if(!side){for(const [a,b] of [[.04,.04],[.52,.04],[.04,.52],[.52,.52]])quad(a,b,a+.44,b+.44,(a+b+seed)%2?lt:sh(base,.1))}else quad(0,0,1,.4,sh('#9e9a92',k));break;
  case 'apart':if(side){win(.25,.12,.75,.6);quad(.12,.62,.88,.68,sh('#6d4c41',k));for(let i=0;i<7;i++)quad(.14+i*.12,.68,.17+i*.12,.92,sh('#5d4037',k));quad(.12,.9,.88,.96,sh('#6d4c41',k))}break;
  case 'office':if(side){for(const [a,b,c,e] of [[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]]){quad(a,b,c,e,sh('#4f7fb0',k));line(a+.04,b+.06,a+.14,b+.06,'#d6ecff',lw*1.3)}}else quad(.1,.1,.9,.9,dk);break;
@@ -415,12 +418,14 @@ function sprite(ctx,id,x,y,u){
  case 'laterne':R(-.05,-1.2,.1,1.2,'#37474f');R(-.18,-1.45,.36,.3,'#fff59d');R(-.22,-1.5,.44,.07,'#37474f');ctx.globalAlpha=.25;C(0,-1.3,.45,'#fff59d');ctx.globalAlpha=1;break;
  case 'pilz':R(-.1,-.35,.2,.35,'#f5f5f5');ctx.beginPath();ctx.ellipse(x,y-.38*u,.38*u,.26*u,0,Math.PI,0);ctx.fillStyle='#e53935';ctx.fill();C(-.15,-.5,.05,'#fff');C(.12,-.55,.05,'#fff');break;
  case 'baum':R(-.08,-.6,.16,.6,'#7a5230');C(0,-.85,.38,'#2e7d32');C(-.2,-1.15,.28,'#388e3c');C(.2,-1.15,.28,'#43a047');C(0,-1.4,.25,'#4caf50');break;
+ case 'popcorn':Kino.popcorn(T,C);break;
  case 'fackel':R(-.05,-.8,.1,.8,'#7a5230');C(0,-.92,.16,'#fb8c00');C(0,-.98,.09,'#ffe14d');break;
  }
 }
 // Zeichnet ein Bauteil (Würfel, Platte, Treppe, Dachschräge) in Feld x,y,z mit Blickrichtung v.
 // P projiziert, cov(dx,dy,dz) sagt, ob der Nachbar die Seite verdeckt. Gibt antippbare Flächen zurück.
 function part(ctx,P,x,y,z,d,v,seed,cov){
+ if(d.p==='kino'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite des Kinos
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],out=[],lw=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);
  const F=(o3,a3,b3,f,n)=>{const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
  const box=(x0,y0,z0,x1,y1,z1)=>{
@@ -458,6 +463,7 @@ const LIT={wwin:[[.22,.18,.78,.72]],shutter:[[.3,.18,.7,.7]],roundwin:[[.3,.22,.
  stained:[[.21,.15,.79,.84]],glassdoor:[[.24,.12,.76,.9]],window:[[.05,.05,.95,.95]],glass:[[.08,.08,.92,.92]],apart:[[.25,.12,.75,.6]],shop:[[.1,.48,.62,.94]],
  office:[[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]],hosp:[[.1,.66,.4,.88],[.6,.66,.9,.88]],police:[[.2,.58,.8,.88]]};
 const LAMP={laterne:[0,-1.3,.9],ampel:[0,-1.35,.35],fackel:[0,-.95,.7]};
+for(const id of Kino.SIGN)LAMP[id]=[0,0,0];   // mehr Platz im Bild für den Schein der Leuchtschrift
 const rotc=(x,y,r)=>r===1?[N-y,x]:r===2?[N-x,N-y]:r===3?[y,N-x]:[x,y];
 const DIRV=[[1,0],[0,1],[-1,0],[0,-1]];
 // Quader mit Mustern (für Fahrzeuge)
@@ -668,6 +674,7 @@ function draw(cv,B,cam,redraw,fx){
     if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
      if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
     if(site.cells.has(wk))scaffold(ctx,out,z,s);
+    if(d.p==='kino'&&d.dir&&night>.05&&!dmg[wk]&&!site.cells.has(wk)){const g=Kino.night(ctx,out,Object.assign({},d,{q:o}),night,Math.max(.6,s*.9),sh);if(g)glows.push([g[0],g[1],26*s,.25])}
     if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
@@ -676,7 +683,7 @@ function draw(cv,B,cam,redraw,fx){
    }
    if(site.top.has(wk)&&d0){const [cx,cy]=P(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*s)}
   }
-  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
+  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr,ga=.75] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(ga*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
  }
  // Ein Flugzeug am Boden ist breiter als ein Feld: Häuser daneben liegen ganz dahinter oder ganz davor
  const planeDepth=(m,vx,vy,x,y)=>{let K=depth(x,y);if(m.z>1.5)return K;const wx=Math.floor(m.x),wy=Math.floor(m.y);
@@ -821,7 +828,8 @@ const GEB=[
   t.box(0,2,0,4,2,0,'gehweg');for(let x=0;x<5;x++)t.S(x,3,0,x%2?'steg:1':'see')}],
  ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
  ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
- ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}]
+ ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
+ Kino.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
 const GEBD={};for(const T of GEB)GEBD[T.id]=T;
 // eigenes Haus aus der Haus-Werkstatt als Bauplan: zusammengeschoben auf die kleinste Fläche
@@ -1272,6 +1280,7 @@ function simStep(B,dt,figs){
  if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;const ob=B.b[x+','+y+','+(z+1)];if(ob&&!(DEF[parseB(ob)[0]]||{}).hb||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(['strasse','uebergang','bruecke','rampe1','rampe2','hoch'].includes(id))road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
  const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');if(C.postamt)kinds.push('post');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
+ if(!same)sm.kino=Kino.plan(B,site,walk);
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
  const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
@@ -1283,6 +1292,7 @@ function simStep(B,dt,figs){
  if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
   if(!set)continue;
+  if(Kino.visit(m,dt,sm.kino))continue;
   if(!set.size||m.hold)continue;
   if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&(!shut.has(m.fx+','+m.fy)||lift.has(m.tx+','+m.ty)))continue;   // Zug oder Schiff kommt: vor Bahnübergang oder Brücke warten
   m.p+=m.sp*dt;
@@ -1296,7 +1306,7 @@ function simStep(B,dt,figs){
   const [dx,dy]=DIRV[m.d];m.z=m.b+climbH(B,m);m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
  }
  if(sm.guest&&!guestStep(B,sm.guest,dt,shut))sm.guest=null;
- return [...sm.mov,...(sm.mail?[sm.mail]:[]),...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
+ return [...sm.mov,...(sm.mail?[sm.mail]:[]).filter(m=>!m.weg),...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
 }
 // Fahrzeug zu einer Straße neben einem Ziel schicken und dort halten
 function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;const m=sm.mov.find(v=>v.k===kind);if(!m)return null;
