@@ -109,6 +109,8 @@ function setPause(n,on){const k=n.toLowerCase();if(on)grow('pa',k,Math.max(stamp
 // Räuber zwischen den Städten (bauwelt.js): derselbe Schalter unter dem Schlüssel „raeuber“, ausgeschaltet = Pause an.
 // gen wächst mit jedem Einschalten, damit ein alter Räuber danach nicht wiederkommt.
 window.motRob={off:()=>pauseOn('raeuber'),gen:()=>(D.pe||{}).raeuber||0,set:on=>setPause('raeuber',!on)};
+// Post zwischen den Städten: ebenso unter dem Schlüssel „post“
+window.motPost={off:()=>pauseOn('post'),set:on=>setPause('post',!on)};
 const stampDay=t=>dIdx(ds(new Date(MEP+t*600000)));
 // Für die verpassten Tage in bauwelt.js. Tage sind Nummern (dIdx).
 window.motDay={

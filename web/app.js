@@ -290,6 +290,7 @@ function render(){
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}));
   if(kid&&window.bwMissed){const m=bwMissed(kid.name);if(m)app.append(m)}
   if(kid&&window.bwRobbed)app.append(...bwRobbed(kid.name));
+  if(kid&&window.bwMail)app.append(...bwMail(kid.name));
   if(kid&&window.motClass)app.append(motClass(kid.name));
   app.append(list);
  }else if(S.view==='topics'){
@@ -305,6 +306,8 @@ function render(){
   bwLibRender(app);
  }else if(S.view==='bau'){
   bwRender(app);
+ }else if(S.view==='post'){
+  bwPostRender(app);
  }else if(S.view==='werkstatt'){
   bwShopRender(app);
  }else if(S.view==='besuch'||S.view==='besuchbau'){

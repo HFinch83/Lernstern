@@ -16,7 +16,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:min(260px,80%);margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -69,9 +69,9 @@ const CB=[
  ['krankenhaus','Krankenhaus',{c:'#f7f7f5',p:'hosp'}],['polizei','Polizeiwache',{c:'#e9eef5',p:'police'}],
  ['feuerwehr','Feuerwache',{c:'#c0392b',p:'fire'}],['heli','Hubschrauberplatz',{c:'#5a6670',p:'heli',hh:.2}],
  ['gleis','Gleise',{c:'#a39a8c',p:'rail',hh:.1}],['bahnsteig','Bahnsteig',{c:'#c9c2b4',p:'platform',hh:.3}],
- // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zum Flughafen
- ['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
-const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x']];
+ // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zu Flughafen und Postamt
+ ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
+const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['postkasten','Stadtbriefkasten','x']];
 // Preise in Talern; Einnahmen (+) und Gehälter (−) pro Tag
 const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
@@ -157,8 +157,16 @@ function robMerge(ob,lb,cb,B){
  if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=ROBQ?2:0)}}
  if(lb.hs||cb.hs){o.hs={};for(const k of HELP){const x=big((lb.hs||{})[k],(cb.hs||{})[k]);if(x)o.hs[k]=x}}
  if(lb.hv||cb.hv){o.hv={};for(const k of HELP){const x=Math.max((lb.hv||{})[k]||0,(cb.hv||{})[k]||0);if(x)o.hv[k]=x}}
+ for(const k of ['po','pi']){const L=mailMerge(ob[k],lb[k],cb[k]);if(L.length||B[k])o[k]=L}
  for(const k in o)if(!o[k]||JSON.stringify(o[k])===JSON.stringify(B[k]))delete o[k];
  return Object.keys(o).length?Object.assign({},B,o):B;
+}
+// Postkarten (po, pi) aus zwei Ständen: jede Karte hat eine eigene Nummer i und kommt nur einmal vor.
+// Was ein Gerät seit dem gemeinsamen Stand weggeräumt hat, bleibt weg.
+function mailMerge(o,l,c){
+ const M=L=>new Map((L||[]).map(x=>[x.i,x])),O=M(o),A=M(l),C=M(c),out=[];
+ for(const i of new Set([...A.keys(),...C.keys()]))if(A.has(i)&&C.has(i)||!O.has(i))out.push(A.get(i)||C.get(i));
+ return out.sort((a,b)=>a.i-b.i);
 }
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
@@ -188,7 +196,7 @@ function cityTake(n,st){
  const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
  const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
  BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];siteSet();
- BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;
+ BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;mailKeep(n);
  // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
  return !!open&&!m.lib.includes(open);
 }
@@ -201,7 +209,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -333,6 +341,8 @@ function face(ctx,o,e1,e2,d,f,seed){
   pg(circ(.5,.5,.45),Y);pg(circ(.5,.5,.39),sh(base,-.12));b(.32,.27,.41,.73);b(.59,.27,.68,.73);b(.41,.455,.59,.545);
   for(const [u,v] of [[.03,.03],[.89,.03],[.03,.89],[.89,.89]])quad(u,v,u+.08,v+.08,'#ff5252')}break;
  case 'police':if(side){quad(0,.3,1,.48,sh('#1e4fa3',k));txt(.5,.43,'POLIZEI',14,'#fff');win(.2,.58,.8,.88);quad(0,0,1,.08,sh('#1e4fa3',k))}else quad(.15,.15,.85,.85,sh('#1e4fa3',-.2));break;
+ case 'mail':if(side){quad(0,0,1,.12,sh('#ff7043',k));quad(.18,.2,.82,.58,sh('#fffdf6',k));line(.18,.2,.5,.42,sh('#00695c',k),lw*2);line(.82,.2,.5,.42,sh('#00695c',k),lw*2);txt(.5,.88,'POST',26,'#fff')}break;
+ case 'letter':if(side){quad(.2,.24,.8,.76,sh('#00897b',k));line(.2,.24,.5,.54,'#fffdf6',lw*1.6);line(.8,.24,.5,.54,'#fffdf6',lw*1.6)}break;
  case 'fire':for(const v of [.25,.5,.75])line(0,v,1,v,lt,lw*1.1);if(side){quad(.12,.3,.88,1,sh('#eceff1',k));for(let v=.38;v<.98;v+=.12)line(.14,v,.86,v,sh('#b0bec5',k),lw*1.2);quad(.22,.04,.78,.24,sh('#fafafa',k));txt(.5,.2,'112',16,'#c62828')}break;
  case 'star':{ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?.17:.38,w=Math.PI/5*i-Math.PI/2,p=P(.5+r*Math.cos(w),.5+r*Math.sin(w));i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.fillStyle=sh('#fdd835',k);ctx.fill();for(let i=0;i<4;i++)quad(rnd(seed+i)*.9,rnd(seed*3+i)*.9,rnd(seed+i)*.9+.05,rnd(seed*3+i)*.9+.05,'#fff');break}
  }
@@ -373,6 +383,7 @@ function sprite(ctx,id,x,y,u){
  case 'haltestelle':R(-.04,-1.3,.08,1.3,'#78909c');C(0,-1.45,.2,'#fdd835');ctx.fillStyle='#1b5e20';ctx.font='bold '+Math.round(.26*u)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('H',x,y-1.36*u);R(.12,-.42,.5,.06,'#90a4ae');R(.12,-.82,.04,.4,'#90a4ae');R(.58,-.82,.04,.4,'#90a4ae');R(.12,-.86,.5,.06,'#b3e5fc');break;
  case 'bahnuhr':R(-.05,-1.25,.1,1.25,'#455a64');R(-.34,-.86,.68,.2,'#1e4fa3');R(-.26,-.79,.52,.06,'#fafafa');C(0,-1.42,.24,'#fafafa');L(0,-1.42,0,-1.58,'#263238',.05);L(0,-1.42,.1,-1.36,'#263238',.05);break;
  case 'windsack':R(-.04,-1.5,.08,1.5,'#cfd8dc');for(let i=0;i<4;i++)T([[.04+i*.16,-1.5+i*.03],[.2+i*.16,-1.47+i*.03],[.2+i*.16,-1.23-i*.03],[.04+i*.16,-1.2-i*.03]],i%2?'#fafafa':'#fb8c00');break;
+ case 'postkasten':R(-.05,-.55,.1,.55,'#455a64');E(0,-1.1,.32,.15,'#ff7043',Math.PI,Math.PI*2);R(-.32,-1.12,.64,.6,'#00897b');R(-.2,-1.0,.4,.07,'#00332d');R(-.17,-.84,.34,.22,'#fffdf6');L(-.17,-.84,0,-.72,'#00695c',.03);L(.17,-.84,0,-.72,'#00695c',.03);break;
  case 'hydrant':R(-.16,-.52,.32,.5,'#e53935');E(0,-.54,.16,.08,'#c62828');R(-.26,-.38,.52,.1,'#c62828');C(0,-.62,.06,'#ffcdd2');break;
  case 'stadtbaum':R(-.06,-.7,.12,.7,'#6d4c41');E(0,-.06,.3,.08,'#8d6e63');C(0,-1.05,.36,'#43a047');C(-.18,-1.25,.22,'#4caf50');C(.18,-1.22,.22,'#388e3c');break;
  case 'blume':R(-.04,-.6,.08,.6,'#2e7d32');for(let i=0;i<5;i++){const w=i*Math.PI*2/5;C(Math.cos(w)*.16,-.7+Math.sin(w)*.16,.12,'#ec407a')}C(0,-.7,.09,'#fdd835');break;
@@ -424,21 +435,35 @@ const DIRV=[[1,0],[0,1],[-1,0],[0,-1]];
 // Quader mit Mustern (für Fahrzeuge)
 function bx(ctx,P,x0,y0,z0,x1,y1,z1,d){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],F=(o3,a3,b3,f)=>{const o=P(...o3);face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,1)};
  F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0);F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1);F([x1,y1,z1],[x1,y0,z1],[x1,y1,z0],2)}
-const CARS={auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'}};
+const CARS={post:{l:.6,w:.3,c:'#00897b',s:'#ff7043',van:1},auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'}};
+// Aufbau des Postautos: vorne das Fahrerhaus, dahinter ein hoher Kasten mit Umschlag. Was näher am Betrachter ist, kommt zuletzt.
+function postBox(ctx,P,vx,vy,z,vd,hl,hw){
+ const [fx,fy]=DIRV[vd],q=(a0,a1,z0,z1,d)=>{const x=[vx+fx*a0-fy*hw,vx+fx*a1+fy*hw],y=[vy+fy*a0+fx*hw,vy+fy*a1-fx*hw];bx(ctx,P,Math.min(...x),Math.min(...y),z+z0,Math.max(...x),Math.max(...y),z+z1,d)};
+ const cab=()=>{q(.1,hl-.04,.2,.36,{c:'#9fd3f5'});q(.1,hl-.04,.36,.4,{c:'#ff7043'})},back=()=>q(-hl,.1,.2,.5,{c:'#fffdf6',p:'letter'});
+ if(fx+fy>0){back();cab()}else{cab();back()}
+}
 function vehicle(ctx,P,m,vx,vy,z,vd,night,t,s){
  const T=CARS[m.k],hl=T.l/2,hw=T.w/2,ax=vd%2===0,L=ax?hl:hw,W=ax?hw:hl,x0=vx-L,x1=vx+L,y0=vy-W,y1=vy+W,col=m.c||T.c;
  const dd={c:col},glass={c:'#9fd3f5'};
  bx(ctx,P,x0,y0,z+.04,x1,y1,z+.2,dd);
  if(T.s)bx(ctx,P,x0,y0,z+.1,x1,y1,z+.14,{c:T.s});
+ if(T.van)postBox(ctx,P,vx,vy,z,vd,hl,hw);
  // Kabine (beim Feuerwehrauto und Bus vorne bzw. ganz)
  const fx=DIRV[vd][0],fy=DIRV[vd][1],cl=m.k==='bus'?.42:.2,cx=vx+fx*(m.k==='fw'?hl-.14:0),cy=vy+fy*(m.k==='fw'?hl-.14:0);
  const cxl=ax?cl:hw*.85,cyl=ax?hw*.85:cl;
- bx(ctx,P,cx-cxl,cy-cyl,z+.2,cx+cxl,cy+cyl,z+.34,m.k==='bus'?{c:'#fff59d'}:glass);
- bx(ctx,P,cx-cxl,cy-cyl,z+.34,cx+cxl,cy+cyl,z+.37,{c:T.top||col});
+ if(!T.van)bx(ctx,P,cx-cxl,cy-cyl,z+.2,cx+cxl,cy+cyl,z+.34,m.k==='bus'?{c:'#fff59d'}:glass);
+ if(!T.van)bx(ctx,P,cx-cxl,cy-cyl,z+.34,cx+cxl,cy+cyl,z+.37,{c:T.top||col});
  if(T.lad){const lx=vx-fx*.12,ly=vy-fy*.12,ll=ax?.24:.05,lw=ax?.05:.24;bx(ctx,P,lx-ll,ly-lw,z+.2,lx+ll,ly+lw,z+.26,{c:'#cfd8dc'})}
  if(T.bl){const on=Math.floor(t/260)%2,bxp=cx,byp=cy,q=.045;bx(ctx,P,bxp-q,byp-q,z+.37,bxp+q,byp+q,z+.43,{c:on?'#2196f3':'#0d47a1'});
   const [gx,gy]=P(bxp,byp,z+.42),gr=(TW/2*s)*(.35+night*.35);if(on){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,'rgba(80,160,255,.75)');g.addColorStop(1,'rgba(80,160,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill();ctx.restore()}}
  if(night>.05){const [hx,hy]=P(vx+fx*(hl+.05),vy+fy*(hl+.05),z+.12);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=night;const hr=TW/2*s*.35,g=ctx.createRadialGradient(hx,hy,0,hx,hy,hr);g.addColorStop(0,'rgba(255,240,170,.9)');g.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.restore()}
+}
+// Umschlag, der über dem Briefkasten hüpft, solange dort Post wartet
+function mailSign(ctx,P,vx,vy,z,t,u){
+ const live=!window.animOn||animOn(),q=live?(t/900)%1:.2,b=live?Math.abs(Math.sin(t/300))*.28*u:0,[x,y]=P(vx,vy,z),cy=y-.95*u-b,w=.5*u,k=.33*u;
+ ctx.save();ctx.strokeStyle=`rgba(255,87,34,${(1-q).toFixed(2)})`;ctx.lineWidth=Math.max(1.5,u*.1);ctx.beginPath();ctx.arc(x,cy,u*(.6+q*.3),0,7);ctx.stroke();
+ ctx.fillStyle='#fffdf6';ctx.strokeStyle='#00695c';ctx.lineWidth=Math.max(1,u*.06);ctx.lineJoin='round';ctx.beginPath();ctx.rect(x-w,cy-k,w*2,k*2);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x-w,cy-k);ctx.lineTo(x,cy+k*.25);ctx.lineTo(x+w,cy-k);ctx.stroke();ctx.fillStyle='#ff5722';ctx.beginPath();ctx.arc(x+w,cy-k,u*.17,0,7);ctx.fill();ctx.restore();
 }
 function walker(ctx,P,m,vx,vy,z,t,u){
  const [x,y]=P(vx,vy,z),sw=Math.sin(t/120+m.ph)*.08*u,k=u/30;
@@ -582,7 +607,7 @@ function draw(cv,B,cam,redraw,fx){
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
-    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
+    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,P,mx,my,m.z,CLK,TW/2*s);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
    if(d0&&d0.k!=='x'){
     const d=d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
@@ -722,6 +747,8 @@ const GEB=[
  ['schule','Schule',0,26,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
  ['krankenhaus','Krankenhaus',0,34,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
  ['polizei','Polizeiwache',0,24,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
+ ['postamt','Postamt',0,25,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
+  t.box(0,2,0,3,2,0,'gehweg');t.S(0,2,0,'stadtbaum');t.S(3,2,0,'postkasten')}],
  ['feuerwache','Feuerwache',0,24,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
  ['park','Park',0,8,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
   for(const [x,y,id] of [[0,0,'baum'],[2,0,'busch'],[3,0,'apfel'],[0,1,'blume'],[2,1,'bank'],[3,1,'tulpe'],[0,3,'tanne'],[2,3,'brunnen'],[3,3,'sonnenbl']])t.S(x,y,0,id)}],
@@ -1006,12 +1033,13 @@ function sendBox(n,B,L,done){
  return box;
 }
 // Fahrzeug aus der anderen Stadt: fährt vom Stadtrand über die Straßen bis zum Ziel. null = keine passende Straße
-function guestTo(B,kind,tx,ty,label){
+// src = [x,y]: nicht am Stadtrand losfahren, sondern an der Straße neben diesem Feld
+function guestTo(B,kind,tx,ty,label,src){
  const sm=simOf(B),at=new Map();for(const k of sm.road||[]){const [x,y,z]=k.split(',').map(Number);if(!z)at.set(x+','+y,[x,y])}
  let to=null,bd=1e9;for(const [k,[x,y]] of at){const d=Math.abs(x-tx)+Math.abs(y-ty);if(B.b[k+',0']==='strasse'&&d<bd){bd=d;to=k}}
  if(!to)return null;
  const from=new Map([[to,null]]),q=[[to,0]],n=B.n||CITYN;let best=null,bs=1e9;
- for(const [k,d] of q){const [x,y]=at.get(k),sc=3*Math.min(x,y,n-1-x,n-1-y)+Math.abs(d-12);if(d>1&&sc<bs){bs=sc;best=k}
+ for(const [k,d] of q){const [x,y]=at.get(k),sc=src?Math.abs(x-src[0])+Math.abs(y-src[1]):3*Math.min(x,y,n-1-x,n-1-y)+Math.abs(d-12);if(d>1&&sc<bs){bs=sc;best=k}
   for(const [dx,dy] of DIRV){const j=(x+dx)+','+(y+dy);if(at.has(j)&&!from.has(j)){from.set(j,k);q.push([j,d+1])}}}
  if(!best)return null;
  const path=[];for(let k=best;k;k=from.get(k))path.push(at.get(k));
@@ -1025,6 +1053,127 @@ function guestStep(g,dt,shut){
  const i=Math.min(m-1,Math.floor(g.u)),f=g.u-i,[ax,ay]=P[i],[bx,by]=P[i+1],w=g.back?-1:1;g.d=DIRV.findIndex(([a,b])=>a===(bx-ax)*w&&b===(by-ay)*w);
  const [dx,dy]=DIRV[g.d];g.x=ax+.5+(bx-ax)*f-dy*.17;g.y=ay+.5+(by-ay)*f+dx*.17;return true;
 }
+// ---------- Post zwischen verbundenen Städten ----------
+// Aussehen der Karten: post.js. Jedes Kind ändert wieder nur seine eigene Stadt:
+//   po = [{i: Nummer (Zeit), c: Stadt des anderen Kinds, d: Tag, k: Code für Bild, Gruß und Sticker}] = verschickte Karten,
+//   pi = [{i, c: aus welcher Stadt, k}] = gelesene Karten (Album). Eine Karte ist neu, solange ihre Nummer nicht in pi steht.
+// So kommt jede Karte genau einmal an, auch mit mehreren Geräten oder ohne Internet, und es braucht keinen neuen Worker.
+const MAILP=1,MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
+const mailOff=()=>!!window.motPost&&motPost.off();
+const hasPost=B=>!!census(B).c.postamt;
+const VIA=[['train','🚆','mit dem Zug'],['plane','✈️','mit dem Flugzeug']];
+// Womit reist Karte i? Beide Städte haben dafür immer dieselbe Antwort. Ohne Bahn und Flughafen fährt das Postauto durch.
+function mailVia(B,X,i){const a=linkReady(B),b=linkReady(X),v=VIA.filter(([k])=>a[k]&&b[k]);return v.length?v[i%v.length]:['','🚚','mit dem Postauto']}
+const isRead=(X,i)=>(X.pi||[]).some(q=>q.i===i);
+// Neue Karten für Stadt B: {X, o, L: Karten}. null = keine Verbindung
+function mailIn(n,B){
+ if(!B.city||!B.vl||mailOff())return null;const L=linkState(n,B);if(L.st!=='on')return null;
+ return {X:L.X,o:L.o,L:hasPost(B)?(L.X.po||[]).filter(q=>q.c===B.id&&Post.ok(q.k)&&!isRead(B,q.i)):[]};
+}
+const mailNew=(n,B)=>{const M=mailIn(n,B);return M?M.L.length:0};
+const mailToday=n=>{const t=dstr(new Date());return lib(n).reduce((a,B)=>a+(B.po||[]).filter(q=>q.d===t).length,0)};
+// Karte öffnen: ins Album legen. Aus dem Album fällt nur, was auch beim Absender schon weggeräumt ist.
+function mailOpen(n,B,X,q){
+ if(isRead(B,q.i))return;const e={i:q.i,c:X.id,k:q.k},L=[...(B.pi||[]),e],keep=new Set((X.po||[]).map(p=>p.i));
+ B.pi=L.filter((p,j)=>j>=L.length-MAILA||keep.has(p.i));mailLog(n,B,'pi',e);saveB();
+}
+// Warum geht gerade keine Karte? '' = es geht
+function mailStop(n,B,L){
+ const o=L.o,X=L.X;
+ if(mailOff())return 'Die Post macht gerade Pause.';
+ if(L.st!=='on')return 'Verbinde deine Stadt zuerst mit der Stadt vom anderen Kind. Das geht unter deiner Stadt.';
+ if(!hasPost(B))return 'Deine Stadt braucht ein Postamt, das keine Baustelle ist.';
+ if(!hasPost(X))return `In „${X.name}“ fehlt noch ein Postamt. Sag ${o} Bescheid!`;
+ if(mailToday(n)>=MAILD)return `Heute hast du schon ${MAILD} Karten verschickt. Morgen geht es weiter.`;
+ if((B.po||[]).filter(q=>q.c===X.id&&!isRead(X,q.i)).length>=MAILW)return `Der Briefkasten in „${X.name}“ ist voll. ${o} muss erst Karten lesen.`;
+ if(cash(n)<MAILP)return `Das Porto kostet 🪙 ${MAILP}. Beantworte eine Frage, dann hast du wieder Taler!`;
+ return '';
+}
+// Karte verschicken. Gelesene Karten von früheren Tagen werden dabei weggeräumt, damit die Stadt klein bleibt.
+function mailSend(n,B,X,k){
+ const t=dstr(new Date()),L=B.po||[],i=Math.max(Date.now(),...L.map(q=>q.i+1)),e={i,c:X.id,d:t,k};
+ B.po=[...L.filter(q=>q.d===t||q.c===X.id&&!isRead(X,q.i)),e];
+ mailLog(n,B,'po',e);addCoin(n,-MAILP);saveB();return i;
+}
+// Laden zwei Geräte desselben Kinds im selben Moment hoch, gewinnt ein Stand und die Post des anderen fehlt. Deshalb merkt sich
+// jedes Gerät seine eigene Post (BS.mj, bleibt lokal) und trägt sie nach dem Abgleich nach. Das Porto fehlte in dem Stand auch.
+const mailLog=(n,B,w,q)=>{const J=BS.mj=BS.mj||{},t=dstr(new Date());J[n]=(J[n]||[]).filter(e=>e.w==='pi'||e.q.d===t).slice(-40);J[n].push({w,b:B.id,q})};
+function mailKeep(n){
+ const t=dstr(new Date());
+ for(const {w,b,q} of (BS.mj||{})[n]||[]){const B=cityOf(n,b);if(!B||(B[w]||[]).some(x=>x.i===q.i))continue;
+  if(w==='po'){if(q.d!==t)continue;addCoin(n,-MAILP)}   // Karten von heute räumt niemand weg
+  else{const X=cityOf(otherKid(n),q.c);if(!X||!(X.po||[]).some(x=>x.i===q.i))continue}
+  B[w]=[...(B[w]||[]),q].sort((x,y)=>x.i-y.i)}
+}
+const MD={};   // je Stadt: angefangene Karte, gerade geöffnete oder verschickte Karte (nur in dieser Sitzung)
+const mdOf=B=>MD[B.id]=MD[B.id]||{p:'stadt',t:'gruss',s:[]};
+const openPost=(n,B)=>go({view:'post',cl:S.cl,who:n,bid:B.id});
+const cards=c=>c>1?`${c} neue Postkarten`:'eine neue Postkarte';
+// Hinweis auf der Kinderseite und in „Meine Bauwelt“
+window.bwMail=n=>lib(n).filter(B=>mailNew(n,B)).map(B=>btn(`📬 Du hast ${cards(mailNew(n,B))} in „${B.name}“! Ansehen ▶`,()=>openPost(n,B),'bwland'));
+// Knopf unter der offenen Stadt
+function mailBox(n,B){
+ if(mailOff())return [];const c=mailNew(n,B);if(c)return [btn(`📬 Du hast ${cards(c)}! Ansehen ▶`,()=>openPost(n,B),'bwland')];
+ return hasPost(B)?[btn('📮 Zum Postamt',()=>openPost(n,B),'bwland')]:[];
+}
+// Straßenfahrt des Postautos: bei Zug oder Flugzeug zwischen Postamt und Bahnhof oder Flughafen, sonst bis zum Stadtrand
+function mailCar(B,via,out,label){
+ const sm=simOf(B),at=id=>{const k=Object.keys(B.b).find(q=>parseB(B.b[q])[0]===id);return k&&k.split(',').map(Number)},P=at('postkasten')||at('postamt');if(!P||!sm.road||!sm.road.size)return null;
+ const net=via&&bahnNet(B,siteOf(B)),H=via==='train'?(net.stations[0]||[])[0]:via==='plane'?(net.ports[0]||{apron:[]}).apron[0]:null;
+ let g=null;if(H)g=out?guestTo(B,'post',H[0],H[1],label,P):guestTo(B,'post',P[0],P[1],label,H);
+ if(!g){g=guestTo(B,'post',P[0],P[1],label);if(g&&out){g.u=g.path.length-1;g.back=1}}
+ if(g)g.v=Math.max(2,g.path.length/6);return g;
+}
+// Läuft in der offenen Stadt mit: Umschlag über dem Briefkasten, Postauto bringt neue Karten und holt verschickte ab
+function mailTick(n,B,ts,say){
+ const D=mdOf(B),sm=simOf(B);if(ts&&ts<D.at)return;D.at=ts+500;
+ const M=mailIn(n,B),L=M?M.L:[],k=L.length?Object.keys(B.b).find(q=>B.b[q]==='postkasten'):null;
+ if(!k)sm.mail=null;else{const [x,y,z]=k.split(',').map(Number);sm.mail={k:'mail',x:x+.5,y:y+.5,z:z+1,d:0}}
+ const top=L.length?L[L.length-1].i:0;
+ if(top>(D.seen||0)){D.seen=top;D.car={i:top,X:M.X};say(`📬 Post aus „${M.X.name}“! ${L.length>1?L.length+' Karten liegen':'Eine Karte liegt'} im Briefkasten.`)}
+ if(D.van){if(D.van.at&&!D.van.back){D.ta=D.ta||ts;if(ts-D.ta>1200)D.van.back=1}if(sm.guest!==D.van){D.van=null;D.ta=0}return}
+ // Polizei und Feuerwehr aus der anderen Stadt haben Vorfahrt
+ if(!ts||!sm.road||sm.guest||(ED&&ED.ev&&ED.ev.help))return;
+ const j=D.car||D.out;if(!j)return;const out=!D.car;if(out)D.out=null;else D.car=null;
+ D.van=mailCar(B,mailVia(B,j.X,j.i)[0],out,(out?'nach ':'aus ')+j.X.name);
+}
+// Postamt: neue Karten lesen, eine Karte schreiben, Album ansehen
+window.bwPostRender=function(app){
+ const n=kidName(),get=()=>lib(n).find(x=>x.id===S.bid&&x.city),B=get();if(!B){go({view:'bauwelt',cl:S.cl,who:n});return}
+ const D=mdOf(B),L=linkState(n,B),M=mailIn(n,B),p=(t,c)=>h('p',{className:c||'',textContent:t}),h2=t=>h('h2',{textContent:t,style:'font-size:1.2rem;margin:20px 0 4px'});
+ const card=(k,c)=>{const d=h('div',{className:'pcard'+(c||'')});d.innerHTML=Post.svg(k);return d};
+ app.append(btn('← Zur Stadt',()=>{D.open=D.sent=null;go({view:'bau',cl:S.cl,who:n,bid:B.id})}),h('h1',{textContent:'📮 Postamt'}));
+ cityPull();
+ if(mailOff()){app.append(p('Die Post macht gerade Pause.','mut'));return}
+ // Neue Karten: Umschlag antippen
+ const N0=M?M.L:[];
+ if(D.open){app.append(h2(`💌 Karte aus „${D.open.from}“`),card(D.open.k,D.open.fresh?' new':''));D.open.fresh=0}
+ if(N0.length){const b=h('button',{type:'button',className:'penv',onclick:()=>{const B2=get(),m=B2&&mailIn(n,B2),q=m&&m.L[0];if(!q){render();return}mailOpen(n,B2,m.X,q);D.sent=null;D.open={k:q.k,from:m.X.name,fresh:1};render()}});
+  b.innerHTML=Post.envelope();b.setAttribute('aria-label','Umschlag öffnen');app.append(p(`📬 Du hast ${cards(N0.length)} von ${M.o}. Tippe auf den Umschlag!`,'stars'),b)}
+ // Gerade verschickt: Reise zeigen
+ if(D.sent){const w=h('div',{className:'pway'},h('span',{textContent:'🏙️'}),h('i',{textContent:D.sent.via[1]+'✉️'}),h('span',{textContent:'🏘️'}));w.setAttribute('aria-hidden','true');
+  app.append(h('div',{className:'fb ok',role:'status'},p(`✉️ Abgeschickt! Deine Karte reist ${D.sent.via[2]} nach „${D.sent.to}“.`),w))}
+ // Schreiben
+ app.append(h2('✏️ Postkarte schreiben'));
+ const stop=mailStop(n,B,L);
+ if(stop)app.append(h('div',{className:'mcardx',role:'status'},p(stop)));
+ else{
+  const code=()=>Post.code(D.p,D.t,D.s),pv=h('div',{className:'pcard'}),left=MAILD-mailToday(n);
+  const grid=(c,O,lab,on,tap)=>{const g=h('div',{className:'pgrid '+c}),bs=[];const up=()=>bs.forEach(([k,b])=>{b.classList.toggle('on',on(k));b.setAttribute('aria-pressed',String(on(k)))});
+   for(const k of Object.keys(O)){const b=btn('',()=>{tap(k);up();show()});lab(b,k);bs.push([k,b]);g.append(b)}up();return g};
+  const show=()=>{pv.innerHTML=Post.svg(code())};show();
+  const send=btn(`✉️ Abschicken · 🪙 ${MAILP}`,()=>{const B2=get(),L2=B2&&linkState(n,B2);if(!B2||mailStop(n,B2,L2)){render();return}
+   const i=mailSend(n,B2,L2.X,code());D.sent={via:mailVia(B2,L2.X,i),to:L2.X.name};D.out={i,X:L2.X};D.open=null;D.s=[];render();window.scrollTo(0,0)},'pri');send.style.width='100%';
+  app.append(pv,p('1. Bild'),grid('',Post.PICS,(b,k)=>{b.innerHTML=Post.pic(k);b.append(h('span',{textContent:Post.PICS[k][0]}))},k=>D.p===k,k=>{D.p=k}),
+   p('2. Gruß'),grid('t',Post.TXT,(b,k)=>{b.textContent=Post.TXT[k]},k=>D.t===k,k=>{D.t=k}),
+   p(`3. Sticker (bis zu ${Post.MAXS})`),grid('s',Post.STI,(b,k)=>{b.textContent=Post.STI[k]},k=>D.s.includes(k),k=>{D.s=D.s.includes(k)?D.s.filter(x=>x!==k):[...D.s,k].slice(-Post.MAXS)}),
+   send,p(`An ${L.o} in „${L.X.name}“. Du hast 🪙 ${cash(n)} Taler. Heute ${left>1?`gehen noch ${left} Karten`:'geht noch eine Karte'}.`,'mut'));
+ }
+ // Album
+ const nameOf=c=>{const X=cityOf(L.o,c);return X?`aus „${X.name}“`:'aus einer alten Stadt'},alb=(t,a)=>{if(a.length)app.append(h2(t),h('div',{className:'palb'},...a.map(([k,s])=>h('div',{},card(k),h('small',{className:'mut',textContent:s})))))};
+ alb('📖 Mein Album',(B.pi||[]).slice(-MAILA).reverse().map(q=>[q.k,nameOf(q.c)]));
+ if(L.st==='on')alb('📤 Verschickt',(B.po||[]).filter(q=>q.c===L.X.id).slice(-10).reverse().map(q=>[q.k,isRead(L.X,q.i)?'✅ gelesen':'✉️ noch nicht gelesen']));
+};
 // Hinweis in „Meine Bauwelt“, wenn das andere Kind gefragt hat
 const linkNews=n=>lib(n).filter(B=>B.city&&linkAsks(n,B).length);
 // Neuigkeiten des anderen Kinds holen: nur lesen, höchstens einmal pro Minute
@@ -1035,7 +1184,7 @@ function simStep(B,dt,figs){
  // Straßen und Wege nur neu suchen, wenn sich an der Stadt etwas geändert hat
  const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};if(!same)Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));const ride=Bahn.step(sm.bahn,dt),shut=sm.bahn.block;
  if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse'||id==='uebergang')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
- const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
+ const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');if(C.postamt)kinds.push('post');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
@@ -1061,7 +1210,7 @@ function simStep(B,dt,figs){
   const [dx,dy]=DIRV[m.d];m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
  }
  if(sm.guest&&!guestStep(sm.guest,dt,shut))sm.guest=null;
- return [...sm.mov,...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
+ return [...sm.mov,...(sm.mail?[sm.mail]:[]),...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
 }
 // Fahrzeug zu einer Straße neben einem Ziel schicken und dort halten
 function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;const m=sm.mov.find(v=>v.k===kind);if(!m)return null;
@@ -1071,7 +1220,10 @@ const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)
 window.bwParent=function(){
  const rob=[h('h2',{textContent:'🦹 Räuber zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
   h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. Er versteckt bis zu ${ROBH} Taler, bis die Polizei ihn fängt oder das Kind ${ROBQ} Fragen richtig löst. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
-  h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row'))];
+  h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row')),
+  h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${MAILP} Taler. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Taler lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
+  h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
  const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Taler von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
@@ -1116,7 +1268,7 @@ window.bwLibRender=function(app){
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${cash(n)} Taler in deiner Stadtkasse`}));
- app.append(...bwRobbed(n));
+ app.append(...bwRobbed(n),...bwMail(n));
  if(window.bsBox)app.append(bsBox(n));
  for(const B of linkNews(n)){const b=btn(`🔗 ${otherKid(n)} möchte eine Stadt mit „${B.name}“ verbinden. Ansehen ▶`,()=>go({view:'bau',cl:S.cl,who:n,bid:B.id}),'bwland');app.append(b)}
  cityPull();
@@ -1200,13 +1352,14 @@ window.bwRender=function(app){
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
-  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':''));store();upd();redraw();
+  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':''));store();upd();redraw();
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
  function act(px,py){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   const [vx,vy,vz]=t.c;
+  if(vz>=0&&ED.mode!=='del'){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&(d.id==='postamt'||d.id==='postkasten')){openPost(n,B);return}}   // Postamt antippen
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
@@ -1350,6 +1503,7 @@ window.bwRender=function(app){
   if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat den Räuber gefangen!${t}`)}
   const F=dmgN()?helpIn(n,B,'fw'):null;if(F){useHelp(B,'fw',F);B.dmg={};store();say(`🚒 Die Feuerwehr ${from(F)} hat alles repariert. Danke, ${F.o}!`)}
  }
+ if(B.city)mailTick(n,B,0,say);
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
@@ -1386,7 +1540,7 @@ window.bwRender=function(app){
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1405,7 +1559,7 @@ window.bwRender=function(app){
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,figs.map(x=>x.fig)):mov;
   if(B.vl&&ts-lastPull>5000){lastPull=ts;cityPull()}   // Räuber und Hilfe kommen auch an, während die Stadt offen ist
-  if(B.city&&moving)evTick(ts);
+  if(B.city&&moving){evTick(ts);mailTick(n,B,ts,say)}
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
@@ -1475,5 +1629,5 @@ bwDays();
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;
-window.back=()=>{if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
+window.back=()=>{if(S.view==='post'){go({view:'bau',cl:S.cl,who:S.who,bid:S.bid});return true}if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
 })();
