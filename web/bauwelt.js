@@ -67,10 +67,10 @@ const CB=[
  ['beton','Betonwand',{c:'#b7b9b6',p:'plaster'}],['wohnung','Wohnung mit Balkon',{c:'#f0c987',p:'apart'}],
  ['buero','Bürofenster',{c:'#8fa4b8',p:'office'}],['laden','Laden',{c:'#efe3c8',p:'shop'}],
  ['krankenhaus','Krankenhaus',{c:'#f7f7f5',p:'hosp'}],['polizei','Polizeiwache',{c:'#e9eef5',p:'police'}],
- ['feuerwehr','Feuerwache',{c:'#c0392b',p:'fire'}]];
+ ['feuerwehr','Feuerwache',{c:'#c0392b',p:'fire'}],['heli','Hubschrauberplatz',{c:'#5a6670',p:'heli',hh:.2}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum']];
 // Preise in Talern; Einnahmen (+) und Gehälter (−) pro Tag
-const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2};
+const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
@@ -290,6 +290,9 @@ function face(ctx,o,e1,e2,d,f,seed){
  case 'office':if(side){for(const [a,b,c,e] of [[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]]){quad(a,b,c,e,sh('#4f7fb0',k));line(a+.04,b+.06,a+.14,b+.06,'#d6ecff',lw*1.3)}}else quad(.1,.1,.9,.9,dk);break;
  case 'shop':if(side){const A=['#e53935','#1e88e5','#43a047','#fb8c00'][seed%4];for(let i=0;i<6;i++)quad(i/6,.08,(i+1)/6,.36,i%2?sh('#fafafa',k):sh(A,k));for(let i=0;i<6;i++)pg([[i/6,.36],[(i+1)/6,.36],[(i+.5)/6,.44]],i%2?sh('#fafafa',k):sh(A,k));win(.1,.48,.62,.94);quad(.68,.48,.9,1,sh('#795548',k))}break;
  case 'hosp':if(side){const R=sh('#e53935',k);quad(.4,.14,.6,.56,R);quad(.29,.25,.71,.45,R);quad(.1,.66,.4,.88,gl);quad(.6,.66,.9,.88,gl)}else{pg(circ(.5,.5,.38),sh('#5f6b75',0));quad(.36,.3,.42,.7,'#fff');quad(.58,.3,.64,.7,'#fff');quad(.36,.47,.64,.53,'#fff')}break;
+ case 'heli':if(!side){const Y='#f4d03f',W='#ffffff',b=(a0,b0,a1,b1)=>d.q?quad(b0,a0,b1,a1,W):quad(a0,b0,a1,b1,W);
+  pg(circ(.5,.5,.45),Y);pg(circ(.5,.5,.39),sh(base,-.12));b(.32,.27,.41,.73);b(.59,.27,.68,.73);b(.41,.455,.59,.545);
+  for(const [u,v] of [[.03,.03],[.89,.03],[.03,.89],[.89,.89]])quad(u,v,u+.08,v+.08,'#ff5252')}break;
  case 'police':if(side){quad(0,.3,1,.48,sh('#1e4fa3',k));txt(.5,.43,'POLIZEI',14,'#fff');win(.2,.58,.8,.88);quad(0,0,1,.08,sh('#1e4fa3',k))}else quad(.15,.15,.85,.85,sh('#1e4fa3',-.2));break;
  case 'fire':for(const v of [.25,.5,.75])line(0,v,1,v,lt,lw*1.1);if(side){quad(.12,.3,.88,1,sh('#eceff1',k));for(let v=.38;v<.98;v+=.12)line(.14,v,.86,v,sh('#b0bec5',k),lw*1.2);quad(.22,.04,.78,.24,sh('#fafafa',k));txt(.5,.2,'112',16,'#c62828')}break;
  case 'star':{ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?.17:.38,w=Math.PI/5*i-Math.PI/2,p=P(.5+r*Math.cos(w),.5+r*Math.sin(w));i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.fillStyle=sh('#fdd835',k);ctx.fill();for(let i=0;i<4;i++)quad(rnd(seed+i)*.9,rnd(seed*3+i)*.9,rnd(seed+i)*.9+.05,rnd(seed*3+i)*.9+.05,'#fff');break}
@@ -430,6 +433,20 @@ function flames(ctx,cx,cy,u,t,water,night){
 }
 // ---------- Bau zeichnen ----------
 // Große Städte haben mehrere tausend Blöcke. Deshalb wird im Bauplatz (fx.live) nicht jedes Bild alles neu gezeichnet:
+// Hubschrauber auf seinem Landeplatz: vx/vy = Mitte, z = Oberkante der Platte, vd = Blickrichtung, night dunkelt ab
+const nightC=(c,q)=>{const n=parseInt(c.slice(1),16),m=(v,t)=>Math.round(v+(t-v)*.6*q);return '#'+((1<<24)|(m(n>>16,10)<<16)|(m((n>>8)&255,16)<<8)|m(n&255,52)).toString(16).slice(1)};
+function heli(ctx,P,vx,vy,z,vd,night){
+ const [fx,fy]=DIRV[vd],R='#e53935',W='#fafafa',G='#9fd3f5',K='#455a64',q=Math.round(night*10)/10;
+ // [vorne/hinten von, bis, links/rechts von, bis, unten, oben, Farbe]
+ const parts=[[-.2,.24,-.17,-.13,.02,.05,K],[-.2,.24,.13,.17,.02,.05,K],[-.18,.16,-.13,.13,.08,.2,R],[-.18,.16,-.13,.13,.2,.25,W],[-.18,.06,-.13,.13,.25,.4,R],
+  [.06,.16,-.12,.12,.25,.38,G],[.16,.28,-.1,.1,.1,.28,G],[-.46,-.18,-.035,.035,.26,.33,R],[-.48,-.4,-.03,.03,.33,.5,W],[-.05,.01,-.03,.03,.4,.52,K]]
+  .map(([a0,a1,b0,b1,z0,z1,c])=>{b0*=1.35;b1*=1.35;z0*=1.35;z1*=1.35;const X=[vx+fx*a0-fy*b0,vx+fx*a1-fy*b1],Y=[vy+fy*a0+fx*b0,vy+fy*a1+fx*b1];return [Math.min(...X),Math.min(...Y),z+z0,Math.max(...X),Math.max(...Y),z+z1,c]});
+ // von hinten nach vorne: a liegt vor b, wenn es in x, y oder z ganz dahinter beginnt
+ const e=1e-6,before=(a,b)=>a[3]<=b[0]+e||a[4]<=b[1]+e||a[5]<=b[2]+e;
+ while(parts.length){let i=parts.findIndex(a=>parts.every(b=>a===b||before(a,b)||!before(b,a)));if(i<0)i=0;const [a]=parts.splice(i,1);bx(ctx,P,a[0],a[1],a[2],a[3],a[4],a[5],{c:nightC(a[6],q)})}
+ const rx=vx-fx*.02,ry=vy-fy*.02,rz=z+.72,poly=(pts,c)=>{ctx.beginPath();pts.forEach((a,i)=>{const p=P(...a);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill()};
+ for(let i=0;i<4;i++){const w=.5+i*Math.PI/2,c=Math.cos(w),n=Math.sin(w),l=.49,b=.035;poly([[rx-n*b,ry+c*b,rz],[rx+c*l-n*b,ry+n*l+c*b,rz],[rx+c*l+n*b,ry+n*l-c*b,rz],[rx+n*b,ry-c*b,rz]],nightC('#37474f',q))}
+}
 // Der feste Teil (Boden, Gebäude, Straßen) liegt fertig in einer Zwischenebene. Neu gezeichnet werden nur Autos, Leute,
 // Feuer und die Stellen, an denen sich etwas ändert. Beim Drehen und Zoomen lassen langsame Geräte feine Muster weg.
 let LOD=false;
@@ -444,10 +461,12 @@ function dark(ctx,key,x,y,l,t,w,hh,dpr,q,fn){
 }
 const NOP=(()=>{const o={},f=()=>{};for(const k of ['beginPath','moveTo','lineTo','closePath','fill','stroke','save','restore','transform','fillText'])o[k]=f;return o})();
 const cross=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+// Auf einem flachen Dach (halbe Höhe) liegt der Hubschrauberplatz direkt auf, statt darüber zu schweben
+const sink=(B,x,y,z)=>{const v=B.b[x+','+y+','+(z-1)],d=v&&DEF[parseB(v)[0]];return d&&d.hh?d.hh-1:0};
 // Inhalt eines Baus in Blickrichtung r: V = Belegung, items = [x,y,z,Bauteil,Figur,Richtung,Anheben,Bewegliches,mx,my,Feld]
 function scan(B,r){
  const V=new Map(),items=[];
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,0,null,0,0,k])}
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,d.p==='heli'?sink(B,x,y,z):0,null,0,0,k])}
  for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,0,null,0,0,k])}
  return {V,items};
 }
@@ -502,13 +521,14 @@ function draw(cv,B,cam,redraw,fx){
     else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
    if(d0&&d0.k!=='x'){
-    const d=d0.p==='road'?roadOf(d0,x,y,z):d0;
+    const d=d0.p==='road'?roadOf(d0,x,y,z):d0.p==='heli'?Object.assign({},d0,{q:o%2}):d0;
     const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
     if(dim){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
      const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
       L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;ctx.globalAlpha=night*.92;ctx.beginPath();path(ctx,[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)]);ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
     if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
      if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
+    if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
     if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
@@ -557,7 +577,7 @@ function draw(cv,B,cam,redraw,fx){
    ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
    if(LOD){LOD=false;clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
   }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=!!C.lod;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=false}
-  if(C.dropIt){const a=C.dropIt.slice();a[6]=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
+  if(C.dropIt){const a=C.dropIt.slice();a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
   main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
   // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
   dyn.sort(byDepth);let all=null;LOD=!!C.lod;
@@ -571,9 +591,10 @@ function draw(cv,B,cam,redraw,fx){
  const VV=V;
  return {pick(px,py){
   V=VV;
-  for(let i=list.length-1;i>=0;i--){const [x,y,z,d,,o]=list[i],q=box(list[i]);if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
-   if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z],n:out[j].n}}
-   else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z],n:null}}}
+  for(let i=list.length-1;i>=0;i--){const [x,y,z0,d,,o,lf]=list[i],z=z0+lf,q=box(list[i]);if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
+   if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z0],n:out[j].n};
+    if(d.p==='heli'){const [cx,cy]=P(x+.5,y+.5,z+d.hh);if(Math.abs(px-cx)<TW*s*.25&&py<cy&&py>cy-BH*s*.75)return {c:[x,y,z0],n:[0,0,1]}}}
+   else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z0],n:null}}}
   // Boden: aus dem Punkt das Feld zurückrechnen
   const a=(px-ox)/(TW/2*s),b=(py-oy)/(TH/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);
   return x>=0&&y>=0&&x<n&&y<n?{c:[x,y,-1],n:[0,0,1]}:null;
@@ -597,7 +618,7 @@ function fit(cv,B){
  return {s,ox:0,oy:h*s,h,r:0};
 }
 function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getContext('2d'),u=20,ox=48,oy=12,P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2+(1-z)*u*1.1];
- if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false);
+ if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false),d.p==='heli'&&heli(ctx,P,.5,.5,d.hh,0,0);
  else sprite(ctx,d.id,48,86,TALL.has(d.id)?44:62);return c}
 const icons={};const iconOf=(id,v)=>{const k=DEF[id].dir?id+':'+(v||0):id;return icons[k]=icons[k]||icon(DEF[id],v)};
 
@@ -844,6 +865,15 @@ window.bwRender=function(app){
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
  const tell=t=>{hint.textContent=t};
+ const defAt=(x,y,z)=>{const v=B.b[at(x,y,z)];return v?DEF[parseB(v)[0]]:null};
+ const isPad=(x,y,z)=>{const d=defAt(x,y,z);return !!d&&d.p==='heli'};
+ // Straßen gehören auf den Boden, der Hubschrauberplatz auf ein flaches Dach. Gibt den Grund zurück, wenn es nicht geht.
+ const noFit=(id,x,y,z)=>{
+  if(id==='strasse'&&z>0)return 'Straßen gehören auf den Boden, nicht aufs Dach. Aufs Dach passt ein Hubschrauberplatz! 🚁';
+  if(id==='heli'){const u=z>0&&defAt(x,y,z-1);
+   if(!u||u.k!=='c'||u.g==='g'||u.p==='water'||u.p==='road'||u.p==='sidewalk')return '🚁 Der Hubschrauberplatz braucht ein flaches Dach. Tippe oben auf ein flaches Dach.';
+   if(B.b[at(x,y,z+1)]||B.f[at(x,y,z+1)])return '🚁 Der Hubschrauber braucht Platz nach oben.'}
+  return ''};
  // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
  function takeGroup(gid){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
   const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];addCoin(n,m.p||0);return {gid,keys,m}}
@@ -868,6 +898,8 @@ window.bwRender=function(app){
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
+   const gid=B.grp[k];
+   if(gid?Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)}):isPad(x,y,vz+1)){tell('🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.');return}
    if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
    ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
   }
@@ -877,6 +909,8 @@ window.bwRender=function(app){
   if(tx<0||ty<0||tx>=N||ty>=N||tz>=HMAX){tell('Hier ist der Bauplatz zu Ende.');return}
   const [x,y]=unrot(tx,ty,ED.cam.r),k=at(x,y,tz);
   if(taken(x,y,tz)){tell('Hier ist kein Platz.');return}
+  if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
+  if(ED.mode==='build'){const no=noFit(ED.sel,x,y,tz);if(no){tell(no);return}}
   if(ED.mode==='fig'){
    const F=figs[ED.fig];if(!F)return;if(tz+1>=HMAX||B.b[at(x,y,tz+1)]||B.f[at(x,y,tz+1)]){tell('Die Figur braucht zwei Blöcke Platz nach oben.');return}
    ED.undo.push([k,null,null]);B.f[k]=F.fig;
@@ -917,7 +951,7 @@ window.bwRender=function(app){
  }else if(ED.mode==='build'){
   const ord=d=>typeof d.u==='number'?d.u:1e4;
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
-   const src=iconOf(d.id,ED.dir),ic=src.cloneNode();b.append(ic,h('span',{textContent:d.name}));if(B.city&&!lk)b.append(h('span',{className:'lk',textContent:'🪙 '+costOf(d.id)}));ic.getContext('2d').drawImage(src,0,0);
+   const src=iconOf(d.id,ED.dir),ic=src.cloneNode();b.append(ic,h('span',{textContent:d.id==='heli'?'Hub\u00ADschrauber\u00ADplatz':d.name}));if(B.city&&!lk)b.append(h('span',{className:'lk',textContent:'🪙 '+costOf(d.id)}));ic.getContext('2d').drawImage(src,0,0);
    if(lk)b.append(h('span',{className:'lk',textContent:lockTxt(d.u)}));b.setAttribute('aria-label',d.name+(lk?', gesperrt':''));pal.append(b)}
  }else pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
@@ -971,7 +1005,7 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
