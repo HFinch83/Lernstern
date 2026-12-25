@@ -43,7 +43,7 @@ function railTop(quad,line,L,xing,lw){
 }
 
 // ---------- Züge ----------
-const GAP=.98,HL=.46,NC=3;
+const AWAY=12,GAP=.98,HL=.46,NC=3;
 const TCOL=['#00897b','#fb8c00','#5e35b1','#1e88e5'];
 // Zusammenhängende Strecken mit Bahnhof suchen. rail = Menge "x,y", stations = [[[x,y],…],…]
 function railNets(rail,stations){
@@ -60,11 +60,29 @@ function railNets(rail,stations){
  }
  return nets;
 }
+// Ausfahrten: Gleise, die gerade am Rand der Stadt enden. Bei verbundenen Städten steht dort ein Tunnel. [x, y, Richtung nach außen]
+function exits(cells,is,N){
+ const out=[];for(const k of cells){const [x,y]=cellOf(k),L=links(is,x,y);if(L.filter(Boolean).length!==1)continue;const d=(L.indexOf(true)+2)%4,a=x+DIR[d][0],b=y+DIR[d][1];if(a<0||b<0||a>=N||b>=N)out.push([x,y,d])}
+ return out;
+}
+// Kürzester Weg (ohne zu wenden) von Feld c, gekommen von p, bis zu einer Ausfahrt
+function toExit(c,p,is,ex){
+ const seen=new Set([c+'|'+p]);let q=[[c,p]];
+ for(let n=0;q.length&&n<400;n++){const nq=[];
+  for(const [a,b] of q){if(ex.some(e=>e[0]===a[0]&&e[1]===a[1]))return n;
+   links(is,a[0],a[1]).forEach((on,d)=>{const x=[a[0]+DIR[d][0],a[1]+DIR[d][1]],k=x+'|'+a;if(!on||x[0]===b[0]&&x[1]===b[1]||seen.has(k))return;seen.add(k);nq.push([x,a])})}
+  q=nq}
+ return Infinity;
+}
 function nextCell(T,is){
  const n=T.path.length,c=T.path[n-1],p=T.path[n-2],opts=[];
  links(is,c[0],c[1]).forEach((on,d)=>{if(!on)return;const q=[c[0]+DIR[d][0],c[1]+DIR[d][1]];if(p&&q[0]===p[0]&&q[1]===p[1])return;
   const st=p&&q[0]-c[0]===c[0]-p[0]&&q[1]-c[1]===c[1]-p[1];for(let i=st?3:1;i>0;i--)opts.push(q)});
- if(!opts.length)return false;T.path.push(opts[Math.floor(Math.random()*opts.length)]);return true;
+ if(!opts.length){   // durch den Tunnel hinaus, bis der ganze Zug verschwunden ist
+  const e=(T.exits||[]).find(q=>q[0]===c[0]&&q[1]===c[1]);if(!e||!p)return false;for(let i=1;i<=4;i++)T.path.push([c[0]+DIR[e[2]][0]*i,c[1]+DIR[e[2]][1]*i]);return false}
+ // liegt der Bahnhof schon auf dem Weg: danach auf dem kürzesten Weg in die andere Stadt
+ let go=opts;if(T.out&&opts.some(q=>q!==opts[0])){const w=new Map(opts.map(q=>[q,toExit(q,c,is,T.exits)])),m=Math.min(...w.values());if(m<Infinity)go=opts.filter(q=>w.get(q)===m)}
+ const q=go[Math.floor(Math.random()*go.length)];T.path.push(q);if(T.exits&&T.exits.length&&T.net.stops.has(key(...q)))T.out=true;return true;
 }
 // Zug mit drei Wagen (Schnellzug auf längeren Strecken: vier) auf die Strecke setzen, möglichst am Bahnhof
 function newTrain(net,is,i,fast){
@@ -75,7 +93,7 @@ function newTrain(net,is,i,fast){
  return null;
 }
 function stepTrain(T,dt,is){
- const last=()=>T.path.length-1;let open=true;
+ const last=()=>T.path.length-1,gone=()=>!is(...T.path[last()]);let open=!gone();
  while(open&&last()<T.u+4)open=nextCell(T,is);
  if(T.hold>0){T.hold-=dt;if(T.hold<=0&&T.turn){T.turn=0;const tail=T.u-GAP*(T.n-1);T.u=last()-tail;T.path.reverse()}return}
  if(T.done&&T.went>4)T.done=null;
@@ -83,9 +101,9 @@ function stepTrain(T,dt,is){
  let to=open?Infinity:last(),st=null;const mid=GAP*(T.n-1)/2;
  for(let i=Math.max(0,Math.ceil(T.u-mid-.001));i<=last();i++){const k=key(...T.path[i]);if(k!==T.done&&T.net.stops.has(k)){if(i+mid<=to||!open){to=Math.min(to,i+mid);st=k}break}}
  const left=to-T.u;
- const f=T.fast?1.8:1;T.v=Math.min(1.7*f,T.v+1.1*f*dt,Math.sqrt(Math.max(0,2.2*f*left))+.06);
+ const f=(T.f&&T.lk?T.lk.fast:T.fast)?1.8:1;T.v=Math.min(1.7*f,T.v+1.1*f*dt,Math.sqrt(Math.max(0,2.2*f*left))+.06);
  const go=Math.min(left,T.v*dt);T.u+=go;T.went+=go;
- if(to-T.u<.002){T.v=0;const end=!open&&last()-T.u<.01;T.hold=st?3.5:1.2;if(st){T.done=st;T.went=0}if(end)T.turn=1}
+ if(to-T.u<.002){T.v=0;const end=!open&&last()-T.u<.01;T.hold=st?3.5:1.2;if(st){T.done=st;T.went=0}if(end){T.turn=1;if(gone()){T.hold=AWAY/2;T.f=!T.f;T.out=false}}}   // in der anderen Stadt; danach kommt der Zug von dort
  while(T.u-GAP*(T.n-1)>3){T.path.shift();T.u--}
 }
 // Punkt und Richtung auf der Strecke, in Kurven rund
@@ -98,18 +116,19 @@ function at(path,u){
 }
 // Wagen als bewegliche Teile. Steht ein Wagen auf zwei Feldern, wird er an der Feldgrenze geteilt,
 // damit Häuser davor und dahinter richtig verdecken.
-function trainParts(T,z){
- const out=[];
+function trainParts(T,z,is,lk){
+ const out=[],color=lk?(T.f?lk.col:lk.own):T.c,isOut=j=>j>=0&&j<T.path.length&&!is(...T.path[j]);
  for(let i=0;i<T.n;i++){const u=T.u-i*GAP,[cx,cy,ang]=at(T.path,u),cell=j=>T.path[Math.max(0,Math.min(T.path.length-1,j))];
-  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z,ang,c:T.c,cab:i===0?1:i===T.n-1?-1:0,fast:T.fast,d:0};
-  const add=(j,a0,a1)=>{const [x,y]=cell(j);out.push(Object.assign({x:x+.5,y:y+.5,a0,a1},base))};
+  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z,ang,c:color,cab:i===0?1:i===T.n-1?-1:0,fast:lk&&T.f?lk.fast:T.fast,d:0};
+  const add=(j,a0,a1)=>{if(isOut(j))return;if(isOut(j+1))a1=Math.min(a1,j-u);if(isOut(j-1))a0=Math.max(a0,j-u);if(a1-a0<.005)return;const [x,y]=cell(j);out.push(Object.assign({x:x+.5,y:y+.5,a0,a1},base))};
   if(lo===hi)add(lo,-HL,HL);else{const cut=lo+.5-u;add(lo,-HL,cut);add(hi,cut,HL)}
  }
+ if(lk&&T.f&&out.length)out[0].label='aus '+lk.name;
  return out;
 }
 
 // ---------- Flugzeuge ----------
-const FV=2.6,PARK=8,AWAY=12,STEEP=1.6,FS=1.25,STAND=.8;   // FS = Größe des Flugzeugs, STAND = Abstand des Parkplatzes von der Bahn
+const FV=2.6,PARK=8,STEEP=1.6,FS=1.25,STAND=.8;   // FS = Größe des Flugzeugs, STAND = Abstand des Parkplatzes von der Bahn
 const climb=(d,s)=>d<=0?0:s*d*d/(d+1.2);   // Höhe d Felder nach dem Abheben
 // Startbahn in cells [[x,y],…], Vorfeld apron, N = Stadtgröße, top(x,y) = Höhe der Bauten auf einem Feld
 function airport(cells,apron,N,top){
@@ -128,7 +147,7 @@ function airport(cells,apron,N,top){
 const ease=t=>t*t*(3-2*t);
 function flight(A,t){
  const h=A.L/2,lift=h-.7,r1=1.7,tr=1.9,ta=2*(lift-r1)/(FV+.7),tc=(A.far+.7)/FV,tl=(A.near+.9)/FV,td=2*(h-.9-r1)/(FV+.7),C=PARK+tr+ta+tc+AWAY+tl+td+tr;
- t%=C;
+ t%=C;A.C=C;
  const O=A.out,I=-A.from;   // Richtung auf der Bahn beim Starten und beim Landen
  if(t<PARK)return {s:0,b:STAND,z:0};t-=PARK;
  if(t<tr){const q=t/tr;return {s:O*r1*(q*q*.7+.3*q*q*q),b:STAND*(1-ease(q)),z:0}}t-=tr;
@@ -136,15 +155,17 @@ function flight(A,t){
  if(t<tc)return {s:O*(lift+FV*t),b:0,z:climb(FV*t,A.up),fly:1,left:tc-t};t-=tc;
  if(t<AWAY)return null;t-=AWAY;
  const land=-(h-.9);
- if(t<tl)return {s:I*(land-FV*(tl-t)),b:0,z:climb(FV*(tl-t),A.down),fly:1,left:t};t-=tl;
- if(t<td){const v=FV+(.7-FV)*t/td;return {s:I*(land+(FV+v)/2*t),b:0,z:0}}t-=td;
- const q=1-t/tr;return {s:-I*r1*(q*q*.7+.3*q*q*q),b:STAND*(1-ease(q)),z:0};
+ if(t<tl)return {s:I*(land-FV*(tl-t)),b:0,z:climb(FV*(tl-t),A.down),fly:1,left:t,nx:1};t-=tl;
+ if(t<td){const v=FV+(.7-FV)*t/td;return {s:I*(land+(FV+v)/2*t),b:0,z:0,nx:1}}t-=td;
+ const q=1-t/tr;return {s:-I*r1*(q*q*.7+.3*q*q*q),b:STAND*(1-ease(q)),z:0,nx:1};
 }
-function planePart(A,z0){
+// lk = verbundene Stadt: eigenes und fremdes Flugzeug wechseln sich ab
+function planePart(A,z0,lk){
  const f=flight(A,A.t);if(!f)return null;const g=flight(A,A.t+.06)||f;
  const W=p=>A.hor?[A.mx+p.s,A.my+A.side[1]*p.b]:[A.mx+A.side[0]*p.b,A.my+p.s],[x,y]=W(f),[x2,y2]=W(g),run=Math.hypot(x2-x,y2-y);
  const ang=run>1e-4?Math.atan2(y2-y,x2-x):A.hor?0:Math.PI/2;
- return {k:'flug',x,y,cx:x,cy:y,z:z0+f.z,g:z0,ang,pitch:run>1e-4?Math.max(-.35,Math.min(.45,(g.z-f.z)/run*.6)):0,side:A.side,alpha:f.fly?Math.max(0,Math.min(1,f.left/.9)):1,d:0};
+ const other=lk&&(Math.floor(A.t/A.C)+(f.nx||0))%2;
+ return {k:'flug',c:lk?(other?lk.col:lk.own):'#fb8c00',label:other?'aus '+lk.name:'',x,y,cx:x,cy:y,z:z0+f.z,g:z0,ang,pitch:run>1e-4?Math.max(-.35,Math.min(.45,(g.z-f.z)/run*.6)):0,side:A.side,alpha:f.fly?Math.max(0,Math.min(1,f.left/.9)):1,d:0};
 }
 
 // ---------- Zeichnen ----------
@@ -215,7 +236,7 @@ function plane(ctx,P,m,cx,cy,ang,night,s){
  const h=m.z-m.g;if(h<3){ctx.globalAlpha=al*.22*(1-h/3);const c=Math.cos(ang)*FS,n=Math.sin(ang)*FS,G=(a,b)=>P(cx+a*c-b*n,cy+a*n+b*c,m.g+.01);ctx.fillStyle='#000';
   for(const pts of [[[-.6,-.09],[.52,-.09],[.52,.09],[-.6,.09]],[[.16,0],[-.16,.6],[-.28,.6],[-.14,0],[-.28,-.6],[-.16,-.6]]]){ctx.beginPath();pts.forEach((p,i)=>{const q=G(...p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.fill()}}
  ctx.globalAlpha=al;
- const K=kit(ctx,P,cx,cy,m.z,ang,night,s,m.pitch,FS),{X,N,poly,box}=K,far=N(0,1)[1]>0?-1:1,C='#fb8c00';
+ const K=kit(ctx,P,cx,cy,m.z,ang,night,s,m.pitch,FS),{X,N,poly,box}=K,far=N(0,1)[1]>0?-1:1,C=m.c;
  const wing=b=>{const flat=(pts,z,c)=>poly(pts.map(([a,w])=>X(a,b*w,z)),c,-.04,1);
   box(.0,.2,b>0?.24:-.33,b>0?.33:-.24,.07,.15,'#90a4ae');
   flat([[.17,.06],[-.13,.62],[-.25,.62],[-.13,.06]],.17,'#eceff1');flat([[-.11,.585],[-.13,.62],[-.25,.62],[-.24,.585]],.18,C);
@@ -235,23 +256,44 @@ function plane(ctx,P,m,cx,cy,ang,night,s){
  ctx.restore();
 }
 
+// Tunnel am Stadtrand: fester Block auf der äußeren Hälfte des Felds, a zeigt nach außen
+function portal(ctx,P,m,cx,cy,ang,night,s){
+ const {X,N,side,poly,box}=kit(ctx,P,cx,cy,m.z,ang,night,s),W=.42;
+ box(0,.5,-W,W,-.1,.72,'#9aa1a8');
+ for(const [a,f] of [[0,-1],[.5,1]]){const n=N(f,0);if(n[1]<=.001)continue;const arc=(r,h)=>{const p=[[-r,0]];for(let i=0;i<=8;i++){const w=Math.PI-i*Math.PI/8;p.push([r*Math.cos(w),h+r*.75*Math.sin(w)])}p.push([r,0]);return p.map(([b,z])=>X(a,b,z))};
+  poly(arc(.34,.34),'#c9cdd1',side(n),1);poly(arc(.27,.33),'#14181c',0)}
+ box(-.03,.5,-W-.03,W+.03,.72,.8,'#5cbf4a');
+}
+// Schild über Tunnel, fremdem Zug und fremdem Flugzeug. p = Punkt im Bild
+function label(ctx,p,text,s){
+ const f=Math.max(11,Math.min(15,13*s));ctx.save();ctx.font=`bold ${f}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ const w=ctx.measureText(text).width+f,h=f*1.6,x=p[0]-w/2,y=p[1]-h;
+ ctx.fillStyle='rgba(255,255,255,.93)';ctx.strokeStyle='#1e4fa3';ctx.lineWidth=1.5;ctx.beginPath();const r=h/2;ctx.moveTo(x+r,y);ctx.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);ctx.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#14295c';ctx.fillText(text,p[0],y+r+.5);ctx.restore();
+}
+
 // ---------- Schnittstelle für bauwelt.js ----------
-// st = Speicher je Stadt; net = {rail:Set, xing:Set, stations, ports:[{id,cells,apron}], N, top, sig}
+// Was hat eine Stadt für die Reise in die andere? train: Bahnhof mit Gleis bis zum Rand, plane: Flughafen
+function ready(net){const is=(x,y)=>net.rail.has(key(x,y));return {train:railNets(net.rail,net.stations).some(n=>exits(n.cells,is,net.N).length>0),plane:net.ports.length>0}}
+// st = Speicher je Stadt; net = {rail:Set, xing:Set, stations, ports:[{id,cells,apron}], N, top,
+// link = null oder verbundene Stadt {name, own, col (Farben), train, plane}}
 function plan(st,net){
- const is=(x,y)=>net.rail.has(key(x,y)),nets=railNets(net.rail,net.stations).slice(0,5),old=st.trains||[];
+ const is=(x,y)=>net.rail.has(key(x,y)),nets=railNets(net.rail,net.stations).slice(0,5),old=st.trains||[],lk=net.link,tl=lk&&lk.train?lk:null;
+ const S0=(c)=>c[0]<0||c[1]<0||c[0]>=net.N||c[1]>=net.N;st.lk=lk;st.gates=[];
  st.is=is;st.xing=net.xing;
- st.trains=nets.map((nt,i)=>{const S=new Set(nt.cells),T=old.find(t=>t&&!t.used&&t.fast===!!net.fast&&t.path.every(c=>S.has(key(...c)))&&t.path.every((c,j)=>!j||links(is,...t.path[j-1])[DIR.findIndex(([a,b])=>a===c[0]-t.path[j-1][0]&&b===c[1]-t.path[j-1][1])]));
-  if(T){T.used=1;T.net=nt;return T}return newTrain(nt,is,i,!!net.fast)}).filter(Boolean);
+ st.trains=nets.map((nt,i)=>{const S=new Set(nt.cells),T=old.find(t=>t&&!t.used&&t.fast===!!net.fast&&t.path.every(c=>S.has(key(...c))||tl&&S0(c))&&t.path.every((c,j)=>!j||S0(c)||S0(t.path[j-1])||links(is,...t.path[j-1])[DIR.findIndex(([a,b])=>a===c[0]-t.path[j-1][0]&&b===c[1]-t.path[j-1][1])]));
+  const ex=tl?exits(nt.cells,is,net.N):[],G=T||newTrain(nt,is,i,!!net.fast);for(const [x,y,d] of ex)st.gates.push({k:'tor',x:x+.5,y:y+.5,cx:x+.5,cy:y+.5,z:.1,ang:d*Math.PI/2,a0:0,a1:.5,d:0,label:'nach '+lk.name});
+  if(!G)return null;G.used=1;G.net=nt;G.exits=ex;G.lk=lk;if(!ex.length)G.f=G.out=false;else if(!T)G.out=true;return G}).filter(Boolean);
  for(const T of st.trains)delete T.used;
  const op=st.ports||{};st.ports={};for(const p of net.ports){const A=airport(p.cells,p.apron,net.N,net.top);if(op[p.id])A.t=op[p.id].t;st.ports[p.id]=A}
 }
 // Bewegt alles um dt Sekunden weiter und gibt die Teile zum Zeichnen zurück. st.block = gerade gesperrte Bahnübergänge
 function step(st,dt){
- const out=[];st.block=new Set();
- for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is);out.push(...trainParts(T,.1));
+ const out=[...(st.gates||[])];st.block=new Set();
+ for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is);out.push(...trainParts(T,.1,st.is,T.exits&&T.exits.length?st.lk:null));
   for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k)}}
- for(const id in st.ports||{}){const A=st.ports[id];A.t+=dt;const p=planePart(A,.1);if(p){p.t=A.t;out.push(p)}}
+ for(const id in st.ports||{}){const A=st.ports[id];A.t+=dt;const p=planePart(A,.1,st.lk&&st.lk.plane?st.lk:null);if(p){p.t=A.t;out.push(p)}}
  return out;
 }
-window.Bahn={links,railTop,plan,step,car,plane};
+window.Bahn={links,railTop,plan,step,car,plane,portal,label,ready};
 })();
