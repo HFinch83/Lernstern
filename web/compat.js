@@ -1,4 +1,4 @@
-// Ergänzungen für ältere Android-Geräte (Android 7, alte Web-Ansicht). Bewusst in altem JavaScript geschrieben.
+// Ergänzungen für ältere Android-Geräte (ab Android 8, alte Web-Ansicht). Bewusst in altem JavaScript geschrieben.
 (function(){
   var A=Array.prototype;
   if(!A.flat)Object.defineProperty(A,'flat',{configurable:true,writable:true,value:function(d){d=d===undefined?1:Math.floor(d);var out=[];(function f(a,l){for(var i=0;i<a.length;i++){if(Array.isArray(a[i])&&l>0)f(a[i],l-1);else if(i in a)out.push(a[i])}})(this,d);return out}});
