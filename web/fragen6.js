@@ -463,3 +463,102 @@ Object.assign(T.e6,{
 ["Maybe we ___ win the match.","will","are","going to","Vermutung mit maybe: will."],
 ["What does „sometimes“ mean?","manchmal","immer","nie","always = immer, never = nie."],
 ["What does „often“ mean?","oft","offen","selten","open = offen, rarely = selten."]]});
+
+
+// Ergänzt nach dem Abgleich mit dem Bildungsplan BW, Sekundarstufe I (Realschule), Klassen 5/6
+Object.assign(T.s6,{
+'Holz und Werkstatt':[
+["Welches Holz ist ein weiches Holz?","Fichte","Eiche","Buche","In Fichtenholz kann man leicht eine Delle drücken. Eiche und Buche sind hart."],
+["Warum lässt man Holz vor dem Verarbeiten trocknen?","Nasses Holz verzieht sich beim Trocknen.","Trockenes Holz wird schwerer.","Nasses Holz ist zu hart.","Holz schwindet, wenn es Wasser verliert."],
+["Was steht in einer Stückliste?","alle Teile mit Anzahl, Maßen und Material","die Namen der Klasse","nur der Preis","So weiß man vor dem Bauen, was man braucht."],
+["Womit spannt man ein Werkstück beim Sägen fest?","mit einer Schraubzwinge","mit der Hand am Sägeblatt","mit Klebeband","Es darf nicht verrutschen, sonst verletzt man sich leicht."],
+["Was ist beim Arbeiten an der Tischbohrmaschine verboten?","Handschuhe tragen","eine Schutzbrille tragen","das Werkstück festspannen","Der Bohrer kann Handschuhe erfassen und die Hand mitziehen."],
+["Was macht man nach dem Leimen mit zwei Holzteilen?","zusammenpressen und trocknen lassen","sofort daran ziehen","nass machen","Durch den Druck hält die Verbindung besser."],
+["Womit zeichnet man einen rechten Winkel auf Holz an?","mit dem Anschlagwinkel","mit dem Zirkel","mit der Feile","Man legt ihn an einer geraden Kante an."],
+["Welche Verbindung kann man wieder lösen?","die Schraubverbindung","die Leimverbindung","keine von beiden","Schrauben kann man wieder herausdrehen."]],
+'Antrieb und bewegte Modelle':[
+["Woher hat ein Auto mit Gummibandantrieb seine Energie?","aus dem gespannten Gummiband","aus der Steckdose","aus den Rädern","Beim Aufziehen spannt man das Gummi, dann treibt es die Achse an."],
+["Was macht ein Elektromotor?","Er macht aus elektrischer Energie Bewegung.","Er macht aus Wind Strom.","Er speichert Wasser.","Er steckt zum Beispiel im Mixer und im E-Bike."],
+["Was verbindet zwei Räder an einem Modellauto?","die Achse","die Batterie","der Schalter","Die Räder müssen gerade auf der Achse sitzen, sonst eiert das Auto."],
+["Was passiert, wenn man Plus und Minus am kleinen Motor vertauscht?","Er dreht sich andersherum.","Er wird größer.","Nichts ändert sich.","Das gilt für einfache Motoren mit Batterie."],
+["Was dreht die Flügel einer Weihnachtspyramide?","aufsteigende warme Luft","ein Magnet in der Kerze","das Licht der Kerze","Die Kerzen erwärmen die Luft, und warme Luft steigt nach oben."],
+["Zwei Zahnräder greifen direkt ineinander. Wie drehen sie sich?","in entgegengesetzte Richtungen","in dieselbe Richtung","gar nicht","Mit einem dritten Zahnrad dazwischen drehen beide wieder gleich herum."],
+["Wie macht man ein Modellboot aus Holz schneller?","mit einem spitzen Bug","mit einer flachen, breiten Vorderseite","mit einem Loch im Boden","Eine schmale Form bremst im Wasser weniger."],
+["Was tut man, wenn das eigene Modell nicht gut funktioniert?","Fehler suchen, ändern und neu testen","es sofort wegwerfen","nichts mehr daran machen","So arbeiten auch Ingenieurinnen und Ingenieure."]],
+'Feuer und Verbrennung':[
+["Welches Gas braucht eine Kerze zum Brennen?","Sauerstoff","Stickstoff","Kohlenstoffdioxid","Unter einem Glas geht die Kerze aus, weil der Sauerstoff knapp wird."],
+["Was brennt bei einer Kerze eigentlich?","verdampftes Wachs","nur der Docht","die Luft allein","Das Wachs schmilzt, steigt im Docht hoch und verdampft."],
+["Womit löscht man brennendes Fett in der Pfanne?","mit einem Deckel","mit Wasser","mit Pusten","Nie Wasser nehmen! Es verdampft schlagartig und schleudert brennendes Fett heraus."],
+["Warum hilft eine Löschdecke?","Sie hält den Sauerstoff fern.","Sie macht das Feuer nass.","Sie macht neuen Sauerstoff.","Ohne Sauerstoff geht das Feuer aus."],
+["Was ist die Zündtemperatur?","die Temperatur, ab der ein Stoff von selbst zu brennen beginnt","die Temperatur, bei der Wasser siedet","die Temperatur der Luft","Sie ist bei jedem Stoff anders."],
+["Warum brennt ein Holzspan schneller an als ein dicker Holzklotz?","Er wird schneller heiß genug.","Er enthält mehr Wasser.","Er besteht aus Metall.","Darum nimmt man zum Anzünden dünne Späne."],
+["Was entsteht beim Verbrennen von Holz?","Kohlenstoffdioxid, Wasserdampf und Asche","nur Sauerstoff","neues Holz","Dabei werden auch Wärme und Licht frei."],
+["Was tust du bei einem Feueralarm in der Schule zuerst?","ruhig mit der Klasse ins Freie gehen","den Aufzug nehmen","die Schultasche packen","Am Sammelplatz wird gezählt, ob alle da sind."]],
+'Müll, Recycling und Energie':[
+["Was ist ein Verbundstoff?","ein Material aus mehreren fest verbundenen Stoffen","ein Material aus reinem Eisen","ein sehr altes Papier","Ein Getränkekarton besteht aus Pappe, Kunststoff und oft Aluminium."],
+["Wie sortiert man Eisendosen schnell aus dem Müll?","mit einem Magneten","mit einem Sieb für Sand","mit Wasserdampf","Eisen wird vom Magneten angezogen, Kunststoff nicht."],
+["Wohin gehört eine kaputte Energiesparlampe?","zur Sammelstelle","in den Glascontainer","in die Biotonne","Sie enthält etwas giftiges Quecksilber."],
+["Welche Lebewesen zersetzen Laub im Waldboden?","Pilze, Bakterien und Regenwürmer","Füchse und Rehe","Spechte und Eulen","So entsteht neuer Humus. Man nennt sie Zersetzer (Destruenten)."],
+["Was ist bei Müll am besten für die Umwelt?","ihn vermeiden","ihn verbrennen","ihn lagern","Danach kommen Wiederverwenden und Recyceln."],
+["Woher stammt die Energie in unserer Nahrung am Anfang?","von der Sonne","vom Mond","vom Wind","Pflanzen speichern Sonnenenergie, wir essen Pflanzen oder Tiere."],
+["Wie lüftet man im Winter am sparsamsten?","kurz mit weit offenem Fenster","den ganzen Tag mit gekipptem Fenster","die ganze Nacht mit offenem Fenster","Beim Stoßlüften wird die Luft neu, aber die Wände bleiben warm."],
+["Welche Kleidung wird in der Sonne am schnellsten warm?","schwarze Kleidung","weiße Kleidung","hellgelbe Kleidung","Dunkle Flächen nehmen mehr Wärmestrahlung auf."]],
+'Bäume und Pflanzenfamilien':[
+["Welcher Nadelbaum verliert im Herbst seine Nadeln?","Lärche","Fichte","Tanne","Vorher werden die Nadeln goldgelb."],
+["Von welchem Baum kommen Bucheckern?","Rotbuche","Eiche","Birke","Die Eiche trägt Eicheln."],
+["Welcher Baum hat eine weiße Rinde?","Birke","Eiche","Kiefer","Die Rinde hat dunkle Streifen."],
+["Wie stehen die Zapfen an der Tanne?","aufrecht","Sie hängen nach unten.","Sie wachsen am Boden.","Bei der Fichte hängen die Zapfen."],
+["Wie viele Kronblätter hat eine Blüte der Kreuzblütler, zum Beispiel Raps?","4","5","8","Sie stehen wie ein Kreuz."],
+["Zu welcher Familie gehören Löwenzahn und Sonnenblume?","Korbblütler","Kreuzblütler","Lippenblütler","Viele kleine Blüten sitzen in einem Körbchen zusammen."],
+["Zu welcher Familie gehört die Taubnessel?","Lippenblütler","Rosengewächse","Korbblütler","Die Blüte sieht aus wie ein Mund mit Ober- und Unterlippe."],
+["Zu welcher Familie gehören Apfel und Kirsche?","Rosengewächse","Kreuzblütler","Lippenblütler","Ihre Blüten haben meist 5 Kronblätter."]]});
+
+T.g6['China und Rom']=[
+["Wer einigte China 221 v. Chr. und wurde der erste Kaiser?","Qin Shi Huangdi","Konfuzius","Dschingis Khan","Er führte auch einheitliche Maße, Münzen und Schrift ein."],
+["Was bewacht das Grab des ersten Kaisers von China?","eine Armee aus Tonkriegern","eine Sphinx","eine Pyramide aus Eis","Man nennt sie Terrakotta-Armee. Bauern fanden sie 1974."],
+["Wozu diente die Große Mauer in China?","zum Schutz vor Reitervölkern aus dem Norden","als Wasserleitung","als Rennbahn","Auch der römische Limes war eine Grenzanlage."],
+["Wie heißt der Handelsweg zwischen China und dem Mittelmeer?","Seidenstraße","Via Appia","Limes","Eigentlich waren es viele Wege durch Asien."],
+["Welche Ware aus China war in Rom sehr begehrt?","Seide","Olivenöl","Kartoffeln","Seide war sehr teuer. Olivenöl hatten die Römer selbst."],
+["Welches Schreibmaterial wurde in China erfunden?","Papier","Papyrus","Wachstafeln","Papyrus kommt aus Ägypten."],
+["Was hatten das alte China und das Römische Reich gemeinsam?","Beide wurden von Kaisern regiert.","Beide sprachen Latein.","Beide lagen am Nil.","Beide Reiche hatten auch lange Straßen und Grenzanlagen."],
+["Woraus stellt man Seide her?","aus den Fäden der Seidenraupe","aus Schafwolle","aus Baumrinde","Wie das geht, hielten die Chinesen lange geheim."]];
+
+Object.assign(T.e6,{
+'Großbritannien':[
+["What is the capital of England?","London","Edinburgh","Cardiff","Edinburgh: Schottland, Cardiff: Wales."],
+["Which country is part of Great Britain?","Scotland","France","Norway","Great Britain: England, Scotland and Wales."],
+["Which river flows through London?","the Thames","the Rhine","the Seine","Die Themse. Die Seine fließt durch Paris."],
+["What do people call the big bell at the Houses of Parliament?","Big Ben","Tower Bridge","London Eye","Big Ben ist eigentlich der Name der Glocke."],
+["What money do people use in Britain?","pounds and pence","euros and cents","dollars and cents","1 pound = 100 pence."],
+["On which side of the road do people drive in Britain?","on the left","on the right","in the middle","Darum in Großbritannien zuerst nach rechts schauen."],
+["What do many British pupils wear at school?","a school uniform","a costume","a swimsuit","school uniform = Schuluniform."],
+["What is the highest mountain in Britain?","Ben Nevis","Mount Everest","Snowdon","Ben Nevis liegt in Schottland (1345 m), Snowdon in Wales."]],
+'Alltag, Familie und Einkaufen':[
+["What does „aunt“ mean?","Tante","Ameise","Oma","ant = Ameise."],
+["Your mother's brother is your …","uncle","cousin","nephew","uncle = Onkel, nephew = Neffe."],
+["What does „Can I help you?“ mean in a shop?","Kann ich Ihnen helfen?","Können Sie mir helfen?","Haben Sie Hilfe?","Das sagt der Verkäufer oder die Verkäuferin."],
+["Welcher Satz ist im Laden höflich?","I'd like a T-shirt, please.","Give me a T-shirt!","I want T-shirt now.","I'd like = Ich hätte gern."],
+["What does „timetable“ mean at school?","Stundenplan","Zeitung","Tischuhr","timetable kann auch „Fahrplan“ heißen."],
+["Which room do you cook in?","the kitchen","the bathroom","the bedroom","kitchen = Küche."],
+["What does „It's cloudy.“ mean?","Es ist bewölkt.","Es ist windig.","Es ist neblig.","windy = windig, foggy = neblig."],
+["What does „homework“ mean?","Hausaufgaben","Hausarbeit im Haushalt","Heimweg","housework = Arbeit im Haushalt."]]});
+
+Object.assign(T.d6,{
+'Satzbau und Satzarten':[
+["Wo steht das gebeugte Verb in „Heute spielt Ida Fußball.“?","an zweiter Stelle","an erster Stelle","am Ende","Im Aussagesatz steht es an zweiter Stelle: Heute | spielt | …"],
+["Wo steht das gebeugte Verb in „Kommst du morgen?“","an erster Stelle","an zweiter Stelle","am Ende","So erkennt man Fragen ohne Fragewort."],
+["„Ich habe gestern Kuchen gegessen.“ Was gehört zum Prädikat?","habe … gegessen","gestern Kuchen","Ich … Kuchen","Die beiden Teile klammern den Satz ein (Satzklammer)."],
+["Was ist in „das Haus am See“ das Attribut?","am See","das","Haus","Das Attribut beschreibt das Nomen genauer: Welches Haus?"],
+["Was ist in „der kleine Hund“ das Attribut?","kleine","Hund","der","Das Adjektiv beschreibt das Nomen näher."],
+["Welches Wort passt: „Es regnet. ___ bleiben wir drinnen.“","Deshalb","Obwohl","Weil","„Deshalb“ zeigt die Folge. „Weil“ und „obwohl“ leiten Nebensätze ein."],
+["Welches Wort leitet einen Nebensatz ein?","weil","und","aber","weil + Verb am Ende: …, weil es regnet."],
+["„Er wartet am Bahnhof.“ Was ist „am Bahnhof“?","adverbiale Bestimmung des Ortes","adverbiale Bestimmung der Zeit","Subjekt","Frage: Wo?"]],
+'Wortbedeutung und Bildersprache':[
+["Was bedeutet „jemandem einen Bären aufbinden“?","jemanden anschwindeln","jemandem ein Tier schenken","jemandem helfen","Das ist eine Redensart. Man darf sie nicht wörtlich nehmen."],
+["Was bedeutet „den Faden verlieren“?","nicht mehr wissen, was man sagen wollte","beim Nähen aufhören","sich verlaufen","Auch das ist eine Redensart."],
+["„Das Kamel ist ein Wüstenschiff.“ Welches Stilmittel ist das?","Metapher","Vergleich","Reim","Ein sprachliches Bild ohne „wie“."],
+["Welches Wort ist ein Synonym für „beginnen“?","anfangen","aufhören","warten","Synonyme haben fast die gleiche Bedeutung."],
+["Was ist der Oberbegriff zu Geige, Flöte und Trommel?","Musikinstrument","Orchester","Konzert","Ein Oberbegriff fasst eine Gruppe zusammen."],
+["Welches Wort gehört NICHT zur Wortfamilie „fahren“?","Farbe","Gefährte","Fähre","Fähre und Gefährte gehen auf „fahren“ zurück."],
+["Welches ist ein Modalverb?","dürfen","laufen","essen","dürfen, können, müssen, sollen, wollen, mögen."],
+["„Bank“ hat zwei Bedeutungen. Welche sind es?","Sitzbank und Geldinstitut","Stuhl und Tisch","Geld und Kasse","Solche Wörter heißen auch Teekesselchen."]]});

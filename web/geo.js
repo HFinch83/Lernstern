@@ -210,3 +210,23 @@ const n6={
   ()=>{let v;do v=Array.from({length:4},()=>R(1,8));while(v.reduce((a,b)=>a+b)!==20);const n=['Bus','Rad','Fuß','Auto'],i=R(0,3);return num2(`20 Kinder wurden gefragt, wie sie zur Schule kommen. Wie viel Prozent wählten „${n[i]}“?`,v[i]*5,`${v[i]} von 20 = ${v[i]}/20 = ${v[i]*5}/100 = ${v[i]*5} %`,chart(n,v,1))},
   ()=>{const P=[11,13,17,19,23,29,31,37,41,43,47],Z=[15,21,25,27,33,35,39,45,49,51],p=String(pick(P)),w=few(Z,2).map(String);return mc('Welche Zahl ist eine Primzahl?',p,w,`${p} ist nur durch 1 und sich selbst teilbar.`)})};
 Object.assign(MT[6],{'📐 Kreis':n6.kreis,'📐 Koordinaten, Symmetrie, Dreiecke':n6.koord,'Brüche mal und geteilt':n6.bruch,'Maßstab, proportional, antiproportional':n6.mst,'Klammern, Potenzen, Runden':n6.term,'📊 Diagramme und Primzahlen':n6.daten});
+
+
+// Klasse 6: ergänzt nach dem Bildungsplan Sekundarstufe I (Realschule)
+const roman=n=>{let s='';for(const [v,r] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=r;n-=v}return s};
+const r6={
+ zahl:mAdd(6,
+  ()=>{const n=R(4,399);return num(`Römische Zahl: ${roman(n)} = ?`,n,'I = 1, V = 5, X = 10, L = 50, C = 100. Steht eine kleinere Zahl vor einer größeren, zieht man sie ab.')},
+  ()=>{const a=R(12,99),b=R(12,99),z=Math.floor(b/10)*10;return num(`${a} · ${b} = ?`,a*b,b%10?`${a} · ${z} = ${a*z} und ${a} · ${b%10} = ${a*(b%10)}. Zusammen ${a*b}.`:`${a} · ${b/10} = ${a*b/10}, dann mal 10.`)},
+  ()=>{const d=R(3,9),c=R(112,989);return num(`${d*c} : ${d} = ?`,c,`Probe: ${c} · ${d} = ${d*c}`)}),
+ wort:mAdd(6,
+  ()=>{const a=R(3,12),b=R(3,12),[w,v,z]=pick([['Produkt',a*b,'·'],['Summe',a+b,'+']]);return num(`Berechne ${w==='Summe'?'die':'das'} ${w} aus ${a} und ${b}.`,v,`${w}: ${a} ${z} ${b} = ${v}`)},
+  ()=>{const b=R(3,12),c=R(3,12);return num(`Berechne den Quotienten aus ${b*c} und ${b}.`,c,`Quotient heißt geteilt: ${b*c} : ${b} = ${c}`)},
+  ()=>{const a=R(3,40),b=R(5,60);return num(`Ich denke mir eine Zahl und addiere ${a}. Das Ergebnis ist ${a+b}. Wie heißt die Zahl?`,b,`Rückwärts rechnen: ${a+b} − ${a} = ${b}`)}),
+ proz:mAdd(6,
+  ()=>{const [z,n]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[1,25],[1,50]]);return num(`${z}/${n} = ? %`,z*100/n,`Auf Hundertstel erweitern: ${z}/${n} = ${z*100/n}/100`)},
+  ()=>{const p=R(1,99);return num(`Schreibe ${p} % als Dezimalzahl.`,rd(p/100),`${p} % = ${p}/100 = ${dz(rd(p/100))}`)}),
+ netz:geoAdd(6,
+  ()=>{const [n,a,why]=pick([['Zylinder','2 Kreise und 1 Rechteck','Das Rechteck wird um die Kreise gerollt.'],['Würfel','6 gleich große Quadrate','Alle Flächen eines Würfels sind gleich.'],['Quader','6 Rechtecke, je 2 gleich','Gegenüberliegende Flächen sind gleich groß.'],['Pyramide','1 Viereck und 4 Dreiecke','Die Dreiecke treffen sich oben in der Spitze.']]);
+   return mc(`Aus welchen Flächen besteht das Netz? Der Körper ist ein${n==='Pyramide'?'e':''} ${n}.`,a,few(['2 Kreise und 1 Rechteck','6 gleich große Quadrate','1 Viereck und 4 Dreiecke','2 Dreiecke und 3 Rechtecke'].filter(x=>x!==a),2),why,BODY[n]())})};
+Object.assign(MT[6],{'Römische Zahlen und schriftlich rechnen':r6.zahl,'Fachwörter und Zahlenrätsel':r6.wort,'Bruch, Dezimalzahl, Prozent':r6.proz,'📐 Körper und Netze':r6.netz});
