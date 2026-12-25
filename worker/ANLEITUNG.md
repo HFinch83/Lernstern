@@ -57,6 +57,6 @@ Solange der alte Worker läuft, bleiben Level-Reset und Abzeichen auf dem einzel
 
 ## Tageslimit (ab App v1.30)
 
-Cloudflare KV erlaubt kostenlos 1000 Schreibzugriffe am Tag für alle Geräte zusammen (Neustart um 0 Uhr UTC). Die App lädt deshalb die erste Änderung gleich hoch und danach Sterne, Stadt und Bauwelt je höchstens alle 5 Minuten, außerdem beim Verlassen der App. Nach 150 Uploads an einem Tag wartet ein Gerät 20 Minuten. „Online“ beim Besuch wird je Kind höchstens alle 5 Minuten gespeichert.
+Cloudflare KV erlaubt kostenlos 1000 Schreibzugriffe am Tag für alle Geräte zusammen (Neustart um 0 Uhr UTC). Die App lädt deshalb die erste Änderung gleich hoch und danach Sterne, Stadt und Bauwelt je höchstens jede Minute, außerdem beim Verlassen der App. Nach 150 Uploads an einem Tag wartet ein Gerät 5 Minuten, nach 250 Uploads 20 Minuten. „Online“ beim Besuch wird je Kind höchstens alle 5 Minuten gespeichert.
 
 Ist das Limit trotzdem erreicht, bleibt alles auf dem Gerät gespeichert und wird später abgeglichen. Dafür die neue `worker.js` hochladen (wie oben). Alte Apps laufen damit weiter.

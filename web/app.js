@@ -97,14 +97,14 @@ const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
 // base: beim ersten Abgleich nur merken, welche Taler-Geschenke es schon gab (nicht noch einmal gutschreiben)
 function setSync(code){sync={code,base:1};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
 // Sparsam hochladen: Cloudflare erlaubt kostenlos nur 1000 Schreibzugriffe am Tag (für alle Geräte zusammen).
-// Die erste Änderung geht gleich hoch, danach höchstens alle 5 Minuten eine. Nach 150 Uploads an einem Tag
-// (Cloudflare-Tag, UTC) nur noch alle 20 Minuten. Beim Verlassen der App wird der Rest sofort hochgeladen.
-const CNTK='lernstern-uploads',GAP=5*60e3,GAP2=20*60e3,GAPN=150;
+// Die erste Änderung geht gleich hoch, danach höchstens jede Minute eine. Nach 150 Uploads dieses Geräts an einem
+// Tag (Cloudflare-Tag, UTC) nur noch alle 5, nach 250 alle 20 Minuten. Beim Verlassen der App wird der Rest sofort hochgeladen.
+const CNTK='lernstern-uploads',GAPS=[[150,60e3],[250,5*60e3],[Infinity,20*60e3]];
 const utcDay=()=>Math.floor(Date.now()/864e5);
 let upl={d:0,n:0};try{upl=JSON.parse(localStorage.getItem(CNTK))||upl}catch(e){}
 const cloudN=()=>upl.d===utcDay()?upl.n:0;
 function cloudCount(){upl={d:utcDay(),n:cloudN()+1};try{localStorage.setItem(CNTK,JSON.stringify(upl))}catch(e){}}
-const cloudGap=()=>cloudN()<GAPN?GAP:GAP2;
+const cloudGap=()=>GAPS.find(g=>cloudN()<g[0])[1];
 // Wartezeit bis zum nächsten Upload; in der Elterneinstellung (Geschenke, Zurücksetzen) ohne Pause
 const cloudWait=(last,min)=>['parent','pwchg','syncset'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
 let syncAgain=false,syncLast=0,syncDue=0,synced=null;   // synced = zuletzt abgeglichener Stand, null = seit dem Start noch keiner
@@ -471,7 +471,7 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
  if(!sync||!SYNC_URL)return;
- const free=last=>cloudN()<2*GAPN||Date.now()-last>GAP2;
+ const free=last=>cloudN()<300||Date.now()-last>cloudGap();
  if(syncDirty()&&free(syncLast))syncNow();
  if(window.cityFlush)cityFlush(free);
 });addEventListener('online',syncNow);
