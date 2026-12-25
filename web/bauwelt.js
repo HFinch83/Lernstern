@@ -70,10 +70,12 @@ const CB=[
  ['feuerwehr','Feuerwache',{c:'#c0392b',p:'fire'}],['heli','Hubschrauberplatz',{c:'#5a6670',p:'heli',hh:.2}],
  ['gleis','Gleise',{c:'#a39a8c',p:'rail',hh:.1}],['bahnsteig','Bahnsteig',{c:'#c9c2b4',p:'platform',hh:.3}],
  // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zum Flughafen
+ // Wasser: eine Straße oder ein Gleis darüber wird zur Klappbrücke (br). Steg gehört zum Hafen
+ ['see','Wasser',{c:'#3f9be8',p:'see',hh:.01,g:'w'}],['bruecke','Brücke',{c:'#4a4f55',p:'road',hh:.1,g:'x',br:1}],['gbruecke','Eisenbahnbrücke',{c:'#a39a8c',p:'rail',hh:.1,g:'x',br:1}],['steg','Steg',{c:'#a8743f',p:'steg',hh:.1,g:'x',dir:1}],
  ['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
-const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x']];
+const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x']];
 // Preise in Talern; Einnahmen (+) und Gehälter (−) pro Tag
-const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3};
+const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
@@ -82,10 +84,10 @@ const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','
  ['apfel','Apfelbaum',45],['fahne','Fahne',50],['kuerbis','Kürbis',50],['tanne','Tanne',60],['laterne','Laterne',70],['brunnen','Brunnen',75],
  ['kaktus','Kaktus',80],['huette','Hundehütte',85],['schaukel','Schaukel',95],['pilz','Pilz',100],['schirm','Sonnenschirm',105],
  ['zwerg','Gartenzwerg',120],['baum','Bäumchen',140],['rosen','Rosenbogen',150],['palme','Palme',170],['schneem','Schneemann',200],['fackel','Fackel','streak7']];
-const TALL=new Set(['bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
-const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+const TALL=new Set(['kran','bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
+const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
 // In der Stadt: fertige Gebäude, Straßen, eigene Häuser, Garten. Einzelteile gibt es in der Haus-Werkstatt.
-const CITYG=new Set(['h','s','m','g']),SHOPG=new Set(['b','f','d','g']);
+const CITYG=new Set(['h','s','w','m','g']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
 for(const d of Object.values(DEF)){d.dir=!!d.dir||d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
@@ -175,6 +177,9 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
    // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
    if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
+   // ebenso gekaufte Schiffe
+   if(lb&&cb&&(lb.sf||cb.sf)){const a=lb.sf||'',b=cb.sf||'',all=Schiff.SHIPS.filter(x=>(a+b).includes(x[0]));for(const [t,,,p] of all)if(a.includes(t)&&b.includes(t)&&!((ob||{}).sf||'').includes(t))coin+=p;
+    const f=all.map(x=>x[0]).join('');if(B.sf!==f)B=Object.assign({},B,{sf:f})}
    if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
@@ -261,6 +266,13 @@ function face(ctx,o,e1,e2,d,f,seed){
  const line=(u0,v0,u1,v1,col,w)=>{const a=P(u0,v0),b=P(u1,v1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.stroke()};
  const k=f===1||f===2?sideK(f,-.16,-.32):[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
  const lw=Math.max(.6,Math.hypot(e1[0],e1[1])/40);
+ if(d.p==='see'){   // Wasser ohne Kästchenlinien; Ufer (d.uf: +x, +y, -x, -y) nur dort, wo Land anfängt
+  const q=[P(0,0),P(1,0),P(1,1),P(0,1)],K=c=>d.nq?nightC(c,d.nq):c;if(f)return q;
+  quad(0,0,1,1,K(d.c));ctx.strokeStyle=K(d.c);ctx.lineWidth=lw;ctx.stroke();if(LOD)return q;
+  const u=d.uf||[],W=.1;if(rnd(seed*3)<.45){const a=.15+rnd(seed)*.3,b=.25+rnd(seed*7)*.5;line(a,b,a+.14,b-.05,K('#a9d6fa'),lw*1.2);line(a+.14,b-.05,a+.3,b,K('#a9d6fa'),lw*1.2)}
+  if(u[3])quad(0,0,1,W,K('#8b6a42'));if(u[2])quad(0,0,W,1,K('#7d5e39'));if(u[3])quad(u[2]?W:0,W,1,W+.05,K('#8cc8f7'));if(u[2])quad(W,u[3]?W:0,W+.05,1,K('#8cc8f7'));
+  if(u[1])quad(0,1-W*.8,1,1,K('#e3cf8f'));if(u[0])quad(1-W*.8,0,1,1,K('#e3cf8f'));
+  return q}
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
  if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
   ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
@@ -373,6 +385,7 @@ function sprite(ctx,id,x,y,u){
  case 'haltestelle':R(-.04,-1.3,.08,1.3,'#78909c');C(0,-1.45,.2,'#fdd835');ctx.fillStyle='#1b5e20';ctx.font='bold '+Math.round(.26*u)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('H',x,y-1.36*u);R(.12,-.42,.5,.06,'#90a4ae');R(.12,-.82,.04,.4,'#90a4ae');R(.58,-.82,.04,.4,'#90a4ae');R(.12,-.86,.5,.06,'#b3e5fc');break;
  case 'bahnuhr':R(-.05,-1.25,.1,1.25,'#455a64');R(-.34,-.86,.68,.2,'#1e4fa3');R(-.26,-.79,.52,.06,'#fafafa');C(0,-1.42,.24,'#fafafa');L(0,-1.42,0,-1.58,'#263238',.05);L(0,-1.42,.1,-1.36,'#263238',.05);break;
  case 'windsack':R(-.04,-1.5,.08,1.5,'#cfd8dc');for(let i=0;i<4;i++)T([[.04+i*.16,-1.5+i*.03],[.2+i*.16,-1.47+i*.03],[.2+i*.16,-1.23-i*.03],[.04+i*.16,-1.2-i*.03]],i%2?'#fafafa':'#fb8c00');break;
+ case 'kran':u*=1.8;L(-.3,0,-.16,-1.45,'#f9a825',.09);L(.3,0,.16,-1.45,'#f9a825',.09);L(-.27,-.35,.2,-.95,'#f57f17',.05);L(.27,-.35,-.2,-.95,'#f57f17',.05);L(-.42,-1.5,1.02,-1.98,'#f9a825',.1);L(0,-1.6,0,-2.08,'#f57f17',.07);L(0,-2.08,1.02,-1.98,'#546e7a',.03);R(-.24,-1.66,.42,.26,'#eceff1');R(-.02,-1.6,.15,.12,'#4f7fb0');R(-.5,-1.56,.2,.2,'#546e7a');L(.95,-1.95,.95,-1.15,'#37474f',.03);R(.76,-1.15,.38,.24,'#e53935');break;
  case 'hydrant':R(-.16,-.52,.32,.5,'#e53935');E(0,-.54,.16,.08,'#c62828');R(-.26,-.38,.52,.1,'#c62828');C(0,-.62,.06,'#ffcdd2');break;
  case 'stadtbaum':R(-.06,-.7,.12,.7,'#6d4c41');E(0,-.06,.3,.08,'#8d6e63');C(0,-1.05,.36,'#43a047');C(-.18,-1.25,.22,'#4caf50');C(.18,-1.22,.22,'#388e3c');break;
  case 'blume':R(-.04,-.6,.08,.6,'#2e7d32');for(let i=0;i<5;i++){const w=i*Math.PI*2/5;C(Math.cos(w)*.16,-.7+Math.sin(w)*.16,.12,'#ec407a')}C(0,-.7,.09,'#fdd835');break;
@@ -464,6 +477,19 @@ function robber(ctx,P,m,vx,vy,z,t,u){
  ctx.fillStyle='#212121';ctx.beginPath();ctx.arc(x,y-26*k,3.9*k,Math.PI,0);ctx.fill();ctx.fillRect(x-1*k,y-26.4*k,6*k,1.2*k);
  if(m.caught)for(let i=0;i<3;i++){const a=t/300+i*2.1;ctx.fillStyle='#ffd54f';ctx.font=Math.round(6*k)+'px sans-serif';ctx.fillText('★',x+Math.cos(a)*7*k-2*k,y-31*k+Math.sin(a)*2*k)}
 }
+// Anlegesteg auf Pfählen, v = Richtung vom Kai weg
+function jetty(ctx,P,x,y,v,q){
+ const X=v%2?[.22,.78]:v?[.12,1]:[0,.88],Y=v%2?(v===1?[0,.88]:[.12,1]):[.22,.78],W={c:nightC('#7a5230',q)};
+ for(const a of X)for(const b of Y){const u=x+Math.min(.92,Math.max(.03,a)),w=y+Math.min(.92,Math.max(.03,b));bx(ctx,P,u-.04,w-.04,0,u+.04,w+.04,.1,W)}
+ bx(ctx,P,x+X[0],y+Y[0],.06,x+X[1],y+Y[1],.1,{c:nightC('#b9824a',q)});ctx.strokeStyle=W.c;ctx.lineWidth=Math.max(.6,Math.hypot(P(1,0,0)[0]-P(0,0,0)[0],P(1,0,0)[1]-P(0,0,0)[1])/45);
+ for(let i=1;i<6;i++){const t=i/6,q=v%2?[P(x+X[0],y+Y[0]+t*(Y[1]-Y[0]),.1),P(x+X[1],y+Y[0]+t*(Y[1]-Y[0]),.1)]:[P(x+X[0]+t*(X[1]-X[0]),y+Y[0],.1),P(x+X[0]+t*(X[1]-X[0]),y+Y[1],.1)];ctx.beginPath();ctx.moveTo(...q[0]);ctx.lineTo(...q[1]);ctx.stroke()}
+}
+// Geländer an den Seiten der Brücke, unter denen Wasser ist. ax = Fahrbahn läuft in x-Richtung
+function railing(ctx,P,x,y,ax,isSee){
+ for(const e of [0,1]){const sx=ax?0:e*2-1,sy=ax?e*2-1:0;if(!isSee(x+sx,y+sy))continue;const E=t=>ax?[x+t,y+.03+e*.94]:[x+.03+e*.94,y+t],lw=Math.max(.8,Math.hypot(P(1,0,0)[0]-P(0,0,0)[0],P(1,0,0)[1]-P(0,0,0)[1])/18);
+  const line=(a,b,c,w)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()};
+  for(const t of [.04,.35,.65,.96])line(P(...E(t),.1),P(...E(t),.27),'#c62828',lw*.8);line(P(...E(0),.27),P(...E(1),.27),'#e53935',lw)}
+}
 function flames(ctx,cx,cy,u,t,water,night){
  for(let i=0;i<4;i++){const a=(t/700+i*.37)%1,sx=cx+(i-1.5)*u*.12+Math.sin(t/300+i)*u*.05,sy=cy-u*(.5+a*1.3);ctx.globalAlpha=(1-a)*(water?.8:.55);ctx.beginPath();ctx.arc(sx,sy,u*(.12+a*.2),0,7);ctx.fillStyle=water?'#eceff1':'#78909c';ctx.fill()}
  ctx.globalAlpha=1;
@@ -543,8 +569,10 @@ function draw(cv,B,cam,redraw,fx){
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
  const path=(ctx,q)=>{q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath()};
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
- const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
+ const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  if(m.k==='schiff')return [cx-66*s-2,cy-66*s-2,cx+66*s+2,cy+36*s+2];
+  if(m.k==='klapp'||m.k==='boje')return [cx-42*s-2,cy-46*s-2,cx+42*s+2,cy+24*s+2];
   if(m.k==='tor')return [cx-44*s-2,cy-52*s-2,cx+44*s+2,cy+28*s+2];
   if(m.k==='zug')return [cx-46*s-2,cy-34*s-2,cx+46*s+2,cy+28*s+2];
   if(m.k==='flug'){const g=(m.z-m.g)*BH*s;return [cx-66*s-2,cy-64*s-2,cx+66*s+2,cy+44*s+2+(g<3*BH*s?g:0)]}
@@ -571,6 +599,10 @@ function draw(cv,B,cam,redraw,fx){
  const isRoad=(x,y,z)=>{const e=at(x,y,z);return !!e&&(e.p==='road'||e.p==='xing')};
  const isRail=(x,y)=>{const e=at(x,y,0);return !!e&&(e.p==='rail'||e.p==='xing')};
  const roadOf=(d,x,y,z)=>{const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z),e=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!e.rx&&!e.ry)e.rx=true;return e};
+ // Wasser unter Brücken und Stegen gehört zum selben See; am Stadtrand geht das Wasser ohne Ufer weiter
+ const isSee=(x,y)=>{if(x<0||y<0||x>=n||y>=n)return true;const e=at(x,y,0);return !!e&&(e.p==='see'||e.p==='steg'||!!e.br)};
+ const seeOf=(x,y)=>Object.assign({},DEF.see,{nq:night>.01?night:0,uf:[[1,0],[0,1],[-1,0],[0,-1]].map(([a,b])=>!isSee(x+a,y+b))});
+ const sea=fx.live&&SIM.get(B.id)&&SIM.get(B.id).sea,openS=sea&&sea.open||'',opened=new Set(openS?openS.split(' ').map(k=>k+',0'):[]);
  const dmg=B.dmg||{},site=siteOf(B);
  const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
  // Blöcke, Figuren, Fahrzeuge und Leute (nach Tiefe sortiert) zeichnen
@@ -579,15 +611,17 @@ function draw(cv,B,cam,redraw,fx){
   for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of list){
    if(m){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='schiff'||m.k==='klapp'||m.k==='boje'){Schiff[m.k==='schiff'?'ship':m.k==='klapp'?'flap':'buoy'](ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
     else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
    if(d0&&d0.k!=='x'){
-    const d=d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
+    const d=d0.p==='see'||d0.p==='steg'||opened.has(wk)?seeOf(x,y):d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
     const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
-    if(dim){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
+    if(d0.p==='steg')jetty(ctx,P,x,y,o,night);else if(d0.br&&d.br)railing(ctx,P,x,y,d.p==='road'?!d.ry||d.rx:d.rl[0]||d.rl[2],isSee);
+    if(dim&&d.p!=='see'){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
      const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
       L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;ctx.globalAlpha=night*.92;ctx.beginPath();path(ctx,[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)]);ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
     if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
@@ -596,7 +630,7 @@ function draw(cv,B,cam,redraw,fx){
     if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
-    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
+    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,...(d0.id==='kran'?[e*2,e*4,e*4,e*4.3]:[e,e*2,e*2,e*2.3]),dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
     else{const im=figPic(fg,inval),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
    }
    if(site.top.has(wk)&&d0){const [cx,cy]=P(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*s)}
@@ -613,7 +647,7 @@ function draw(cv,B,cam,redraw,fx){
  const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
  const dyn=[];
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);
-  if(m.k==='zug'||m.k==='tor'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
+  if(m.k==='zug'||m.k==='tor'||m.k==='schiff'||m.k==='klapp'||m.k==='boje'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
   if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
  const fire=fx.fire&&B.b[fx.fire.k];
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
@@ -631,12 +665,12 @@ function draw(cv,B,cam,redraw,fx){
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
    const R=[x0/dpr,y0/dpr,(x0+w)/dpr,(y0+hh)/dpr];ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.clearRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);
    ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore()};
-  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig;
+  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig||C.open!==openS;
   let old=null;
   if(fresh){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;const S0=scan(B,r);C.V=S0.V;C.all=S0.items;C.dropIt=null;
-   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(a[10]===dropK?'?':'')]));
+   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]));
    if(dropK)C.all=C.all.filter(a=>a[10]!==dropK||(C.dropIt=a,false))}
-  V=C.V;C.B=B;C.bt=B.t;C.site=site.sig;C.drop=dropK;C.r=r;C.n=n;
+  V=C.V;C.B=B;C.bt=B.t;C.site=site.sig;C.open=openS;C.drop=dropK;C.r=r;C.n=n;
   const settled=C.lod&&now-C.at>150;
   let full=C.ck!==ck||settled;
   if(full||fresh)C.list=visible(C.all);
@@ -697,6 +731,7 @@ function fit(cv,B){
 function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getContext('2d'),u=20,ox=48,oy=12,P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2+(1-z)*u*1.1];
  if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false),d.p==='heli'&&heli(ctx,P,.5,.5,d.hh,0,0);
  else sprite(ctx,d.id,48,86,TALL.has(d.id)?44:62);return c}
+function shipIcon(t){const c=h('canvas');c.width=c.height=96;const u={s:46,f:38,k:29}[t],l={s:.9,f:1.3,k:1.8}[t];Schiff.ship(c.getContext('2d'),(x,y,z)=>[48+(x-y)*u,(t==='s'?76:62)+(x+y)*u/2-z*u*1.06],{t,l,z:0,a0:-l/2,a1:l/2,alpha:1,go:0,c:{s:'#e53935',f:'#00897b',k:'#3949ab'}[t]},0,0,0,0,u/32);return c}
 const icons={};const iconOf=(id,v)=>{const k=DEF[id].dir?id+':'+(v||0):id;return icons[k]=icons[k]||icon(DEF[id],v)};
 
 // ---------- Fertige Gebäude für die Stadt (eigene Entwürfe aus den Bauteilen) ----------
@@ -739,6 +774,8 @@ const GEB=[
  ['kbahnhof','Kleiner Bahnhof',0,15,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
  ['flughafen','Flughafen',0,50,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
+ ['hafen','Hafen',0,40,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
+  t.box(0,2,0,4,2,0,'gehweg');for(let x=0;x<5;x++)t.S(x,3,0,x%2?'steg:1':'see')}],
  ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
  ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
  ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}]
@@ -880,12 +917,22 @@ const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4
 function bahnNet(B,site){
  const rail=new Set(),xing=new Set(),hi={},G={};
  for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]),c=x+','+y;hi[c]=Math.max(hi[c]||0,z+(DEF[id]&&DEF[id].hh<=.15?0:1));
-  if(z)continue;if(id==='gleis')rail.add(c);else if(id==='uebergang'){rail.add(c);xing.add(c)}
+  if(z)continue;if(id==='gleis'||id==='gbruecke')rail.add(c);else if(id==='uebergang'){rail.add(c);xing.add(c)}
   const g=(B.grp||{})[k],t=g&&B.gp&&B.gp[g]&&B.gp[g].t;if(t!=='bahnhof'&&t!=='kbahnhof'&&t!=='flughafen')continue;
   const o=G[g]=G[g]||{id:g,t,ok:true,all:[],cells:[],apron:[]};if(site.cells.has(k))o.ok=false;
   o.all.push([x,y]);if(id==='piste')o.cells.push([x,y]);else if(id==='rollfeld')o.apron.push([x,y])}
  const L=Object.values(G).filter(o=>o.ok);
  return {rail,xing,fast:B.sz===1,N:B.n||12,top:(x,y)=>hi[x+','+y]||0,stations:L.filter(o=>o.t!=='flughafen').map(o=>o.all),ports:L.filter(o=>o.cells.length&&o.apron.length)};
+}
+// Wasser, Brücken und Häfen einer Stadt. Ein Hafen, der gerade Baustelle ist, ruht.
+function seeNet(B,site){
+ const wat=new Map(),G={},id=(x,y)=>{const v=B.b[x+','+y+',0'];return v?parseB(v)[0]:''};
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number);if(z)continue;const [i]=parseB(B.b[k]),c=x+','+y;
+  if(i==='see')wat.set(c,0);
+  else if(i==='bruecke'||i==='gbruecke'){const way=i==='bruecke'?['strasse','bruecke','uebergang']:['gleis','gbruecke','uebergang'],on=(a,b)=>way.includes(id(a,b)),h=on(x-1,y)||on(x+1,y),v=on(x,y-1)||on(x,y+1);if(!(h&&v))wat.set(c,v?1:2)}   // Schiffe fahren quer zur Straße
+  const g=(B.grp||{})[k];if(!g||!(B.gp&&B.gp[g]&&B.gp[g].t==='hafen'))continue;const o=G[g]=G[g]||{id:g,ok:true,bay:[]};if(i==='see')o.bay.push(c)}
+ for(const k of site.cells){const g=(B.grp||{})[k];if(g&&G[g])G[g].ok=false}
+ return {wat,N:B.n||12,ports:Object.values(G).filter(o=>o.ok&&o.bay.length),fleet:B.sf||''};
 }
 // ---------- Städte der Geschwister verbinden ----------
 // Beide Kinder müssen zustimmen. Alles steht in der eigenen Stadt und läuft mit ihr über den Stadt-Abgleich:
@@ -904,26 +951,27 @@ function linkState(n,B){
 // Offene Anfragen des anderen Kinds an diese Stadt
 const linkAsks=(n,B)=>{const o=otherKid(n);return o?lib(o).filter(X=>X.city&&X.vl&&X.vl.t&&X.vl.c===B.id&&B.vn!==X.vl.t&&!(B.vl&&B.vl.c===X.id&&(B.vl.t||B.vl.r===X.vl.t))):[]};
 const READY=new WeakMap();
-function linkReady(X){const g=siteOf(X).sig,r=READY.get(X);if(r&&r.t===X.t&&r.g===g)return r.v;const v=Bahn.ready(bahnNet(X,siteOf(X)));READY.set(X,{t:X.t,g,v});return v}
+function linkReady(X){const g=siteOf(X).sig,r=READY.get(X);if(r&&r.t===X.t&&r.g===g)return r.v;const v=Bahn.ready(bahnNet(X,siteOf(X)));v.ship=Schiff.ready(seeNet(X,siteOf(X)));READY.set(X,{t:X.t,g,v});return v}
 // Für die Fahrt: Name, Farben und was in der anderen Stadt ankommen kann. Beim Besuch heißt die Stadt "v"+Kennung.
 function linkInfo(B){
  if(!B.city)return null;
  for(const k of KIDS){const R=lib(k.name).find(x=>x.id===B.id||'v'+x.id===B.id);if(!R)continue;
   if(!R.vl)return null;const L=linkState(k.name,R);if(L.st!=='on')return null;
-  const v=linkReady(L.X);return {name:L.X.name,own:kCol(k.name),col:kCol(L.o),train:v.train,plane:v.plane,fast:L.X.sz===1,sig:[L.X.sz===1,L.X.id,L.X.name,v.train,v.plane].join('|')}}
+  const v=linkReady(L.X);return {name:L.X.name,own:kCol(k.name),col:kCol(L.o),train:v.train,plane:v.plane,ship:v.ship,fleet:L.X.sf||'',fast:L.X.sz===1,sig:[L.X.sz===1,L.X.id,L.X.name,v.train,v.plane,v.ship,L.X.sf||''].join('|')}}
  return null;
 }
 // Kasten unter der Stadt: anfragen, Ja oder Nein sagen, trennen. done speichert und zeichnet neu.
 function linkBox(n,B,done){
  const L=linkState(n,B),o=L.o,out=[];if(!o)return out;
  const card=(...c)=>h('div',{className:'mcardx bwlink'},...c),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),row=(...b)=>{const r=h('div',{className:'subj'},...b);r.style.marginTop='8px';return r};
- for(const X of linkAsks(n,B))out.push(card(p(`🔗 ${o} möchte „${X.name}“ mit deiner Stadt „${B.name}“ verbinden.`,1),p('Dann fahren Züge und fliegen Flugzeuge zwischen euren Städten. Möchtest du das?'+(L.st==='on'?` Die Verbindung mit „${L.X.name}“ endet dann.`:'')),
+ for(const X of linkAsks(n,B))out.push(card(p(`🔗 ${o} möchte „${X.name}“ mit deiner Stadt „${B.name}“ verbinden.`,1),p('Dann reisen Züge, Flugzeuge und Schiffe zwischen euren Städten. Möchtest du das?'+(L.st==='on'?` Die Verbindung mit „${L.X.name}“ endet dann.`:'')),
   row(btn('Ja, verbinden',()=>{B.vl={c:X.id,r:X.vl.t};delete B.vn;done()},'pri'),btn('Nein',()=>{B.vn=X.vl.t;done()}))));
  if(L.st==='on'){const a=linkReady(B),b=linkReady(L.X),X=L.X;
   const line=(i,k,go1,own,his)=>p(a[k]&&b[k]?`✅ ${i} ${go1}`:`⬜ ${i} ${a[k]?his:own}`);
   out.push(card(p(`🔗 Verbunden mit „${X.name}“ von ${o}`,1),
    line('🚆','train','Züge fahren hin und her.','Lege Gleise von deinem Bahnhof gerade bis zum Rand deiner Stadt. Dort entsteht ein Tunnel.',`In „${X.name}“ fehlt noch ein Bahnhof mit Gleisen bis zum Rand.`),
    line('✈️','plane','Flugzeuge fliegen hin und her.','Baue einen Flughafen in deiner Stadt.',`In „${X.name}“ fehlt noch ein Flughafen.`),
+   line('🚢','ship','Schiffe fahren hin und her.','Baue einen Hafen und lege Wasser von dort bis zum Rand deiner Stadt.',`In „${X.name}“ fehlt noch ein Hafen mit Wasser bis zum Rand.`),
    row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))),sendBox(n,B,L,done));
  }else if(L.st==='wait')out.push(card(p(`⏳ Du hast ${o} gefragt, ob ihr eure Städte verbindet.`,1),p(`${o} muss noch Ja sagen. Das geht in der Stadt „${L.X.name}“.`),row(btn('Anfrage zurücknehmen',()=>{delete B.vl;done()}))));
  else if(L.st==='no')out.push(card(p(`${o} möchte die Städte gerade nicht verbinden.`,1),row(btn('OK',()=>{delete B.vl;done()}))));
@@ -1033,8 +1081,12 @@ let pullAt=0;const cityPull=()=>{if(sync&&SYNC_URL&&Date.now()-pullAt>60e3&&!KID
 function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
  // Straßen und Wege nur neu suchen, wenn sich an der Stadt etwas geändert hat
- const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};if(!same)Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));const ride=Bahn.step(sm.bahn,dt),shut=sm.bahn.block;
- if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse'||id==='uebergang')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
+ const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};sm.sea=sm.sea||{};if(!same){Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));Schiff.plan(sm.sea,Object.assign(seeNet(B,site),{link}))}
+ const ride=Bahn.step(sm.bahn,dt,sm.sea.hold),near=sm.bahn.near,g=sm.guest;
+ // Klappbrücke geht erst auf, wenn niemand mehr darauf ist
+ ride.push(...Schiff.step(sm.sea,dt,k=>near.has(k)||[...sm.mov,...(sm.rb&&sm.rb.init?[sm.rb]:[])].some(m=>m.fx+','+m.fy===k||m.p>=.4&&m.tx+','+m.ty===k)||!!g&&Math.floor(g.x)+','+Math.floor(g.y)===k));
+ const lift=sm.sea.hold,shut=new Set([...sm.bahn.block,...sm.sea.shut]);
+ if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse'||id==='uebergang'||id==='bruecke')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
  const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
@@ -1049,7 +1101,7 @@ function simStep(B,dt,figs){
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
   if(!set)continue;
   if(!set.size||m.hold)continue;
-  if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&!shut.has(m.fx+','+m.fy))continue;   // Zug kommt: vor dem Bahnübergang warten
+  if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&(!shut.has(m.fx+','+m.fy)||lift.has(m.tx+','+m.ty)))continue;   // Zug oder Schiff kommt: vor Bahnübergang oder Brücke warten
   m.p+=m.sp*dt;
   while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;const zz=[...set].find(k=>k.startsWith(m.fx+','+m.fy+','));
    if(!zz){Object.assign(m,spawn(m.k,set));break}
@@ -1160,7 +1212,7 @@ window.bwRender=function(app){
  if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'h':'b',gsel:'wohnhaus',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
  if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel;PEND=null}
  if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
- if(B.city&&!(DEF[ED.sel]&&(DEF[ED.sel].g==='s'||DEF[ED.sel].g==='g')))ED.sel='strasse';
+ if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
@@ -1179,6 +1231,7 @@ window.bwRender=function(app){
  // Straßen gehören auf den Boden, der Hubschrauberplatz auf ein flaches Dach. Gibt den Grund zurück, wenn es nicht geht.
  const noFit=(id,x,y,z)=>{
   if(id==='strasse'&&z>0)return 'Straßen gehören auf den Boden, nicht aufs Dach. Aufs Dach passt ein Hubschrauberplatz! 🚁';
+  if(id==='see'&&z>0)return '🌊 Wasser gehört auf den Boden. Tippe auf eine freie Wiese.';
   if(id==='gleis'&&z>0)return '🚆 Gleise gehören auf den Boden. Tippe auf eine freie Wiese oder auf eine Straße.';
   if(id==='heli'){const u=z>0&&defAt(x,y,z-1);
    if(!u||u.k!=='c'||u.g==='g'||u.p==='water'||u.p==='road'||u.p==='sidewalk'||u.hh<.5)return '🚁 Der Hubschrauberplatz braucht ein flaches Dach. Tippe oben auf ein flaches Dach.';
@@ -1188,10 +1241,19 @@ window.bwRender=function(app){
  function takeGroup(gid){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
   const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];addCoin(n,m.p||0);return {gid,keys,m}}
  function putGroup(gid,keys,m){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}B.gp[gid]=m;addCoin(n,-(m.p||0))}
+ const V0=(vx,vy)=>{const [x,y]=unrot(vx,vy,ED.cam.r);return B.b[at(x,y,0)]};
+ // Der Hafen dreht sich von selbst zum Wasser und rückt höchstens 3 Felder ans Ufer. Gibt [Drehung, x, y] zurück
+ function shore(T0,cx,cy,q0){
+  const col=new Set([...Object.keys(B.b),...Object.keys(B.f)].map(k=>k.split(',').slice(0,2).join())),wet=(x,y)=>['see','bruecke','gbruecke'].includes(B.b[at(x,y,0)]);let best=null,bs=0;
+  for(let i=0;i<4;i++){const q=(q0+i)%4,T=rotT(T0,q),fs=[...new Set(Object.keys(T.b).map(k=>k.split(',').slice(0,2).join()))].map(k=>k.split(',').map(Number)),bay=Object.keys(T.b).filter(k=>T.b[k]==='see').map(k=>k.split(',').map(Number));
+   for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){const x0=cx+dx-Math.floor((T.w-1)/2),y0=cy+dy-Math.floor((T.d-1)/2);if(x0<0||y0<0||x0+T.w>N||y0+T.d>N||fs.some(([x,y])=>col.has((x+x0)+','+(y+y0))))continue;
+    const c=bay.filter(([x,y])=>DIRV.some(([a,b])=>wet(x+x0+a,y+y0+b))).length;if(!c)continue;const s=10+c*.8-Math.hypot(dx,dy)-(i?.3:0);if(s>bs){bs=s;best=[q,x0,y0]}}}
+  return best;
+ }
  function placeT(vx,vy,vz){
   const T0=tplNow();if(!T0){tell(ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
-  if(vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
-  const T=rotT(T0,(ED.dir-ED.cam.r+4)%4),[cx,cy]=unrot(vx,vy,ED.cam.r),x0=cx-Math.floor((T.w-1)/2),y0=cy-Math.floor((T.d-1)/2);
+  if(T0.id==='hafen'?vz!==-1&&!(vz===0&&V0(vx,vy)==='see'):vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
+  const q0=(ED.dir-ED.cam.r+4)%4,[cx,cy]=unrot(vx,vy,ED.cam.r),sh=T0.id==='hafen'?shore(T0,cx,cy,q0):null,T=rotT(T0,sh?sh[0]:q0),x0=sh?sh[1]:cx-Math.floor((T.w-1)/2),y0=sh?sh[2]:cy-Math.floor((T.d-1)/2);
   if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
@@ -1200,7 +1262,7 @@ window.bwRender=function(app){
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
-  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':''));store();upd();redraw();
+  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
@@ -1227,7 +1289,11 @@ window.bwRender=function(app){
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
     if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
     ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
-  {const u=defAt(x,y,tz-1);if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
+  // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
+  if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
+   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,to);B.b[g]=to;tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+  {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
   if(ED.mode==='build'){const no=noFit(ED.sel,x,y,tz);if(no){tell(no);return}}
   if(ED.mode==='fig'){
@@ -1237,8 +1303,10 @@ window.bwRender=function(app){
    ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
-  store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():'');
+  store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():ED.mode==='build'&&ED.sel==='see'?seaTip():'');
  }
+ // Was fehlt noch, damit ein Schiff fährt?
+ function seaTip(){if(siteOf(B).cells.size)return '';const t=seeNet(B,NOSITE);return !t.ports.length?'⚓ Baue einen Hafen ans Wasser (🏘️ Gebäude), dann fährt ein Fischerboot.':Schiff.sails(t)?'':'🌊 Lege mehr Wasser direkt vor die Stege im Hafen, dann fährt dein Fischerboot los.'}
  // Was fehlt noch, damit ein Zug fährt?
  function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,Object.assign(t,{link:linkInfo(B)})),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
@@ -1255,6 +1323,8 @@ window.bwRender=function(app){
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
+ const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell('⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 40).');return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
+  b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+c+' Taler'));pal.append(b)};
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
   figs.forEach((F,i)=>{const b=h('button',{type:'button',className:ED.fig===i?'on':'',onclick:()=>{ED.fig=i;render()}}),d=h('div',{className:'fi'});d.innerHTML=window.figSvg?figSvg(F.fig,'-20 -8 160 200',false):'';b.append(d,h('span',{textContent:F.name}));pal.append(b)});
@@ -1275,6 +1345,7 @@ window.bwRender=function(app){
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
    const src=iconOf(d.id,ED.dir),ic=src.cloneNode();b.append(ic,h('span',{textContent:d.id==='heli'?'Hub\u00ADschrauber\u00ADplatz':d.name}));if(B.city&&!lk)b.append(h('span',{className:'lk',textContent:'🪙 '+costOf(d.id)}));ic.getContext('2d').drawImage(src,0,0);
    if(lk)b.append(h('span',{className:'lk',textContent:lockTxt(d.u)}));b.setAttribute('aria-label',d.name+(lk?', gesperrt':''));pal.append(b)}
+  if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
  }else pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
  // Taler immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
@@ -1361,11 +1432,11 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
-  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
+  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;if(g==='w')ED.sel='see';else if(ED.sel==='see')ED.sel='strasse';render()},ED.cat===g?'on':'');tabs.append(b)}
  }
  // Land kaufen: neues Land kommt an den vorderen Rändern dazu, alles Gebaute bleibt auf seinem Feld
  const land=[],nx=B.city&&ED.mode==='build'?landNext(B):null;
@@ -1385,8 +1456,15 @@ window.bwRender=function(app){
    zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
+ // Schiffe kaufen: braucht einen Hafen, jedes Schiff gibt es einmal je Stadt
+ const sfBox=[],sfT=B.city&&ED.mode==='build'&&ED.cat==='w'&&S.sf?Schiff.SHIPS.find(x=>x[0]===S.sf):null;
+ if(sfT){const [t,name,e,c]=sfT,ok=c<=cash(n),row=h('div',{className:'subj'}),zu=()=>{S.sf='';render()};
+  if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)||(B.sf||'').includes(t)){zu();return}addCoin(n,-c);B.sf=Schiff.SHIPS.map(x=>x[0]).filter(x=>x===t||(B.sf||'').includes(x)).join('');S.sf='';store();
+   say(`${e} Gekauft: ${name}! `+(siteOf(B).cells.size&&!seeNet(B,siteOf(B)).ports.length?'Der Hafen ist noch eine Baustelle. Danach geht es los.':Schiff.sails(seeNet(B,siteOf(B)))?'Schau mal in deinen Hafen.':'Lege noch mehr Wasser vor den Hafen, dann geht es los.'));render()},'pri'));
+  row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
+  sfBox.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${e} ${name} für 🪙 ${c} Taler kaufen?`:`Dafür reichen die Taler noch nicht. ${name}: 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1425,8 +1503,9 @@ window.bwClean=function(L){
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
   if(B.sz===1)o.sz=1;
+  if(typeof B.sf==='string'&&/^[sfk]{1,3}$/.test(B.sf))o.sf=B.sf;
   // Bahnhöfe und Flughäfen wiedererkennen, damit auch beim Besuch Züge fahren und Flugzeuge fliegen
-  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen'].includes(t))o.gp[g]={t}}
+  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen','hafen'].includes(t))o.gp[g]={t}}
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}

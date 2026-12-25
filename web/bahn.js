@@ -92,7 +92,8 @@ function newTrain(net,is,i,fast){
   T.u=n-1;return T}
  return null;
 }
-function stepTrain(T,dt,is){
+// shut = offene Klappbrücken, davor wartet der Zug
+function stepTrain(T,dt,is,shut){
  const last=()=>T.path.length-1,gone=()=>!is(...T.path[last()]);let open=!gone();
  while(open&&last()<T.u+4)open=nextCell(T,is);
  if(T.hold>0){T.hold-=dt;if(T.hold<=0&&T.turn){T.turn=0;const tail=T.u-GAP*(T.n-1);T.u=last()-tail;T.path.reverse()}return}
@@ -100,6 +101,7 @@ function stepTrain(T,dt,is){
  // nächster Halt: Mitte des Zuges am Bahnhof oder Ende der Strecke
  let to=open?Infinity:last(),st=null;const mid=GAP*(T.n-1)/2;
  for(let i=Math.max(0,Math.ceil(T.u-mid-.001));i<=last();i++){const k=key(...T.path[i]);if(k!==T.done&&T.net.stops.has(k)){if(i+mid<=to||!open){to=Math.min(to,i+mid);st=k}break}}
+ if(shut&&shut.size)for(let i=Math.floor(T.u+HL+.5)+1;i<=Math.min(last(),T.u+4);i++)if(shut.has(key(...T.path[i]))){to=Math.min(to,Math.max(T.u,i-.55-HL));st=null;break}
  const left=to-T.u;
  const f=(T.f&&T.lk?T.lk.fast:T.fast)?1.8:1;T.v=Math.min(1.7*f,T.v+1.1*f*dt,Math.sqrt(Math.max(0,2.2*f*left))+.06);
  const go=Math.min(left,T.v*dt);T.u+=go;T.went+=go;
@@ -288,12 +290,12 @@ function plan(st,net){
  const op=st.ports||{};st.ports={};for(const p of net.ports){const A=airport(p.cells,p.apron,net.N,net.top);if(op[p.id])A.t=op[p.id].t;st.ports[p.id]=A}
 }
 // Bewegt alles um dt Sekunden weiter und gibt die Teile zum Zeichnen zurück. st.block = gerade gesperrte Bahnübergänge
-function step(st,dt){
- const out=[...(st.gates||[])];st.block=new Set();
- for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is);out.push(...trainParts(T,.1,st.is,T.exits&&T.exits.length?st.lk:null));
-  for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k)}}
+function step(st,dt,shut){
+ const out=[...(st.gates||[])];st.block=new Set();st.near=new Set();   // near = Felder, auf denen gleich ein Zug fährt
+ for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is,shut);out.push(...trainParts(T,.1,st.is,T.exits&&T.exits.length?st.lk:null));
+  for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k);st.near.add(k)}}
  for(const id in st.ports||{}){const A=st.ports[id];A.t+=dt;const p=planePart(A,.1,st.lk&&st.lk.plane?st.lk:null);if(p){p.t=A.t;out.push(p)}}
  return out;
 }
-window.Bahn={links,railTop,plan,step,car,plane,portal,label,ready};
+window.Bahn={kit,col,glow,at,links,railTop,plan,step,car,plane,portal,label,ready};
 })();
