@@ -96,29 +96,51 @@ const fmtCode=c=>c.match(/.{4}/g).join('-');
 const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
 // base: beim ersten Abgleich nur merken, welche Taler-Geschenke es schon gab (nicht noch einmal gutschreiben)
 function setSync(code){sync={code,base:1};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
-function schedSync(){if(!sync||!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
-let syncAgain=false;
+// Sparsam hochladen: Cloudflare erlaubt kostenlos nur 1000 Schreibzugriffe am Tag (für alle Geräte zusammen).
+// Die erste Änderung geht gleich hoch, danach höchstens jede Minute eine. Nach 150 Uploads dieses Geräts an einem
+// Tag (Cloudflare-Tag, UTC) nur noch alle 5, nach 250 alle 20 Minuten. Beim Verlassen der App wird der Rest sofort hochgeladen.
+const CNTK='lernstern-uploads',GAPS=[[150,60e3],[250,5*60e3],[Infinity,20*60e3]];
+const utcDay=()=>Math.floor(Date.now()/864e5);
+let upl={d:0,n:0};try{upl=JSON.parse(localStorage.getItem(CNTK))||upl}catch(e){}
+const cloudN=()=>upl.d===utcDay()?upl.n:0;
+function cloudCount(){upl={d:utcDay(),n:cloudN()+1};try{localStorage.setItem(CNTK,JSON.stringify(upl))}catch(e){}}
+const cloudGap=()=>GAPS.find(g=>cloudN()<g[0])[1];
+// Wartezeit bis zum nächsten Upload; in der Elterneinstellung (Geschenke, Zurücksetzen) ohne Pause
+const cloudWait=(last,min)=>['parent','pwchg','syncset'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
+let syncAgain=false,syncLast=0,syncDue=0,synced=null;   // synced = zuletzt abgeglichener Stand, null = seit dem Start noch keiner
+const syncDirty=()=>JSON.stringify(D)!==synced;
+function schedSync(ms){
+ if(!sync||!SYNC_URL)return;
+ const w=ms||cloudWait(syncLast,2500),due=Date.now()+w;
+ if(syncT&&syncDue<=due)return;   // ein früherer Termin bleibt stehen
+ clearTimeout(syncT);syncDue=due;syncT=setTimeout(()=>{syncT=null;syncNow()},w);
+}
 async function syncNow(){
  if(!sync||!SYNC_URL)return;
  // Läuft schon ein Abgleich, wird nach dessen Ende nochmal abgeglichen (sonst geht z. B. ein Zurücksetzen verloren)
  if(syncBusy){syncAgain=true;return}syncBusy=true;
+ clearTimeout(syncT);syncT=null;
+ const js=JSON.stringify(D),dirty=synced!==null&&js!==synced;if(dirty)syncLast=Date.now();
+ let j=null;
  try{
   const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
   const r=await fetch(SYNC_URL+'/sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sha256('lernstern:'+sync.code),data:D}),signal:c.signal});
   clearTimeout(to);
   if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();D=mx(D,j.data);recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
+  j=await r.json();if(dirty&&!j.limit)cloudCount();
+  const same=JSON.stringify(D)===js;D=mx(D,j.data);if(same&&!j.limit)synced=JSON.stringify(D);
+  recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
   // Taler-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
   giftOld=!!(j.data&&!('g' in j.data));
   // Level und Abzeichen brauchen den neuen Sync-Worker (Abschnitte lb, bd, bs, aq, aqb)
   motOld=!!(j.data&&!('bd' in j.data));
   if(window.bwGifts)bwGifts(!!sync.base);
-  if(window.cityPull)cityPull();
+  if(window.citySync)citySync();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
-  syncMsg='✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  syncMsg=j.limit?'Das Tageslimit der Cloud ist erreicht. Alles bleibt auf diesem Gerät gespeichert und wird später abgeglichen.':'✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
- if(syncAgain){syncAgain=false;schedSync()}
+ if(syncAgain){syncAgain=false;schedSync(2500)}
  if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view))render();
 }
 let S={view:'home'};
@@ -445,7 +467,14 @@ addEventListener('keydown',e=>{
 });
 window.claude?.hot?.snapshot(()=>S);
 const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){syncNow();return}
+ // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
+ if(!sync||!SYNC_URL)return;
+ const free=last=>cloudN()<300||Date.now()-last>cloudGap();
+ if(syncDirty()&&free(syncLast))syncNow();
+ if(window.cityFlush)cityFlush(free);
+});addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
 window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};

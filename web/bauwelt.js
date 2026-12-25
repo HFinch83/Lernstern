@@ -103,38 +103,74 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 
 // ---------- Stadt-Abgleich über die Cloud ----------
 // Stadt, Taler, Startgeld und Geschenk-Stand je Kind liegen als ein Stand im Worker (/stadt).
-// Wer zuletzt geändert hat, gewinnt (t = Zeit der Änderung). Steuern und Ereignisse stehen in der Stadt selbst,
-// deshalb werden sie nur einmal gebucht, egal welches Gerät sie zuerst ausrechnet.
+// BS.tk[n] = Zeit des letzten gemeinsamen Stands, BS.sent[n+'_js'] = dieser Stand selbst.
+// Weicht der lokale Stand davon ab, ist er noch nicht hochgeladen. Hat inzwischen ein anderes Gerät etwas
+// hochgeladen, werden beide Änderungen zusammengeführt (cityMerge), damit nichts verloren geht.
 BS.tk=BS.tk||{};BS.sent=BS.sent||{};
+// Bis v1.29 wurde der Stand schon vor dem Hochladen gemerkt: dann ist er kein gemeinsamer Stand
+for(const k of KIDS)if(BS.sent[k.name]!==BS.tk[k.name])delete BS.sent[k.name+'_js'];
+const storeB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}};
 const cityState=n=>({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0});
-let cityTimer=null;
-window.cityKick=()=>{clearTimeout(cityTimer);cityTimer=setTimeout(cityPush,1500)};
+const cityJs=n=>JSON.stringify(cityState(n));
+const cityDirty=n=>cityJs(n)!==BS.sent[n+'_js'];
+let cityTimer=null,cityDue=0,cityLast=0,cityBusy=false,cityAgain=false;
+window.cityKick=()=>{
+ if(!sync||!SYNC_URL)return;
+ const w=cloudWait(cityLast,1500),due=Date.now()+w;if(cityTimer&&cityDue<=due)return;
+ clearTimeout(cityTimer);cityDue=due;cityTimer=setTimeout(()=>{cityTimer=null;citySync()},w);
+};
+window.cityFlush=free=>{if(KIDS.some(k=>cityDirty(k.name))&&free(cityLast))citySync()};
 async function cityCall(body){
  if(!sync||!SYNC_URL)return null;
  const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
  try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
-// Lokale Änderung: Stand merken (neue Zeit), dann hochladen
-let cityBusy=false;
-async function cityPush(){
- if(!sync||!SYNC_URL||cityBusy)return;cityBusy=true;
- // immer erst den Cloud-Stand holen: ist er neuer, gilt er (sonst überschreibt ein Gerät mit altem Stand die Stadt)
- try{await window.cityPull()}finally{cityBusy=false}
- if(!BS.pulled)return;const now=Date.now();let ch=false;
- for(const k of KIDS){const n=k.name,js=JSON.stringify(cityState(n));if(BS.sent[n+'_js']!==js){BS.sent[n+'_js']=js;BS.tk[n]=now;ch=true}}
- if(ch)saveB();
- for(const k of KIDS){const n=k.name;if(!BS.tk[n]||BS.sent[n]===BS.tk[n])continue;
-  cityCall({kid:n.toLowerCase(),put:Object.assign({t:BS.tk[n]},cityState(n))}).then(r=>{if(r){BS.sent[n]=BS.tk[n];saveB()}})}
+// Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
+// Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
+function cityMerge(o,l,c){
+ let coin=c.coin+l.coin-o.coin-Math.max(0,Math.min(l.gseen,c.gseen)-o.gseen);
+ if(l.start&&c.start&&!o.start)coin-=START;
+ const by=L=>new Map(L.map(B=>[B.id,B])),O=by(o.lib),L=by(l.lib),C=by(c.lib),out=[],js=x=>x?JSON.stringify(x):'';
+ for(const id of new Set([...C.keys(),...L.keys()])){
+  const ob=O.get(id),lb=L.get(id),cb=C.get(id),lc=js(lb)!==js(ob),cc=js(cb)!==js(ob);
+  let B=lc?lb:cc?cb:lb;
+  if(lc&&cc){   // beide Geräte haben denselben Bau geändert: der zuletzt bearbeitete gilt
+   B=!lb?cb:!cb?lb:(cb.t||0)>(lb.t||0)?cb:lb;
+   if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
+  }
+  if(B)out.push(B);
+ }
+ return {lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)};
 }
-// Vom Server holen: neuerer Stand ersetzt den lokalen
-window.cityPull=async function(){
- if(!sync||!SYNC_URL)return;let ch=false,ok=true;
- for(const k of KIDS){const n=k.name;const r=await cityCall({kid:n.toLowerCase(),get:1});if(r===null){ok=false;continue}const st=r.state;if(!st||!st.t)continue;
-  if(st.t>(BS.tk[n]||0)){BS.lib[n]=st.lib||[];BS.coin[n]=st.coin||0;BS.start[n]=st.start||0;BS.gseen=BS.gseen||{};BS.gseen[n]=st.gseen||0;BS.gnote=BS.gnote||{};BS.gnote[n]=st.gnote||0;
-   BS.tk[n]=st.t;BS.sent[n]=st.t;BS.sent[n+'_js']=JSON.stringify(cityState(n));ch=true}}
- if(ok)BS.pulled=true;
- if(ch){saveB();if(S&&['bauwelt','class','home'].includes(S.view))render()}
+function cityTake(n,st){
+ const c={lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},cj=JSON.stringify(c),old=BS.sent[n+'_js'];
+ const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
+ const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
+ BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;
+ BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;
+ // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
+ return !!open&&!m.lib.includes(open);
+}
+// Abgleich: erst den Cloud-Stand holen, dann nur hochladen, was sich geändert hat
+window.citySync=async function(){
+ if(!sync||!SYNC_URL)return;if(cityBusy){cityAgain=true;return}cityBusy=true;
+ clearTimeout(cityTimer);cityTimer=null;
+ try{
+  for(const k of KIDS){const n=k.name,kid=n.toLowerCase(),r=await cityCall({kid,get:1});if(!r)continue;
+   const st=r.state;
+   if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
+    if(re)ED=null;
+    if(re||['bauwelt','class','home'].includes(S.view))render()}
+   // Nichts zu tun, oder noch gar keine Stadt: einen leeren Stand nicht hochladen
+   if(!cityDirty(n)||(!st&&!lib(n).length&&!coins(n)&&!BS.start[n]))continue;
+   const js=cityJs(n),t=Math.max(Date.now(),(BS.tk[n]||0)+1);cityLast=Date.now();
+   const p=await cityCall({kid,put:Object.assign({t},JSON.parse(js))});
+   // Nur merken, wenn genau dieser Stand jetzt in der Cloud liegt
+   if(p&&p.state&&p.state.t===t){cloudCount();BS.tk[n]=BS.sent[n]=t;BS.sent[n+'_js']=js;storeB()}
+  }
+ }finally{cityBusy=false}
+ if(cityAgain){cityAgain=false;cityKick()}
 };
 
 // ---------- Zeichnen ----------
