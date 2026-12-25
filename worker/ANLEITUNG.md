@@ -55,6 +55,12 @@ Damit Level und Abzeichen auf allen Geräten gleich sind, braucht der Sync-Worke
 
 Solange der alte Worker läuft, bleiben Level-Reset und Abzeichen auf dem einzelnen Gerät, und die Seite „Geräte-Sync“ sagt das.
 
+## Worker aktualisieren (für verpasste Tagesziele)
+
+Ein verpasstes Tagesziel kostet Taler. Damit das auf mehreren Geräten nur einmal gebucht wird, braucht der Sync-Worker die neue `worker.js` (Abschnitte `pa`, `pe` für die Pause und das Feld `mz` im Stadt-Stand). Hochladen genauso wie oben: **Edit code** → alles ersetzen → **Deploy**. Alle Daten bleiben erhalten, ältere Apps laufen weiter.
+
+Solange der alte Worker läuft, bucht die App mit eingeschaltetem Geräte-Sync nichts ab, und die Elterneinstellung sagt das.
+
 ## Tageslimit (ab App v1.30)
 
 Cloudflare KV erlaubt kostenlos 1000 Schreibzugriffe am Tag für alle Geräte zusammen (Neustart um 0 Uhr UTC). Die App lädt deshalb die erste Änderung gleich hoch und danach Sterne, Stadt und Bauwelt je höchstens jede Minute, außerdem beim Verlassen der App. Nach 150 Uploads an einem Tag wartet ein Gerät 5 Minuten, nach 250 Uploads 20 Minuten. „Online“ beim Besuch wird je Kind höchstens alle 5 Minuten gespeichert.

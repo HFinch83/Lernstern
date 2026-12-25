@@ -88,7 +88,7 @@ function marken(cl){
 }
 // Geräte-Sync über einen kleinen Cloudflare-Worker (siehe worker/)
 const SYNC_URL=(window.SYNC_URL||'').replace(/\/$/,'');
-let sync=null,syncMsg='',syncT=null,syncBusy=false,giftOld=false,motOld=false;
+let sync=null,syncMsg='',syncT=null,syncBusy=false,giftOld=false,motOld=false,dayOld=false,syncDay='';   // syncDay = Tag des letzten geglückten Abgleichs
 try{sync=JSON.parse(localStorage.getItem(SYNCK))}catch(e){}
 const CODE_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint8Array(20);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return [...a].map(x=>CODE_AL[x%32]).join('')}
@@ -134,6 +134,8 @@ async function syncNow(){
   giftOld=!!(j.data&&!('g' in j.data));
   // Level und Abzeichen brauchen den neuen Sync-Worker (Abschnitte lb, bd, bs, aq, aqb)
   motOld=!!(j.data&&!('bd' in j.data));
+  // Verpasste Tagesziele werden nur nach einem Abgleich vom selben Tag gebucht (Abschnitte pa, pe und Feld mz im neuen Worker)
+  dayOld=!!(j.data&&!('pa' in j.data));syncDay=new Date().toDateString();
   if(window.bwGifts)bwGifts(!!sync.base);
   if(window.citySync)citySync();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
@@ -286,6 +288,7 @@ function render(){
   if(kid&&window.figRow)list.append(figRow(kid.name));
   if(kid&&window.bwRow)list.append(bwRow(kid.name));
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}));
+  if(kid&&window.bwMissed){const m=bwMissed(kid.name);if(m)app.append(m)}
   if(kid&&window.motClass)app.append(motClass(kid.name));
   app.append(list);
  }else if(S.view==='topics'){
@@ -468,7 +471,7 @@ addEventListener('keydown',e=>{
 window.claude?.hot?.snapshot(()=>S);
 const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){syncNow();return}
+ if(!document.hidden){if(window.bwDays)bwDays();syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
  if(!sync||!SYNC_URL)return;
  const free=last=>cloudN()<300||Date.now()-last>cloudGap();

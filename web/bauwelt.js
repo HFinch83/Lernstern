@@ -112,11 +112,12 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 // BS.tk[n] = Zeit des letzten gemeinsamen Stands, BS.sent[n+'_js'] = dieser Stand selbst.
 // Weicht der lokale Stand davon ab, ist er noch nicht hochgeladen. Hat inzwischen ein anderes Gerät etwas
 // hochgeladen, werden beide Änderungen zusammengeführt (cityMerge), damit nichts verloren geht.
-BS.tk=BS.tk||{};BS.sent=BS.sent||{};
+BS.tk=BS.tk||{};BS.sent=BS.sent||{};BS.mz=BS.mz||{};
+const withMz=(o,mz)=>{if(mz)o.mz=mz;return o};   // mz = verpasste Tagesziele, siehe dayCheck
 // Bis v1.29 wurde der Stand schon vor dem Hochladen gemerkt: dann ist er kein gemeinsamer Stand
 for(const k of KIDS)if(BS.sent[k.name]!==BS.tk[k.name])delete BS.sent[k.name+'_js'];
 const storeB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}};
-const cityState=n=>({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0});
+const cityState=n=>withMz({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0},BS.mz[n]);
 const cityJs=n=>JSON.stringify(cityState(n));
 const cityDirty=n=>cityJs(n)!==BS.sent[n+'_js'];
 let cityTimer=null,cityDue=0,cityLast=0,cityBusy=false,cityAgain=false;
@@ -131,6 +132,19 @@ async function cityCall(body){
  const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
  try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+// Verpasste Tagesziele zusammenführen. Hat beides denselben Tag gebucht (oder zurückgegeben), zählt er nur einmal:
+// back = Taler, die dafür zurück müssen.
+function mzMerge(o,l,c){
+ if(!l||!c)return {mz:l||c,back:0};
+ o=o||{b:{},s:{}};const mz={d:Math.max(l.d,c.d),n:Math.max(l.n,c.n),b:{},s:{}};let back=0;
+ for(const i of new Set([...Object.keys(l.b),...Object.keys(c.b)])){
+  const ob=o.b[i]||0,la=i in l.b?l.b[i]:ob,ca=i in c.b?c.b[i]:ob,f=la===ob?ca:ca===ob?la:Math.max(la,ca);
+  back+=la+ca-ob-f;mz.b[i]=f}
+ for(const i of new Set([...Object.keys(l.s),...Object.keys(c.s)])){
+  if(i in o.s&&!(i in l.s&&i in c.s))continue;   // auf einem Gerät schon repariert
+  if(!mz.b[i])mz.s[i]=c.s[i]||l.s[i]}
+ return {mz,back};
 }
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
@@ -149,13 +163,14 @@ function cityMerge(o,l,c){
   }
   if(B)out.push(B);
  }
- return {lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)};
+ const z=mzMerge(o.mz,l.mz,c.mz);coin+=z.back;
+ return withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz);
 }
 function cityTake(n,st){
- const c={lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},cj=JSON.stringify(c),old=BS.sent[n+'_js'];
+ const c=withMz({lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},st.mz),cj=JSON.stringify(c),old=BS.sent[n+'_js'];
  const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
  const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
- BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;
+ BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];siteSet();
  BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;
  // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
  return !!open&&!m.lib.includes(open);
@@ -170,6 +185,9 @@ window.citySync=async function(){
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
     if(re||['bauwelt','class','home'].includes(S.view))render()}
+   // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
+   if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
+   if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
    // Nichts zu tun, oder noch gar keine Stadt: einen leeren Stand nicht hochladen
    if(!cityDirty(n)||(!st&&!lib(n).length&&!coins(n)&&!BS.start[n]))continue;
    const js=cityJs(n),t=Math.max(Date.now(),(BS.tk[n]||0)+1);cityLast=Date.now();
@@ -450,6 +468,22 @@ function heli(ctx,P,vx,vy,z,vd,night){
 // Der feste Teil (Boden, Gebäude, Straßen) liegt fertig in einer Zwischenebene. Neu gezeichnet werden nur Autos, Leute,
 // Feuer und die Stellen, an denen sich etwas ändert. Beim Drehen und Zoomen lassen langsame Geräte feine Muster weg.
 let LOD=false;
+// Baustelle: blasse Wände mit Gerüst, unten rot-weiße Absperrung
+function scaffold(ctx,out,z,s){
+ for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='rgba(176,168,152,.5)';ctx.fill();
+  if(t.n[2]||q.length!==4)continue;
+  const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
+  const line=(w,c,...p)=>{ctx.beginPath();p.forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle=c;ctx.lineWidth=Math.max(.7,w*s);ctx.stroke()};
+  line(1.6,'#6d5130',[0,1],[1,0]);line(2.6,'#8d6e43',[.04,0],[.04,1]);line(2.6,'#8d6e43',[.96,0],[.96,1]);line(4,'#d9a441',[0,.08],[1,.08]);
+  if(!z)for(let i=0;i<4;i++){ctx.beginPath();[[i/4,.62],[(i+1)/4,.62],[(i+1)/4,.88],[i/4,.88]].forEach(([u,v],j)=>{const a=PP(u,v);j?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fillStyle=i%2?'#fff':'#e53935';ctx.fill()}
+ }
+}
+// Warnschild oben auf der Baustelle
+function siteSign(ctx,x,y,u){
+ ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.strokeStyle='#6d5130';ctx.lineWidth=u*.1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-u*.5);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-u*1.5);ctx.lineTo(u*.62,-u*.45);ctx.lineTo(-u*.62,-u*.45);ctx.closePath();ctx.fillStyle='#ffd54f';ctx.fill();ctx.strokeStyle='#d32f2f';ctx.lineWidth=u*.13;ctx.stroke();
+ ctx.fillStyle='#1b1b1b';ctx.fillRect(-u*.06,-u*1.12,u*.12,u*.34);ctx.fillRect(-u*.06,-u*.7,u*.12,u*.12);ctx.restore();
+}
 // Abgedunkelte Bilder für die Nacht (Deko, Figuren) merken: der Helligkeitsfilter ist auf vielen Geräten sehr langsam.
 // fn zeichnet mit dem Fußpunkt bei (0,0); l/t/w/hh = Platz links, oben, Breite, Höhe um diesen Punkt.
 const DARK=new Map();
@@ -510,7 +544,7 @@ function draw(cv,B,cam,redraw,fx){
  const cov=(d,x,y,z)=>{const e=at(x,y,z);return solid(e)||(e&&d.a&&e.id===d.id)};
  const isRoad=(x,y,z)=>{const e=at(x,y,z);return !!e&&e.p==='road'};
  const roadOf=(d,x,y,z)=>{const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z),e=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!e.rx&&!e.ry)e.rx=true;return e};
- const dmg=B.dmg||{};
+ const dmg=B.dmg||{},site=siteOf(B);
  const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
  // Blöcke, Figuren, Fahrzeuge und Leute (nach Tiefe sortiert) zeichnen
  function paint(ctx,list){
@@ -528,12 +562,14 @@ function draw(cv,B,cam,redraw,fx){
       L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;ctx.globalAlpha=night*.92;ctx.beginPath();path(ctx,[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)]);ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
     if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
      if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
+    if(site.cells.has(wk))scaffold(ctx,out,z,s);
     if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
     if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
     else{const im=figPic(fg,inval),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
    }
+   if(site.top.has(wk)&&d0){const [cx,cy]=P(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*s)}
   }
   if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
  }
@@ -556,12 +592,12 @@ function draw(cv,B,cam,redraw,fx){
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
    const R=[x0/dpr,y0/dpr,(x0+w)/dpr,(y0+hh)/dpr];ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.clearRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);
    ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore()};
-  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n;
+  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig;
   let old=null;
   if(fresh){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;const S0=scan(B,r);C.V=S0.V;C.all=S0.items;C.dropIt=null;
-   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(a[10]===dropK?'?':'')]));
+   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(a[10]===dropK?'?':'')]));
    if(dropK)C.all=C.all.filter(a=>a[10]!==dropK||(C.dropIt=a,false))}
-  V=C.V;C.B=B;C.bt=B.t;C.drop=dropK;C.r=r;C.n=n;
+  V=C.V;C.B=B;C.bt=B.t;C.site=site.sig;C.drop=dropK;C.r=r;C.n=n;
   const settled=C.lod&&now-C.at>150;
   let full=C.ck!==ck||settled;
   if(full||fresh)C.list=visible(C.all);
@@ -713,8 +749,73 @@ const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gno
 // richtige Antwort: Taler für die Stadtkasse
 window.bwEarn=function(n){if(!n)return;addCoin(n,PER);saveB()};
 window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${coins(n)})`})};
+// ---------- Verpasstes Tagesziel: Taler weg oder ein Gebäude wird zur Baustelle ----------
+// BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
+//   b{tag: abgezogene Taler}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Talern in einem Stand (/stadt),
+//   deshalb wird jeder Tag nur einmal gebucht. Die Stadt selbst wird nicht verändert.
+// Kommt später von einem anderen Gerät, dass das Ziel doch geschafft war, gibt es die Taler zurück.
+const FINE=10,MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
+const SITE=new Map();     // Stadt -> Gruppen, die gerade Baustelle sind
+function siteSet(){SITE.clear();for(const n in BS.mz)for(const [bid,gid] of Object.values(BS.mz[n].s)){if(!SITE.has(bid))SITE.set(bid,new Set());SITE.get(bid).add(gid)}}
+siteSet();
+// Felder der Baustellen: cells = alle, top = oberstes Feld je Gebäude (dort steht das Schild), sig = erkennt Änderungen
+const NOSITE={cells:new Set(),top:new Set(),sig:''},SITEC=new WeakMap();
+function siteOf(B){
+ if(B.sc)return B.sc;const G=SITE.get(B.id);if(!G||!B.grp)return NOSITE;
+ const sig=[...G].join(),old=SITEC.get(B);if(old&&old.sig===sig&&old.t===B.t)return old;
+ const cells=new Set(),hi={};for(const k in B.grp){const g=B.grp[k];if(!G.has(g))continue;cells.add(k);const z=+k.split(',')[2];if(!hi[g]||z>hi[g][0])hi[g]=[z,k]}
+ const o={cells,top:new Set(Object.values(hi).map(a=>a[1])),sig,t:B.t};SITEC.set(B,o);return o;
+}
+const siteInfo=([bid,gid])=>{for(const n in BS.lib)for(const B of BS.lib[n])if(B.id===bid&&B.gp&&B.gp[gid])return {B,m:B.gp[gid]};return null};
+// Ein Gebäude aussuchen, das noch keine Baustelle ist (je nach Tag ein anderes)
+function pickSite(n,i,z){
+ const used=new Set(Object.values(z.s).map(a=>a[1])),a=[];
+ for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g))a.push([B.id,g]);
+ return a.length?a[Math.floor(rnd(i)*a.length)]:null;
+}
+// Verpasste Tage bis gestern buchen. Gibt true zurück, wenn sich etwas geändert hat.
+function dayCheck(n){
+ const MD=window.motDay;if(!MD)return false;
+ const T=MD.today();let z=BS.mz[n];
+ if(!z){BS.mz[n]={d:T,n:T,b:{},s:{}};return true}   // Tage bis zum Update zählen nicht
+ const was=JSON.stringify(z),G=MD.goals(n),goals=[...G];if(z.d>T)z.d=T;
+ for(const i in z.b)if(z.b[i]>0&&G.has(+i)){addCoin(n,z.b[i]);z.b[i]=0}
+ for(let i=Math.max(z.d+1,T-60);i<T;i++){
+  z.d=i;if(G.has(i)||MD.paused(n,i))continue;
+  const g=Math.max(0,...goals.filter(x=>x<i));
+  if(Object.keys(z.b).filter(x=>+x>g&&+x<i).length>=MAXRUN)continue;
+  if(coins(n)>=FINE){addCoin(n,-FINE);z.b[i]=FINE;continue}
+  const s=pickSite(n,i,z);
+  if(s){z.s[i]=s;z.b[i]=0}else{z.b[i]=coins(n);addCoin(n,-z.b[i])}   // kein Gebäude da: nur die restlichen Taler
+ }
+ const last=Math.max(0,...goals);
+ for(const i in z.s)if(last>=+i||G.has(T))delete z.s[i];
+ for(const i in z.b)if(+i<T-14&&+i<=last)delete z.b[i];
+ siteSet();return JSON.stringify(z)!==was;
+}
+// Ohne Geräte-Sync wird beim Öffnen der App gebucht, mit Sync erst nach dem Abgleich (citySync)
+window.bwDays=()=>{if(sync&&SYNC_URL)return;let ch=false;for(const k of KIDS)if(dayCheck(k.name))ch=true;if(ch){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}};
+window.bwFine=all=>all||!(sync&&dayOld)?FINE:0;
+// Tagesziel gerade geschafft: Baustellen sind repariert
+window.bwRepair=function(n){
+ const z=BS.mz[n],a=z?Object.values(z.s):[];if(!a.length)return null;
+ const names=a.map(siteInfo).filter(Boolean).map(x=>`„${x.m.name}“`);z.s={};siteSet();saveB();
+ return names.length?`🎉 Repariert! ${names.join(' und ')} ${names.length>1?'sind':'ist'} keine Baustelle mehr.`:null;
+};
+// Freundliche Erklärung auf der Kinderseite, bis das Kind sie wegtippt
+window.bwMissed=function(n){
+ const z=BS.mz[n];if(!z)return null;
+ const ds=Object.keys(z.b).map(Number).filter(i=>i>z.n&&(z.b[i]>0||z.s[i]));if(!ds.length)return null;
+ const T=motDay.today(),sum=ds.reduce((a,i)=>a+z.b[i],0),st=ds.map(i=>z.s[i]&&siteInfo(z.s[i])).filter(Boolean);
+ const box=h('div',{className:'mcardx',role:'status',style:'border-color:var(--star)'},
+  h('p',{style:'font-weight:700',textContent:ds.length>1?`An ${ds.length} Tagen hast du dein Tagesziel nicht geschafft.`:ds[0]===T-1?'Gestern hast du dein Tagesziel nicht geschafft.':'Du hast dein Tagesziel einmal nicht geschafft.'}));
+ if(sum)box.append(h('p',{textContent:`🪙 Das hat ${sum} Taler gekostet.`}));
+ for(const {B,m} of st)box.append(h('p',{textContent:`🚧 „${m.name}“ in „${B.name}“ ist jetzt eine Baustelle.`}));
+ box.append(h('p',{textContent:st.length?'Nicht schlimm! Schaffe heute dein Tagesziel, dann ist alles wieder repariert.':'Nicht schlimm! Heute klappt es bestimmt.'}));
+ const b=btn('Alles klar',()=>{z.n=T;saveB();render()},'pri');b.style.cssText='width:100%;margin-top:6px';box.append(b);return box;
+};
 function census(B){
- const c={};for(const k in B.b){if(B.dmg&&B.dmg[k])continue;const [id]=parseB(B.b[k]);c[id]=(c[id]||0)+1}
+ const c={},site=siteOf(B).cells;for(const k in B.b){if(B.dmg&&B.dmg[k]||site.has(k))continue;const [id]=parseB(B.b[k]);c[id]=(c[id]||0)+1}
  const g=id=>c[id]||0,inc=Math.floor(Object.keys(TAX).reduce((a,id)=>a+TAX[id]*g(id),0)),out=Object.keys(WAGE).reduce((a,id)=>a+(g(id)?WAGE[id]:0),0);
  const people=g('wohnung')*4+(g('tuer')+g('tuerrot')+g('glastuer'))*3;
  const green=['baum','stadtbaum','apfel','tanne','busch','hecke','blume','tulpe','sonnenbl','palme'].reduce((a,id)=>a+g(id),0);
@@ -892,9 +993,12 @@ window.bwRender=function(app){
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
   tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`);store();upd();redraw();
  }
+ const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
+ const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
  function act(px,py){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   const [vx,vy,vz]=t.c;
+  if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
@@ -928,6 +1032,7 @@ window.bwRender=function(app){
  const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);return b};
  const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
+   if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>coins(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
    const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
@@ -971,7 +1076,7 @@ window.bwRender=function(app){
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
  const rep=btn('',()=>{const c=repCost();if(c>coins(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
  if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
- const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])});
+ const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])&&!siteOf(B).cells.has(k)});
  const pickOne=a=>a[Math.floor(Math.random()*a.length)];
  if(ED.evNext===undefined)ED.evNext=performance.now()+25000+Math.random()*20000;
  function startFire(k){const C=census(B);ED.ev={type:'fire',k,t0:performance.now(),fw:!!C.c.feuerwehr};say(ED.ev.fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
@@ -1020,7 +1125,7 @@ window.bwRender=function(app){
   land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
  else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1047,7 +1152,7 @@ window.bwRender=function(app){
 };
 // ---------- Besuch: Welt des Geschwisterkinds nur ansehen (Daten kommen aus besuch.js) ----------
 // Städte nehmen die eigenen Figuren mit (wf), damit sie auch beim Besuch herumlaufen
-window.bwMine=n=>{const F=myFigs(n).slice(-6).map(x=>x.fig);return lib(n).map(B=>B.city&&F.length?Object.assign({},B,{wf:F}):B)};
+window.bwMine=n=>{const F=myFigs(n).slice(-6).map(x=>x.fig);return lib(n).map(B=>{const s=siteOf(B),x=Object.assign({},B.city&&F.length?{wf:F}:{},s.cells.size?{bs:[[...s.cells],[...s.top]]}:{});return Object.keys(x).length?Object.assign({},B,x):B})};
 const figOk=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return null;const o={};for(const k of Object.keys(v).slice(0,40))if(/^[a-zA-Z]{1,12}$/.test(k)&&typeof v[k]==='string'&&/^[#a-zA-Z0-9_]{1,24}$/.test(v[k]))o[k]=v[k];return o};
 // Fremde Daten prüfen: nur bekannte Bauteile, gültige Felder, Figuren als Objekt
 window.bwClean=function(L){
@@ -1057,6 +1162,7 @@ window.bwClean=function(L){
   for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
+  if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
   out.push(o)}
  return out;
@@ -1097,6 +1203,7 @@ window.bwVisitView=function(B,head){
  }
  return [top,cv,h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
+bwDays();
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;

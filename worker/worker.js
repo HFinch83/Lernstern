@@ -17,9 +17,10 @@ const num = v => (Number.isFinite(v) && v >= 0 && v <= 1e6 ? Math.floor(v) : 0);
 // gs{kind_tag:zeit}, gu{kind_tag:zeit} = Tagesziel erreicht bzw. zurückgenommen (für die Serie)
 // lb{fach:n} = verdiente Sterne beim letzten Level-Reset, bd{kind_abzeichen:tag} = Abzeichen, bs{kind:n} = längste Serie
 // aq{gerät{kind:n}} = beantwortete Fragen je Gerät, aqb{kind:n} = Abzug durch Zurücksetzen
+// pa{kind:zeit}, pe{kind:zeit} = Pause fürs Tagesziel zuletzt an- bzw. ausgeschaltet (an, wenn pa > pe)
 // mg{gerät{"g"+ziel:zeit}} = Tagesziel-Einstellungen, mq{gerät{id:n}} = heutige Antworten je Gerät, mqb{id:n} = Abzug durch Zurücksetzen
 function clean(d) {
-  const out = { e: {}, u: {}, b: {}, ub: {}, g: {}, mg: {}, mq: {}, mqb: {}, gs: {}, gu: {}, lb: {}, bd: {}, bs: {}, aq: {}, aqb: {} };
+  const out = { e: {}, u: {}, b: {}, ub: {}, g: {}, mg: {}, mq: {}, mqb: {}, gs: {}, gu: {}, lb: {}, bd: {}, bs: {}, aq: {}, aqb: {}, pa: {}, pe: {} };
   if (!d || typeof d !== 'object') return out;
   for (const sec of ['e', 'u', 'mg', 'mq', 'aq']) {
     const s = d[sec];
@@ -30,7 +31,7 @@ function clean(d) {
       out[sec][dv] = o;
     }
   }
-  for (const sec of ['b', 'ub', 'g', 'mqb', 'gs', 'gu', 'lb', 'bd', 'bs', 'aqb']) {
+  for (const sec of ['b', 'ub', 'g', 'mqb', 'gs', 'gu', 'lb', 'bd', 'bs', 'aqb', 'pa', 'pe']) {
     const s = d[sec];
     if (s && typeof s === 'object') for (const k of Object.keys(s).filter(x => K.test(x)).slice(0, 140)) out[sec][k] = num(s[k]);   // 140: gs/gu haben 2 Kinder mal 60 Tage
   }
@@ -85,8 +86,19 @@ async function welt(body, env) {
 }
 
 // ---------- Stadt je Kind (/stadt) ----------
-// st:<familie>:<kind>  {t, lib, coin, start, gseen, gnote}. Wer zuletzt geändert hat (größere Zeit t), gewinnt.
-const KIDN = /^[a-z]{1,16}$/;
+// st:<familie>:<kind>  {t, lib, coin, start, gseen, gnote, mz}. Wer zuletzt geändert hat (größere Zeit t), gewinnt.
+// mz = Buch der verpassten Tagesziele {d: geprüft bis Tag, n: bis Tag gelesen, b{tag:Taler}, s{tag:[Stadt,Gebäude]}}
+const KIDN = /^[a-z]{1,16}$/, TAG = /^\d{1,5}$/, GID = /^[a-z0-9]{1,24}$/;
+function cleanMz(m) {
+  if (!m || typeof m !== 'object') return undefined;
+  const o = { d: num(m.d), n: num(m.n), b: {}, s: {} };
+  for (const k of Object.keys(m.b || {}).filter(x => TAG.test(x)).slice(-60)) o.b[k] = num(m.b[k]);
+  for (const k of Object.keys(m.s || {}).filter(x => TAG.test(x)).slice(-60)) {
+    const v = m.s[k];
+    if (Array.isArray(v) && GID.test(v[0]) && GID.test(v[1])) o.s[k] = [v[0], v[1]];
+  }
+  return o;
+}
 async function stadt(body, env) {
   if (!KIDN.test(body.kid || '')) return J({ error: 'bad kid' }, 400);
   const key = 'st:' + body.id + ':' + body.kid;
@@ -94,6 +106,9 @@ async function stadt(body, env) {
   if (body.put) {
     const p = body.put || {};
     const st = { t: ts(p.t), lib: Array.isArray(p.lib) ? p.lib : [], coin: num(p.coin), start: num(p.start), gseen: num(p.gseen), gnote: num(p.gnote) };
+    // Ältere Apps kennen mz nicht: dann bleibt das gespeicherte Buch erhalten
+    const mz = cleanMz(p.mz) || (cur && cur.mz);
+    if (mz) st.mz = mz;
     const s = JSON.stringify(st);
     if (s.length > MAXW) return J({ error: 'too large' }, 413);
     if (!cur || st.t >= ts(cur.t)) return (await put(env, key, s)) ? J({ state: st }) : LIMIT();

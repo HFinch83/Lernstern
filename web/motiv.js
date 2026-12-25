@@ -103,6 +103,20 @@ const stampNow=()=>Math.floor((Date.now()-MEP)/600000);
 function achieved(n,d){const id=gid(n,d);return ((D.gs||{})[id]||0)>((D.gu||{})[id]||0)}
 function markDone(n){if(!motDone(n))return;const id=gid(n,today());D.gs=D.gs||{};D.gs[id]=Math.max(D.gs[id]||0,stampNow())}
 function unmarkDone(n){const id=gid(n,today());if(achieved(n,today())&&todayN(n)<motGoal()){D.gu=D.gu||{};D.gu[id]=Math.max(D.gu[id]||0,stampNow())}}
+// ---- Pause (Krankheit, Urlaub): D.pa[kind] = zuletzt eingeschaltet, D.pe[kind] = zuletzt ausgeschaltet ----
+const pauseOn=n=>{const k=n.toLowerCase();return ((D.pa||{})[k]||0)>((D.pe||{})[k]||0)};
+function setPause(n,on){const k=n.toLowerCase();if(on)grow('pa',k,Math.max(stampNow(),((D.pe||{})[k]||0)+1));else grow('pe',k,Math.max(stampNow(),(D.pa||{})[k]||0));saveD()}
+const stampDay=t=>dIdx(ds(new Date(MEP+t*600000)));
+// Für die verpassten Tage in bauwelt.js. Tage sind Nummern (dIdx).
+window.motDay={
+ today:()=>dIdx(today()),
+ // Tage mit geschafftem Ziel. Die letzten Tage werden auch aus der Summe aller Geräte berechnet.
+ goals(n){const G=goalIdx(n),T=dIdx(today());
+  for(let i=T-2;i<=T;i++){const c=keysOf(n).reduce((a,key)=>{const id=n.toLowerCase()+key+'_'+i;return a+Math.max(0,qsum(id)-((D.mqb||{})[id]||0))},0);if(c>=motGoal())G.add(i)}
+  return G},
+ // Ein Tag ist frei, wenn die Pause an diesem Tag irgendwann an war
+ paused(n,i){const k=n.toLowerCase(),a=(D.pa||{})[k]||0,e=(D.pe||{})[k]||0;return !!a&&stampDay(a)<=i&&(a>e||i<=stampDay(e))}
+};
 // Ein Tagesziel als Startwert, falls noch keines synchronisiert ist (alter lokaler Wert)
 if(!Object.values(D.mg||{}).some(o=>Object.keys(o).some(k=>k[0]==='g'))){D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+(M.goal||10)]=1;saveD()}
 
@@ -129,6 +143,7 @@ window.motAnswer=function(n,ok,key){
  const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
  if(!r.g&&motDone(n)){r.g=1;S.goalNow=true}
  markDone(n);
+ if(motDone(n)&&window.bwRepair){const f=bwRepair(n);if(f)S.fixed=f}
  noteBest(n);pruneMq();save();saveD();
 };
 
@@ -184,6 +199,8 @@ window.motClass=function(n){
  const c=h('div',{className:'mcardx'});
  c.append(h('div',{className:'mrow'},h('span',{textContent:g?'✅ Tagesziel geschafft!':'🎯 Tagesziel'}),h('span',{className:'stars',textContent:`${Math.min(cnt,G)} / ${G} Fragen`})),bar(cnt,G,g));
  c.append(h('p',{className:'mut',style:'margin:6px 0 10px;font-size:.95rem',textContent:s?(g?`🔥 ${s} Tag${s>1?'e':''} in Folge. Super!`:`🔥 ${s} Tag${s>1?'e':''} in Folge. Schaffe heute dein Ziel, damit die Serie weiterläuft!`):'🔥 Schaffe dein Tagesziel an mehreren Tagen hintereinander für eine Serie.'}));
+ if(pauseOn(n))c.append(h('p',{className:'mut',style:'margin:0 0 10px;font-size:.95rem',textContent:'⏸ Pause: Gerade verlierst du keine Taler, wenn du dein Ziel nicht schaffst.'}));
+ else if(!g&&window.bwFine&&bwFine())c.append(h('p',{className:'mut',style:'margin:0 0 10px;font-size:.95rem',textContent:`🪙 Schaffst du dein Ziel heute nicht, kostet das ${bwFine()} Taler. Reichen sie nicht, gibt es eine Baustelle.`}));
  c.append(h('div',{className:'mrow'},h('span',{textContent:`⭐ Level ${L.l}`}),h('span',{className:'mut',style:'font-weight:400;font-size:.9rem',textContent:`noch ${L.to-L.p} ★ bis Level ${L.l+1}`})),bar(L.p-L.from,L.to-L.from));
  const b=btn('',()=>go({view:'badges',cl:S.cl,who:n}),'row');b.style.width='100%';b.style.marginTop='10px';
  b.append(h('span',{},`🏅 Abzeichen: ${got.length} von ${BADGES.length}`,h('span',{className:'bmini',textContent:got.map(x=>x[1]).join('')||'—'})),h('span',{className:'mut',textContent:'▶'}));
@@ -197,6 +214,7 @@ window.motEnd=function(n,right,total){
  if(S.goalNow){say=s>1?`Tagesziel geschafft! 🔥 ${s} Tage in Folge!`:'Tagesziel geschafft! 🎯'}
  else if(cnt<G)say=`Noch ${G-cnt} Fragen bis zum Tagesziel.`;
  if(say){const m=motMouse(true,0,say);out.push(m||h('p',{className:'stars',textContent:say}))}
+ if(S.fixed)out.push(h('div',{className:'fb ok bwgn',role:'status',textContent:S.fixed}));
  for(const b of nw){out.push(h('div',{className:'fnew',role:'status'},h('p',{style:'font-weight:700',textContent:`${b[1]} Neues Abzeichen: ${b[2]}!`}),h('p',{className:'mut',textContent:b[3]+(b[4]?` · Für deine Bausteinfiguren: ${b[4]}`:'')})))}
  return out;
 };
@@ -208,6 +226,16 @@ window.badgesRender=function(app){
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏅 Meine Abzeichen'}),
   h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${best(n)} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
 };
+// Elterneinstellung: Pause je Kind
+function pauseBox(){
+ if(!window.bwFine)return [];
+ const l=h('div',{className:'list',style:'margin-top:4px'});
+ for(const k of KIDS){const on=pauseOn(k.name),b=btn('',()=>{setPause(k.name,!on);render()},'row'+(on?' ok':''));b.setAttribute('aria-pressed',String(on));
+  b.append(h('span',{className:'hi'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name})),h('span',{textContent:on?'⏸ Pause: an':'Pause: aus'}));l.append(b)}
+ const out=[h('p',{className:'mut',style:'margin-top:12px',textContent:`Wird das Tagesziel verpasst, kostet das ${bwFine(true)} Taler. Reichen die Taler nicht, wird ein Gebäude zur Baustelle, bis das Kind sein Ziel wieder schafft. Nach 3 verpassten Tagen in Folge kommt nichts mehr dazu. Schalte bei Krankheit oder Urlaub die Pause ein:`}),l];
+ if(sync&&dayOld)out.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Verpasste Tage kosten erst Taler, wenn er aktualisiert ist.'}));
+ return out;
+}
 // Elterneinstellung: Level zurücksetzen, Tagesziel und Maus
 window.motParent=function(){
  const sec=h('h2',{textContent:'🎯 Motivation',style:'font-size:1.2rem;margin:22px 0 0'});
@@ -226,6 +254,6 @@ window.motParent=function(){
  }
  const gl=h('div',{className:'subj',style:'margin-top:8px'},...[5,10,20,30].map(v=>{const b=btn(v+' Fragen',()=>{setGoal(v);render()},motGoal()===v?'pri':'');b.style.flex='1';b.style.padding='10px 4px';return b}));
  const ms=btn(M.mouse?'🐭 Lernmaus: an':'🐭 Lernmaus: aus',()=>{M.mouse=!M.mouse;save();render()},'row');
- return [...lsec,sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
+ return [...lsec,sec,h('p',{className:'mut',textContent:'Tagesziel pro Kind (Fragen pro Tag):'}),gl,...pauseBox(),h('p',{className:'mut',style:'margin-top:12px',textContent:'Die Lernmaus lobt richtige Antworten und tröstet bei Fehlern.'}),h('div',{className:'list',style:'margin-top:4px'},ms)];
 };
 })();
