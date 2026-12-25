@@ -65,7 +65,7 @@ function skyShow(v){
  if(sky)sky.style.display=v?'':'none';
 }
 // Bewegt ein Element und entfernt es danach immer, auch wenn der Browser die Bewegung nicht kann.
-// Alte Web-Ansichten (Android 7) brauchen in jedem Schritt dieselben Angaben, sonst brechen sie mit einem Fehler ab.
+// Alte Web-Ansichten (z. B. Chrome 71) brauchen in jedem Schritt dieselben Angaben, sonst brechen sie mit einem Fehler ab.
 function fly(e,steps,opt,done){
  let end=false;const fin=()=>{if(end)return;end=true;e.remove();if(done)done()};
  try{e.animate(steps,opt).onfinish=fin}catch(x){fin();return}
