@@ -64,6 +64,13 @@ function skyShow(v){
   document.body.prepend(sky)}
  if(sky)sky.style.display=v?'':'none';
 }
+// Bewegt ein Element und entfernt es danach immer, auch wenn der Browser die Bewegung nicht kann.
+// Alte Web-Ansichten (Android 7) brauchen in jedem Schritt dieselben Angaben, sonst brechen sie mit einem Fehler ab.
+function fly(e,steps,opt,done){
+ let end=false;const fin=()=>{if(end)return;end=true;e.remove();if(done)done()};
+ try{e.animate(steps,opt).onfinish=fin}catch(x){fin();return}
+ setTimeout(fin,opt.duration+400);
+}
 // Ein Stern fliegt von der Antwort zum Avatar oben rechts
 function flyStar(from){
  const to=document.querySelector('.badge');if(!from||!to||!from.animate)return;
@@ -71,12 +78,12 @@ function flyStar(from){
  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
  for(let i=0;i<8;i++){const p=document.createElement('i');p.className='a-sp';p.textContent='✦';p.style.left=x0+'px';p.style.top=y0+'px';document.body.append(p);
   const an=i/8*Math.PI*2,r=46+(i%3)*10;
-  p.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r}px) scale(1.1)`,opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>p.remove()}
+  fly(p,[{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r}px) scale(1.1)`,opacity:0}],{duration:650,easing:'ease-out'})}
  const s=document.createElement('i');s.className='a-fly';s.textContent='⭐';s.style.left=x0+'px';s.style.top=y0+'px';document.body.append(s);
  const dx=x1-x0,dy=y1-y0;
- s.animate([{transform:'translate(0,0) scale(.6) rotate(0)'},{transform:`translate(${dx*.35}px,${dy*.35-90}px) scale(1.5) rotate(200deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(400deg)`,opacity:.9}],{duration:900,easing:'ease-in-out'}).onfinish=()=>{
-  s.remove();const t=document.querySelector('.badge');if(t){t.classList.remove('a-badge','a-bump');void t.offsetWidth;t.classList.add('a-bump')}
-  const c=document.querySelector('.a-cnt');if(c){c.classList.remove('a-bump');void c.offsetWidth;c.classList.add('a-bump')}};
+ fly(s,[{transform:'translate(0,0) scale(.6) rotate(0)',opacity:1},{transform:`translate(${dx*.35}px,${dy*.35-90}px) scale(1.5) rotate(200deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(400deg)`,opacity:.9}],{duration:900,easing:'ease-in-out'},()=>{
+  const t=document.querySelector('.badge');if(t){t.classList.remove('a-badge','a-bump');void t.offsetWidth;t.classList.add('a-bump')}
+  const c=document.querySelector('.a-cnt');if(c){c.classList.remove('a-bump');void c.offsetWidth;c.classList.add('a-bump')}});
 }
 // Sternen- und Konfettiregen
 function rain(n,set){
