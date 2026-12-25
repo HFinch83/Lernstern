@@ -16,10 +16,14 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
+// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 48×48. [neue Kantenlänge, Preis in Talern]
+const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150]],LANDMAX=48;
+const landNext=B=>LAND.find(l=>l[0]>(B.n||12));
+const landCost=(from,to)=>LAND.reduce((a,[n,p])=>n>from&&n<=to?a+p:a,0);
 // ---------- Bauteile: [id, Name, Freischaltung (Sterne oder Abzeichen), Aussehen] ----------
 // Aussehen: c Farbe, t Farbe oben, p Muster, a durchsichtig, k Form (c Würfel, s Treppe, r Dachschräge),
 // hh Höhe (Platten), g Gruppe (b Blöcke, f Türen & Fenster, d Dach, g Garten)
@@ -86,7 +90,9 @@ for(const d of Object.values(DEF)){d.dir=d.k==='s'||d.k==='r';if(d.k==='s2')d.k=
 const parseB=v=>{const i=v.indexOf(':');return i<0?[v,0]:[v.slice(0,i),+v.slice(i+1)||0]};
 
 // ---------- Hilfen ----------
-function sh(c,f){const n=parseInt(c.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const m=x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)));return 'rgb('+m(r)+','+m(g)+','+m(b)+')'}
+const SHM=new Map();
+function sh(c,f){const k=c+f;let v=SHM.get(k);if(!v){if(SHM.size>4000)SHM.clear();SHM.set(k,v=sh0(c,f))}return v}
+function sh0(c,f){const n=parseInt(c.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const m=x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)));return 'rgb('+m(r)+','+m(g)+','+m(b)+')'}
 const rnd=i=>{const x=Math.sin(i*12.9898+7.233)*43758.5453;return x-Math.floor(x)};
 const peak=n=>window.figPeak?figPeak(n):0;
 const isLock=(n,u,p)=>typeof u==='string'?!(window.hasBadge&&hasBadge(n,u)):u>p;
@@ -137,6 +143,8 @@ function cityMerge(o,l,c){
   let B=lc?lb:cc?cb:lb;
   if(lc&&cc){   // beide Geräte haben denselben Bau geändert: der zuletzt bearbeitete gilt
    B=!lb?cb:!cb?lb:(cb.t||0)>(lb.t||0)?cb:lb;
+   // gekauftes Land bleibt immer erhalten; denselben Schritt auf beiden Geräten gekauft: einmal Taler zurück
+   if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -182,18 +190,24 @@ const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
 const CAM_PX=140;   // Wischweg für eine Vierteldrehung
 const Q4=Math.PI/2;
 function camNorm(cam){cam.a=cam.a||0;while(cam.a>Q4/2){cam.a-=Q4;cam.r=(cam.r+1)%4}while(cam.a<-Q4/2){cam.a+=Q4;cam.r=(cam.r+3)%4}}
-function camGesture(cv,cam,redraw,onTap,onDown){
+// Drehen um den Punkt in der Bildmitte: bei einer verschobenen Ansicht bleibt der Ausschnitt so im Bild
+function turn(cam,w){
+ const h=(cam.h||0)*cam.s,u=-cam.ox/(TW/2*cam.s),v=-(cam.oy-h)/(TH/2*cam.s),x=(u+v)/2,y=(v-u)/2,c=Math.cos(w),s=Math.sin(w),X=x*c-y*s,Y=x*s+y*c;
+ cam.ox=-(X-Y)*TW/2*cam.s;cam.oy=h-(X+Y)*TH/2*cam.s;cam.a=(cam.a||0)+w;camNorm(cam);
+}
+// getCam: die Kamera entsteht erst nach dem ersten Zeichnen, deshalb bei jeder Geste frisch holen
+function camGesture(cv,getCam,redraw,onTap,onDown){
  const pts=new Map();let start=null,moved=false,pinch=0,mid=null;
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
- const zoomBy=f=>{const s=Math.max(.15,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
+ const zoomBy=f=>{const cam=getCam();const s=Math.max(.07,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
  cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false}
   if(pts.size===2){mid=two();pinch=mid[2]}};
- cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+ cv.onpointermove=e=>{const o=pts.get(e.pointerId),cam=getCam();if(!o||!cam)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
   if(pts.size!==1)return;
   if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;moved=true}
-  cam.a=(cam.a||0)+(e.offsetX-o[0])/CAM_PX*Q4;camNorm(cam);redraw();
+  turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);redraw();
  };
  cv.onpointerup=e=>{
   if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);
@@ -213,6 +227,10 @@ function face(ctx,o,e1,e2,d,f,seed){
  const k=f===1||f===2?sideK(f,-.16,-.32):[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
  const lw=Math.max(.6,Math.hypot(e1[0],e1[1])/40);
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
+ if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
+  ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
+  if((f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
+  return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  const pg=(pts,c)=>{ctx.beginPath();pts.forEach((q,i)=>{const a=P(q[0],q[1]);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill()};
  const circ=(cu,cv,r)=>{const o=[];for(let i=0;i<20;i++){const w=i*Math.PI/10;o.push([cu+r*Math.cos(w),cv+r*Math.sin(w)])}return o};
  const txt=(u,v,t,sz,c)=>{ctx.save();ctx.transform(e1[0]/100,e1[1]/100,e2[0]/100,e2[1]/100,o[0],o[1]);ctx.fillStyle=c;ctx.font='bold '+sz+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(t,u*100,v*100);ctx.restore()};
@@ -352,7 +370,6 @@ let CLK=0;
 const figImg=new Map();
 function figPic(f,redraw,step){const k=JSON.stringify(f)+'|'+(step||0);let im=figImg.get(k);if(!im&&window.figSvg){im=new Image();im.onload=()=>redraw&&redraw();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figSvg(f,'-20 -8 160 200',false,step||0));figImg.set(k,im)}return im}
 
-// Zeichnet einen Bau; gibt die antippbaren Flächen zurück (in Zeichenreihenfolge)
 // Fenster, die nachts leuchten (Bereiche auf der Seitenfläche, u0 v0 u1 v1)
 const LIT={wwin:[[.22,.18,.78,.72]],shutter:[[.3,.18,.7,.7]],roundwin:[[.3,.22,.7,.68]],flowerwin:[[.22,.1,.78,.55]],archwin:[[.32,.3,.68,.84]],brickwin:[[.22,.2,.78,.72]],
  stained:[[.21,.15,.79,.84]],glassdoor:[[.24,.12,.76,.9]],window:[[.05,.05,.95,.95]],glass:[[.08,.08,.92,.92]],apart:[[.25,.12,.75,.6]],shop:[[.1,.48,.62,.94]],
@@ -385,12 +402,12 @@ function walker(ctx,P,m,vx,vy,z,t,u){
  ctx.fillStyle=m.c;ctx.fillRect(x-4*k,y-19*k,8*k,10.5*k);ctx.beginPath();ctx.arc(x,y-22.5*k,3.6*k,0,7);ctx.fillStyle=m.s;ctx.fill();
 }
 // Eigene Bausteinfigur läuft durch die Stadt: zwei Laufbilder, leichtes Wippen, schaut in Laufrichtung
-function walkFig(ctx,P,m,vx,vy,z,t,u,o,redraw,s){
+function walkFig(ctx,P,m,vx,vy,z,t,u,o,redraw,s,night){
  const [x,y]=P(vx,vy,z),st=m.hold?0:1+(Math.floor(t/210+m.ph)%2),im=figPic(m.f,redraw,st);
  if(!im||!im.complete||!im.naturalWidth)return;
  const hh=BH*s*1.8,w=hh*.8,bob=st?Math.abs(Math.sin(t/210*Math.PI+m.ph*Math.PI))*hh*.035:0,flip=DIRV[o][0]-DIRV[o][1]<0;
  ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y,w*.22,w*.08,0,0,7);ctx.fill();
- ctx.translate(x,y-bob);if(flip)ctx.scale(-1,1);ctx.rotate((st===1?1:-1)*.035);ctx.drawImage(im,-w/2,-hh*.95,w,hh);ctx.restore();
+ ctx.translate(x,y-bob);if(flip)ctx.scale(-1,1);ctx.rotate((st===1?1:-1)*.035);if(night)night(im,w,hh);else ctx.drawImage(im,-w/2,-hh*.95,w,hh);ctx.restore();
 }
 // Der Räuber: lustige Comicfigur mit Ringelpulli, Augenmaske und Taler-Sack
 function robber(ctx,P,m,vx,vy,z,t,u){
@@ -411,73 +428,173 @@ function flames(ctx,cx,cy,u,t,water,night){
  if(night>.05||!water){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy-u*.3,0,cx,cy-u*.3,u*1.2);g.addColorStop(0,`rgba(255,140,40,${.35+.4*night})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-u*.3,u*1.2,0,7);ctx.fill();ctx.restore()}
  if(water)for(let i=0;i<10;i++){const a=((t/500)+i/10)%1;ctx.fillStyle='#64b5f6';ctx.beginPath();ctx.arc(cx-u*(1.1-a*1.1)+i%3*2,cy-u*(1.4-a*a*1.2)-i%2*3,u*.05,0,7);ctx.fill()}
 }
-// fx: {night 0..1, mov [Fahrzeuge/Leute], drop {k,t0}, t Zeit in ms}
+// ---------- Bau zeichnen ----------
+// Große Städte haben mehrere tausend Blöcke. Deshalb wird im Bauplatz (fx.live) nicht jedes Bild alles neu gezeichnet:
+// Der feste Teil (Boden, Gebäude, Straßen) liegt fertig in einer Zwischenebene. Neu gezeichnet werden nur Autos, Leute,
+// Feuer und die Stellen, an denen sich etwas ändert. Beim Drehen und Zoomen lassen langsame Geräte feine Muster weg.
+let LOD=false;
+// Abgedunkelte Bilder für die Nacht (Deko, Figuren) merken: der Helligkeitsfilter ist auf vielen Geräten sehr langsam.
+// fn zeichnet mit dem Fußpunkt bei (0,0); l/t/w/hh = Platz links, oben, Breite, Höhe um diesen Punkt.
+const DARK=new Map();
+function dark(ctx,key,x,y,l,t,w,hh,dpr,q,fn){
+ key+='|'+q+'|'+dpr;let c=DARK.get(key);
+ if(!c){if(DARK.size>250)DARK.clear();const a=document.createElement('canvas');c=document.createElement('canvas');a.width=c.width=Math.max(1,Math.ceil(w*dpr));a.height=c.height=Math.max(1,Math.ceil(hh*dpr));
+  const ax=a.getContext('2d');ax.setTransform(dpr,0,0,dpr,l*dpr,t*dpr);fn(ax);const cx=c.getContext('2d');cx.filter=`brightness(${(1-.6*q).toFixed(2)})`;cx.drawImage(a,0,0);DARK.set(key,c)}
+ ctx.drawImage(c,x-l,y-t,c.width/dpr,c.height/dpr);
+}
+const NOP=(()=>{const o={},f=()=>{};for(const k of ['beginPath','moveTo','lineTo','closePath','fill','stroke','save','restore','transform','fillText'])o[k]=f;return o})();
+const cross=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+// Inhalt eines Baus in Blickrichtung r: V = Belegung, items = [x,y,z,Bauteil,Figur,Richtung,Anheben,Bewegliches,mx,my,Feld]
+function scan(B,r){
+ const V=new Map(),items=[];
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,0,null,0,0,k])}
+ for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,0,null,0,0,k])}
+ return {V,items};
+}
+// fx: {night 0..1, mov [Fahrzeuge/Leute], drop {k,t0}, t Zeit in ms, fire {k,water}, live Zwischenebene benutzen}
+// Gibt {pick(x,y)} zurück: was liegt unter diesem Punkt?
 function draw(cv,B,cam,redraw,fx){
- fx=fx||{};N=B.n||12;CLK=fx.t||0;const night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
+ fx=fx||{};N=B.n||12;CLK=fx.t||0;const n=N,night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
  const dpr=window.devicePixelRatio||1,W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
- const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
- if(night>.01){ctx.fillStyle=`rgba(8,12,40,${(.85*night).toFixed(3)})`;ctx.fillRect(0,0,W,Hh);ctx.fillStyle=`rgba(255,255,255,${(.8*night).toFixed(3)})`;for(let i=0;i<40;i++)ctx.fillRect(rnd(i)*W,rnd(i+99)*Hh*.6,1.4,1.4)}
- const s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-N*TH*s/2;
+ const s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-n*TH*s/2;
  // Stufenlos drehen: cam.r = Viertel (0..3), cam.a = Restwinkel (−45° bis +45°) um die Mitte des Bauplatzes.
  // Bis 45° bleiben dieselben Seitenflächen sichtbar, deshalb stimmt die Zeichnung in jedem Winkel.
- const ga=cam.a||0,gc=Math.cos(ga),gs=Math.sin(ga),gm=N/2;SHA=ga;
+ const ga=cam.a||0,gc=Math.cos(ga),gs=Math.sin(ga),gm=n/2;SHA=ga;
  const P=ga?(x,y,z)=>{const dx=x-gm,dy=y-gm,X=gm+dx*gc-dy*gs,Y=gm+dx*gs+dy*gc;return [ox+(X-Y)*TW/2*s,oy+(X+Y)*TH/2*s-z*BH*s]}:(x,y,z)=>[ox+(x-y)*TW/2*s,oy+(x+y)*TH/2*s-z*BH*s];
  const depth=(x,y)=>{const dx=x+.5-gm,dy=y+.5-gm;return Math.round((dx*(gc+gs)+dy*(gc-gs))*1000)};
- const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],hits=[];
- // Boden
- for(let x=0;x<N;x++)for(let y=0;y<N;y++){
-  const o=P(x,y,0),pts=face(ctx,o,sub(P(x+1,y,0),o),sub(P(x,y+1,0),o),{c:(x+y)%2?'#7cc95e':'#86d167'},0,0);
-  hits.push({poly:pts,c:[x,y,-1],n:[0,0,1]});
+ const byDepth=(a,b)=>a[11]-b[11]||a[2]-b[2];
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+ const path=(ctx,q)=>{q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath()};
+ // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
+ const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
+ const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  return fi?[cx-50*s-2,cy-112*s-2,cx+50*s+2,cy+20*s+2]:CARS[m.k]?[cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2]:[cx-28*s-2,cy-68*s-2,cx+28*s+2,cy+8*s+2]};
+ const screen=[0,0,W,Hh];
+
+ // Himmel in der Nacht, Boden und Rand
+ function ground(ctx){
+  ctx.clearRect(0,0,W,Hh);
+  if(night>.01){ctx.fillStyle=`rgba(8,12,40,${(.85*night).toFixed(3)})`;ctx.fillRect(0,0,W,Hh);ctx.fillStyle=`rgba(255,255,255,${(.8*night).toFixed(3)})`;for(let i=0;i<40;i++)ctx.fillRect(rnd(i)*W,rnd(i+99)*Hh*.6,1.4,1.4)}
+  ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fillStyle='#86d167';ctx.fill();
+  ctx.beginPath();for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2){const [cx,cy]=P(x+.5,y+.5,0),m=TW*s;if(cx>-m&&cx<W+m&&cy>-m&&cy<Hh+m)path(ctx,[P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)])}
+  ctx.fillStyle='#7cc95e';ctx.fill();
+  ctx.beginPath();for(let i=0;i<=n;i++)for(const [a,b] of [[P(i,0,0),P(i,n,0)],[P(0,i,0),P(n,i,0)]]){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);ctx.stroke();
+  const slab={c:'#8b5a2b',p:'dots'},dz=.4;
+  for(let i=0;i<n;i++){let o=P(i,n,0);face(ctx,o,sub(P(i+1,n,0),o),[0,dz*BH*s],slab,1,i);o=P(n,n-i,0);face(ctx,o,sub(P(n,n-1-i,0),o),[0,dz*BH*s],slab,2,i+5)}
+  if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,0)]);ctx.fill()}
  }
- const slab={c:'#8b5a2b',p:'dots'},dz=.4;
- for(let i=0;i<N;i++){let o=P(i,N,0);face(ctx,o,sub(P(i+1,N,0),o),[0,dz*BH*s],slab,1,i);o=P(N,N-i,0);face(ctx,o,sub(P(N,N-1-i,0),o),[0,dz*BH*s],slab,2,i+5)}
- if(dim){ctx.fillStyle=dim;const q=[P(0,0,0),P(N,0,0),P(N,0,-dz),P(N,N,-dz),P(0,N,-dz),P(0,N,0)];ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fill()}
- // Blöcke, Figuren, Fahrzeuge und Leute in Blickrichtung
- const V=new Map(),items=[];
- const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,k===dropK?lift:0,null,0,0,k])}
- for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,k===dropK?lift:0])}
- for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r);items.push([Math.floor(vx),Math.floor(vy),m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy])}
- items.sort((a,b)=>depth(a[0],a[1])-depth(b[0],b[1])||a[2]-b[2]);
- const cov=(d,x,y,z)=>{const e=V.get(x+','+y+','+z);return solid(e)||(e&&d.a&&e.id===d.id)};
- const isRoad=(x,y,z)=>{const e=V.get(x+','+y+','+z);return !!e&&e.p==='road'};
- const sprF=night>.01&&'filter' in ctx?`brightness(${(1-.6*night).toFixed(2)})`:null;
- const glows=[];
- const fire=fx.fire,dmg=B.dmg||{};
- for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of items){
-  if(m){if(m.k==='fig'){if(sprF)ctx.filter=sprF;walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s);if(sprF)ctx.filter='none'}else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);continue}
-  let d=d0;
-  if(d&&d.p==='road'){const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z);d=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!d.rx&&!d.ry)d.rx=true}
-  if(d&&d.k!=='x'){
-   const zz=z+lf,out=part(ctx,P,x,y,zz,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
-   for(const t of out)hits.push({poly:t.poly,c:[x,y,z],n:t.n});
-   if(dim){ctx.fillStyle=dim;for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fill()}
-    const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
-     L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;const q=[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)];ctx.globalAlpha=night*.92;ctx.beginPath();q.forEach((a,j)=>j?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
-   if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
-    if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
-   if(fire&&wk===fire.k){const [fxp,fyp]=P(x+.5,y+.5,z+(d.hh||1));flames(ctx,fxp,fyp,TW/2*s,CLK,fire.water,night)}
-  }else{
-   const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
-   if(sprF)ctx.filter=sprF;
-   if(d){sprite(ctx,d.id,cx,cy,u*.9);const hh=TALL.has(d.id)?1.6:1;hits.push({box:[cx-u*.6,cy-u*hh,cx+u*.6,cy+u*.2],c:[x,y,z],n:null});const lp=LAMP[d.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
-   else{const im=figPic(fg,redraw),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh);hits.push({box:[cx-w/3,cy-hh*.95,cx+w/3,cy+u*.2],c:[x,y,z],n:null})}
-   if(sprF)ctx.filter='none';
+
+ let V=null;
+ const at=(x,y,z)=>V.get(x+','+y+','+z);
+ const cov=(d,x,y,z)=>{const e=at(x,y,z);return solid(e)||(e&&d.a&&e.id===d.id)};
+ const isRoad=(x,y,z)=>{const e=at(x,y,z);return !!e&&e.p==='road'};
+ const roadOf=(d,x,y,z)=>{const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z),e=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!e.rx&&!e.ry)e.rx=true;return e};
+ const dmg=B.dmg||{};
+ const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
+ // Blöcke, Figuren, Fahrzeuge und Leute (nach Tiefe sortiert) zeichnen
+ function paint(ctx,list){
+  const nq=Math.round(night*10)/10,sprF=nq>0&&'filter' in ctx,glows=[];
+  for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of list){
+   if(m){
+    if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
+    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
+    continue}
+   if(d0&&d0.k!=='x'){
+    const d=d0.p==='road'?roadOf(d0,x,y,z):d0;
+    const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
+    if(dim){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
+     const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
+      L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;ctx.globalAlpha=night*.92;ctx.beginPath();path(ctx,[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)]);ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
+    if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
+     if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
+   }else{
+    const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
+    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
+    else{const im=figPic(fg,inval),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
+   }
   }
+  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
  }
- if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
+ // Bewegliches: Autos und Leute, fallender Block, Feuer
+ const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
+ const dyn=[];
+ for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
+ const fire=fx.fire&&B.b[fx.fire.k];
+ if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
+ const main=cv.getContext('2d');main.setTransform(dpr,0,0,dpr,0,0);
+ const visible=items=>{const v=items.filter(a=>cross(box(a),screen));for(const a of v)a[11]=depth(a[0],a[1]);return v.sort(byDepth)};
+
+ let list;
+ if(!fx.live){
+  const S0=scan(B,r);V=S0.V;list=visible(S0.items);ground(main);paint(main,list.concat(dyn).sort(byDepth));
+ }else{
+  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4;
+  const layer=k=>{const c=C[k]=C[k]||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x};
+  // Ausschnitt q genau neu aufbauen: Boden aus der Zwischenebene, darüber alles, was hineinragt
+  const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
+   const R=[x0/dpr,y0/dpr,(x0+w)/dpr,(y0+hh)/dpr];ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.clearRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);
+   ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore()};
+  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n;
+  let old=null;
+  if(fresh){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;const S0=scan(B,r);C.V=S0.V;C.all=S0.items;C.dropIt=null;
+   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(a[10]===dropK?'?':'')]));
+   if(dropK)C.all=C.all.filter(a=>a[10]!==dropK||(C.dropIt=a,false))}
+  V=C.V;C.B=B;C.bt=B.t;C.drop=dropK;C.r=r;C.n=n;
+  const settled=C.lod&&now-C.at>150;
+  let full=C.ck!==ck||settled;
+  if(full||fresh)C.list=visible(C.all);
+  if(!full&&fresh){
+   const chg=[];if(old){for(const [k,v] of C.snap)if(old.get(k)!==v)chg.push(k);for(const k of old.keys())if(!C.snap.has(k))chg.push(k)}
+   if(!old)full=true;
+   else if(chg.length){let q=null;for(const k of chg){const [x,y,z]=k.replace('f','').split(',').map(Number),[vx,vy]=rot(x,y,r),b=box([vx,vy,z,{id:'laterne'},0,0,0]),m=54*s;
+     q=q?[Math.min(q[0],b[0]-m),Math.min(q[1],b[1]-m),Math.max(q[2],b[2]+m),Math.max(q[3],b[3]+m)]:[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
+    LOD=!!C.lod;patch(layer('s'),q,C.list);LOD=false}
+  }
+  if(full){
+   LOD=!!(C.ck&&!settled&&C.cost>20);C.lod=LOD;C.at=now;C.ck=ck;C.ph=ph;
+   ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
+   if(LOD){LOD=false;clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
+  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=!!C.lod;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=false}
+  if(C.dropIt){const a=C.dropIt.slice();a[6]=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
+  main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
+  // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
+  dyn.sort(byDepth);let all=null;LOD=!!C.lod;
+  for(const a of dyn){const q=mbox(a);if(!cross(q,screen))continue;
+   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(box(b),q);
+   if(C.list.some(front))patch(main,q,all=all||C.list.concat(dyn).sort(byDepth));else paint(main,[a])}
+  LOD=false;
+  list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
+ }
  SHA=0;
- return hits;
+ const VV=V;
+ return {pick(px,py){
+  V=VV;
+  for(let i=list.length-1;i>=0;i--){const [x,y,z,d,,o]=list[i],q=box(list[i]);if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
+   if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z],n:out[j].n}}
+   else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z],n:null}}}
+  // Boden: aus dem Punkt das Feld zurückrechnen
+  const a=(px-ox)/(TW/2*s),b=(py-oy)/(TH/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);
+  return x>=0&&y>=0&&x<n&&y<n?{c:[x,y,-1],n:[0,0,1]}:null;
+ }};
 }
 function inPoly(p,q){let sgn=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(Math.abs(c)<1e-9)continue;const s=c>0?1:-1;if(sgn&&s!==sgn)return false;sgn=s}return true}
-function pick(hits,x,y){for(let i=hits.length-1;i>=0;i--){const t=hits[i];if(t.box?x>=t.box[0]&&x<=t.box[2]&&y>=t.box[1]&&y<=t.box[3]:inPoly([x,y],t.poly))return t}return null}
+// Startansicht im Bauplatz: näher dran, bei großen Städten auf das Bebaute gerichtet
+function startCam(cv,B){
+ const c=fit(cv,B);if(!B.city)return c;
+ const z=1.7*Math.min(1.6,Math.max(1,N/CITYN));c.s*=z;c.oy*=z;
+ if(N>CITYN){let x0=N,x1=0,y0=N,y1=0;for(const k in B.b){const [x,y]=k.split(',').map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
+  if(x1){const dx=(x0+x1-N)/2,dy=(y0+y1-N)/2;c.ox-=(dx-dy)*TW/2*c.s;c.oy-=(dx+dy)*TH/2*c.s}}
+ return c;
+}
 // Kamera so wählen, dass der ganze Bau ins Bild passt
 function fit(cv,B){
  N=B.n||12;const W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height;let top=2;
  for(const k in B.b)top=Math.max(top,+k.split(',')[2]+2);for(const k in B.f||{})top=Math.max(top,+k.split(',')[2]+3);
  const s=Math.min(W*.94/(N*TW),Hh*.9/(N*TH+top*BH+BH*.4));
- return {s,ox:0,oy:(top*BH*s-BH*.4*s)/2,r:0};
+ const h=(top*BH-BH*.4)/2;
+ return {s,ox:0,oy:h*s,h,r:0};
 }
 function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getContext('2d'),u=20,ox=48,oy=12,P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2+(1-z)*u*1.1];
  if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false);
@@ -594,11 +711,12 @@ const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4
 // figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
 function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
- const road=new Set(),walk=new Set(),C={};
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
+ // Straßen und Wege nur neu suchen, wenn sich an der Stadt etwas geändert hat
+ const same=sm.B===B&&sm.bt===B.t&&sm.net,road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.net={road,walk,C};
+ if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
  const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
-  const n=Math.min(8,Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
- const nw=walk.size>=2?Math.min(10,Math.ceil(walk.size/3)):0;
+  const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
+ const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
  const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
  const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),hh=DEF[parseB(B.b[key])[0]].hh||1;
@@ -720,7 +838,7 @@ window.bwRender=function(app){
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
  if(B.city)settle(B,n);
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
- let hits=[],mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
+ let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
  const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
@@ -745,7 +863,7 @@ window.bwRender=function(app){
   tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`);store();upd();redraw();
  }
  function act(px,py){
-  N=B.n||12;const t=pick(hits,px,py);if(!t)return;
+  N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   const [vx,vy,vz]=t.c;
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
@@ -769,9 +887,9 @@ window.bwRender=function(app){
   tell('');store();upd();redraw();
  }
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
- camGesture(cv,ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
- const zoom=f=>{const c=ED.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
+ const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
  const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);return b};
  const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
@@ -859,8 +977,16 @@ window.bwRender=function(app){
   tabs=h('div',{className:'bwtabs'});
   for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
  }
+ // Land kaufen: neues Land kommt an den vorderen Rändern dazu, alles Gebaute bleibt auf seinem Feld
+ const land=[],nx=B.city&&ED.mode==='build'?landNext(B):null;
+ if(nx&&S.land){const [m,c]=nx,row=h('div',{className:'subj'}),ok=c<=coins(n),zu=()=>{S.land=false;render()};
+  if(ok)row.append(btn('Ja, kaufen',()=>{if(c>coins(n)){render();return}
+   addCoin(n,-c);B.n=m;S.land=false;store();ED.cam=null;ED.all=1;say(`🌳 Neues Land! Deine Stadt ist jetzt ${m} × ${m} Felder groß.`);render()},'pri'));
+  row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
+  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+ else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -869,7 +995,7 @@ window.bwRender=function(app){
   else if(!B.city&&!latestCity(n))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'Gründe zuerst eine Stadt, dann kannst du dein Haus dort hinstellen.'}));
   const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
  app.append(...parts);
- curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam){ED.cam=fit(cv,B);if(B.city){ED.cam.s*=1.7;ED.cam.oy*=1.7}}redraw();kick()});
+ curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -893,7 +1019,7 @@ const figOk=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return null;const o
 window.bwClean=function(L){
  if(!Array.isArray(L))return [];const out=[],KK=/^\d{1,2},\d{1,2},\d{1,2}$/;
  for(const B of L.slice(0,MAXB)){if(!B||typeof B!=='object')continue;
-  const o={id:'v'+String(B.id||'').replace(/[^a-z0-9]/gi,'').slice(0,20),name:String(B.name||'Bau').slice(0,24),b:{},f:{},city:!!B.city,n:Math.max(4,Math.min(24,+B.n||12)),t:+B.t||0,dmg:{}};
+  const o={id:'v'+String(B.id||'').replace(/[^a-z0-9]/gi,'').slice(0,20),name:String(B.name||'Bau').slice(0,24),b:{},f:{},city:!!B.city,n:Math.max(4,Math.min(LANDMAX,+B.n||12)),t:+B.t||0,dmg:{}};
   for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
@@ -913,17 +1039,17 @@ let VE=null;
 window.bwVisitView=function(B,head){
  if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
- let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{night:VE.nv,mov,t:performance.now()})};
- camGesture(cv,VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
+ camGesture(cv,()=>VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
- const zoom=f=>{const c=VE.cam,s=Math.max(.15,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
+ const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv)}
- requestAnimationFrame(()=>{if(!VE.cam){VE.cam=fit(cv,B);if(B.city){VE.cam.s*=1.7;VE.cam.oy*=1.7}}redraw();kick()});
+ requestAnimationFrame(()=>{if(!VE.cam)VE.cam=startCam(cv,B);redraw();kick()});
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
