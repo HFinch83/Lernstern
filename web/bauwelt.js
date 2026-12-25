@@ -16,7 +16,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -76,6 +76,7 @@ const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydran
 const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
+CB.push(...Zoo.BL);CSP.push(...Zoo.SP);   // Zoo: siehe zoo.js
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
 const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','Tulpe',10],['sonnenbl','Sonnenblume',10],['bank','Gartenbank',15],
  ['busch','Busch',20],['wzaun','Weißer Zaun',20],['vogelhaus','Vogelhaus',25],['briefk','Briefkasten',30],['kanne','Gießkanne',35],
@@ -89,6 +90,7 @@ const CITYG=new Set(['h','s','m','g']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
 for(const d of Object.values(DEF)){d.dir=!!d.dir||d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
+for(const [id] of Zoo.SP)DEF[id].low=1;   // steht auf der Bodenplatte darunter
 // gespeicherter Wert: "id" oder "id:Richtung" (0 +x, 1 +y, 2 -x, 3 -y, Richtung in die es abwärts geht)
 const parseB=v=>{const i=v.indexOf(':');return i<0?[v,0]:[v.slice(0,i),+v.slice(i+1)||0]};
 
@@ -176,6 +178,7 @@ function cityMerge(o,l,c){
    // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
    if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
    if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
+   if(lb&&cb&&B.city){const z=Zoo.merge(ob||{},lb,cb,B);B=z[0];coin+=z[1]}   // gekaufte Zootiere
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -262,6 +265,7 @@ function face(ctx,o,e1,e2,d,f,seed){
  const k=f===1||f===2?sideK(f,-.16,-.32):[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
  const lw=Math.max(.6,Math.hypot(e1[0],e1[1])/40);
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
+ if(d.p==='zoo'){if(!f)Zoo.top(quad,d,rnd,seed,LOD);else quad(0,0,1,1,sh('#c2b8a6',k));return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
   ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
   if((f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
@@ -348,6 +352,7 @@ function sprite(ctx,id,x,y,u){
  const L=(x0,y0,x1,y1,c,w)=>{ctx.beginPath();ctx.moveTo(x+x0*u,y+y0*u);ctx.lineTo(x+x1*u,y+y1*u);ctx.strokeStyle=c;ctx.lineWidth=w*u;ctx.lineCap='round';ctx.stroke()};
  const T=(pts,c)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(x+a*u,y+b*u):ctx.moveTo(x+a*u,y+b*u));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
  const E=(cx,cy,rx,ry,c,a0,a1)=>{ctx.beginPath();ctx.ellipse(x+cx*u,y+cy*u,rx*u,ry*u,0,a0||0,a1||7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
+ if(id.startsWith('zoo')){Zoo.sprite(id,T,C,R,E,(t,a,b,sz,c)=>{ctx.fillStyle=c;ctx.font=`900 ${sz*u}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText(t,x+a*u,y+b*u)});return}
  switch(id){
  case 'steine':E(-.25,-.12,.25,.14,'#9aa1a8');E(.22,-.1,.22,.12,'#b0b6bc');E(0,-.24,.18,.12,'#878e95');break;
  case 'sonnenbl':R(-.04,-1.1,.08,1.1,'#2e7d32');E(-.18,-.5,.16,.07,'#43a047');E(.18,-.7,.16,.07,'#43a047');for(let i=0;i<12;i++){const w=i*Math.PI/6;E(Math.cos(w)*.2,-1.15+Math.sin(w)*.2,.09,.09,'#fdd835')}C(0,-1.15,.14,'#6d4c41');break;
@@ -389,6 +394,7 @@ function sprite(ctx,id,x,y,u){
 // Zeichnet ein Bauteil (Würfel, Platte, Treppe, Dachschräge) in Feld x,y,z mit Blickrichtung v.
 // P projiziert, cov(dx,dy,dz) sagt, ob der Nachbar die Seite verdeckt. Gibt antippbare Flächen zurück.
 function part(ctx,P,x,y,z,d,v,seed,cov){
+ if(d.p==='zoo')d=Object.assign({},d,{q:v});   // Ränder der Gehege drehen mit
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],out=[],lw=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);
  const F=(o3,a3,b3,f,n)=>{const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
  const box=(x0,y0,z0,x1,y1,z1)=>{
@@ -418,7 +424,7 @@ function figPic(f,redraw,step){const k=JSON.stringify(f)+'|'+(step||0);let im=fi
 const LIT={wwin:[[.22,.18,.78,.72]],shutter:[[.3,.18,.7,.7]],roundwin:[[.3,.22,.7,.68]],flowerwin:[[.22,.1,.78,.55]],archwin:[[.32,.3,.68,.84]],brickwin:[[.22,.2,.78,.72]],
  stained:[[.21,.15,.79,.84]],glassdoor:[[.24,.12,.76,.9]],window:[[.05,.05,.95,.95]],glass:[[.08,.08,.92,.92]],apart:[[.25,.12,.75,.6]],shop:[[.1,.48,.62,.94]],
  office:[[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]],hosp:[[.1,.66,.4,.88],[.6,.66,.9,.88]],police:[[.2,.58,.8,.88]]};
-const LAMP={laterne:[0,-1.3,.9],ampel:[0,-1.35,.35],fackel:[0,-.95,.7]};
+const LAMP={laterne:[0,-1.3,.9],ampel:[0,-1.35,.35],fackel:[0,-.95,.7],zootor:[0,-1.2,.9]};
 const rotc=(x,y,r)=>r===1?[N-y,x]:r===2?[N-x,N-y]:r===3?[y,N-x]:[x,y];
 const DIRV=[[1,0],[0,1],[-1,0],[0,-1]];
 // Quader mit Mustern (für Fahrzeuge)
@@ -523,7 +529,7 @@ const sink=(B,x,y,z)=>{const v=B.b[x+','+y+','+(z-1)],d=v&&DEF[parseB(v)[0]];ret
 // Inhalt eines Baus in Blickrichtung r: V = Belegung, items = [x,y,z,Bauteil,Figur,Richtung,Anheben,Bewegliches,mx,my,Feld]
 function scan(B,r){
  const V=new Map(),items=[];
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,d.p==='heli'?sink(B,x,y,z):0,null,0,0,k])}
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,d.p==='heli'||d.low?sink(B,x,y,z):0,null,0,0,k])}
  for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,0,null,0,0,k])}
  return {V,items};
 }
@@ -545,6 +551,7 @@ function draw(cv,B,cam,redraw,fx){
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
  const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  if(m.k==='tier')return [cx-46*s-2,cy-76*s-2,cx+46*s+2,cy+26*s+2];
   if(m.k==='tor')return [cx-44*s-2,cy-52*s-2,cx+44*s+2,cy+28*s+2];
   if(m.k==='zug')return [cx-46*s-2,cy-34*s-2,cx+46*s+2,cy+28*s+2];
   if(m.k==='flug'){const g=(m.z-m.g)*BH*s;return [cx-66*s-2,cy-64*s-2,cx+66*s+2,cy+44*s+2+(g<3*BH*s?g:0)]}
@@ -581,6 +588,7 @@ function draw(cv,B,cam,redraw,fx){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='tier'){Zoo.draw(ctx,P,m,mx,my,m.ang+r*Q4,night,TW/2*s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
     else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
@@ -614,6 +622,7 @@ function draw(cv,B,cam,redraw,fx){
  const dyn=[];
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);
   if(m.k==='zug'||m.k==='tor'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
+  if(m.k==='tier'){dyn.push([x,y,m.z+.5+1e-5*depth(vx,vy)/1000,null,null,0,0,m,vx,vy,null,depth(x,y)]);continue}
   if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
  const fire=fx.fire&&B.b[fx.fire.k];
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
@@ -741,7 +750,8 @@ const GEB=[
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
  ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
  ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
- ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}]
+ ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
+ Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
 const GEBD={};for(const T of GEB)GEBD[T.id]=T;
 // eigenes Haus aus der Haus-Werkstatt als Bauplan: zusammengeschoben auf die kleinste Fläche
@@ -1044,6 +1054,7 @@ function simStep(B,dt,figs){
   return {k,fx:x,fy:y,tx:x,ty:y,z:z+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
   ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
+ ride.push(...Zoo.step(sm,B,site,dt,!same));
  sm.road=road;sm.walk=walk;sm.fset=fset;const both=new Set([...road,...walk]);
  if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
@@ -1151,6 +1162,26 @@ window.bwShopRender=function(app){
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
+// ---------- Zoo: Tiere kaufen und Steckbriefe ----------
+// S.zoo = {g: Gebäude, a: Tier oder null (Übersicht), w: welches „Wusstest du“, neu: gerade gekauft}
+// m = Eintrag des Zoos (B.gp), geld = verfügbare Taler, buy(T) kauft ein Tier (fehlt beim Besuch)
+function zooBox(m,geld,buy){
+ const Z=S.zoo,own=Zoo.ok(m.tz),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),set=o=>{if(window.sayStop)sayStop();S.zoo=o;render()},pic=a=>{const c=Zoo.icon(a);c.setAttribute('aria-hidden','true');return c};
+ const T=Zoo.TD[Z.a],box=h('div',{className:'mcardx bwzoo'}),zu=btn('✕',()=>set(null),'zu');zu.setAttribute('aria-label','Schließen');
+ if(!T){
+  box.append(h('div',{className:'zk'},p('🦁 Zoo: '+(own?'Tippe auf ein Tier.':'Deine Gehege sind noch leer. Welches Tier zieht zuerst ein?'),1),zu));
+  const l=h('div',{className:'zl'});
+  for(const T of Zoo.TIERE){const da=own.includes(T.id);if(!da&&!buy)continue;const b=h('button',{type:'button',className:da?'da':'',onclick:()=>set({g:Z.g,a:T.id,w:0})},pic(T.id),h('span',{textContent:T.name}),h('span',{className:'lk',textContent:da?'✓ im Zoo':'🪙 '+T.p}));b.setAttribute('aria-label',T.name+(da?', ist im Zoo':`, kostet ${T.p} Taler`));l.append(b)}
+  box.append(l);if(!buy&&!own)box.append(p('Hier wohnen noch keine Tiere.'));return box;
+ }
+ const da=own.includes(T.id),wow=T.wow[Z.w%T.wow.length],say=window.sayBtn&&sayBtn('zoo',T.name+' vorlesen',()=>[T.name,...T.info.map(x=>x[1]),'Wusstest du schon? '+wow].join('. '));
+ box.append(h('div',{className:'zk'},pic(T.id),h('b',{textContent:(Z.neu?'🎉 Neu im Zoo: ':'')+T.name}),...(say?[say]:[]),zu),...T.info.map(([i,t])=>p(i+' '+t)),h('p',{className:'zw',textContent:'💡 '+wow}));
+ const row=h('div',{className:'subj'});row.style.marginTop='8px';
+ if(!da&&buy){if(T.p<=geld)row.append(btn(`Kaufen · 🪙 ${T.p}`,()=>buy(T),'pri'));else box.append(p(`${T.name}: 🪙 ${T.p}. Du hast ${geld} Taler. Beantworte Fragen, dann bekommst du neue Taler!`,1))}
+ else row.append(btn('💡 Noch mehr wissen',()=>set({g:Z.g,a:T.id,w:Z.w+1})));
+ row.append(btn('Alle Tiere',()=>set({g:Z.g,a:null,w:0})));for(const b of row.children)b.style.flex='1';box.append(row);return box;
+}
+
 // ---------- Bauen ----------
 let ED=null;
 window.bwRender=function(app){
@@ -1201,6 +1232,7 @@ window.bwRender=function(app){
   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
   tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':''));store();upd();redraw();
+  if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};render()}
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
@@ -1208,6 +1240,7 @@ window.bwRender=function(app){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   const [vx,vy,vz]=t.c;
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
+  if(ED.mode!=='del'&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};render();return}}
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
@@ -1385,8 +1418,13 @@ window.bwRender=function(app){
    zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
+ // Zoo angetippt: Tiere kaufen und Steckbriefe lesen
+ const zoo=[];
+ if(S.zoo&&B.city&&B.gp[S.zoo.g]&&ED.mode!=='del')zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
+  const g=S.zoo.g,m=B.gp[g];if(!m||T.p>cash(n)||Zoo.ok(m.tz).includes(T.id)){render();return}
+  addCoin(n,-T.p);B.gp[g]=Object.assign({},m,{p:(m.p||0)+T.p,tz:Zoo.ok((m.tz||'')+T.id)});store();S.zoo={g,a:T.id,w:0,neu:1};render()}));else S.zoo=null;
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,...zoo,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1426,7 +1464,7 @@ window.bwClean=function(L){
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
   if(B.sz===1)o.sz=1;
   // Bahnhöfe und Flughäfen wiedererkennen, damit auch beim Besuch Züge fahren und Flugzeuge fliegen
-  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen'].includes(t))o.gp[g]={t}}
+  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen','zoo'].includes(t))o.gp[g]=t==='zoo'?{t,tz:Zoo.ok(B.gp[g].tz)}:{t}}
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
@@ -1448,7 +1486,9 @@ window.bwVisitView=function(B,head){
  // Der eigene Räuber läuft auch beim Besuch durch die Stadt
  const rob=KIDS.some(k=>lib(k.name).some(x=>'v'+x.id===B.id&&robIn(k.name,x)));if(B.city)simOf(B).rb=rob?{k:'rb'}:null;
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
- camGesture(cv,()=>VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ // Im Zoo ein Tier antippen: Steckbrief lesen (kaufen geht beim Besuch nicht)
+ const zoo=S.zoo&&(B.gp||{})[S.zoo.g]&&S.zoo.v===B.id?zooBox(B.gp[S.zoo.g],0,null):null,look=(x,y)=>{const m=Zoo.hit(mov,x,y);if(m){S.zoo={g:m.g,a:m.a,w:0,v:B.id};render()}};
+ camGesture(cv,()=>VE.cam,redraw,look,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
@@ -1469,7 +1509,7 @@ window.bwVisitView=function(B,head){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
- return [top,cv,h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
+ return [top,cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 bwDays();
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
