@@ -9,8 +9,8 @@ Object.assign(T.geo,{
 ["Hauptstadt von Niedersachsen?","Hannover","Braunschweig","Bremen","Bremen ist ein eigenes Bundesland."],
 ["Hauptstadt von Sachsen?","Dresden","Leipzig","Chemnitz","Dresden liegt an der Elbe."],
 ["Hauptstadt von Schleswig-Holstein?","Kiel","Lübeck","Flensburg","Kiel liegt an der Ostsee."],
-["Welches Bundesland ist das größte nach Fläche?","Bayern","Niedersachsen","Baden-Württemberg","Bayern ist etwa doppelt so groß wie Hessen und Rheinland-Pfalz zusammen."],
-["Welches Bundesland hat die meisten Einwohner?","Nordrhein-Westfalen","Bayern","Berlin","In NRW leben fast 18 Millionen Menschen."],
+["Welches Bundesland ist das größte nach Fläche?","Bayern","Niedersachsen","Baden-Württemberg","Bayern hat etwa 70 500 km², Niedersachsen knapp 48 000 km²."],
+["Welches Bundesland hat die meisten Einwohner?","Nordrhein-Westfalen","Bayern","Berlin","In NRW leben rund 18 Millionen Menschen."],
 ["Welche Stadt ist die Hauptstadt Deutschlands?","Berlin","Bonn","Frankfurt am Main","Bonn war bis 1990 Hauptstadt der Bundesrepublik."],
 ["Welches Bundesland grenzt NICHT an Baden-Württemberg?","Saarland","Bayern","Hessen","Nachbarn von BW sind Bayern, Hessen und Rheinland-Pfalz."]],
 'Gebirge, Flüsse und Meere':[
@@ -48,7 +48,7 @@ Object.assign(T.geo,{
 ["Um wie viele Grad dreht sich die Erde in einer Stunde?","15°","1°","24°","360° : 24 Stunden = 15°. Darum gibt es Zeitzonen."]],
 'Kontinente und Ozeane':[
 ["Welcher ist der größte Ozean?","Pazifik","Atlantik","Indischer Ozean","Der Pazifik ist größer als alle Landflächen zusammen."],
-["Welcher ist der größte Kontinent?","Asien","Afrika","Europa","Auf Asien lebt auch mehr als die Hälfte aller Menschen."],
+["Welcher ist der größte Kontinent?","Asien","Afrika","Europa","In Asien lebt auch mehr als die Hälfte aller Menschen."],
 ["Welcher Ozean liegt zwischen Europa und Amerika?","Atlantik","Pazifik","Arktischer Ozean","Kolumbus überquerte den Atlantik 1492."],
 ["Wie heißt der höchste Berg der Erde?","Mount Everest","Mont Blanc","Kilimandscharo","Er ist fast 8850 m hoch und liegt im Himalaya."],
 ["Welche große Wüste liegt im Norden Afrikas?","Sahara","Gobi","Atacama","Die Gobi liegt in Asien, die Atacama in Südamerika."],
@@ -84,7 +84,7 @@ Object.assign(T.s6,{
 ["Wie heißt das weibliche Organ der Blüte?","Fruchtblatt (Stempel)","Staubblatt","Kelchblatt","Es besteht aus Narbe, Griffel und Fruchtknoten."],
 ["Was ist die Bestäubung?","Pollen gelangt auf die Narbe.","Die Pflanze bekommt Wasser.","Die Blätter fallen ab.","Oft helfen Insekten oder der Wind."],
 ["Woraus entsteht nach der Befruchtung die Frucht?","aus dem Fruchtknoten","aus dem Kronblatt","aus der Wurzel","Im Fruchtknoten liegen die Samenanlagen."],
-["Was braucht ein Samen zum Keimen?","Wasser, Wärme und Sauerstoff","Dünger und Dunkelheit","Nur Licht","Licht braucht die Pflanze erst später für die Fotosynthese."],
+["Was braucht ein Samen zum Keimen?","Wasser, Wärme und Sauerstoff","Dünger und Dunkelheit","Nur Licht","Die meisten Samen keimen auch ohne Licht. Für die Fotosynthese braucht die Pflanze es später."],
 ["Wozu dienen Spaltöffnungen im Blatt?","Gasaustausch und Verdunstung","Pollen herstellen","Insekten fangen","Sie liegen meist an der Blattunterseite."],
 ["Warum blühen Frühblüher wie Schneeglöckchen so früh?","Sie haben Nährstoffe in Zwiebeln oder Knollen gespeichert.","Sie brauchen kein Wasser.","Sie mögen Frost.","So blühen sie, bevor die Bäume Blätter haben und Schatten werfen."],
 ["Wie verbreitet der Löwenzahn seine Samen?","mit dem Wind","durch Ameisen allein","durch Wasser","Die Samen haben kleine Schirmchen."],
@@ -110,7 +110,7 @@ Object.assign(T.s6,{
 ["Was hat ein Insekt statt eines Knochenskeletts?","ein Außenskelett aus Chitin","gar keine Stütze","Knorpel wie ein Hai","Zum Wachsen muss es sich häuten."]],
 'Haustiere und Nutztiere':[
 ["Von welchem Wildtier stammt der Hund ab?","Wolf","Fuchs","Schakal","Wölfe wurden vor sehr langer Zeit gezähmt."],
-["Warum braucht ein Hund feste Regeln?","Er ist ein Rudeltier und braucht eine klare Rangordnung.","Er ist ein Einzelgänger.","Er kann sonst nicht fressen.","Im Rudel gibt es Rangordnung."],
+["Warum soll ein Hund nicht den ganzen Tag allein sein?","Er ist ein Rudeltier und braucht Gesellschaft.","Er ist ein Einzelgänger.","Er kann allein nicht schlafen.","Für den Hund gehört die Familie zum Rudel."],
 ["Wie jagt die Katze?","Sie schleicht sich an und lauert.","Sie hetzt die Beute lange.","Sie jagt nur im Rudel.","Katzen sind Schleichjäger, Hunde Hetzjäger."],
 ["Warum nennt man das Rind einen Wiederkäuer?","Es kaut die Nahrung ein zweites Mal.","Es frisst immer wieder.","Es kaut nur Wiesen.","Der Magen hat vier Teile, einer davon ist der Pansen."],
 ["Wie viele Mägen (Magenteile) hat ein Rind?","4","1","2","Pansen, Netzmagen, Blättermagen, Labmagen."],
@@ -203,7 +203,7 @@ Object.assign(T.g6,{
 ["Welches deutsche Wort kommt aus dem Lateinischen?","Fenster","Haus","Baum","lateinisch fenestra. Auch Mauer, Keller und Wein."],
 ["Warum ist der Limes heute besonders geschützt?","Er ist UNESCO-Welterbe.","Er ist eine Autobahn.","Er ist ein Nationalpark.","Reste von Türmen und Wällen kann man besichtigen."],
 ["Was tauschten Römer und Germanen am Limes?","Waren wie Wein, Schmuck, Felle und Bernstein","gar nichts","nur Waffen","Am Limes wurde viel gehandelt."],
-["Wie nannten die Römer die heißen Quellen in Baden-Baden?","Aquae","Forum","Colonia","Die Römer badeten dort schon vor fast 2000 Jahren."]]});
+["Wie nannten die Römer den Ort Baden-Baden mit seinen heißen Quellen?","Aquae","Forum","Colonia","Aquae heißt „Wasser“ (Mehrzahl). Die Römer badeten dort schon vor fast 2000 Jahren."]]});
 
 Object.assign(T.d6,{
 'Wortarten':[
@@ -277,7 +277,7 @@ Object.assign(T.e6,{
 ["She runs very ___.","fast","fastly","quickful","fast ist Adjektiv und Adverb zugleich."]],
 'some, any, much, many':[
 ["Can I have ___ milk, please?","some","any","many","Bei Bitten und Angeboten: some."],
-["Are there ___ eggs in the fridge?","any","some","much","In Fragen meist any."],
+["Are there ___ eggs in the fridge?","any","much","a","In Fragen meist any. much passt nicht, weil man Eier zählen kann."],
 ["How ___ brothers have you got?","many","much","any","Zählbares: many."],
 ["There isn't ___ time left.","much","many","some","time ist nicht zählbar: much."],
 ["I have got ___ friends in London.","some","any","much","Bejahter Satz: some."],
@@ -287,7 +287,7 @@ Object.assign(T.e6,{
 ["I like ___. (Tom)","him","he","his","Objekt: him."],
 ["Is this ___ bag? (you)","your","you","yours","your vor einem Nomen."],
 ["The book is ___. (ich)","mine","my","me","mine steht ohne Nomen."],
-["They hurt ___.","themselves","theirselves","them","Reflexiv: themselves."],
+["The boys fell off the wall and hurt ___.","themselves","theirselves","their","sich (selbst) bei they: themselves."],
 ["We are proud of ___ team.","our","us","ours","our = unser."]],
 'Stadt und Reisen':[
 ["What does „train station“ mean?","Bahnhof","Bushaltestelle","Flughafen","airport = Flughafen."],
@@ -298,3 +298,168 @@ Object.assign(T.e6,{
 ["What does „opposite“ mean?","gegenüber","neben","hinter","next to = neben, behind = hinter."],
 ["What is „Sehenswürdigkeiten“ in English?","sights","sighs","seats","seats = Sitze."],
 ["„Excuse me, how do I get to the museum?“ asks for …","den Weg","die Uhrzeit","den Preis","Wegbeschreibung erfragen."]]});
+
+
+// Ergänzt nach dem Abgleich mit dem Bildungsplan BW, Klassen 5/6
+Object.assign(T.g6,{
+'Christentum und Spätantike':[
+["Was bedeutet Monotheismus?","der Glaube an nur einen Gott","der Glaube an viele Götter","der Glaube an den Kaiser","Judentum, Christentum und Islam sind monotheistisch."],
+["Aus welcher Religion ging das Christentum hervor?","aus dem Judentum","aus dem Islam","aus dem Buddhismus","Jesus und seine ersten Anhänger waren Juden."],
+["In welchem Gebiet lebte Jesus?","in Palästina","in Gallien","in Germanien","Das Gebiet gehörte damals zum Römischen Reich."],
+["Warum wurden Christen im Römischen Reich zeitweise verfolgt?","Sie wollten den Kaiser nicht als Gott verehren.","Sie sprachen kein Latein.","Sie lebten nur auf dem Land.","Für die Christen gab es nur einen Gott."],
+["Welcher Kaiser erlaubte 313 das Christentum?","Konstantin","Nero","Augustus","Diese Veränderung nennt man Konstantinische Wende."],
+["Welche Stadt machte Kaiser Konstantin zu seiner neuen Hauptstadt?","Konstantinopel","Athen","Karthago","Vorher hieß sie Byzanz, heute heißt sie Istanbul."],
+["In welche zwei Teile zerfiel das Römische Reich ab 395?","Westreich und Ostreich","Nordreich und Südreich","Land und Meer","Das Ostreich bestand noch etwa 1000 Jahre länger."],
+["Was meint man mit „Völkerwanderung“?","Viele germanische Gruppen zogen in das Römische Reich.","Römer machten Urlaub in Germanien.","Pilger wanderten nach Ägypten.","Ein Grund war der Druck der Hunnen aus dem Osten."]],
+'Frankenreich und Karl der Große':[
+["Welcher Frankenkönig ließ sich um 500 taufen?","Chlodwig","Karl der Große","Barbarossa","Er wurde Christ, und viele Franken folgten ihm."],
+["Wann wurde Karl der Große zum Kaiser gekrönt?","im Jahr 800","im Jahr 476","im Jahr 1492","Papst Leo III. krönte ihn an Weihnachten in Rom."],
+["Welche Stadt war Karls liebster Aufenthaltsort?","Aachen","Trier","Berlin","Dort steht noch seine Kapelle, heute ein Teil des Doms."],
+["Was war eine Pfalz?","ein Hof, an dem der König auf Reisen wohnte","eine Kirche im Wald","ein Kriegsschiff","Der König hatte keine feste Hauptstadt."],
+["Warum reiste der König im Mittelalter durch sein Reich?","Er musste überall selbst regieren und Recht sprechen.","Er suchte immer schönes Wetter.","Er hatte Angst vor Burgen.","Das nennt man Reisekönigtum."],
+["Was machte ein Missionar?","Er verbreitete den christlichen Glauben.","Er baute Straßen.","Er sammelte Steuern für Rom.","Ein bekannter Missionar war Bonifatius."],
+["Was geschah 843 im Vertrag von Verdun?","Das Frankenreich wurde unter Karls Enkeln geteilt.","Das Frankenreich eroberte Ägypten.","Rom wurde gegründet.","Aus dem West- und dem Ostteil entstanden später Frankreich und Deutschland."],
+["Warum war die Kaiserkrönung im Jahr 800 so wichtig?","Im Westen gab es wieder einen Kaiser wie in Rom.","Karl wurde dadurch Papst.","Das Frankenreich wurde dadurch aufgelöst.","Man sah in Karl einen Nachfolger der römischen Kaiser."]],
+'Islam und Byzanz':[
+["Wer verkündete im 7. Jahrhundert den Islam?","Mohammed","Moses","Petrus","Er lebte von etwa 570 bis 632."],
+["In welcher Stadt wurde Mohammed geboren?","Mekka","Jerusalem","Kairo","Mekka ist die heiligste Stadt des Islam."],
+["Wie heißt das heilige Buch des Islam?","Koran","Bibel","Thora","Die Thora gehört zum Judentum, die Bibel zum Christentum."],
+["Mit welchem Ereignis im Jahr 622 beginnt der islamische Kalender?","mit dem Auszug Mohammeds nach Medina","mit dem Bau der Pyramiden","mit der Gründung Roms","Dieses Ereignis heißt Hidschra."],
+["Welches Land in Europa war im Mittelalter lange zum Teil muslimisch?","Spanien","Norwegen","Polen","Dieses Gebiet hieß al-Andalus. Muslime, Juden und Christen lebten dort zusammen."],
+["Welches deutsche Wort kommt aus dem Arabischen?","Zucker","Fenster","Haus","Auch Algebra und Alkohol kommen aus dem Arabischen."],
+["Welche Zahlen kamen über arabische Gelehrte nach Europa?","1, 2, 3, 4 …","I, II, III, IV …","Hieroglyphen","Erfunden wurden sie in Indien. Wir nennen sie arabische Ziffern."],
+["Wie heißt die berühmte Kirche in Konstantinopel, die Kaiser Justinian bauen ließ?","Hagia Sophia","Petersdom","Aachener Dom","Sie wurde 537 fertig und ist heute eine Moschee."]]});
+
+Object.assign(T.geo,{
+'Alpen, Küste und Naturereignisse':[
+["Welche Höhenstufe liegt in den Alpen ganz oben?","Schnee und Eis","Nadelwald","Obstwiesen","Von unten: Laubwald, Nadelwald, Matten, Fels, Schnee und Eis."],
+["Was ist ein Gletscher?","eine Eismasse, die langsam fließt","ein gefrorener Wasserfall","ein Berg aus Kalk","Viele Gletscher in den Alpen werden wegen der Erwärmung kleiner."],
+["Welche Talform hat ein Gletscher geschaffen?","U-Tal (Trogtal)","V-Tal (Kerbtal)","gar kein Tal","Ein Fluss schneidet ein V-Tal ein, ein Gletscher hobelt ein breites U-Tal aus."],
+["Was schützt Bergdörfer vor Lawinen?","der Bannwald","ein Leuchtturm","ein Deich","Die Bäume halten den Schnee am Hang fest."],
+["Was schützt das Land an der Küste vor Sturmfluten?","ein Deich","ein Bannwald","ein Staudamm","Ein Deich ist ein langer Wall aus Erde und Sand mit Gras."],
+["Wodurch entstehen die meisten Erdbeben?","Platten der Erdkruste bewegen sich.","Der Wind weht sehr stark.","Der Mond berührt die Erde.","Spannungen lösen sich mit einem Ruck."],
+["Welcher aktive Vulkan liegt auf Sizilien?","Ätna","Vesuv","Zugspitze","Der Vesuv liegt bei Neapel auf dem Festland."],
+["Wie heißt das flüssige Gestein, das aus einem Vulkan austritt?","Lava","Löss","Granit","Unter der Erde heißt es Magma."]],
+'Klima und Vegetation in Europa':[
+["Wie ist das Mittelmeerklima?","Sommer heiß und trocken, Winter mild und feucht","Sommer kühl, Winter sehr kalt","das ganze Jahr heiß und feucht","Darum regnet es am Mittelmeer im Sommer selten."],
+["Welche Pflanze ist typisch für den Mittelmeerraum?","Olivenbaum","Fichte","Birke","Seine kleinen, harten Blätter verlieren wenig Wasser."],
+["Wie heißt der große Nadelwald im Norden Europas?","Taiga (borealer Nadelwald)","Savanne","Macchie","Er wächst zum Beispiel in Schweden und Finnland."],
+["Was wächst in der Tundra?","Moose, Flechten und niedrige Sträucher","Palmen","hohe Buchenwälder","Dort ist es für große Bäume zu kalt."],
+["Was ist typisch für Seeklima (maritimes Klima)?","milde Winter und kühle Sommer","eiskalte Winter und heiße Sommer","nie Regen","Das Meer gleicht die Temperaturen aus."],
+["Wo sind die Unterschiede zwischen Sommer und Winter am größten?","in Moskau","in London","in Dublin","Moskau hat Landklima (kontinentales Klima), weit weg vom Meer."],
+["Wie entsteht Steigungsregen?","Feuchte Luft steigt am Gebirge auf und kühlt ab.","Trockene Luft sinkt ins Tal.","Wolken stoßen an die Sonne.","Darum regnet es im Schwarzwald auf der Westseite viel."],
+["Warum muss man in Südspanien viele Felder bewässern?","Im Sommer fällt kaum Regen.","Es ist immer zu kalt.","Der Boden ist gefroren.","Das Wasser wird dort oft knapp."]],
+'Stadt, Land und Wirtschaft':[
+["Was findet man vor allem in der City einer Großstadt?","Geschäfte und Büros","große Kornfelder","Bauernhöfe","Wohnungen sind dort oft sehr teuer."],
+["Wie nennt man Menschen, die täglich zwischen Wohnort und Arbeitsort fahren?","Pendler","Touristen","Nomaden","Viele wohnen im Umland und arbeiten in der Stadt."],
+["Was ist ein Vorteil vom Leben auf dem Land?","mehr Ruhe und Natur","mehr U-Bahnen","mehr Theater","In der Stadt sind dafür Schulen, Ärzte und Läden oft näher."],
+["Welche deutsche Stadt hat den größten Seehafen?","Hamburg","Kiel","Stuttgart","Er liegt an der Elbe, gut 100 km von der Nordsee entfernt."],
+["Was braucht ein guter Standort für eine Fabrik?","Verkehrswege und Arbeitskräfte","viele Berge","möglichst wenig Menschen","Dazu Energie, Platz und Kunden."],
+["Was bedeutet nachhaltig wirtschaften?","so handeln, dass auch spätere Generationen gut leben können","möglichst viel verbrauchen","alles nur einmal benutzen","Zum Beispiel nur so viel Holz schlagen, wie nachwächst."],
+["Was ist sanfter Tourismus?","Urlaub, der Natur und Menschen schont","Urlaub nur im Hotelbett","Urlaub mit vielen Flügen","Zum Beispiel mit der Bahn anreisen und auf den Wegen bleiben."],
+["Was ist Löss?","feiner Staub, aus dem fruchtbarer Boden entsteht","ein harter Stein","eine Sorte Getreide","Der Wind hat ihn in der Eiszeit hergeweht."]]});
+
+Object.assign(T.s6,{
+'Forschen und Messen':[
+["Was kommt beim Experiment zuerst?","eine Frage und eine Vermutung","das Ergebnis","das Aufräumen","Dann folgen Versuch, Beobachtung und Auswertung."],
+["Was gehört in den Teil „Beobachtung“ im Protokoll?","was man sieht, hört oder misst","was man vermutet","die Erklärung","Die Erklärung kommt erst in der Auswertung."],
+["Wie viele Dinge darf man in einem fairen Versuch gleichzeitig ändern?","nur eins","so viele wie möglich","genau drei","Sonst weiß man nicht, woran es lag."],
+["Woran erkennt man am Gasbrenner die sehr heiße Flamme?","Sie rauscht und ist blau.","Sie leuchtet gelb.","Sie ist grün.","Die gelbe, leuchtende Flamme ist kühler und rußt."],
+["Was tut man, wenn beim Versuch die Haare offen sind?","Man bindet sie zusammen.","Man macht sie nass.","Nichts","Offene Haare können Feuer fangen."],
+["Womit bestimmt man das Volumen einer Flüssigkeit?","mit einem Messzylinder","mit einem Lineal","mit einer Stoppuhr","Man liest auf Augenhöhe ab."],
+["Womit sieht man einzelne Pflanzenzellen?","mit dem Mikroskop","mit der Brille","mit dem Fernglas","Es vergrößert viel stärker als eine Lupe."],
+["Welches Merkmal haben alle Lebewesen?","Stoffwechsel","Beine","eine Stimme","Dazu gehören auch Wachstum, Fortpflanzung und Reizbarkeit."]],
+'Wasser: ein besonderer Stoff':[
+["Bei welcher Temperatur hat Wasser die größte Dichte?","4 °C","0 °C","100 °C","Darum ist es am Grund eines zugefrorenen Sees etwa 4 °C warm und Fische überleben."],
+["Warum schwimmt Eis auf Wasser?","Eis hat eine geringere Dichte.","Eis ist schwerer.","Eis enthält Salz.","Wasser dehnt sich beim Gefrieren aus."],
+["Warum kann eine volle Glasflasche im Gefrierfach platzen?","Wasser dehnt sich beim Gefrieren aus.","Glas schmilzt bei Kälte.","Die Luft wird heiß.","Eis braucht mehr Platz als Wasser."],
+["Wie heißt der Übergang von gasförmig zu flüssig?","Kondensieren","Schmelzen","Verdunsten","Das sieht man an einem kalten Glas im Sommer."],
+["Wie heißt der Übergang von fest zu flüssig?","Schmelzen","Erstarren","Sieden","Erstarren ist der umgekehrte Weg."],
+["Ein Stein geht im Wasser unter. Was gilt für seine Dichte?","Sie ist größer als die von Wasser.","Sie ist kleiner als die von Wasser.","Sie ist null.","Was eine kleinere Dichte hat, schwimmt."],
+["Welche Körperform bremst im Wasser am wenigsten?","stromlinienförmig wie ein Delfin","eckig wie eine Kiste","flach und quer wie eine Wand","Darum haben Fische und Schiffe eine ähnliche Form."],
+["Was geschieht zuerst in einer Kläranlage?","Ein Rechen hält groben Müll zurück.","Das Wasser wird getrunken.","Das Wasser wird gekocht.","Danach setzt sich Sand ab, später bauen Bakterien den Schmutz ab."]],
+'Leben im Jahreslauf':[
+["Was macht der Igel im Winter?","Winterschlaf","Winterruhe","Er zieht nach Süden.","Herzschlag und Körpertemperatur sinken dabei stark."],
+["Welches Tier hält Winterruhe und wacht öfter zum Fressen auf?","Eichhörnchen","Igel","Eidechse","Es frisst dann von seinen Vorräten."],
+["Warum werfen Laubbäume im Herbst ihre Blätter ab?","Sie verlieren dadurch im Winter weniger Wasser.","Die Blätter sind zu schwer.","Die Bäume sterben ab.","Aus gefrorenem Boden können die Wurzeln kaum Wasser aufnehmen."],
+["Wie schützt sich der Fuchs vor der Winterkälte?","mit einem dichten Winterfell","mit Winterschlaf","mit Federn","Im Frühjahr verliert er das dicke Fell wieder."],
+["Welche Entwicklung hat die Heuschrecke?","Ei – Larve – erwachsenes Tier","Ei – Raupe – Puppe – Falter","Laich – Kaulquappe – Frosch","Ohne Puppe heißt das unvollständige Verwandlung."],
+["Warum ist eine Hecke für Tiere wertvoll?","Sie bietet Nahrung und Verstecke.","Sie hält den Regen ab.","Sie ist immer warm.","Dort leben Vögel, Igel und viele Insekten."],
+["Wie vermehrt sich die Erdbeere ohne Samen?","mit Ausläufern","mit Kaulquappen","mit Zapfen","Das nennt man ungeschlechtliche Fortpflanzung."],
+["Wie hilft man Amphibien im Frühjahr an Straßen?","mit Krötenzäunen und Tunneln","mit lauter Musik","mit Streusalz","Viele Kröten wandern dann zu ihrem Laichgewässer."]]});
+
+Object.assign(T.d6,{
+'Zeitformen der Verben':[
+["Präteritum von „ich fliege“?","ich flog","ich fliegte","ich bin geflogen","„ich bin geflogen“ ist Perfekt."],
+["Perfekt von „wir singen“?","wir haben gesungen","wir sangen","wir werden singen","haben + Partizip II."],
+["Welche Zeitform ist „Ich werde lernen“?","Futur I","Präsens","Plusquamperfekt","werden + Grundform."],
+["Welche Zeitform nimmt man meist in einer schriftlichen Erzählung?","Präteritum","Futur I","Präsens","„Es klopfte. Lena öffnete die Tür.“"],
+["Wie heißt das Partizip II von „bringen“?","gebracht","gebringt","gebrungen","bringen – brachte – gebracht."],
+["Nachdem er ___, ging er schlafen.","gegessen hatte","isst","essen wird","Was vorher war, steht im Plusquamperfekt."],
+["Präteritum von „sie liest“?","sie las","sie leste","sie lies","lesen – las – gelesen."],
+["Welches Verb bildet das Perfekt mit „sein“?","reisen","lachen","arbeiten","Verben der Bewegung: ich bin gereist."]],
+'Die vier Fälle':[
+["Mit welcher Frage findet man den Dativ?","Wem?","Wen oder was?","Wessen?","Ich helfe dem Kind. Wem helfe ich?"],
+["Mit welcher Frage findet man den Akkusativ?","Wen oder was?","Wer oder was?","Wem?","Ich sehe den Baum. Wen oder was sehe ich?"],
+["„Das Fahrrad meines Bruders ist rot.“ Fall von „meines Bruders“?","Genitiv","Dativ","Akkusativ","Wessen Fahrrad ist rot?"],
+["Ich danke ___.","dem Lehrer","den Lehrer","des Lehrers","danken + Dativ: Wem danke ich?"],
+["Wir gehen in ___. (Wohin?)","den Wald","dem Wald","des Waldes","Wohin? Nach „in“ steht dann der Akkusativ."],
+["Der Ball liegt unter ___. (Wo?)","dem Tisch","den Tisch","des Tisches","Wo? Nach „unter“ steht dann der Dativ."],
+["In welchem Fall steht das Subjekt?","Nominativ","Akkusativ","Genitiv","Frage: Wer oder was?"],
+["Er kommt mit ___.","seinem Freund","seinen Freund","seines Freundes","Nach „mit“ steht immer der Dativ."]],
+'Komma und wörtliche Rede':[
+["Welcher Satz ist richtig?","„Ich komme gleich“, sagt Ben.","„Ich komme gleich.“, sagt Ben.","„Ich komme gleich“ sagt Ben.","Der Punkt fällt weg, nach dem Schlusszeichen steht ein Komma."],
+["Welcher Satz ist richtig?","„Kommst du?“, fragt Ina.","„Kommst du?“ fragt Ina.","„Kommst du“, fragt Ina?","Das Fragezeichen bleibt, danach folgt trotzdem ein Komma."],
+["Welcher Satz ist richtig?","Ich weiß, dass du recht hast.","Ich weiß dass, du recht hast.","Ich weiß dass du recht hast.","Vor dem Nebensatz mit „dass“ steht ein Komma."],
+["Welcher Satz ist richtig?","Wenn es schneit, fahren wir Schlitten.","Wenn es schneit fahren wir Schlitten.","Wenn, es schneit fahren wir Schlitten.","Nebensatz vorne: Das Komma steht zwischen den beiden Verben."],
+["Welcher Satz ist richtig?","Der Hund, der dort bellt, gehört uns.","Der Hund, der dort bellt gehört uns.","Der Hund der dort bellt, gehört uns.","Ein eingeschobener Relativsatz hat zwei Kommas."],
+["Wo steht in einem Nebensatz das gebeugte Verb?","am Ende","am Anfang","an zweiter Stelle","…, weil ich müde bin."],
+["Was ist „weil er krank ist“?","ein Nebensatz","ein Hauptsatz","eine Aufzählung","Er kann nicht allein stehen."],
+["Wie heißt ein Satz aus zwei Hauptsätzen?","Satzreihe","Satzgefüge","Nebensatz","Satzgefüge: Hauptsatz + Nebensatz."]],
+'Sachtexte, Sprache und Medien':[
+["Was gehört in einen sachlichen Bericht?","Antworten auf W-Fragen","spannende Gefühle","wörtliche Rede","Wer? Was? Wann? Wo? Wie? Warum?"],
+["Welcher Satz ist sachlich?","Der Unfall geschah um 8 Uhr.","Es war einfach schrecklich!","Der blöde Fahrer war schuld.","Sachlich heißt: ohne eigene Meinung."],
+["Welcher Satz ist Umgangssprache?","Ich krieg das nicht hin.","Es gelingt mir nicht.","Ich schaffe es nicht.","So spricht man mit Freunden, aber man schreibt es nicht in einem Bericht."],
+["Welche Anrede passt in einen Brief an die Schulleitung?","Sehr geehrte Frau Maier,","Hey Maier!","Na du,","In höflichen Briefen schreibt man auch „Sie“ und „Ihnen“ groß."],
+["Was zeigt eine Tabelle?","Angaben in Zeilen und Spalten","eine Geschichte in Strophen","nur Bilder","Zum Beispiel ein Fahrplan."],
+["Was ist eine Quelle bei einem Referat?","der Ort, woher die Information stammt","die Überschrift","das letzte Bild","Man gibt sie an, damit andere nachlesen können."],
+["Wer erzählt in einer Ich-Erzählung?","eine Figur, die selbst dabei ist","immer der Autor selbst","niemand","Autor und Erzähler sind nicht dasselbe."],
+["Was ist beim Hörspiel anders als im Buch?","Es gibt Stimmen, Geräusche und Musik.","Es gibt keine Figuren.","Es gibt keine Handlung.","So entsteht Spannung ohne Bilder."]]});
+
+Object.assign(T.e6,{
+'Simple present oder present progressive':[
+["She usually ___ to school by bus.","goes","is going","go","usually: simple present."],
+["Be quiet! The baby ___.","is sleeping","sleeps","sleep","Es passiert gerade: present progressive."],
+["Water ___ at 100 °C.","boils","is boiling","boil","Etwas gilt immer: simple present."],
+["What ___ you doing at the moment?","are","do","is","at the moment: are + doing."],
+["We ___ like spinach.","don't","doesn't","aren't","we: don't."],
+["Tom ___ play tennis on Mondays.","doesn't","don't","isn't","he, she, it: doesn't."],
+["Look, the dog ___ after the cat!","is running","runs","running","Look! zeigt: gerade jetzt."],
+["My brother and I ___ watching TV now.","are","am","is","my brother and I = we: are."]],
+'Adjektive steigern':[
+["An elephant is ___ than a horse.","bigger","biger","more big","Nach kurzem Vokal wird das g verdoppelt."],
+["This book is ___ than the film.","more interesting","interestinger","most interesting","Lange Adjektive: more … than."],
+["Mount Everest is the ___ mountain in the world.","highest","higher","most high","Höchste Stufe: the -est."],
+["My room is as ___ as yours.","big","bigger","biggest","as … as: Grundform."],
+["This is the ___ dress in the shop.","most expensive","expensivest","more expensive","Lange Adjektive: the most …"],
+["bad – worse – ?","worst","baddest","worsest","bad ist unregelmäßig."],
+["Today I am ___ than yesterday.","happier","happyer","more happier","y wird zu i: happier."],
+["Tom is taller ___ Ben.","than","then","as","than = als (Vergleich), then = dann."]],
+'Mehrzahl, Genitiv und Artikel':[
+["one child – two ___","children","childs","childrens","Unregelmäßige Mehrzahl."],
+["one woman – two ___","women","womans","womens","Unregelmäßig wie man – men."],
+["one baby – two ___","babies","babys","babyes","y nach Konsonant wird zu -ies."],
+["one box – two ___","boxes","boxs","boxies","Nach x, s, sh und ch: -es."],
+["This is ___ bike. (Das Rad gehört Lisa.)","Lisa's","Lisas'","Lisas","Bei einer Person: 's."],
+["The ___ room is upstairs. (Zimmer von zwei Schwestern: my sisters)","sisters'","sister's","sisteres","Mehrzahl mit s: Der Apostroph steht nach dem s."],
+["I would like ___ orange.","an","a","many","Vor einem gesprochenen Vokal: an."],
+["She is ___ teacher.","a","an","any","Bei Berufen steht im Englischen a oder an."]],
+'Satzstellung und Zukunft':[
+["Welcher Satz ist richtig?","I always do my homework.","I do always my homework.","Always do I my homework.","Das Häufigkeitswort steht vor dem Vollverb."],
+["Welcher Satz ist richtig?","She is never late.","She never late is.","She late never is.","Nach am, is, are steht das Häufigkeitswort."],
+["Welcher Satz ist richtig?","We play football in the park on Sundays.","We play in the park on Sundays football.","We on Sundays football play in the park.","Subjekt – Verb – Objekt – Ort – Zeit."],
+["Welche Frage ist richtig?","Where do you live?","Where you live?","Where live you?","Fragewort + do + Subjekt + Verb."],
+["Look at the clouds! It ___ rain.","is going to","goes to","going","Man sieht es schon kommen: going to."],
+["Maybe we ___ win the match.","will","are","going to","Vermutung mit maybe: will."],
+["What does „sometimes“ mean?","manchmal","immer","nie","always = immer, never = nie."],
+["What does „often“ mean?","oft","offen","selten","open = offen, rarely = selten."]]});

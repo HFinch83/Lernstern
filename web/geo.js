@@ -86,7 +86,7 @@ const SHAPES6={
  Parallelogramm:{p:[[0,0],[5.5,0],[7,3],[1.5,3]],w:['Rechteck','Trapez'],why:'Gegenüberliegende Seiten sind parallel und gleich lang.'},
  Trapez:{p:[[0,0],[7,0],[5,3],[1.5,3]],w:['Parallelogramm','Drachen'],why:'Nur zwei Seiten sind zueinander parallel.'},
  Drachen:{p:[[0,3],[2,0],[4,3],[2,4.3]],w:['Raute','Trapez'],why:'Zwei Paare gleich langer Nachbarseiten, eine Symmetrieachse.'}};
-const geoShape6=()=>{const n=pick(Object.keys(SHAPES6)),o=SHAPES6[n];return mc('Wie heißt dieses Viereck?',n,o.w,o.why,figure(o.p,{},'Viereck'))};
+const geoShape6=()=>{const n=pick(Object.keys(SHAPES6)),o=SHAPES6[n];return mc('Welcher Name passt am genauesten zu diesem Viereck?',n,o.w,o.why,figure(o.p,{},'Viereck'))};
 const geoVol=()=>{const a=R(2,9),b=R(2,6),c=R(2,7);return num2('Wie groß ist das Volumen des Quaders in cm³?',a*b*c,`V = a · b · c = ${a} · ${b} · ${c} = ${a*b*c} cm³`,cuboid(a,b,c,[`a = ${a} cm`,`b = ${b} cm`,`c = ${c} cm`],'Quader'))};
 const geoCube=()=>{const a=R(2,10);return num2('Wie groß ist das Volumen des Würfels in cm³?',a*a*a,`V = a · a · a = ${a} · ${a} · ${a} = ${a*a*a} cm³`,cuboid(a,a,a,[`a = ${a} cm`,'',''],'Würfel'))};
 const geoSurf=()=>{const a=R(2,8),b=R(2,5),c=R(2,6),o=2*(a*b+a*c+b*c);return num2('Wie groß ist die Oberfläche des Quaders in cm²?',o,`O = 2 · (a·b + a·c + b·c) = 2 · (${a*b} + ${a*c} + ${b*c}) = ${o} cm²`,cuboid(a,b,c,[`a = ${a} cm`,`b = ${b} cm`,`c = ${c} cm`],'Quader'))};
@@ -97,7 +97,7 @@ function ngon(n,r=1,rot=90){return Array.from({length:n},(_,i)=>{const a=(rot+36
 const circleSvg=()=>svg(`<circle cx="160" cy="110" r="78" ${ST.fill}/>`,'Kreis');
 const SHAPES3={Dreieck:()=>figure([[0,0],[5,0],[2,4]],{},'Figur'),Quadrat:()=>figure(SHAPES6.Quadrat.p,{},'Figur'),Rechteck:()=>figure(SHAPES6.Rechteck.p,{},'Figur'),Kreis:circleSvg,Fünfeck:()=>figure(ngon(5),{},'Figur'),Sechseck:()=>figure(ngon(6),{},'Figur')};
 const geoShape3=()=>{const n=pick(Object.keys(SHAPES3)),w=mix(Object.keys(SHAPES3).filter(x=>x!==n)).slice(0,2);
- return mc('Wie heißt diese Form?',n,w,{Dreieck:'3 Ecken und 3 Seiten.',Quadrat:'4 gleich lange Seiten und 4 rechte Winkel.',Rechteck:'4 rechte Winkel, aber nicht alle Seiten gleich lang.',Kreis:'Rund, ohne Ecken.',Fünfeck:'5 Ecken und 5 Seiten.',Sechseck:'6 Ecken und 6 Seiten.'}[n],SHAPES3[n]())};
+ return mc('Welcher Name passt am genauesten zu dieser Form?',n,w,{Dreieck:'3 Ecken und 3 Seiten.',Quadrat:'4 gleich lange Seiten und 4 rechte Winkel.',Rechteck:'4 rechte Winkel, aber nicht alle Seiten gleich lang.',Kreis:'Rund, ohne Ecken.',Fünfeck:'5 Ecken und 5 Seiten.',Sechseck:'6 Ecken und 6 Seiten.'}[n],SHAPES3[n]())};
 // Körper
 function ellipse(cx,cy,rx,ry,front=true,back=true,stF=ST.line,stB=ST.dash){
  return (back?`<path d="M${cx-rx},${cy} A${rx},${ry} 0 0 1 ${cx+rx},${cy}" ${stB}/>`:'')+(front?`<path d="M${cx-rx},${cy} A${rx},${ry} 0 0 0 ${cx+rx},${cy}" ${stF}/>`:'');
@@ -110,7 +110,7 @@ const BODY={
  Kegel:()=>svg(`<path d="M160,25 L100,175 A60,17 0 0 0 220,175 Z" ${ST.fill}/>`+ellipse(160,175,60,17,false,true),'Körper'),
  Pyramide:()=>{const b=[[95,185],[205,185],[245,150],[135,150]],t=[170,30];return svg(poly([b[0],b[1],t])+poly([b[1],b[2],t],ST.fill2)+seg(b[3],b[0],ST.dash)+seg(b[3],b[2],ST.dash)+seg(b[3],t,ST.dash),'Körper')}};
 const BODYWHY={Würfel:'6 gleich große quadratische Flächen.',Quader:'6 rechteckige Flächen, wie eine Schachtel.',Kugel:'Ganz rund, wie ein Ball.',Zylinder:'2 runde Flächen oben und unten, wie eine Dose.',Kegel:'Unten rund, oben eine Spitze, wie eine Eistüte.',Pyramide:'Unten ein Viereck, die Seiten treffen sich oben in einer Spitze.'};
-const geoBody=()=>{const n=pick(Object.keys(BODY)),w=mix(Object.keys(BODY).filter(x=>x!==n)).slice(0,2);return mc('Wie heißt dieser Körper?',n,w,BODYWHY[n],BODY[n]())};
+const geoBody=()=>{const n=pick(Object.keys(BODY)),w=mix(Object.keys(BODY).filter(x=>x!==n)).slice(0,2);return mc('Welcher Name passt am genauesten zu diesem Körper?',n,w,BODYWHY[n],BODY[n]())};
 const geoBodyCount=()=>{const n=pick(['Würfel','Quader','Pyramide']),k=R(0,2),d={Würfel:[8,12,6],Quader:[8,12,6],Pyramide:[5,8,5]}[n],w=['Ecken','Kanten','Flächen'][k];
  return num2(`Wie viele ${w} hat dieser ${n}?`,d[k],`Ein ${n} hat ${d[0]} Ecken, ${d[1]} Kanten und ${d[2]} Flächen. Die gestrichelten Linien sind hinten versteckt.`,BODY[n]())};
 const geoCorners=()=>{const n=R(3,8),p=ngon(n,1,R(0,60)).map(([x,y])=>{const f=.8+Math.random()*.35;return [x*f,y*f]});
@@ -140,3 +140,73 @@ delete MT[6]['Flächeninhalt'];
 Object.assign(MT[6],{'📐 Vierecke und Winkel':[g6[3],g6[4],g6[5],4],'📐 Fläche und Umfang':[6,7,g6[0],g6[1],g6[2]],'📐 Volumen und Oberfläche':[g6[6],g6[7],g6[8],g6[9]]});
 const g3=geoAdd(3,geoShape3,geoBody,geoBodyCount,geoCorners,geoGridArea,geoGridPeri);
 Object.assign(MT[3],{'📐 Formen und Körper':[g3[0],g3[1],g3[2],g3[3]],'📐 Kästchen und Umfang':[g3[4],g3[5]]});
+
+
+// ---------- Ergänzt nach dem Abgleich mit dem Bildungsplan BW ----------
+// Säulendiagramm: names und vals gleich lang, jede Linie steht für step
+function chart(names,vals,step){
+ const x0=46,y0=184,top=Math.max(...vals)/step+1,u=(y0-16)/top,w=(GW-x0-10)/names.length;let b='';
+ for(let i=0;i<=top;i++)b+=seg([x0,y0-i*u],[GW-8,y0-i*u],ST.grid)+txt([x0-8,y0-i*u],i*step,'end',13);
+ vals.forEach((v,i)=>{const h=v/step*u;b+=`<rect x="${fx(x0+i*w+w*.2)}" y="${fx(y0-h)}" width="${fx(w*.6)}" height="${fx(h)}" ${ST.fill2}/>`+txt([x0+(i+.5)*w,y0+18],names[i],'middle',13)});
+ return svg(b+seg([x0,y0],[GW-8,y0]),'Säulendiagramm');
+}
+const few=(a,n)=>mix(a).slice(0,n);
+const distinct=(n,lo,hi)=>{const s=new Set();while(s.size<n)s.add(R(lo,hi));return [...s]};
+
+// Klasse 3
+const n3={
+ zufall:geoAdd(3,
+  ()=>{const [r,b]=distinct(2,2,9),big=r>b?'rot':'blau',sm=r>b?'blau':'rot';return mc(`Im Beutel sind ${r} rote und ${b} blaue Kugeln. Du ziehst eine, ohne hinzusehen. Welche Farbe ist wahrscheinlicher?`,big,[sm,'beide gleich'],`Von ${big} gibt es mehr Kugeln.`)},
+  ()=>{const [q,a,why]=pick([['Du würfelst mit einem normalen Würfel eine 7.','unmöglich','Auf dem Würfel stehen nur 1 bis 6.'],['Du würfelst mit einem normalen Würfel eine 4.','möglich','Die 4 kann kommen, muss aber nicht.'],['Du würfelst mit einem normalen Würfel eine Zahl kleiner als 7.','sicher','Alle Zahlen von 1 bis 6 sind kleiner als 7.'],['Im Beutel sind nur rote Kugeln. Du ziehst eine rote.','sicher','Es gibt keine andere Farbe.'],['Im Beutel sind nur rote Kugeln. Du ziehst eine blaue.','unmöglich','Es ist keine blaue Kugel im Beutel.'],['Im Beutel sind rote und blaue Kugeln. Du ziehst eine blaue.','möglich','Es kann auch eine rote kommen.'],['Du wirfst eine Münze und sie zeigt Kopf.','möglich','Es kann auch Zahl kommen.']]);return mc(`${q} Das ist …`,a,['sicher','möglich','unmöglich'].filter(x=>x!==a),why)}),
+ daten:geoAdd(3,
+  ()=>{const n=few(['Hund','Katze','Vogel','Fisch','Hase'],4),v=distinct(4,1,8),i=R(0,3);return num2(`Welche Tiere mögen die Kinder am liebsten? Wie viele Kinder wählten „${n[i]}“?`,v[i],`Geh von der Säule „${n[i]}“ nach links zur Zahl: ${v[i]}.`,chart(n,v,1))},
+  ()=>{const n=['Mo','Di','Mi','Do'],v=distinct(4,1,8),[i,j]=distinct(2,0,3),hi=v[i]>v[j]?i:j,lo=hi===i?j:i;return num2(`So viele Bücher wurden ausgeliehen. Wie viele waren es am ${n[hi]} mehr als am ${n[lo]}?`,v[hi]-v[lo],`${v[hi]} − ${v[lo]} = ${v[hi]-v[lo]}`,chart(n,v,1))}),
+ sym:geoAdd(3,
+  ()=>{const [p,n,why]=pick([[SHAPES6.Quadrat.p,4,'Das Quadrat hat 4: senkrecht, waagerecht und zwei schräge.'],[SHAPES6.Rechteck.p,2,'Das Rechteck hat 2: senkrecht und waagerecht. Schräg passt es beim Falten nicht aufeinander.'],[[[0,0],[4,0],[2,5]],1,'Nur eine: von der Spitze gerade nach unten.'],[SHAPES6.Drachen.p,1,'Nur eine: von der oberen zur unteren Ecke.'],[ngon(3),3,'Von jeder Ecke geht eine zur Mitte der Seite gegenüber.']]);return num2('Wie viele Spiegelachsen (Faltlinien) hat diese Figur?',n,why,figure(p,{},'Figur'))}),
+ gr:mAdd(3,
+  ()=>{const l=R(2,9);return num(`${l} l = ? ml`,l*1000,'1 l = 1000 ml')},
+  ()=>{const k=R(2,9);return num(`${k} km = ? m`,k*1000,'1 km = 1000 m')},
+  ()=>{const c=R(2,30);return num(`${c} cm = ? mm`,c*10,'1 cm = 10 mm')},
+  ()=>{const [t,a,w]=pick([['Ein halber Liter = ? ml',500,'1000 ml : 2 = 500 ml'],['Ein halbes Kilogramm = ? g',500,'1000 g : 2 = 500 g'],['Eine Viertelstunde = ? min',15,'60 min : 4 = 15 min'],['Eine halbe Stunde = ? min',30,'60 min : 2 = 30 min'],['Eine Dreiviertelstunde = ? min',45,'3 · 15 min = 45 min'],['Ein Viertelliter = ? ml',250,'1000 ml : 4 = 250 ml'],['Ein halber Meter = ? cm',50,'100 cm : 2 = 50 cm']]);return num(t,a,w)}),
+ ub:mAdd(3,
+  ()=>{const a=R(11,49)*10+pick([-3,-2,-1,1,2,3]),b=R(11,39)*10+pick([-3,-2,-1,1,2,3]),x=Math.round(a/10)*10,y=Math.round(b/10)*10;return num(`Überschlage: ${a} + ${b}. Runde beide Zahlen zuerst auf Zehner.`,x+y,`${x} + ${y} = ${x+y}`)},
+  ()=>{const n=R(101,949),z=Math.round(n/100)*100;return num(`Runde ${n} auf Hunderter.`,z,'Schau auf die Zehner: Ab 5 rundet man auf.')},
+  ()=>{const a=R(3,9),b=R(12,49),z=Math.floor(b/10)*10;return num(`${a} · ${b} = ?`,a*b,`Zerlege: ${a} · ${z} = ${a*z} und ${a} · ${b-z} = ${a*(b-z)}. Zusammen ${a*b}.`)},
+  ()=>{const [a,b]=distinct(2,2,5);return num(`Du hast ${a} T-Shirts und ${b} Hosen. Wie viele verschiedene Kombinationen gibt es?`,a*b,`Zu jedem T-Shirt passen ${b} Hosen: ${a} · ${b} = ${a*b}`)})};
+Object.assign(MT[3],{'Zufall und Wahrscheinlichkeit':n3.zufall,'📊 Diagramme lesen':n3.daten,'📐 Spiegelachsen':n3.sym,'Liter, Kilometer und halbe Größen':n3.gr,'Überschlag, Zerlegen und Kombinieren':n3.ub});
+
+// Klasse 6
+const circ=(lab,full)=>svg(`<circle cx="160" cy="110" r="85" ${ST.fill}/><circle cx="160" cy="110" r="3.5" style="fill:var(--ink)"/>`+seg([full?75:160,110],[245,110])+txt([full?160:202,94],lab),'Kreis');
+const tri3=(al,be)=>{const r=Math.PI/180,t=Math.sin(be*r)/Math.sin((al+be)*r);return [[0,0],[1,0],[t*Math.cos(al*r),t*Math.sin(al*r)]]};
+const n6={
+ kreis:geoAdd(6,
+  ()=>{const d=R(2,20);return num2('Wie lang ist der Umfang des Kreises in cm? Rechne mit π = 3,14.',rd(d*3.14),`u = π · d = 3,14 · ${d} = ${dz(rd(d*3.14))} cm`,circ(`d = ${d} cm`,true))},
+  ()=>{const r=R(2,10);return num2('Wie lang ist der Umfang des Kreises in cm? Rechne mit π = 3,14.',rd(2*r*3.14),`u = 2 · π · r = 2 · 3,14 · ${r} = ${dz(rd(2*r*3.14))} cm`,circ(`r = ${r} cm`))},
+  ()=>{const r=R(1,10);return num2('Wie groß ist der Flächeninhalt des Kreises in cm²? Rechne mit π = 3,14.',rd(r*r*3.14),`A = π · r · r = 3,14 · ${r*r} = ${dz(rd(r*r*3.14))} cm²`,circ(`r = ${r} cm`))}),
+ koord:geoAdd(6,
+  ()=>{const x=R(0,8),y=R(0,6),k=R(0,1),s=24,ox=70,oy=184;let b='';
+   for(let i=0;i<=8;i++)b+=seg([ox+i*s,oy],[ox+i*s,oy-6*s],ST.grid)+txt([ox+i*s,oy+14],i,'middle',12);
+   for(let j=0;j<=6;j++)b+=seg([ox,oy-j*s],[ox+8*s,oy-j*s],ST.grid)+(j?txt([ox-12,oy-j*s],j,'middle',12):'');
+   b+=seg([ox,oy],[ox+8*s+14,oy])+seg([ox,oy],[ox,oy-6*s-14])+txt([ox+8*s+24,oy],'x')+txt([ox,oy-6*s-25],'y')+`<circle cx="${ox+x*s}" cy="${oy-y*s}" r="6" style="fill:var(--acc);stroke:var(--ink);stroke-width:2"/>`+txt([ox+x*s+14,oy-y*s-12],'P');
+   return num2(`Welche ${k?'y':'x'}-Koordinate hat der Punkt P?`,k?y:x,`P(${x} | ${y}). Zuerst ${x} nach rechts (x), dann ${y} nach oben (y).`,svg(b,'Koordinatensystem mit Punkt P'))},
+  ()=>{const [p,n,w]=pick([[SHAPES6.Quadrat.p,4,'2 durch die Seitenmitten, 2 durch die Ecken.'],[SHAPES6.Rechteck.p,2,'Nur die Geraden durch die Seitenmitten, nicht die Diagonalen.'],[SHAPES6.Raute.p,2,'Die beiden Diagonalen.'],[SHAPES6.Parallelogramm.p,0,'Keine. Es ist nur punktsymmetrisch.'],[SHAPES6.Drachen.p,1,'Nur eine Diagonale.'],[ngon(3),3,'Von jeder Ecke durch die Mitte der Seite gegenüber.'],[ngon(5),5,'Von jeder Ecke eine.'],[ngon(6),6,'3 durch die Ecken, 3 durch die Seitenmitten.']]);return num2('Wie viele Symmetrieachsen hat diese Figur?',n,w,figure(p,{},'Figur'))},
+  ()=>{const [n,al,be]=pick([['spitzwinklig',65,50],['spitzwinklig',72,58],['rechtwinklig',90,35],['rechtwinklig',90,50],['stumpfwinklig',120,30],['stumpfwinklig',28,110]]);return mc('Was für ein Dreieck ist das?',n,['spitzwinklig','rechtwinklig','stumpfwinklig'].filter(x=>x!==n),`Die Winkel sind ${al}°, ${be}° und ${180-al-be}°. Der größte Winkel entscheidet.`,figure(tri3(al,be),{},'Dreieck'))}),
+ bruch:mAdd(6,
+  ()=>{const a=R(1,5),b=R(a+1,7),c=R(1,5),d=R(c+1,7);return num(`${a}/${b} · ${c}/${d} = ?/${b*d} (nicht kürzen)`,a*c,`Zähler mal Zähler, Nenner mal Nenner: ${a} · ${c} = ${a*c}`)},
+  ()=>{const a=R(1,5),b=R(a+1,8),c=R(1,5),d=R(c+1,8);return num(`${a}/${b} : ${c}/${d} = ?/${b*c} (nicht kürzen)`,a*d,`Mal den Kehrwert: ${a}/${b} · ${d}/${c}. Zähler: ${a} · ${d} = ${a*d}`)},
+  ()=>{const n=R(2,6),b=R(3,9),a=R(1,b-1);return num(`${n} · ${a}/${b} = ?/${b} (nicht kürzen)`,n*a,`Nur der Zähler wird mal ${n} genommen.`)},
+  ()=>{const b=R(2,9),g=R(1,6),r=R(1,b-1);return num(`Schreibe als Bruch: ${g} ${r}/${b} = ?/${b}`,g*b+r,`${g} Ganze sind ${g*b}/${b}, dazu ${r}/${b}.`)}),
+ mst:mAdd(6,
+  ()=>{const c=R(2,12),m=pick([[10000,100,'100 m'],[25000,250,'250 m'],[50000,500,'500 m']]);return num(`Maßstab 1 : ${m[0]}. Auf der Karte sind es ${c} cm. Wie viele Meter sind es in echt?`,c*m[1],`1 cm entspricht ${m[2]}, also ${c} · ${m[1]} m = ${c*m[1]} m`)},
+  ()=>{const [p,q]=pick([[2,6],[3,4],[4,6],[2,9],[3,8],[6,4],[5,6],[8,3]]),t=p*q,n=pick([2,3,4,6].filter(x=>t%x===0&&x!==p));return num(`${p} Maler brauchen ${q} Stunden. Wie viele Stunden brauchen ${n} Maler, wenn alle gleich schnell arbeiten?`,t/n,`Antiproportional: 1 Maler braucht ${p} · ${q} = ${t} Stunden, dann : ${n}.`)},
+  ()=>{const v=R(4,12)*10,h=R(2,5);return num(`Ein Zug fährt immer gleich schnell: in 1 Stunde ${v} km. Wie weit kommt er in ${h} Stunden (in km)?`,v*h,`Proportional: ${h} · ${v} km = ${v*h} km`)}),
+ term:mAdd(6,
+  ()=>{const a=R(2,9),b=R(2,12),c=R(2,12);return num(`${a} · (${b} + ${c}) = ?`,a*(b+c),`Klammer zuerst: ${b} + ${c} = ${b+c}`)},
+  ()=>{const b=R(2,9),c=R(2,9),a=b*c+R(1,30);return num(`${a} − ${b} · ${c} = ?`,a-b*c,`Punkt vor Strich: ${b} · ${c} = ${b*c}`)},
+  ()=>{const [b,e]=pick([[2,3],[2,4],[2,5],[2,6],[3,3],[3,4],[4,3],[5,3],[10,3],[10,4]]);return num(`${b}${'³⁴⁵⁶'[e-3]} = ?`,b**e,`${Array(e).fill(b).join(' · ')} = ${b**e}`)},
+  ()=>{const z=R(1010,98990);return num(`Runde ${dz(z/1000)} auf Zehntel.`,Math.floor(z/100+.5)/10,'Schau auf die Hundertstel: Ab 5 rundet man auf.')}),
+ daten:geoAdd(6,
+  ()=>{const n=['A','B','C','D'],v=distinct(4,1,8).map(x=>5*x),i=R(0,3);return num2(`Wie viele Stimmen bekam Vorschlag ${n[i]}?`,v[i],`Die Säule ${n[i]} endet bei ${v[i]}.`,chart(n,v,5))},
+  ()=>{let v;do v=Array.from({length:4},()=>R(1,8));while(v.reduce((a,b)=>a+b)!==20);const n=['Bus','Rad','Fuß','Auto'],i=R(0,3);return num2(`20 Kinder wurden gefragt, wie sie zur Schule kommen. Wie viel Prozent wählten „${n[i]}“?`,v[i]*5,`${v[i]} von 20 = ${v[i]}/20 = ${v[i]*5}/100 = ${v[i]*5} %`,chart(n,v,1))},
+  ()=>{const P=[11,13,17,19,23,29,31,37,41,43,47],Z=[15,21,25,27,33,35,39,45,49,51],p=String(pick(P)),w=few(Z,2).map(String);return mc('Welche Zahl ist eine Primzahl?',p,w,`${p} ist nur durch 1 und sich selbst teilbar.`)})};
+Object.assign(MT[6],{'📐 Kreis':n6.kreis,'📐 Koordinaten, Symmetrie, Dreiecke':n6.koord,'Brüche mal und geteilt':n6.bruch,'Maßstab, proportional, antiproportional':n6.mst,'Klammern, Potenzen, Runden':n6.term,'📊 Diagramme und Primzahlen':n6.daten});
