@@ -9,6 +9,7 @@ const key=(x,y)=>x+','+y,cellOf=k=>k.split(',').map(Number);
 const CM=new Map();
 // c Farbe, k heller (+) oder dunkler (−), q Nacht 0..1
 function col(c,k,q){
+ if(c==='#ffd866')return c;   // beleuchtete Fenster bleiben nachts hell
  k=Math.round(k*50)/50;q=Math.round(q*10)/10;const id=c+k+'|'+q;let v=CM.get(id);if(v)return v;
  const n=parseInt(c.slice(1),16),m=(x,t)=>{x=k<0?x*(1+k):x+(255-x)*k;return Math.round(x+(t-x)*.6*q)};
  v=`rgb(${m(n>>16,10)},${m((n>>8)&255,16)},${m(n&255,52)})`;if(CM.size>3000)CM.clear();CM.set(id,v);return v;
@@ -42,7 +43,7 @@ function railTop(quad,line,L,xing,lw){
 }
 
 // ---------- Züge ----------
-const GAP=.98,HL=.46,VMAX=1.7,NC=3;
+const GAP=.98,HL=.46,NC=3;
 const TCOL=['#00897b','#fb8c00','#5e35b1','#1e88e5'];
 // Zusammenhängende Strecken mit Bahnhof suchen. rail = Menge "x,y", stations = [[[x,y],…],…]
 function railNets(rail,stations){
@@ -65,27 +66,27 @@ function nextCell(T,is){
   const st=p&&q[0]-c[0]===c[0]-p[0]&&q[1]-c[1]===c[1]-p[1];for(let i=st?3:1;i>0;i--)opts.push(q)});
  if(!opts.length)return false;T.path.push(opts[Math.floor(Math.random()*opts.length)]);return true;
 }
-// Zug mit drei Wagen auf die Strecke setzen, möglichst am Bahnhof
-function newTrain(net,is,i){
+// Zug mit drei Wagen (Schnellzug auf längeren Strecken: vier) auf die Strecke setzen, möglichst am Bahnhof
+function newTrain(net,is,i,fast){
  const start=[...net.stops,...net.cells];
- for(const k of start)for(let t=0;t<4;t++){const T={path:[cellOf(k)],v:0,hold:1.5,c:TCOL[i%TCOL.length],done:null,went:0,net};
-  while(T.path.length<NC&&nextCell(T,is));if(T.path.length<NC)continue;
-  T.u=NC-1;return T}
+ for(const k of start)for(let t=0;t<4;t++){const n=fast&&net.cells.length>7?4:NC,T={path:[cellOf(k)],v:0,hold:1.5,c:fast?'#00acc1':TCOL[i%TCOL.length],n,fast,done:null,went:0,net};
+  while(T.path.length<n&&nextCell(T,is));if(T.path.length<n)continue;
+  T.u=n-1;return T}
  return null;
 }
 function stepTrain(T,dt,is){
  const last=()=>T.path.length-1;let open=true;
  while(open&&last()<T.u+4)open=nextCell(T,is);
- if(T.hold>0){T.hold-=dt;if(T.hold<=0&&T.turn){T.turn=0;const tail=T.u-GAP*(NC-1);T.u=last()-tail;T.path.reverse()}return}
+ if(T.hold>0){T.hold-=dt;if(T.hold<=0&&T.turn){T.turn=0;const tail=T.u-GAP*(T.n-1);T.u=last()-tail;T.path.reverse()}return}
  if(T.done&&T.went>4)T.done=null;
  // nächster Halt: Mitte des Zuges am Bahnhof oder Ende der Strecke
- let to=open?Infinity:last(),st=null;const mid=GAP*(NC-1)/2;
+ let to=open?Infinity:last(),st=null;const mid=GAP*(T.n-1)/2;
  for(let i=Math.max(0,Math.ceil(T.u-mid-.001));i<=last();i++){const k=key(...T.path[i]);if(k!==T.done&&T.net.stops.has(k)){if(i+mid<=to||!open){to=Math.min(to,i+mid);st=k}break}}
  const left=to-T.u;
- T.v=Math.min(VMAX,T.v+1.1*dt,Math.sqrt(Math.max(0,2.2*left))+.06);
+ const f=T.fast?1.8:1;T.v=Math.min(1.7*f,T.v+1.1*f*dt,Math.sqrt(Math.max(0,2.2*f*left))+.06);
  const go=Math.min(left,T.v*dt);T.u+=go;T.went+=go;
  if(to-T.u<.002){T.v=0;const end=!open&&last()-T.u<.01;T.hold=st?3.5:1.2;if(st){T.done=st;T.went=0}if(end)T.turn=1}
- while(T.u-GAP*(NC-1)>3){T.path.shift();T.u--}
+ while(T.u-GAP*(T.n-1)>3){T.path.shift();T.u--}
 }
 // Punkt und Richtung auf der Strecke, in Kurven rund
 function at(path,u){
@@ -99,8 +100,8 @@ function at(path,u){
 // damit Häuser davor und dahinter richtig verdecken.
 function trainParts(T,z){
  const out=[];
- for(let i=0;i<NC;i++){const u=T.u-i*GAP,[cx,cy,ang]=at(T.path,u),cell=j=>T.path[Math.max(0,Math.min(T.path.length-1,j))];
-  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z,ang,c:T.c,cab:i===0?1:i===NC-1?-1:0,d:0};
+ for(let i=0;i<T.n;i++){const u=T.u-i*GAP,[cx,cy,ang]=at(T.path,u),cell=j=>T.path[Math.max(0,Math.min(T.path.length-1,j))];
+  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z,ang,c:T.c,cab:i===0?1:i===T.n-1?-1:0,fast:T.fast,d:0};
   const add=(j,a0,a1)=>{const [x,y]=cell(j);out.push(Object.assign({x:x+.5,y:y+.5,a0,a1},base))};
   if(lo===hi)add(lo,-HL,HL);else{const cut=lo+.5-u;add(lo,-HL,cut);add(hi,cut,HL)}
  }
@@ -166,6 +167,7 @@ function kit(ctx,P,cx,cy,z,ang,q,s,pitch,size){
 const glow=(ctx,p,r,rgb,al)=>{ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g.addColorStop(0,`rgba(${rgb},${al.toFixed(2)})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.restore()};
 // Ein Wagen oder das Stück davon zwischen a0 und a1. cab: 1 Führerstand vorne, -1 hinten, 0 Mittelwagen
 function car(ctx,P,m,cx,cy,ang,night,s){
+ if(m.fast)return fastCar(ctx,P,m,cx,cy,ang,night,s);
  const K=kit(ctx,P,cx,cy,m.z,ang,night,s),{X,N,side,poly,box}=K,{a0,a1}=m,W=.21,E=[a0<=-HL+1e-6,a1>=HL-1e-6];
  const clip=(u,v)=>[Math.max(a0,u),Math.min(a1,v)];
  box(a0,a1,-W*.8,W*.8,.0,.07,'#37474f',E);
@@ -182,6 +184,29 @@ function car(ctx,P,m,cx,cy,ang,night,s){
    for(const b of [-1,1])poly([X(a,b*W*.45,.17),X(a,b*W*.85,.17),X(a,b*W*.85,.11),X(a,b*W*.45,.11)],f>0?'#fff59d':'#ff5252',0)}
   if(here&&night>.05)glow(ctx,X(f*(HL+.04),0,.14),14*s,f>0?'255,240,170':'255,70,60',night*.8)}
  box(a0,a1,-W*.82,W*.82,.42,.46,'#eceff1',E);
+}
+// Schnellzug (eigener Entwurf): weiß, windschnittige Nase, dunkles Fensterband, farbiger Streifen m.c
+function fastCar(ctx,P,m,cx,cy,ang,night,s){
+ const {X,N,side,poly,box}=kit(ctx,P,cx,cy,m.z,ang,night,s),{a0,a1,cab}=m,W=.21,NL=.42,H=.42,C='#fafafa',E=[a0<=-HL+1e-6,a1>=HL-1e-6];
+ // Querschnitt an der Stelle a: [halbe Breite, Höhe]
+ const cut=a=>{const t=cab?Math.max(0,(a*cab-HL+NL)/NL):0;return [W*(1-.45*t*t),H-.27*Math.pow(t,1.5)]};
+ const seen=q=>{let A=0;q.forEach((p,i)=>{const r=q[(i+1)%q.length];A+=p[0]*r[1]-r[0]*p[1]});return A>0};
+ const nose=(u,v)=>{if(v-u<1e-6)return;const [w0,h0]=cut(u),[w1,h1]=cut(v),flat=cab&&(cab>0?v:-u)>HL-NL+1e-6;
+  for(const b of [1,-1]){const n=N(0,b);const q=[X(u,b*w0,h0),X(v,b*w1,h1),X(v,b*w1,.05),X(u,b*w0,.05)];if(!seen(b>0?q:q.slice().reverse()))continue;const kk=side(n);
+   poly(q,C,kk);const at=(z0,z1,c,kk2)=>poly([X(u,b*w0,Math.min(z1,h0)),X(v,b*w1,Math.min(z1,h1)),X(v,b*w1,Math.min(z0,h1)),X(u,b*w0,Math.min(z0,h0))],c,kk2===undefined?kk:kk2);
+   at(.05,.09,'#455a64');at(.13,.19,m.c);if(!flat)at(.25,.35,night>.05?'#ffd866':'#263238',night>.05?0:kk)}
+  const top=[X(u,-w0,h0),X(v,-w1,h1),X(v,w1,h1),X(u,w0,h0)];if(seen(top)){poly(top,C,flat?-.05:0);
+   if(!flat)poly([X(u,-w0*.5,h0),X(v,-w1*.5,h1),X(v,w1*.5,h1),X(u,w0*.5,h0)],'#cfd8dc',0)}};
+ // Stücke von hinten nach vorne (vom Betrachter aus) malen
+ const f=HL-NL,pts=[a0];if(cab)for(let i=0;i<=5;i++){const a=cab*(f+NL*i/5);if(a>a0+1e-6&&a<a1-1e-6)pts.push(a)}pts.push(a1);pts.sort((a,b)=>a-b);
+ const seg=pts.slice(1).map((v,i)=>[pts[i],v]);if(N(1,0)[1]<0)seg.reverse();
+ const end=(a,fr)=>{if(N(fr,0)[1]<=.001)return;const [w,h]=cut(a);poly([X(a,-w,h),X(a,w,h),X(a,w,.05),X(a,-w,.05)],C,side(N(fr,0)))};
+ for(const [u,v] of seg)nose(u,v);
+ if(E[0])end(a0,-1);if(E[1])end(a1,1);
+ // Frontscheibe liegt schräg auf der Nase, darunter die Lichter
+ if(cab){const g=[f+.07,f+.22].map(a=>cab*a);if(Math.min(...g)>=a0-1e-6&&Math.max(...g)<=a1+1e-6){const [u,v]=g,[w0,h0]=cut(u),[w1,h1]=cut(v),q=[X(u,-w0*.8,h0+.005),X(v,-w1*.7,h1+.005),X(v,w1*.7,h1+.005),X(u,w0*.8,h0+.005)];if(seen(cab>0?q:q.slice().reverse()))poly(q,'#1c2a33',0)}
+  const here=cab>0?E[1]:E[0];if(here){const a=cab*HL,[w]=cut(a);if(N(cab,0)[1]>.001)for(const b of [-1,1])poly([X(a,b*w*.4,.13),X(a,b*w*.95,.13),X(a,b*w*.95,.08),X(a,b*w*.4,.08)],cab>0?'#fff59d':'#ff5252',0);
+   if(night>.05)glow(ctx,X(cab*(HL+.04),0,.12),14*s,cab>0?'255,240,170':'255,70,60',night*.8)}}
 }
 const RINGS=[[-.62,.025,.27],[-.36,.1,.21],[.3,.115,.19],[.46,.09,.18],[.56,.03,.16]];   // [Länge, Radius, Höhe der Mitte]
 function plane(ctx,P,m,cx,cy,ang,night,s){
@@ -215,8 +240,8 @@ function plane(ctx,P,m,cx,cy,ang,night,s){
 function plan(st,net){
  const is=(x,y)=>net.rail.has(key(x,y)),nets=railNets(net.rail,net.stations).slice(0,5),old=st.trains||[];
  st.is=is;st.xing=net.xing;
- st.trains=nets.map((nt,i)=>{const S=new Set(nt.cells),T=old.find(t=>t&&!t.used&&t.path.every(c=>S.has(key(...c)))&&t.path.every((c,j)=>!j||links(is,...t.path[j-1])[DIR.findIndex(([a,b])=>a===c[0]-t.path[j-1][0]&&b===c[1]-t.path[j-1][1])]));
-  if(T){T.used=1;T.net=nt;return T}return newTrain(nt,is,i)}).filter(Boolean);
+ st.trains=nets.map((nt,i)=>{const S=new Set(nt.cells),T=old.find(t=>t&&!t.used&&t.fast===!!net.fast&&t.path.every(c=>S.has(key(...c)))&&t.path.every((c,j)=>!j||links(is,...t.path[j-1])[DIR.findIndex(([a,b])=>a===c[0]-t.path[j-1][0]&&b===c[1]-t.path[j-1][1])]));
+  if(T){T.used=1;T.net=nt;return T}return newTrain(nt,is,i,!!net.fast)}).filter(Boolean);
  for(const T of st.trains)delete T.used;
  const op=st.ports||{};st.ports={};for(const p of net.ports){const A=airport(p.cells,p.apron,net.N,net.top);if(op[p.id])A.t=op[p.id].t;st.ports[p.id]=A}
 }
@@ -224,7 +249,7 @@ function plan(st,net){
 function step(st,dt){
  const out=[];st.block=new Set();
  for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is);out.push(...trainParts(T,.1));
-  for(let i=Math.max(0,Math.floor(T.u-GAP*2-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+2);i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k)}}
+  for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k)}}
  for(const id in st.ports||{}){const A=st.ports[id];A.t+=dt;const p=planePart(A,.1);if(p){p.t=A.t;out.push(p)}}
  return out;
 }

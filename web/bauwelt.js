@@ -162,6 +162,8 @@ function cityMerge(o,l,c){
    B=!lb?cb:!cb?lb:(cb.t||0)>(lb.t||0)?cb:lb;
    // gekauftes Land bleibt immer erhalten; denselben Schritt auf beiden Geräten gekauft: einmal Taler zurück
    if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
+   // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
+   if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -749,7 +751,7 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40;
+const PER=2,START=40,FAST=40;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
 const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
@@ -865,7 +867,7 @@ function bahnNet(B,site){
   const o=G[g]=G[g]||{id:g,t,ok:true,all:[],cells:[],apron:[]};if(site.cells.has(k))o.ok=false;
   o.all.push([x,y]);if(id==='piste')o.cells.push([x,y]);else if(id==='rollfeld')o.apron.push([x,y])}
  const L=Object.values(G).filter(o=>o.ok);
- return {rail,xing,N:B.n||12,top:(x,y)=>hi[x+','+y]||0,stations:L.filter(o=>o.t!=='flughafen').map(o=>o.all),ports:L.filter(o=>o.cells.length&&o.apron.length)};
+ return {rail,xing,fast:B.sz===1,N:B.n||12,top:(x,y)=>hi[x+','+y]||0,stations:L.filter(o=>o.t!=='flughafen').map(o=>o.all),ports:L.filter(o=>o.cells.length&&o.apron.length)};
 }
 // figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
 function simStep(B,dt,figs){
@@ -1171,8 +1173,18 @@ window.bwRender=function(app){
   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
   land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
  else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
+ // Schnellzug kaufen, sobald ein Bahnhof steht; danach zwischen beiden Zügen wechseln
+ const zug=[];
+ if(B.city&&ED.mode==='build'&&(B.sz||bahnNet(B,NOSITE).stations.length)){
+  if(B.sz)zug.push(btn(B.sz===1?'🚄 Schnellzug fährt · zum normalen Zug wechseln':'🚆 Normaler Zug fährt · zum Schnellzug wechseln',()=>{B.sz=B.sz===1?2:1;store();render()},'bwland'));
+  else if(S.sz){const ok=FAST<=coins(n),row=h('div',{className:'subj'}),zu=()=>{S.sz=false;render()};
+   if(ok)row.append(btn('Ja, kaufen',()=>{if(FAST>coins(n)){render();return}addCoin(n,-FAST);B.sz=1;S.sz=false;store();say('🚄 Dein Schnellzug ist da! Er ist fast doppelt so schnell.');render()},'pri'));
+   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
+   zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+  else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
+ }
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1209,6 +1221,7 @@ window.bwClean=function(L){
   for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
+  if(B.sz===1)o.sz=1;
   // Bahnhöfe und Flughäfen wiedererkennen, damit auch beim Besuch Züge fahren und Flugzeuge fliegen
   o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen'].includes(t))o.gp[g]={t}}
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
