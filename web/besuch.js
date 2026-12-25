@@ -5,7 +5,7 @@
 // Namen und Fotos kennt die App selbst, Taler und Sterne werden nicht geteilt.
 (function(){
 if(!window.bwVisitView)return;
-const ON=4*60e3,UPGAP=100e3,TICK=60e3,LIVE=30e3,MAXW=450000,UK='lernstern-besuch';
+const ON=8*60e3,FGAP=60e3,TICK=60e3,LIVE=30e3,MAXW=450000,UK='lernstern-besuch';
 const sib=n=>Object.keys(AV).find(x=>x!==n);
 const gen=n=>/[sßxz]$/.test(n)?n+'’':n+'s';
 const cur=()=>{if(['home','pw','parent','pwchg','syncset'].includes(S.view))return null;const n=AV[S.who]?S.who:AVCL[S.cl];return n||null};
@@ -35,12 +35,13 @@ const online=n=>{const a=ago(n);return a!==null&&a<ON};
 async function tick(force,get){
  if(!ready()||busy||document.hidden)return;
  const me=cur();if(!me||!isOn(me))return;
- const body={me:kidId(me)},L=bwMine(me),sig=JSON.stringify(L),u=up[me];
- if(sig!==u.sig&&(force||Date.now()-(u.t||0)>UPGAP)){if(sig.length>MAXW)err='gross';else body.w=L}
+ const body={me:kidId(me),sp:1},L=bwMine(me),sig=JSON.stringify(L),u=up[me];
+ if(sig!==u.sig&&Date.now()-(u.t||0)>(force?FGAP:cloudGap())){if(sig.length>MAXW)err='gross';else body.w=L}
  if(get)body.get=kidId(get);
  busy=true;lastTick=Date.now();
  try{
   const j=await call(body);
+  if(body.w)cloudCount();
   if(body.w&&up[me]&&up[me].on){up[me].sig=sig;up[me].t=Date.now();saveUp()}
   if(get)cache[get]=j.w&&Array.isArray(j.w.w)?{t:+j.w.t||0,L:bwClean(j.w.w)}:{t:0,L:null};
  }catch(e){err=e.message==='alt'?'alt':e.message==='gross'?'gross':'off';if(get&&!cache[get])cache[get]={t:0,L:null}}
@@ -92,7 +93,7 @@ window.bsRender=function(app){
  const n=AV[S.who]?S.who:AVCL[S.cl],s=sib(n);
  if(!s||!isOn(n)){go({view:'bauwelt',cl:S.cl,who:n});return}
  const w=worldOf(s);
- const status=h('p',{className:'mut',textContent:err?errTxt():online(s)?`🟢 ${s} ist online. Was ${s} baut, siehst du hier nach kurzer Zeit.`:`⚪ ${s} ist nicht mehr verbunden.`});
+ const status=h('p',{className:'mut',textContent:err?errTxt():online(s)?`🟢 ${s} ist online. Was ${s} baut, siehst du hier nach ein paar Minuten.`:`⚪ ${s} ist nicht mehr verbunden.`});
  if(S.view==='besuch'||!w){
   app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),
    h('h1',{className:'bsh1'},h('img',{className:'bspic',src:AV[s],alt:'Foto von '+s}),h('span',{textContent:'Zu Besuch bei '+s})),status);

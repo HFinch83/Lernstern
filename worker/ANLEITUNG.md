@@ -41,7 +41,7 @@ Die Kinder sind standardmäßig offline. In „Meine Bauwelt“ drückt ein Kind
 
 Solange der alte Worker läuft, zeigt die App beim Besuch „Der Sync-Server muss noch aktualisiert werden“.
 
-Schreibzugriffe: „online“ wird pro Kind höchstens alle 90 Sekunden gespeichert, die Bauwelt höchstens alle 100 Sekunden und nur wenn sich etwas geändert hat. Zwei Kinder, die je 3 Stunden spielen, brauchen damit höchstens etwa 400 der 1000 kostenlosen Schreibzugriffe am Tag.
+Schreibzugriffe: siehe „Tageslimit“ unten.
 
 ## Worker aktualisieren (für „Taler schenken“)
 
@@ -54,3 +54,9 @@ Solange der alte Worker läuft, kommt das Geschenk nur auf dem Gerät an, auf de
 Damit Level und Abzeichen auf allen Geräten gleich sind, braucht der Sync-Worker die neue `worker.js` (zusätzliche Abschnitte `lb`, `bd`, `bs`, `aq`, `aqb`). Hochladen genauso wie oben: **Edit code** → alles ersetzen → **Deploy**. Alle Daten bleiben erhalten.
 
 Solange der alte Worker läuft, bleiben Level-Reset und Abzeichen auf dem einzelnen Gerät, und die Seite „Geräte-Sync“ sagt das.
+
+## Tageslimit (ab App v1.30)
+
+Cloudflare KV erlaubt kostenlos 1000 Schreibzugriffe am Tag für alle Geräte zusammen (Neustart um 0 Uhr UTC). Die App lädt deshalb die erste Änderung gleich hoch und danach Sterne, Stadt und Bauwelt je höchstens alle 5 Minuten, außerdem beim Verlassen der App. Nach 150 Uploads an einem Tag wartet ein Gerät 20 Minuten. „Online“ beim Besuch wird je Kind höchstens alle 5 Minuten gespeichert.
+
+Ist das Limit trotzdem erreicht, bleibt alles auf dem Gerät gespeichert und wird später abgeglichen. Dafür die neue `worker.js` hochladen (wie oben). Alte Apps laufen damit weiter.

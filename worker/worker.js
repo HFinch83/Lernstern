@@ -51,7 +51,10 @@ const ss = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Arra
 // p:<familie>   {kind:{s:zuletzt online (0 = getrennt), w:Welt zuletzt geändert}}  (höchstens 6 Kinder)
 // Online ist nur, wer in der App „Verbinden“ gedrückt hat; „Trennen“ (off) löscht die geteilte Welt.
 // w:<familie>:<kind>   {t, w:[Bauten]}   (Taler und Sterne gehören nicht dazu)
-const MAXW = 480000, KID = /^[a-f0-9]{20}$/, SEEN = 90000;
+const MAXW = 480000, KID = /^[a-f0-9]{20}$/, SEEN = 90000, SEEN2 = 300000;
+// KV erlaubt kostenlos 1000 Schreibzugriffe am Tag. Danach wirft put() einen Fehler: dann false statt Absturz.
+const put = async (env, key, s) => { try { await env.KV.put(key, s); return true; } catch (e) { return false; } };
+const LIMIT = () => J({ error: 'limit' }, 503);
 const ts = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 async function welt(body, env) {
   if (!KID.test(body.me || '')) return J({ error: 'bad kid' }, 400);
@@ -70,11 +73,12 @@ async function welt(body, env) {
     if (!Array.isArray(body.w) || body.w.length > 24) return J({ error: 'bad world' }, 400);
     const s = JSON.stringify({ t: now, w: body.w });
     if (s.length > MAXW) return J({ error: 'too large' }, 413);
-    await env.KV.put('w:' + body.id + ':' + body.me, s);
-    e.w = now; dirty = true;
+    if (!await put(env, 'w:' + body.id + ':' + body.me, s)) return LIMIT();
+    e.w = now;   // wird mit der nächsten Online-Meldung gespeichert (spart einen Schreibzugriff)
   }
-  if (now - e.s > SEEN) { e.s = now; dirty = true; }   // "online" höchstens alle 90 s schreiben (KV-Limit)
-  if (dirty) await env.KV.put(pk, JSON.stringify(p));
+  // "online" ab App v1.30 (sp) höchstens alle 5 Minuten schreiben, bei älteren Apps alle 90 s (KV-Limit)
+  if (now - e.s > (body.sp ? SEEN2 : SEEN)) { e.s = now; dirty = true; }
+  if (dirty) await put(env, pk, JSON.stringify(p));
   const out = { now, p };
   if (KID.test(body.get || '')) out.w = await env.KV.get('w:' + body.id + ':' + body.get, 'json');
   return J(out);
@@ -92,7 +96,7 @@ async function stadt(body, env) {
     const st = { t: ts(p.t), lib: Array.isArray(p.lib) ? p.lib : [], coin: num(p.coin), start: num(p.start), gseen: num(p.gseen), gnote: num(p.gnote) };
     const s = JSON.stringify(st);
     if (s.length > MAXW) return J({ error: 'too large' }, 413);
-    if (!cur || st.t >= ts(cur.t)) { await env.KV.put(key, s); return J({ state: st }); }
+    if (!cur || st.t >= ts(cur.t)) return (await put(env, key, s)) ? J({ state: st }) : LIMIT();
     return J({ state: cur });
   }
   return J({ state: cur || null });
@@ -125,7 +129,8 @@ export default {
     for (const sec of ['gs', 'gu']) for (const k of Object.keys(merged[sec])) if (+k.split('_').pop() < cut60) delete merged[sec][k];
     const s = ss(merged);
     if (s.length > MAX) return J({ error: 'too large' }, 413);
-    if (s !== ss(old)) await env.KV.put(key, s);   // KV nur bei Änderung beschreiben
+    // KV nur bei Änderung beschreiben. Ist das Tageslimit erreicht, trotzdem antworten (limit: 1)
+    if (s !== ss(old) && !await put(env, key, s)) return J({ data: merged, limit: 1 });
     return J({ data: merged });
   },
 };
