@@ -1779,6 +1779,8 @@ window.bwRender=function(app){
   if(T){const g=btn(`🏙️ In „${C.name}“ hinstellen · 🪙 ${T.p}`,()=>{B.t=Date.now();saveB();PEND={bid:C.id,cat:'m',hsel:B.id};go({view:'bau',cl:S.cl,who:n,bid:C.id})},'pri');g.style.width='100%';g.style.marginTop='14px';parts.push(g)}
   else if(!B.city&&!latestCity(n))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'Gründe zuerst eine Stadt, dann kannst du dein Haus dort hinstellen.'}));
   const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
+ // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
+ schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  app.append(...parts);
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
@@ -1864,6 +1866,9 @@ window.bwVisitView=function(B,head){
  return [top,cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 bwDays();
+// Für die Hinweise in der Elterneinstellung (schutz.js)
+window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;
+window.bwPic=(n,id)=>{const B=bwFind(n,id);if(!B)return null;const c=h('canvas',{className:'bwc'});c.setAttribute('aria-label','Bild von '+B.name);requestAnimationFrame(()=>{const rd=()=>{if(c.isConnected)draw(c,B,fit(c,B))};rd();setTimeout(rd,300)});return c};
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;

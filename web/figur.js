@@ -677,7 +677,7 @@ window.figRender=function(app){
  const ed=S.ed,f=Object.assign({},DEF.Alexander,ed.fig);
  const set=(k,v)=>{ed.fig=Object.assign({},f,{[k]:v});render()};
  const box=h('div',{className:'fbox'},figBox(f,'big'));
- const nm=h('input',{type:'text',maxLength:20,value:ed.name,placeholder:'Name der Figur',oninput:e=>{ed.name=e.target.value}});
+ const nm=h('input',{type:'text',maxLength:20,value:ed.name,placeholder:'Name der Figur',oninput:e=>{ed.name=e.target.value},onchange:e=>{if(window.schutzText)schutzText(n,e.target.value,2)}});
  nm.setAttribute('aria-label','Name der Figur');
  const tabs=h('div',{className:'ftabs'},...CATS.map(c=>btn(c.name,()=>{S.cat=c.id;render()},c===cat?'on':'')));
  const grid=h('div',{className:cat.kit?'fgrid kit':'fgrid'});
@@ -696,6 +696,7 @@ window.figRender=function(app){
   b.setAttribute('aria-label',name+(lock?', gesperrt: '+lockTxt(s).slice(3):''));grid.append(b);
  }
  const save=()=>{const L=lib(n),name=(ed.name||'').trim()||'Figur '+(L.length+1);
+  if(window.schutzText&&schutzText(n,name,2))return;
   if(ed.fid){const x=L.find(x=>x.id===ed.fid);if(x){x.name=name;x.fig=f}}
   else{if(L.length>=MAXF)return;L.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,fig:f})}
   saveF();go({view:'figlib',cl:S.cl,who:n,msg:`✓ „${name}“ ist in deiner Bibliothek.`})};
