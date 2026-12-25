@@ -18,9 +18,11 @@ function col(c,k,q){
 // ---------- Gleise ----------
 // Verbindungen eines Gleisfelds in den vier Richtungen. Zwei Gleise nebeneinander bleiben zwei getrennte Strecken.
 function links(is,x,y){
- return DIR.map(([dx,dy])=>{const a=x+dx,b=y+dy;if(!is(a,b))return false;
+ return DIR.map(([dx,dy])=>{const a=x+dx,b=y+dy;if(!is(a,b)||is.cut&&is.cut(x,y,a,b))return false;
   const thr=(u,v)=>is(u+dy,v+dx)&&is(u-dy,v-dx);return !(thr(x,y)&&thr(a,b))});
 }
+// Gleise als Funktion; rail.cut(x,y,a,b) = keine Verbindung (Seite einer Rampe), rail.hgt(x,y) = Höhe auf einer Brücke
+const railIs=rail=>{const f=(x,y)=>rail.has(key(x,y));f.cut=rail.cut;f.hgt=rail.hgt;return f};
 // Muster auf der Oberseite: quad/line malen in Feld-Koordinaten 0..1, L = Verbindungen, xing = Bahnübergang
 function railTop(quad,line,L,xing,lw){
  const on=[0,1,2,3].filter(i=>L[i]),seg=[];
@@ -47,7 +49,7 @@ const AWAY=12,GAP=.98,HL=.46,NC=3;
 const TCOL=['#00897b','#fb8c00','#5e35b1','#1e88e5'];
 // Zusammenhängende Strecken mit Bahnhof suchen. rail = Menge "x,y", stations = [[[x,y],…],…]
 function railNets(rail,stations){
- const is=(x,y)=>rail.has(key(x,y)),seen=new Set(),nets=[];
+ const is=railIs(rail),seen=new Set(),nets=[];
  for(const k0 of rail){if(seen.has(k0))continue;const cells=[k0];seen.add(k0);
   for(let i=0;i<cells.length;i++){const [x,y]=cellOf(cells[i]);links(is,x,y).forEach((on,d)=>{const k=key(x+DIR[d][0],y+DIR[d][1]);if(on&&!seen.has(k)){seen.add(k);cells.push(k)}})}
   if(cells.length<4)continue;
@@ -92,7 +94,8 @@ function newTrain(net,is,i,fast){
   T.u=n-1;return T}
  return null;
 }
-function stepTrain(T,dt,is){
+// shut = offene Klappbrücken, davor wartet der Zug
+function stepTrain(T,dt,is,shut){
  const last=()=>T.path.length-1,gone=()=>!is(...T.path[last()]);let open=!gone();
  while(open&&last()<T.u+4)open=nextCell(T,is);
  if(T.hold>0){T.hold-=dt;if(T.hold<=0&&T.turn){T.turn=0;const tail=T.u-GAP*(T.n-1);T.u=last()-tail;T.path.reverse()}return}
@@ -100,6 +103,7 @@ function stepTrain(T,dt,is){
  // nächster Halt: Mitte des Zuges am Bahnhof oder Ende der Strecke
  let to=open?Infinity:last(),st=null;const mid=GAP*(T.n-1)/2;
  for(let i=Math.max(0,Math.ceil(T.u-mid-.001));i<=last();i++){const k=key(...T.path[i]);if(k!==T.done&&T.net.stops.has(k)){if(i+mid<=to||!open){to=Math.min(to,i+mid);st=k}break}}
+ if(shut&&shut.size)for(let i=Math.floor(T.u+HL+.5)+1;i<=Math.min(last(),T.u+4);i++)if(shut.has(key(...T.path[i]))){to=Math.min(to,Math.max(T.u,i-.55-HL));st=null;break}
  const left=to-T.u;
  const f=(T.f&&T.lk?T.lk.fast:T.fast)?1.8:1;T.v=Math.min(1.7*f,T.v+1.1*f*dt,Math.sqrt(Math.max(0,2.2*f*left))+.06);
  const go=Math.min(left,T.v*dt);T.u+=go;T.went+=go;
@@ -118,8 +122,8 @@ function at(path,u){
 // damit Häuser davor und dahinter richtig verdecken.
 function trainParts(T,z,is,lk){
  const out=[],color=lk?(T.f?lk.col:lk.own):T.c,isOut=j=>j>=0&&j<T.path.length&&!is(...T.path[j]);
- for(let i=0;i<T.n;i++){const u=T.u-i*GAP,[cx,cy,ang]=at(T.path,u),cell=j=>T.path[Math.max(0,Math.min(T.path.length-1,j))];
-  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z,ang,c:color,cab:i===0?1:i===T.n-1?-1:0,fast:lk&&T.f?lk.fast:T.fast,d:0};
+ for(let i=0;i<T.n;i++){const u=T.u-i*GAP,[cx,cy,ang]=at(T.path,u),hq=w=>is.hgt?is.hgt(cx+Math.cos(ang)*w,cy+Math.sin(ang)*w):0,zv=hq(.42),zh=hq(-.42),cell=j=>T.path[Math.max(0,Math.min(T.path.length-1,j))];
+  const lo=Math.round(u-HL),hi=Math.round(u+HL),base={k:'zug',cx,cy,z:z+(zv+zh)/2,pitch:(zv-zh)/.84,ang,c:color,cab:i===0?1:i===T.n-1?-1:0,fast:lk&&T.f?lk.fast:T.fast,d:0};
   const add=(j,a0,a1)=>{if(isOut(j))return;if(isOut(j+1))a1=Math.min(a1,j-u);if(isOut(j-1))a0=Math.max(a0,j-u);if(a1-a0<.005)return;const [x,y]=cell(j);out.push(Object.assign({x:x+.5,y:y+.5,a0,a1},base))};
   if(lo===hi)add(lo,-HL,HL);else{const cut=lo+.5-u;add(lo,-HL,cut);add(hi,cut,HL)}
  }
@@ -189,7 +193,7 @@ const glow=(ctx,p,r,rgb,al)=>{ctx.save();ctx.globalCompositeOperation='lighter';
 // Ein Wagen oder das Stück davon zwischen a0 und a1. cab: 1 Führerstand vorne, -1 hinten, 0 Mittelwagen
 function car(ctx,P,m,cx,cy,ang,night,s){
  if(m.fast)return fastCar(ctx,P,m,cx,cy,ang,night,s);
- const K=kit(ctx,P,cx,cy,m.z,ang,night,s),{X,N,side,poly,box}=K,{a0,a1}=m,W=.21,E=[a0<=-HL+1e-6,a1>=HL-1e-6];
+ const K=kit(ctx,P,cx,cy,m.z,ang,night,s,m.pitch),{X,N,side,poly,box}=K,{a0,a1}=m,W=.21,E=[a0<=-HL+1e-6,a1>=HL-1e-6];
  const clip=(u,v)=>[Math.max(a0,u),Math.min(a1,v)];
  box(a0,a1,-W*.8,W*.8,.0,.07,'#37474f',E);
  box(a0,a1,-W,W,.07,.42,m.c,E);
@@ -208,7 +212,7 @@ function car(ctx,P,m,cx,cy,ang,night,s){
 }
 // Schnellzug (eigener Entwurf): weiß, windschnittige Nase, dunkles Fensterband, farbiger Streifen m.c
 function fastCar(ctx,P,m,cx,cy,ang,night,s){
- const {X,N,side,poly,box}=kit(ctx,P,cx,cy,m.z,ang,night,s),{a0,a1,cab}=m,W=.21,NL=.42,H=.42,C='#fafafa',E=[a0<=-HL+1e-6,a1>=HL-1e-6];
+ const {X,N,side,poly,box}=kit(ctx,P,cx,cy,m.z,ang,night,s,m.pitch),{a0,a1,cab}=m,W=.21,NL=.42,H=.42,C='#fafafa',E=[a0<=-HL+1e-6,a1>=HL-1e-6];
  // Querschnitt an der Stelle a: [halbe Breite, Höhe]
  const cut=a=>{const t=cab?Math.max(0,(a*cab-HL+NL)/NL):0;return [W*(1-.45*t*t),H-.27*Math.pow(t,1.5)]};
  const seen=q=>{let A=0;q.forEach((p,i)=>{const r=q[(i+1)%q.length];A+=p[0]*r[1]-r[0]*p[1]});return A>0};
@@ -274,11 +278,11 @@ function label(ctx,p,text,s){
 
 // ---------- Schnittstelle für bauwelt.js ----------
 // Was hat eine Stadt für die Reise in die andere? train: Bahnhof mit Gleis bis zum Rand, plane: Flughafen
-function ready(net){const is=(x,y)=>net.rail.has(key(x,y));return {train:railNets(net.rail,net.stations).some(n=>exits(n.cells,is,net.N).length>0),plane:net.ports.length>0}}
+function ready(net){const is=railIs(net.rail);return {train:railNets(net.rail,net.stations).some(n=>exits(n.cells,is,net.N).length>0),plane:net.ports.length>0}}
 // st = Speicher je Stadt; net = {rail:Set, xing:Set, stations, ports:[{id,cells,apron}], N, top,
 // link = null oder verbundene Stadt {name, own, col (Farben), train, plane}}
 function plan(st,net){
- const is=(x,y)=>net.rail.has(key(x,y)),nets=railNets(net.rail,net.stations).slice(0,5),old=st.trains||[],lk=net.link,tl=lk&&lk.train?lk:null;
+ const is=railIs(net.rail),nets=railNets(net.rail,net.stations).slice(0,5),old=st.trains||[],lk=net.link,tl=lk&&lk.train?lk:null;
  const S0=(c)=>c[0]<0||c[1]<0||c[0]>=net.N||c[1]>=net.N;st.lk=lk;st.gates=[];
  st.is=is;st.xing=net.xing;
  st.trains=nets.map((nt,i)=>{const S=new Set(nt.cells),T=old.find(t=>t&&!t.used&&t.fast===!!net.fast&&t.path.every(c=>S.has(key(...c))||tl&&S0(c))&&t.path.every((c,j)=>!j||S0(c)||S0(t.path[j-1])||links(is,...t.path[j-1])[DIR.findIndex(([a,b])=>a===c[0]-t.path[j-1][0]&&b===c[1]-t.path[j-1][1])]));
@@ -288,12 +292,12 @@ function plan(st,net){
  const op=st.ports||{};st.ports={};for(const p of net.ports){const A=airport(p.cells,p.apron,net.N,net.top);if(op[p.id])A.t=op[p.id].t;st.ports[p.id]=A}
 }
 // Bewegt alles um dt Sekunden weiter und gibt die Teile zum Zeichnen zurück. st.block = gerade gesperrte Bahnübergänge
-function step(st,dt){
- const out=[...(st.gates||[])];st.block=new Set();
- for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is);out.push(...trainParts(T,.1,st.is,T.exits&&T.exits.length?st.lk:null));
-  for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k)}}
+function step(st,dt,shut){
+ const out=[...(st.gates||[])];st.block=new Set();st.near=new Set();   // near = Felder, auf denen gleich ein Zug fährt
+ for(const T of st.trains||[]){if(dt)stepTrain(T,dt,st.is,shut);out.push(...trainParts(T,.1,st.is,T.exits&&T.exits.length?st.lk:null));
+  for(let i=Math.max(0,Math.floor(T.u-GAP*(T.n-1)-.5));i<=Math.min(T.path.length-1,Math.ceil(T.u)+(T.fast?3:2));i++){const k=key(...T.path[i]);if(st.xing.has(k))st.block.add(k);st.near.add(k)}}
  for(const id in st.ports||{}){const A=st.ports[id];A.t+=dt;const p=planePart(A,.1,st.lk&&st.lk.plane?st.lk:null);if(p){p.t=A.t;out.push(p)}}
  return out;
 }
-window.Bahn={links,railTop,plan,step,car,plane,portal,label,ready};
+window.Bahn={kit,col,glow,at,links,railTop,plan,step,car,plane,portal,label,ready};
 })();
