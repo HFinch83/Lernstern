@@ -1360,7 +1360,7 @@ window.bwRender=function(app){
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
- const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
+ const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses'});schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});nm.setAttribute('aria-label','Name des Baus');
  const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
@@ -1472,6 +1472,9 @@ window.bwVisitView=function(B,head){
  return [top,cv,h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 bwDays();
+// Für die Hinweise in der Elterneinstellung (schutz.js)
+window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;
+window.bwPic=(n,id)=>{const B=bwFind(n,id);if(!B)return null;const c=h('canvas',{className:'bwc'});c.setAttribute('aria-label','Bild von '+B.name);requestAnimationFrame(()=>{const rd=()=>{if(c.isConnected)draw(c,B,fit(c,B))};rd();setTimeout(rd,300)});return c};
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;

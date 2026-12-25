@@ -269,15 +269,16 @@ function wtile(id){
 }
 function wback(){if(S.res!==null)return;S.used.pop();render()}
 function render(){
+ if(window.schutzVor&&schutzVor())return;   // Profil gesperrt (schutz.js)
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));if(window.motKid)b.append(motKid(name));
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:(window.schutzGesperrt&&schutzGesperrt(name)?'🔒 ':'')+name}));if(window.motKid)b.append(motKid(name));
    // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Taler-Geschenke)
    const r=h('button',{type:'button',className:'kidref',style:'width:100%;padding:8px;font-size:1rem;margin-top:6px',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
    const w=h('div',{className:'kidw'});w.append(b,r);return w};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
-  list.append(btn('👪 Elterneinstellung',()=>go({view:'pw'})));
+  list.append(btn('👪 Elterneinstellung'+(window.schutzNeu&&schutzNeu()?' 🔔':''),()=>go({view:'pw'})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list,h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
@@ -397,6 +398,7 @@ function render(){
   const ask=(key,label)=>go({view:'parent',cf:{key,label}});
   const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
   if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
+  if(window.schutzParent)parts.push(...schutzParent());
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
   parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an. Das Level sinkt mit. Heute in diesem Fach beantwortete Fragen zählen nicht mehr fürs Tagesziel.'}));
   if(S.cf){
