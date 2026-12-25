@@ -1,7 +1,7 @@
 // Die Räuber der Stadt: drei lustige Figuren, selbst entworfen, ohne Ähnlichkeit zu Filmfiguren.
 // bauwelt.js holt sich hier Werte, Namen und Zeichnung. id: s Marvin (klein), l Harri (lang und dünn), g Valdmort (der schlimmste).
 (function(){
-// max = so viele Taler versteckt er höchstens, q = so viele richtige Antworten vertreiben ihn, week = nur einmal in 7 Tagen
+// max = so viele Münzen versteckt er höchstens, q = so viele richtige Antworten vertreiben ihn, week = nur einmal in 7 Tagen
 const ART={
  s:{name:'Marvin',max:5,q:3,txt:'Klein und tollpatschig. Er stolpert über seine eigenen Füße.'},
  l:{name:'Harri',max:5,q:3,txt:'Lang und dünn. Er schleicht auf Zehenspitzen.'},
@@ -47,7 +47,7 @@ function draw(ctx,id,x,y,k,t,caught){
   const w=Math.sin(t/80)*2.6*go,trip=go*Math.max(0,Math.sin(t/900)-.8)*5;top=27;ctx.rotate(Math.sin(t/160)*.07*go+trip*.28);
   R(-4.2+w,-4.6,3,3.4,'#37598c');R(1.2-w,-4.6,3,3.4,'#37598c');R(-5+w,-1.8,4.6,1.8,'#e53935');R(.8-w,-1.8,4.6,1.8,'#fdd835');   // zwei verschiedene Schuhe
   ctx.save();ctx.beginPath();ctx.ellipse(0,-9.4,6.6,6,0,0,7);ctx.clip();for(let i=0;i<6;i++)R(-7,-15.5+i*2.1,14,2.15,i%2?'#fafafa':'#2a6fc9');ctx.restore();
-  sack(7.4,-8.5,3.8);if(go){const f=t/600%1;C(9.5+f*2,-4.5+f*f*4,1.1,'#ffd54f')}   // Taler fällt aus dem Sack
+  sack(7.4,-8.5,3.8);if(go){const f=t/600%1;C(9.5+f*2,-4.5+f*f*4,1.1,'#ffd54f')}   // Münze fällt aus dem Sack
   L(-5,-11.5,-8.4,-13.5-w*.6,2,'#2a6fc9');C(-8.8,-14-w*.6,1.4,'#ffcc99');
   C(0,-18.4,4.8,'#ffcc99');R(-4.9,-20.3,9.8,2.9,'#1f2b38');eyes(0,-18.9,1.25,1.9);C(0,-16.6,1.1,'#f28b6b');
   ctx.beginPath();ctx.arc(.4,-15.4,1.3,0,Math.PI);ctx.fillStyle='#8c2f39';ctx.fill();

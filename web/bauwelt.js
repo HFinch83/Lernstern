@@ -20,7 +20,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
-// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Talern]
+// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Münzen]
 const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150],[52,175],[56,200],[60,225],[64,250]],LANDMAX=64;
 // Alle Städte und Häuser eines Kindes zusammen: mehr Zeichen nimmt der Sync-Server nicht an (MAXW in worker.js und besuch.js)
 const FULL=445000;
@@ -63,7 +63,7 @@ const BL=[
  ['weg','Gartenweg',0,{c:'#b8b2a6',p:'pavers',hh:.12,g:'g'}],['beet','Blumenbeet',5,{c:'#7a4b25',p:'bed',hh:.3,g:'g'}],
  ['hecke','Hecke',15,{c:'#2e7d32',p:'leaf',g:'g'}],['kies','Kiesweg',20,{c:'#cfc6b4',p:'dots',hh:.12,g:'g'}],
  ['gemuese','Gemüsebeet',30,{c:'#6d4321',p:'veg',hh:.3,g:'g'}],['teich','Teich',40,{c:'#9aa1a8',p:'pond',hh:.2,g:'g'}]];
-// Stadt (nur auf Stadt-Bauplätzen, kostet Taler aus der Stadtkasse)
+// Stadt (nur auf Stadt-Bauplätzen, kostet Münzen aus der Stadtkasse)
 const CB=[
  ['strasse','Straße',{c:'#4a4f55',p:'road',hh:.1}],['gehweg','Gehweg',{c:'#c9c6bf',p:'sidewalk',hh:.15}],
  ['beton','Betonwand',{c:'#b7b9b6',p:'plaster'}],['wohnung','Wohnung mit Balkon',{c:'#f0c987',p:'apart'}],
@@ -80,7 +80,7 @@ const CB=[
  ['grampe1','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.35,g:'x',dir:1,hb:1}],['grampe2','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.7,g:'x',dir:1,hb:2}],
  ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
-// Preise in Talern; Einnahmen (+) und Gehälter (−) pro Tag
+// Preise in Münzen; Einnahmen (+) und Gehälter (−) pro Tag
 const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
@@ -128,7 +128,7 @@ const saveB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}if(wi
 const lib=n=>BS.lib[n]=BS.lib[n]||[];
 
 // ---------- Stadt-Abgleich über die Cloud ----------
-// Stadt, Taler, Startgeld und Geschenk-Stand je Kind liegen als ein Stand im Worker (/stadt).
+// Stadt, Münzen, Startgeld und Geschenk-Stand je Kind liegen als ein Stand im Worker (/stadt).
 // BS.tk[n] = Zeit des letzten gemeinsamen Stands, BS.sent[n+'_js'] = dieser Stand selbst.
 // Weicht der lokale Stand davon ab, ist er noch nicht hochgeladen. Hat inzwischen ein anderes Gerät etwas
 // hochgeladen, werden beide Änderungen zusammengeführt (cityMerge), damit nichts verloren geht.
@@ -154,7 +154,7 @@ async function cityCall(body){
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
 // Verpasste Tagesziele zusammenführen. Hat beides denselben Tag gebucht (oder zurückgegeben), zählt er nur einmal:
-// back = Taler, die dafür zurück müssen.
+// back = Münzen, die dafür zurück müssen.
 function mzMerge(o,l,c){
  if(!l||!c)return {mz:l||c,back:0};
  o=o||{b:{},s:{}};const mz={d:Math.max(l.d,c.d),n:Math.max(l.n,c.n),b:{},s:{}};let back=0;
@@ -187,7 +187,7 @@ function mailMerge(o,l,c){
  return out.sort((a,b)=>a.i-b.i);
 }
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
-// Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
+// Münzen: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
 function cityMerge(o,l,c){
  let coin=c.coin+l.coin-o.coin-Math.max(0,Math.min(l.gseen,c.gseen)-o.gseen);
  if(l.start&&c.start&&!o.start)coin-=START;
@@ -197,9 +197,9 @@ function cityMerge(o,l,c){
   let B=lc?lb:cc?cb:lb;
   if(lc&&cc){   // beide Geräte haben denselben Bau geändert: der zuletzt bearbeitete gilt
    B=!lb?cb:!cb?lb:(cb.t||0)>(lb.t||0)?cb:lb;
-   // gekauftes Land bleibt immer erhalten; denselben Schritt auf beiden Geräten gekauft: einmal Taler zurück
+   // gekauftes Land bleibt immer erhalten; denselben Schritt auf beiden Geräten gekauft: einmal Münzen zurück
    if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
-   // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
+   // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Münzen zurück
    if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
    // ebenso gekaufte Schiffe
    if(lb&&cb&&(lb.sf||cb.sf)){const a=lb.sf||'',b=cb.sf||'',all=Schiff.SHIPS.filter(x=>(a+b).includes(x[0]));for(const [t,,,p] of all)if(a.includes(t)&&b.includes(t)&&!((ob||{}).sf||'').includes(t))coin+=p;
@@ -890,16 +890,16 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 BS.coin=BS.coin||{};BS.start=BS.start||{};
 const PER=2,START=40,FAST=40;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
-// Taler, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
+// Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
 const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hasCity=n=>lib(n).some(B=>B.city);
-// ---------- Taler-Geschenke der Eltern ----------
-// D.g[kind] = alle bisher geschenkten Taler (wächst nur, läuft über den Geräte-Sync).
+// ---------- Münz-Geschenke der Eltern ----------
+// D.g[kind] = alle bisher geschenkten Münzen (wächst nur, läuft über den Geräte-Sync).
 // BS.gseen[name] = davon auf diesem Gerät schon gutgeschrieben; BS.gnote[name] = noch nicht gezeigtes Geschenk.
-// Geschenkte Taler landen in der Stadtkasse dieses Kindes und lassen sich nicht an Geschwister weitergeben.
+// Geschenkte Münzen landen in der Stadtkasse dieses Kindes und lassen sich nicht an Geschwister weitergeben.
 const gKey=n=>n.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,24);
 window.bwGifts=function(base){
  const G=(D&&D.g)||{};if(!BS.gseen){BS.gseen={};base=true}
@@ -912,15 +912,15 @@ bwGifts();
 const GIFTS=[5,10,20,50,100];
 function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
-const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${v} Taler für deine Stadtkasse!`};
-// richtige Antwort: Taler für die Stadtkasse
+const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
+// richtige Antwort: Münzen für die Stadtkasse
 window.bwEarn=function(n){if(!n)return;addCoin(n,PER);robQuiz(n);saveB()};
-window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
-// ---------- Verpasstes Tagesziel: Taler weg oder ein Gebäude wird zur Baustelle ----------
+window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(right*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+// ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
-//   b{tag: abgezogene Taler}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Talern in einem Stand (/stadt),
+//   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
 //   deshalb wird jeder Tag nur einmal gebucht. Die Stadt selbst wird nicht verändert.
-// Kommt später von einem anderen Gerät, dass das Ziel doch geschafft war, gibt es die Taler zurück.
+// Kommt später von einem anderen Gerät, dass das Ziel doch geschafft war, gibt es die Münzen zurück.
 const FINE=10,MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
 const SITE=new Map();     // Stadt -> Gruppen, die gerade Baustelle sind
 function siteSet(){SITE.clear();for(const n in BS.mz)for(const [bid,gid] of Object.values(BS.mz[n].s)){if(!SITE.has(bid))SITE.set(bid,new Set());SITE.get(bid).add(gid)}}
@@ -953,7 +953,7 @@ function dayCheck(n){
   if(Object.keys(z.b).filter(x=>+x>g&&+x<i).length>=MAXRUN)continue;
   if(coins(n)>=FINE){addCoin(n,-FINE);z.b[i]=FINE;continue}
   const s=pickSite(n,i,z);
-  if(s){z.s[i]=s;z.b[i]=0}else{z.b[i]=coins(n);addCoin(n,-z.b[i])}   // kein Gebäude da: nur die restlichen Taler
+  if(s){z.s[i]=s;z.b[i]=0}else{z.b[i]=coins(n);addCoin(n,-z.b[i])}   // kein Gebäude da: nur die restlichen Münzen
  }
  const last=Math.max(0,...goals);
  for(const i in z.s)if(last>=+i||G.has(T))delete z.s[i];
@@ -976,7 +976,7 @@ window.bwMissed=function(n){
  const T=motDay.today(),sum=ds.reduce((a,i)=>a+z.b[i],0),st=ds.map(i=>z.s[i]&&siteInfo(z.s[i])).filter(Boolean);
  const box=h('div',{className:'mcardx',role:'status',style:'border-color:var(--star)'},
   h('p',{style:'font-weight:700',textContent:ds.length>1?`An ${ds.length} Tagen hast du dein Tagesziel nicht geschafft.`:ds[0]===T-1?'Gestern hast du dein Tagesziel nicht geschafft.':'Du hast dein Tagesziel einmal nicht geschafft.'}));
- if(sum)box.append(h('p',{textContent:`🪙 Das hat ${sum} Taler gekostet.`}));
+ if(sum)box.append(h('p',{textContent:`🪙 Das hat ${muenzen(sum)} gekostet.`}));
  for(const {B,m} of st)box.append(h('p',{textContent:`🚧 „${m.name}“ in „${B.name}“ ist jetzt eine Baustelle.`}));
  box.append(h('p',{textContent:st.length?'Nicht schlimm! Schaffe heute dein Tagesziel, dann ist alles wieder repariert.':'Nicht schlimm! Heute klappt es bestimmt.'}));
  const b=btn('Alles klar',()=>{z.n=T;saveB();render()},'pri');b.style.cssText='width:100%;margin-top:6px';box.append(b);return box;
@@ -1025,7 +1025,7 @@ function seeNet(B,site){
 // Beide Kinder müssen zustimmen. Alles steht in der eigenen Stadt und läuft mit ihr über den Stadt-Abgleich:
 //   vl = {c: Stadt des anderen Kinds, t: Zeit} = Anfrage,  vl = {c, r: Zeit der Anfrage} = Zusage auf diese Anfrage,
 //   vn = Zeit der Anfrage, zu der dieses Kind Nein gesagt oder die es später getrennt hat.
-// Jedes Kind ändert nur seine eigene Stadt. Die Fahrten selbst werden nicht gespeichert, Taler nie übertragen.
+// Jedes Kind ändert nur seine eigene Stadt. Die Fahrten selbst werden nicht gespeichert, Münzen nie übertragen.
 const otherKid=n=>(KIDS.find(k=>k.name!==n)||{}).name,KCOL=['#1e88e5','#8e24aa'],kCol=n=>KCOL[Math.max(0,KIDS.findIndex(k=>k.name===n))%2];
 const cityOf=(n,id)=>lib(n).find(x=>x.city&&x.id===id);
 // Zustand der eigenen Stadt: st = '' | 'wait' | 'on' | 'no', X = andere Stadt
@@ -1071,10 +1071,10 @@ function linkBox(n,B,done){
 // ---------- Räuber und Hilfe zwischen verbundenen Städten ----------
 // Wie bei der Verbindung ändert jedes Kind nur seine eigene Stadt:
 //   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters, k: welcher (raeuber.js)} = losgeschickter Räuber,
-//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben, k: welcher} = Räuber in dieser Stadt,
+//   rv = {i: welcher Räuber, h: versteckte Münzen, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben, k: welcher} = Räuber in dieser Stadt,
 //   rg = Tag, an dem zuletzt der schlimmste Räuber losgeschickt wurde (höchstens einmal in 7 Tagen),
 //   hs = {pol|fw: {i, c, l}} = losgeschickte Hilfe,  hv = {pol|fw: i} = zuletzt verbrauchte Hilfe.
-// Versteckte Taler bleiben in der Stadtkasse (BS.coin) und sind nur gesperrt. Deshalb können sie nie verloren gehen oder
+// Versteckte Münzen bleiben in der Stadtkasse (BS.coin) und sind nur gesperrt. Deshalb können sie nie verloren gehen oder
 // doppelt zurückkommen: Ist der Räuber gefangen, die Verbindung getrennt oder der Räuber ausgeschaltet, gilt die Sperre nicht mehr.
 const HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
 const linkKey=(B,X)=>Math.max(...[B,X].map(Y=>(Y.vl&&(Y.vl.t||Y.vl.r))||0));
@@ -1088,16 +1088,16 @@ function robIn(n,B){
 }
 const robAll=n=>lib(n).map(B=>[B,robIn(n,B)]).filter(a=>a[1]);
 function hidden(n){return Math.min(coins(n),robAll(n).reduce((a,[,R])=>a+(R.rv?R.rv.h:0),0))}
-// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als die Höchstzahl des Räubers)
+// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Münzen versteckt (zusammen nie mehr als die Höchstzahl des Räubers)
 function robSee(n){
  let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(Raub.art(R.k).max-hidden(n),cash(n))),q:0,e:0,k:R.k};ch=true}
  if(ch)saveB();
 }
 const ROBMSG={};
 const robNote=n=>{const a=ROBMSG[n]||[];delete ROBMSG[n];return a};
-const backTxt=h=>h>1?` Alle ${h} versteckten Taler sind wieder da.`:h?' Der versteckte Taler ist wieder da.':'';
+const backTxt=h=>h>1?` Alle ${h} versteckten Münzen sind wieder da.`:h?' Die versteckte Münze ist wieder da.':'';
 const robHid=(n,R)=>Math.min(R.rv?R.rv.h:0,coins(n));
-// Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Talern zurück.
+// Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Münzen zurück.
 function robDone(n,B,R,e){const t=(e===1?Haus.fangen(B,dstr(new Date()),siteOf(B),R.k):'')+backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
 function robQuiz(n){
  for(const [B,R] of robAll(n)){if(!R.rv)continue;B.rv=Object.assign({},R.rv,{q:R.rv.q+1});R.rv=B.rv;
@@ -1113,10 +1113,10 @@ const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
 window.bwRobbed=function(n,short){
  robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
  for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,Raub.art(R.k).q-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
-  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:`${R.name} hat keine Taler gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${muenzen(c)} ${c>1?'sind':'ist'} versteckt.`:`${R.name} hat keine Münzen gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
   out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},Raub.bild(R.k,72),
    h('p',{style:'font-weight:700',textContent:`🦹 ${R.name} ist in „${B.name}“!`}),
-   h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
+   h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${muenzen(c)} versteckt.`:'Er hat keine Münzen gefunden.')}),
    h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
    h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
  return out;
@@ -1136,11 +1136,11 @@ function sendBox(n,B,L,done){
  else if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?`🚓 ${nm(mine)} wurde von der Polizei gefangen.`:`🎉 ${o} hat ${nm(mine)} mit richtigen Antworten vertrieben.`));
  // Räuber aussuchen: antippen zeigt, was er kann
  box.append(h('p',{style:'font-weight:700;margin-top:10px',textContent:'🦹 Räuber'}));
- const pick=h('div',{className:'bwraub'});for(const k of Raub.IDS){const a=Raub.art(k),b=btn('',()=>{S.rcf=S.rcf===k?false:k;render()},S.rcf===k?'on':'');b.append(Raub.bild(k,76),h('b',{textContent:a.name}),h('small',{className:'mut',textContent:`bis ${a.max} Taler`}));b.setAttribute('aria-pressed',S.rcf===k?'true':'false');pick.append(b)}
+ const pick=h('div',{className:'bwraub'});for(const k of Raub.IDS){const a=Raub.art(k),b=btn('',()=>{S.rcf=S.rcf===k?false:k;render()},S.rcf===k?'on':'');b.append(Raub.bild(k,76),h('b',{textContent:a.name}),h('small',{className:'mut',textContent:`bis ${muenzen(a.max)}`}));b.setAttribute('aria-pressed',S.rcf===k?'true':'false');pick.append(b)}
  box.append(pick);
  const k=S.rcf;if(!k){if(today&&!out)box.append(h('p',{className:'mut',textContent:'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));return box}
  const a=Raub.art(k),wait=a.week?robWeek(n):0;
- box.append(p(a.txt),p(`Er versteckt bis zu ${a.max} Taler, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Taler dafür.`));
+ box.append(p(a.txt),p(`Er versteckt bis zu ${muenzen(a.max)}, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Münzen dafür.`));
  const no=out?'Dein Räuber ist noch unterwegs.':today?'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.':wait?`${a.name} kommt nur einmal in der Woche. Noch ${wait} Tag${wait>1?'e':''}.`:'';
  if(no)box.append(h('p',{className:'mut',textContent:no}));
  box.append(row(...(no?[]:[btn('Losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen(),k};if(a.week)B.rg=t;done()},'pri')]),btn(no?'OK':'Abbrechen',()=>{S.rcf=false;render()})));
@@ -1203,7 +1203,7 @@ function mailStop(n,B,L){
  if(!hasPost(X))return `In „${X.name}“ fehlt noch ein Postamt. Sag ${o} Bescheid!`;
  if(mailToday(n)>=MAILD)return `Heute hast du schon ${MAILD} Karten verschickt. Morgen geht es weiter.`;
  if((B.po||[]).filter(q=>q.c===X.id&&!isRead(X,q.i)).length>=MAILW)return `Der Briefkasten in „${X.name}“ ist voll. ${o} muss erst Karten lesen.`;
- if(cash(n)<MAILP)return `Das Porto kostet 🪙 ${MAILP}. Beantworte eine Frage, dann hast du wieder Taler!`;
+ if(cash(n)<MAILP)return `Das Porto kostet 🪙 ${MAILP}. Beantworte eine Frage, dann hast du wieder Münzen!`;
  return '';
 }
 // Karte verschicken. Gelesene Karten von früheren Tagen werden dabei weggeräumt, damit die Stadt klein bleibt.
@@ -1284,7 +1284,7 @@ window.bwPostRender=function(app){
   app.append(pv,p('1. Bild'),grid('',Post.PICS,(b,k)=>{b.innerHTML=Post.pic(k);b.append(h('span',{textContent:Post.PICS[k][0]}))},k=>D.p===k,k=>{D.p=k}),
    p('2. Gruß'),grid('t',Post.TXT,(b,k)=>{b.textContent=Post.TXT[k]},k=>D.t===k,k=>{D.t=k}),
    p(`3. Sticker (bis zu ${Post.MAXS})`),grid('s',Post.STI,(b,k)=>{b.textContent=Post.STI[k]},k=>D.s.includes(k),k=>{D.s=D.s.includes(k)?D.s.filter(x=>x!==k):[...D.s,k].slice(-Post.MAXS)}),
-   send,p(`An ${L.o} in „${L.X.name}“. Du hast 🪙 ${cash(n)} Taler. Heute ${left>1?`gehen noch ${left} Karten`:'geht noch eine Karte'}.`,'mut'));
+   send,p(`An ${L.o} in „${L.X.name}“. Du hast 🪙 ${muenzen(cash(n))}. Heute ${left>1?`gehen noch ${left} Karten`:'geht noch eine Karte'}.`,'mut'));
  }
  // Album
  const nameOf=c=>{const X=cityOf(L.o,c);return X?`aus „${X.name}“`:'aus einer alten Stadt'},alb=(t,a)=>{if(a.length)app.append(h2(t),h('div',{className:'palb'},...a.map(([k,s])=>h('div',{},card(k),h('small',{className:'mut',textContent:s})))))};
@@ -1361,28 +1361,28 @@ function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;
 const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}return sm};
 window.bwParent=function(){
  const rob=[h('h2',{textContent:'🦹 Räuber zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
-  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. ${Raub.IDS.map(k=>{const a=Raub.art(k);return `${a.name} versteckt bis zu ${a.max} Taler${a.week?' und kommt höchstens einmal in der Woche':''}`}).join(', ')}. Fängt ihn die Polizei oder löst das Kind ${Raub.art('s').q} Fragen richtig (bei ${Raub.art('g').name} ${Raub.art('g').q}), ist er weg. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. ${Raub.IDS.map(k=>{const a=Raub.art(k);return `${a.name} versteckt bis zu ${muenzen(a.max)}${a.week?' und kommt höchstens einmal in der Woche':''}`}).join(', ')}. Fängt ihn die Polizei oder löst das Kind ${Raub.art('s').q} Fragen richtig (bei ${Raub.art('g').name} ${Raub.art('g').q}), ist er weg. Dann sind alle Münzen wieder da. Das andere Kind bekommt nie Münzen dafür. Beim Ausschalten sind versteckte Münzen sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row')),
   h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
-  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${MAILP} Taler. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Taler lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${muenzen(MAILP)}. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Münzen lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
- const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
- if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
-  const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Taler von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
+ const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${muenzen(PER)} für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
+ if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Münzen von ${n} auf 0 setzen?`}));
+  const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Münzen von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
  const l=h('div',{className:'list'});
  for(const k of KIDS){const b=btn('',()=>go({view:'parent',bwcf:k.name}),'row');b.append(h('span',{className:'hi'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name})),h('span',{className:'stars',textContent:`🪙 ${coins(k.name)} ↺`}));l.append(b)}
  out.push(l);
- // Taler schenken (nur hier, hinter dem Eltern-Passwort)
- out.push(h('h2',{textContent:'🎁 Taler schenken',style:'font-size:1.2rem;margin:22px 0 0'}),h('p',{className:'mut',textContent:'Schenke einem Kind Taler für seine Stadtkasse. Die Taler gehören dann nur diesem Kind, sie können nicht an Geschwister weitergegeben werden. Die Sterne bleiben unverändert.'}));
- if(S.gift){const {n,v}=S.gift,box=h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${n} ${v} Taler schenken?`}));
+ // Münzen schenken (nur hier, hinter dem Eltern-Passwort)
+ out.push(h('h2',{textContent:'🎁 Münzen schenken',style:'font-size:1.2rem;margin:22px 0 0'}),h('p',{className:'mut',textContent:'Schenke einem Kind Münzen für seine Stadtkasse. Die Münzen gehören dann nur diesem Kind, sie können nicht an Geschwister weitergegeben werden. Die Sterne bleiben unverändert.'}));
+ if(S.gift){const {n,v}=S.gift,box=h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${n} ${muenzen(v)} schenken?`}));
   const row=h('div',{className:'subj'},btn('Ja, schenken',()=>{giveTaler(n,v);
     const where=!sync?'Der Geräte-Sync ist aus, deshalb kommen sie nur auf diesem Gerät an.':giftOld?'Auf den anderen Geräten kommen sie erst an, wenn der Sync-Server aktualisiert ist (siehe Anleitung).':'Auf den anderen Geräten kommen sie beim nächsten Abgleich an.';
-    go({view:'parent',done:`✓ ${n} bekommt ${v} Taler. ${where}`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
+    go({view:'parent',done:`✓ ${n} bekommt ${muenzen(v)}. ${where}`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));
   row.style.marginTop='8px';box.append(row);out.push(box);return out}
  for(const k of KIDS){const r=h('div',{className:'bwgift'});
-  for(const v of GIFTS){const b=btn('🪙 '+v,()=>go({view:'parent',gift:{n:k.name,v}}));b.setAttribute('aria-label',`${k.name} ${v} Taler schenken`);r.append(b)}
+  for(const v of GIFTS){const b=btn('🪙 '+v,()=>go({view:'parent',gift:{n:k.name,v}}));b.setAttribute('aria-label',`${k.name} ${muenzen(v)} schenken`);r.append(b)}
   const tot=Math.floor(+((D.g||{})[gKey(k.name)])||0);
-  out.push(h('p',{className:'hi',style:'margin-top:12px;font-weight:700'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name+(tot?` · bisher ${tot} Taler geschenkt`:'')})),r)}
+  out.push(h('p',{className:'hi',style:'margin-top:12px;font-weight:700'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name+(tot?` · bisher ${muenzen(tot)} geschenkt`:'')})),r)}
  if(sync&&giftOld)out.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Geschenke kommen erst auf den anderen Geräten an, wenn er aktualisiert ist.'}));
  out.push(...rob);
  return out;
@@ -1391,7 +1391,7 @@ window.bwParent=function(){
 // ---------- Kinderseite ----------
 window.bwRow=function(n){
  const L=lib(n),b=btn('',()=>go({view:'bauwelt',cl:S.cl,who:n}),'row');
- b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:BS.gnote&&BS.gnote[n]?`🎁 Ein Geschenk wartet: ${BS.gnote[n]} Taler!`:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
+ b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:BS.gnote&&BS.gnote[n]?`🎁 Ein Geschenk wartet: ${muenzen(BS.gnote[n])}!`:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
  return b;
 };
 function nextUnlock(n,p){let best=null;for(const d of Object.values(DEF))if(typeof d.u==='number'&&d.u>p&&(!best||d.u<best.u))best=d;return best}
@@ -1409,7 +1409,7 @@ window.bwLibRender=function(app){
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
- if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${cash(n)} Taler in deiner Stadtkasse`}));
+ if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${muenzen(cash(n))} in deiner Stadtkasse`}));
  app.append(...bwRobbed(n),...bwMail(n));
  if(window.bsBox)app.append(bsBox(n));
  for(const B of linkNews(n)){const b=btn(`🔗 ${otherKid(n)} möchte eine Stadt mit „${B.name}“ verbinden. Ansehen ▶`,()=>go({view:'bau',cl:S.cl,who:n,bid:B.id}),'bwland');app.append(b)}
@@ -1433,7 +1433,7 @@ const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Taler, je mehr Teile, desto teurer.'}));
+  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer.'}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
@@ -1447,20 +1447,20 @@ window.bwShopRender=function(app){
 
 // ---------- Zoo: Tiere kaufen und Steckbriefe ----------
 // S.zoo = {g: Gebäude, a: Tier oder null (Übersicht), w: welches „Wusstest du“, neu: gerade gekauft}
-// m = Eintrag des Zoos (B.gp), geld = verfügbare Taler, buy(T) kauft ein Tier (fehlt beim Besuch)
+// m = Eintrag des Zoos (B.gp), geld = verfügbare Münzen, buy(T) kauft ein Tier (fehlt beim Besuch)
 function zooBox(m,geld,buy){
  const Z=S.zoo,own=Zoo.ok(m.tz),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),set=o=>{if(window.sayStop)sayStop();S.zoo=o;render()},pic=a=>{const c=Zoo.icon(a);c.setAttribute('aria-hidden','true');return c};
  const T=Zoo.TD[Z.a],box=h('div',{className:'mcardx bwzoo'}),zu=btn('✕',()=>set(null),'zu');zu.setAttribute('aria-label','Schließen');
  if(!T){
   box.append(h('div',{className:'zk'},p('🦁 Zoo: '+(own?'Tippe auf ein Tier.':'Deine Gehege sind noch leer. Welches Tier zieht zuerst ein?'),1),zu));
   const l=h('div',{className:'zl'});
-  for(const T of Zoo.TIERE){const da=own.includes(T.id);if(!da&&!buy)continue;const b=h('button',{type:'button',className:da?'da':'',onclick:()=>set({g:Z.g,a:T.id,w:0})},pic(T.id),h('span',{textContent:T.name}),h('span',{className:'lk',textContent:da?'✓ im Zoo':'🪙 '+T.p}));b.setAttribute('aria-label',T.name+(da?', ist im Zoo':`, kostet ${T.p} Taler`));l.append(b)}
+  for(const T of Zoo.TIERE){const da=own.includes(T.id);if(!da&&!buy)continue;const b=h('button',{type:'button',className:da?'da':'',onclick:()=>set({g:Z.g,a:T.id,w:0})},pic(T.id),h('span',{textContent:T.name}),h('span',{className:'lk',textContent:da?'✓ im Zoo':'🪙 '+T.p}));b.setAttribute('aria-label',T.name+(da?', ist im Zoo':`, kostet ${muenzen(T.p)}`));l.append(b)}
   box.append(l);if(!buy&&!own)box.append(p('Hier wohnen noch keine Tiere.'));return box;
  }
  const da=own.includes(T.id),wow=T.wow[Z.w%T.wow.length],say=window.sayBtn&&sayBtn('zoo',T.name+' vorlesen',()=>[T.name,...T.info.map(x=>x[1]),'Wusstest du schon? '+wow].join('. '));
  box.append(h('div',{className:'zk'},pic(T.id),h('b',{textContent:(Z.neu?'🎉 Neu im Zoo: ':'')+T.name}),...(say?[say]:[]),zu),...T.info.map(([i,t])=>p(i+' '+t)),h('p',{className:'zw',textContent:'💡 '+wow}));
  const row=h('div',{className:'subj'});row.style.marginTop='8px';
- if(!da&&buy){if(T.p<=geld)row.append(btn(`Kaufen · 🪙 ${T.p}`,()=>buy(T),'pri'));else box.append(p(`${T.name}: 🪙 ${T.p}. Du hast ${geld} Taler. Beantworte Fragen, dann bekommst du neue Taler!`,1))}
+ if(!da&&buy){if(T.p<=geld)row.append(btn(`Kaufen · 🪙 ${T.p}`,()=>buy(T),'pri'));else box.append(p(`${T.name}: 🪙 ${T.p}. Du hast ${muenzen(geld)}. Beantworte Fragen, dann bekommst du neue Münzen!`,1))}
  else row.append(btn('💡 Noch mehr wissen',()=>set({g:Z.g,a:T.id,w:Z.w+1})));
  row.append(btn('Alle Tiere',()=>set({g:Z.g,a:null,w:0})));for(const b of row.children)b.style.flex='1';box.append(row);return box;
 }
@@ -1520,7 +1520,7 @@ window.bwRender=function(app){
   if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
-  if(T0.p>cash(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+  if(T0.p>cash(n)){tell(`Dafür reichen die Münzen nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
   const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   let gid;do gid='g'+Math.random().toString(36).slice(2,6);while(B.gp[gid]);   // kurz, denn er steht an jedem Block des Gebäudes
@@ -1541,7 +1541,7 @@ window.bwRender=function(app){
     if(cx<0||cy<0||cx>=N||cy>=N||taken(cx,cy,1)||B.b[at(cx,cy,2)]||B.f[k]||B.b[k]&&(B.b[k]!==own||B.grp[k])){ok=0;break}
     if(B.b[k])u[k]=B.b[k];keys[k]=[(g?'g':'')+p+':'+(i<0?a:a+2),null]}
    if(!ok)continue;const p=costOf(ED.sel);
-   if(p>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${p}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+   if(p>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${p}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
    keys[at(x,y,1)]=[ED.sel+':'+a,null];const v={};if(low!==was){u[k0]=was;v[k0]=low}
    const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p,name:nm,e:'🌉',t:'hoch',u,v};
    putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
@@ -1578,11 +1578,11 @@ window.bwRender=function(app){
   // Straße und Gleis kreuzen sich: daraus wird ein Bahnübergang
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
-    if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+    if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
     ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
-   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
     ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,to);B.b[g]=to;tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
@@ -1591,7 +1591,7 @@ window.bwRender=function(app){
   if(ED.mode==='fig'){
    const F=figs[ED.fig];if(!F)return;if(tz+1>=HMAX||B.b[at(x,y,tz+1)]||B.f[at(x,y,tz+1)]){tell('Die Figur braucht zwei Blöcke Platz nach oben.');return}
    ED.undo.push([k,null,null]);B.f[k]=F.fig;
-  }else{const c=B.city?costOf(ED.sel):0;if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+  }else{const c=B.city?costOf(ED.sel):0;if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
    ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
@@ -1610,13 +1610,13 @@ window.bwRender=function(app){
  const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
-   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
+   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
    const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
  const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell('⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 40).');return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
-  b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+c+' Taler'));pal.append(b)};
+  b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
   figs.forEach((F,i)=>{const b=h('button',{type:'button',className:ED.fig===i?'on':'',onclick:()=>{ED.fig=i;render()}}),d=h('div',{className:'fi'});d.innerHTML=window.figSvg?figSvg(F.fig,'-20 -8 160 200',false):'';b.append(d,h('span',{textContent:F.name}));pal.append(b)});
@@ -1624,13 +1624,13 @@ window.bwRender=function(app){
   for(const T of GEB){const lk=isLock(n,T.u,p),b=h('button',{type:'button',className:ED.gsel===T.id?'on':'',disabled:lk,onclick:()=>{ED.gsel=T.id;tell(`${T.e} ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`)
     ;[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:T.name}),h('span',{className:'lk',textContent:lk?lockTxt(T.u):'🪙 '+T.p}));
-   b.setAttribute('aria-label',T.name+(lk?', gesperrt':', kostet '+T.p+' Taler'));pal.append(b)}
+   b.setAttribute('aria-label',T.name+(lk?', gesperrt':', kostet '+muenzen(T.p)));pal.append(b)}
  }else if(placing()&&ED.cat==='m'){
   const hs=houses();
   if(!hs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch kein eigenes Haus. In der Haus-Werkstatt kannst du eins aus Einzelteilen bauen.'}));
   for(const H of hs){const T=houseT(H),b=h('button',{type:'button',className:ED.hsel===H.id?'on':'',onclick:()=>{ED.hsel=H.id;tell(`🏡 ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T,'h:'+H.id+':'+(H.t||0)),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:H.name}),h('span',{className:'lk',textContent:'🪙 '+T.p}));
-   b.setAttribute('aria-label',H.name+', kostet '+T.p+' Taler');pal.append(b)}
+   b.setAttribute('aria-label',H.name+', kostet '+muenzen(T.p));pal.append(b)}
   const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));wb.style.cssText='width:100%;flex:1 1 100%;min-height:44px;font-size:.95rem;flex-direction:row;justify-content:center';pal.append(wb);
  }else if(ED.mode==='build'){
   const ord=d=>typeof d.u==='number'?d.u:1e4;
@@ -1640,16 +1640,16 @@ window.bwRender=function(app){
   if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
  }else pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
- // Taler immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
+ // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
  const pill=h('div',{className:'bwcoin',role:'status'});let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${c} Taler · 👥 ${C.people} · 😊 ${C.happy}/${C.need.length}`;
-  pill.textContent=`🪙 ${c} Taler`;pill.setAttribute('aria-label',`${c} Taler in der Stadtkasse`);
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${muenzen(c)} · 👥 ${C.people} · 😊 ${C.happy}/${C.need.length}`;
+  pill.textContent=`🪙 ${muenzen(c)}`;pill.setAttribute('aria-label',`${muenzen(c)} in der Stadtkasse`);
   if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
  if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  // Musik und Stadtgeräusche (startet beim ersten Tippen)
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
- // Müll: antippen räumt ihn weg, mit Betriebshof fährt das Müllauto. Kostet nie Taler.
+ // Müll: antippen räumt ihn weg, mit Betriebshof fährt das Müllauto. Kostet nie Münzen.
  const mbx=h('div',{className:'bwev',role:'status'});let mL=null,mD=simOf(B).mdone;
  function trash(){
   if(!B.city)return;mL=Muell.list(B);const m=mL.length,hof=Muell.depot(B,siteOf(B));mbx.style.display=m?'':'none';
@@ -1663,7 +1663,7 @@ window.bwRender=function(app){
  const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
  if(B.city){const gn=giftNote(n);if(gn)say(gn)}
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
- const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
+ const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Münzen!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
  if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
  const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])&&!siteOf(B).cells.has(k)});
  const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -1678,7 +1678,7 @@ window.bwRender=function(app){
  // Räuber aus der anderen Stadt: bleibt, bis ihn die Polizei fängt oder das Kind genug Fragen gelöst hat
  function kidRob(E,R,ts){
   const sm=simOf(B);
-  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end(`🦹 ${E.nm} ist weg. Alle deine Taler sind wieder da.`,1);return}
+  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end(`🦹 ${E.nm} ist weg. Alle deine Münzen sind wieder da.`,1);return}
   if(!sm.rb)sm.rb={k:'rb',w:R.k};
   if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say(`🚓 Deine Polizei sucht ${E.nm} schon …`);else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
   if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat ${E.nm} gefangen!${t}`,1)}
@@ -1709,9 +1709,9 @@ window.bwRender=function(app){
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
   }else{if(!sm.rb){ED.ev=null;return}
-   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B),E.w);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat ${E.nm} geschnappt!${t} Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
+   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B),E.w);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat ${E.nm} geschnappt!${t} Er zahlt 5 Münzen Strafe in deine Stadtkasse.`,1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
-    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 ${E.nm} hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 ${E.nm} hat ${muenzen(st)} geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
     else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 ${E.nm} hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
     else{startFire(pickOne(a));say(`🦹🔥 ${E.nm} hat ein Feuer gelegt und ist weggerannt!`+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
   }
@@ -1726,9 +1726,9 @@ window.bwRender=function(app){
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
-   h('p',{style:'font-weight:700',textContent:`🪙 ${cash(n)} Taler in der Stadtkasse`}),
-   ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${hidden(n)} Taler, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${PER} Taler. Bauen kostet Taler, Abbauen gibt sie zurück.`}),
+   h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
+   ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
+   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen, Abbauen gibt sie zurück.`}),
    h('p',{textContent:`Jeden Tag: +${C.inc} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
@@ -1746,7 +1746,7 @@ window.bwRender=function(app){
   if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)){render();return}
    addCoin(n,-c);B.n=m;S.land=false;store();ED.cam=null;ED.all=1;say(`🌳 Neues Land! Deine Stadt ist jetzt ${m} × ${m} Felder groß.`);render()},'pri'));
   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${muenzen(c)} kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Münzen noch nicht. Das Land kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
  else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
  // Schnellzug kaufen, sobald ein Bahnhof steht; danach zwischen beiden Zügen wechseln
  const zug=[];
@@ -1755,7 +1755,7 @@ window.bwRender=function(app){
   else if(S.sz){const ok=FAST<=cash(n),row=h('div',{className:'subj'}),zu=()=>{S.sz=false;render()};
    if(ok)row.append(btn('Ja, kaufen',()=>{if(FAST>cash(n)){render();return}addCoin(n,-FAST);B.sz=1;S.sz=false;store();say('🚄 Dein Schnellzug ist da! Er ist fast doppelt so schnell.');render()},'pri'));
    row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-   zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+   zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${muenzen(FAST)} kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Münzen noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
  // Schiffe kaufen: braucht einen Hafen, jedes Schiff gibt es einmal je Stadt
@@ -1764,7 +1764,7 @@ window.bwRender=function(app){
   if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)||(B.sf||'').includes(t)){zu();return}addCoin(n,-c);B.sf=Schiff.SHIPS.map(x=>x[0]).filter(x=>x===t||(B.sf||'').includes(x)).join('');S.sf='';store();
    say(`${e} Gekauft: ${name}! `+(siteOf(B).cells.size&&!seeNet(B,siteOf(B)).ports.length?'Der Hafen ist noch eine Baustelle. Danach geht es los.':Schiff.sails(seeNet(B,siteOf(B)))?'Schau mal in deinen Hafen.':'Lege noch mehr Wasser vor den Hafen, dann geht es los.'));render()},'pri'));
   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-  sfBox.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${e} ${name} für 🪙 ${c} Taler kaufen?`:`Dafür reichen die Taler noch nicht. ${name}: 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+  sfBox.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${e} ${name} für 🪙 ${muenzen(c)} kaufen?`:`Dafür reichen die Münzen noch nicht. ${name}: 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
  // Zoo angetippt: Tiere kaufen und Steckbriefe lesen
  const zoo=[];
  if(S.zoo&&B.city&&B.gp[S.zoo.g]&&ED.mode!=='del')zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
@@ -1788,7 +1788,7 @@ window.bwRender=function(app){
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
   if(!cv.isConnected||S.view!=='bau'){running=false;return}
-  const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
+  const dt=Math.max(0,Math.min(.1,(ts-last)/1000));last=ts;const moving=!window.animOn||animOn();
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,figs.map(x=>x.fig)):mov;
   if(B.city&&Muell.list(B)!==mL){trash();upd()}
@@ -1856,7 +1856,7 @@ window.bwVisitView=function(B,head){
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
   if(!cv.isConnected||S.view!==view){running=false;return}
-  const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
+  const dt=Math.max(0,Math.min(.1,(ts-last)/1000));last=ts;const moving=!window.animOn||animOn();
   if(VE.nv!==VE.nt)VE.nv=moving?(VE.nt>VE.nv?Math.min(VE.nt,VE.nv+dt/1.2):Math.max(VE.nt,VE.nv-dt/1.2)):VE.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,B.wf):mov;
   const busy=(B.city&&moving)||VE.nv!==VE.nt;

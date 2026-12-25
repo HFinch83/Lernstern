@@ -3,7 +3,7 @@
 // deshalb sehen alle Geräte denselben Müll, ohne dass dafür etwas in die Cloud geschrieben wird.
 // Gespeichert wird nur das Aufräumen, in der Stadt selbst:
 //   ml = {t: bis zu diesem Zeitschritt ist alles berücksichtigt, o: [Schritte davor, deren Müll noch liegt]}
-// Ohne ml (Stadt seit dem Update noch nicht geöffnet) liegt kein Müll. Müll kostet nie Taler.
+// Ohne ml (Stadt seit dem Update noch nicht geöffnet) liegt kein Müll. Müll kostet nie Münzen.
 (function(){
 const STEP=4*36e5,MAXM=16,DIRTY=4;   // höchstens MAXM Stücke und nie mehr als eins je fünf Straßenfelder; ab DIRTY sind die Leute unzufrieden
 const now=()=>Math.floor(Date.now()/STEP);

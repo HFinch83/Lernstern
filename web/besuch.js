@@ -2,7 +2,7 @@
 // verbunden sind, kann jedes die Bauwelt des anderen ansehen (nicht verändern). Standard: offline.
 // „Trennen“ meldet das Kind sofort ab und löscht seine geteilte Welt auf dem Server.
 // Übertragen werden nur die Bauten und ein Kürzel für das Kind (Hash aus Familien-Code und Name).
-// Namen und Fotos kennt die App selbst, Taler und Sterne werden nicht geteilt.
+// Namen und Fotos kennt die App selbst, Münzen und Sterne werden nicht geteilt.
 (function(){
 if(!window.bwVisitView)return;
 const ON=8*60e3,FGAP=60e3,TICK=60e3,LIVE=30e3,MAXW=450000,UK='lernstern-besuch';
