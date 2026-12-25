@@ -533,6 +533,7 @@ function draw(cv,B,cam,redraw,fx){
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
  const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  if(m.k==='tor')return [cx-44*s-2,cy-52*s-2,cx+44*s+2,cy+28*s+2];
   if(m.k==='zug')return [cx-46*s-2,cy-34*s-2,cx+46*s+2,cy+28*s+2];
   if(m.k==='flug'){const g=(m.z-m.g)*BH*s;return [cx-66*s-2,cy-64*s-2,cx+66*s+2,cy+44*s+2+(g<3*BH*s?g:0)]}
   return fi?[cx-50*s-2,cy-112*s-2,cx+50*s+2,cy+20*s+2]:CARS[m.k]?[cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2]:[cx-28*s-2,cy-68*s-2,cx+28*s+2,cy+8*s+2]};
@@ -566,6 +567,7 @@ function draw(cv,B,cam,redraw,fx){
   for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of list){
    if(m){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
     else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
@@ -599,7 +601,7 @@ function draw(cv,B,cam,redraw,fx){
  const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
  const dyn=[];
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);
-  if(m.k==='zug'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
+  if(m.k==='zug'||m.k==='tor'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
   if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
  const fire=fx.fire&&B.b[fx.fire.k];
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
@@ -648,6 +650,8 @@ function draw(cv,B,cam,redraw,fx){
   LOD=false;
   list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
+ // Schilder der verbundenen Stadt ganz oben, damit man sie immer lesen kann
+ for(const a of dyn)if(a[7]&&a[7].label)Bahn.label(main,P(a[8],a[9],a[7].z+(a[7].k==='tor'?.95:.75)),a[7].label,s);
  SHA=0;
  const VV=V;
  return {pick(px,py){
@@ -869,11 +873,61 @@ function bahnNet(B,site){
  const L=Object.values(G).filter(o=>o.ok);
  return {rail,xing,fast:B.sz===1,N:B.n||12,top:(x,y)=>hi[x+','+y]||0,stations:L.filter(o=>o.t!=='flughafen').map(o=>o.all),ports:L.filter(o=>o.cells.length&&o.apron.length)};
 }
+// ---------- Städte der Geschwister verbinden ----------
+// Beide Kinder müssen zustimmen. Alles steht in der eigenen Stadt und läuft mit ihr über den Stadt-Abgleich:
+//   vl = {c: Stadt des anderen Kinds, t: Zeit} = Anfrage,  vl = {c, r: Zeit der Anfrage} = Zusage auf diese Anfrage,
+//   vn = Zeit der Anfrage, zu der dieses Kind Nein gesagt oder die es später getrennt hat.
+// Jedes Kind ändert nur seine eigene Stadt. Die Fahrten selbst werden nicht gespeichert, Taler nie übertragen.
+const otherKid=n=>(KIDS.find(k=>k.name!==n)||{}).name,KCOL=['#1e88e5','#8e24aa'],kCol=n=>KCOL[Math.max(0,KIDS.findIndex(k=>k.name===n))%2];
+const cityOf=(n,id)=>lib(n).find(x=>x.city&&x.id===id);
+// Zustand der eigenen Stadt: st = '' | 'wait' | 'on' | 'no', X = andere Stadt
+function linkState(n,B){
+ const o=otherKid(n),v=B.vl,X=o&&v?cityOf(o,v.c):null;if(!X)return {st:'',o};
+ const w=X.vl&&X.vl.c===B.id?X.vl:null;
+ if(v.t)return {o,X,st:w&&(w.r===v.t||w.t)?'on':X.vn===v.t?'no':'wait'};
+ return w&&w.t&&w.t===v.r?{o,X,st:'on'}:{st:'',o};
+}
+// Offene Anfragen des anderen Kinds an diese Stadt
+const linkAsks=(n,B)=>{const o=otherKid(n);return o?lib(o).filter(X=>X.city&&X.vl&&X.vl.t&&X.vl.c===B.id&&B.vn!==X.vl.t&&!(B.vl&&B.vl.c===X.id&&(B.vl.t||B.vl.r===X.vl.t))):[]};
+const READY=new WeakMap();
+function linkReady(X){const g=siteOf(X).sig,r=READY.get(X);if(r&&r.t===X.t&&r.g===g)return r.v;const v=Bahn.ready(bahnNet(X,siteOf(X)));READY.set(X,{t:X.t,g,v});return v}
+// Für die Fahrt: Name, Farben und was in der anderen Stadt ankommen kann. Beim Besuch heißt die Stadt "v"+Kennung.
+function linkInfo(B){
+ if(!B.city)return null;
+ for(const k of KIDS){const R=lib(k.name).find(x=>x.id===B.id||'v'+x.id===B.id);if(!R)continue;
+  if(!R.vl)return null;const L=linkState(k.name,R);if(L.st!=='on')return null;
+  const v=linkReady(L.X);return {name:L.X.name,own:kCol(k.name),col:kCol(L.o),train:v.train,plane:v.plane,fast:L.X.sz===1,sig:[L.X.sz===1,L.X.id,L.X.name,v.train,v.plane].join('|')}}
+ return null;
+}
+// Kasten unter der Stadt: anfragen, Ja oder Nein sagen, trennen. done speichert und zeichnet neu.
+function linkBox(n,B,done){
+ const L=linkState(n,B),o=L.o,out=[];if(!o)return out;
+ const card=(...c)=>h('div',{className:'mcardx bwlink'},...c),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),row=(...b)=>{const r=h('div',{className:'subj'},...b);r.style.marginTop='8px';return r};
+ for(const X of linkAsks(n,B))out.push(card(p(`🔗 ${o} möchte „${X.name}“ mit deiner Stadt „${B.name}“ verbinden.`,1),p('Dann fahren Züge und fliegen Flugzeuge zwischen euren Städten. Möchtest du das?'+(L.st==='on'?` Die Verbindung mit „${L.X.name}“ endet dann.`:'')),
+  row(btn('Ja, verbinden',()=>{B.vl={c:X.id,r:X.vl.t};delete B.vn;done()},'pri'),btn('Nein',()=>{B.vn=X.vl.t;done()}))));
+ if(L.st==='on'){const a=linkReady(B),b=linkReady(L.X),X=L.X;
+  const line=(i,k,go1,own,his)=>p(a[k]&&b[k]?`✅ ${i} ${go1}`:`⬜ ${i} ${a[k]?his:own}`);
+  out.push(card(p(`🔗 Verbunden mit „${X.name}“ von ${o}`,1),
+   line('🚆','train','Züge fahren hin und her.','Lege Gleise von deinem Bahnhof gerade bis zum Rand deiner Stadt. Dort entsteht ein Tunnel.',`In „${X.name}“ fehlt noch ein Bahnhof mit Gleisen bis zum Rand.`),
+   line('✈️','plane','Flugzeuge fliegen hin und her.','Baue einen Flughafen in deiner Stadt.',`In „${X.name}“ fehlt noch ein Flughafen.`),
+   row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))));
+ }else if(L.st==='wait')out.push(card(p(`⏳ Du hast ${o} gefragt, ob ihr eure Städte verbindet.`,1),p(`${o} muss noch Ja sagen. Das geht in der Stadt „${L.X.name}“.`),row(btn('Anfrage zurücknehmen',()=>{delete B.vl;done()}))));
+ else if(L.st==='no')out.push(card(p(`${o} möchte die Städte gerade nicht verbinden.`,1),row(btn('OK',()=>{delete B.vl;done()}))));
+ else if(!out.length){const cs=lib(o).filter(x=>x.city);
+  if(S.lnk)out.push(card(p(cs.length?`Mit welcher Stadt von ${o} möchtest du „${B.name}“ verbinden?`:`${o} hat noch keine Stadt.`,1),
+   ...cs.map(X=>{const b=btn('🏙️ '+X.name,()=>{B.vl={c:X.id,t:Date.now()};S.lnk=false;done()});b.style.cssText='width:100%;margin-top:6px';return b}),row(btn('Abbrechen',()=>{S.lnk=false;render()}))));
+  else out.push(btn(`🔗 Mit einer Stadt von ${o} verbinden`,()=>{S.lnk=true;render()},'bwland'))}
+ return out;
+}
+// Hinweis in „Meine Bauwelt“, wenn das andere Kind gefragt hat
+const linkNews=n=>lib(n).filter(B=>B.city&&linkAsks(n,B).length);
+// Neuigkeiten des anderen Kinds holen: nur lesen, höchstens einmal pro Minute
+let pullAt=0;const cityPull=()=>{if(sync&&SYNC_URL&&Date.now()-pullAt>60e3&&!KIDS.some(k=>cityDirty(k.name))){pullAt=Date.now();setTimeout(citySync,200)}};
 // figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
 function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
  // Straßen und Wege nur neu suchen, wenn sich an der Stadt etwas geändert hat
- const site=siteOf(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig,road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.net={road,walk,C};sm.bahn=sm.bahn||{};if(!same)Bahn.plan(sm.bahn,bahnNet(B,site));const ride=Bahn.step(sm.bahn,dt),shut=sm.bahn.block;
+ const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};if(!same)Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));const ride=Bahn.step(sm.bahn,dt),shut=sm.bahn.block;
  if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse'||id==='uebergang')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
  const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
@@ -952,6 +1006,8 @@ window.bwLibRender=function(app){
  app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${coins(n)} Taler in deiner Stadtkasse`}));
  if(window.bsBox)app.append(bsBox(n));
+ for(const B of linkNews(n)){const b=btn(`🔗 ${otherKid(n)} möchte eine Stadt mit „${B.name}“ verbinden. Ansehen ▶`,()=>go({view:'bau',cl:S.cl,who:n,bid:B.id}),'bwland');app.append(b)}
+ cityPull();
  // Städte zuerst; alte Einzelbauten (von früher) bleiben erhalten und können weiter bearbeitet werden
  const cvs=[],tile=(grid,B)=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])};
  const cs=L.filter(B=>B.city).reverse(),old=L.filter(B=>!B.city).reverse();
@@ -1072,7 +1128,7 @@ window.bwRender=function(app){
   store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():'');
  }
  // Was fehlt noch, damit ein Zug fährt?
- function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,t),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
+ function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,Object.assign(t,{link:linkInfo(B)})),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
  camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
@@ -1184,7 +1240,7 @@ window.bwRender=function(app){
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
