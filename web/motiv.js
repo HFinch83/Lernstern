@@ -1,5 +1,5 @@
 // Motivation: Tagesserie, Tagesziel, Level, Abzeichen und die Lernmaus.
-// Alles wird pro Gerät gespeichert (lernstern-motiv).
+// Tagesziel, Serie, Level und Abzeichen liegen in D (app.js) und werden abgeglichen; der Rest pro Gerät (lernstern-motiv).
 (function(){
 const st=document.createElement('style');
 st.textContent=`.mbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}.mbar i{display:block;height:100%;background:var(--star);border-radius:7px;transition:width .4s}
@@ -17,7 +17,7 @@ document.head.append(st);
 
 const MK='lernstern-motiv';
 let M={};try{M=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
-M.day=M.day||{};M.lb=M.lb||{};M.best=M.best||{};M.bad=M.bad||{};M.run=M.run||{};M.perf=M.perf||{};
+M.day=M.day||{};M.run=M.run||{};M.perf=M.perf||{};
 if(M.goal===undefined)M.goal=10;if(M.mouse===undefined)M.mouse=true;
 const save=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -31,24 +31,22 @@ function streak(n){
  while(achieved(n,ds(d))){c++;d.setDate(d.getDate()-1)}
  return c;
 }
-const goalDays=n=>Object.values(M.day[n]||{}).filter(x=>x.g).length;
-const answered=n=>Object.values(M.day[n]||{}).reduce((a,x)=>a+x.n,0);
-// Level aus den Sternen seit dem letzten Level-Reset. M.lb[Fach] = Sternstand des Fachs beim Reset.
-// Werden Sterne eines Fachs zurückgesetzt, sinkt das Level mit. Level n braucht 5·(n−1)·(n+2) Sterne.
+// Level aus den Sternen seit dem letzten Level-Reset. D.lb[Fach] = alle bis dahin verdienten Sterne (wächst nur, wie D.b beim Sterne-Reset).
+// Es zählt der spätere von beiden Resets, deshalb sinkt das Level mit, wenn Sterne zurückgesetzt werden. Level n braucht 5·(n−1)·(n+2) Sterne.
 const need=l=>5*(l-1)*(l+2);
 const keysOf=n=>{const k=KIDS.find(k=>k.name===n);return k?SUB[k.cl].map(([id])=>k.cl+id):[]};
-function lvStars(n){let t=0,ch=0;for(const k of keysOf(n)){const s=stars[k]||0;if((M.lb[k]||0)>s){M.lb[k]=s;ch=1}t+=s-(M.lb[k]||0)}if(ch)save();return t}
+const lvStars=n=>keysOf(n).reduce((t,k)=>t+Math.max(0,earnedTotal(k)-Math.max(D.b[k]||0,(D.lb||{})[k]||0)),0);
 function level(n){const p=lvStars(n);let l=1;while(need(l+1)<=p)l++;return {l,p,from:need(l),to:need(l+1)}}
 // Level eines Kindes (null = beide) auf 1 setzen; Sterne, Figurenteile, Blöcke und Abzeichen bleiben
-window.motLevelReset=function(n){for(const k of n?[n]:KIDS.map(k=>k.name))for(const key of keysOf(k))M.lb[key]=stars[key]||0;save()};
+window.motLevelReset=function(n){for(const k of n?[n]:KIDS.map(k=>k.name))for(const key of keysOf(k))grow('lb',key,earnedTotal(key));saveD()};
 const kidCl=n=>(KIDS.find(k=>k.name===n)||{}).cl;
 
 // Abzeichen: [id, Symbol, Name, wofür, Belohnung für die Bausteinfigur, Prüfung]
 const BADGES=[
  ['start','🌱','Erste Schritte','Die erste Runde geschafft','',n=>answered(n)>=10],
- ['streak3','🔥','Feuerstarter','3 Tage in Folge das Tagesziel','Feuerhaare',n=>(M.best[n]||0)>=3],
- ['streak7','🔥','Wochen-Held','7 Tage in Folge das Tagesziel','Medaille',n=>(M.best[n]||0)>=7],
- ['streak14','🔥','Dauerbrenner','14 Tage in Folge das Tagesziel','Goldumhang',n=>(M.best[n]||0)>=14],
+ ['streak3','🔥','Feuerstarter','3 Tage in Folge das Tagesziel','Feuerhaare',n=>best(n)>=3],
+ ['streak7','🔥','Wochen-Held','7 Tage in Folge das Tagesziel','Medaille',n=>best(n)>=7],
+ ['streak14','🔥','Dauerbrenner','14 Tage in Folge das Tagesziel','Goldumhang',n=>best(n)>=14],
  ['perfect','🎯','Volltreffer','10 von 10 in einer Runde','Sternbrille',n=>(M.perf[n]||0)>=1],
  ['inarow','⚡','Blitzmerker','20 richtig hintereinander','Blitz-Schuhe',n=>(M.run[n]||{}).best>=20],
  ['goal5','✅','Zielstrebig','An 5 Tagen das Tagesziel','',n=>goalDays(n)>=5],
@@ -57,21 +55,33 @@ const BADGES=[
  ['master','🏅','Fach-Meister','50 Sterne in einem Fach','',n=>{const c=kidCl(n);return !!c&&SUB[c].some(([id])=>(stars[c+id]||0)>=50)}],
  ['level5','⭐','Level 5','Level 5 erreicht','',n=>level(n).l>=5],
  ['level10','🌟','Level 10','Level 10 erreicht','Sternenumhang',n=>level(n).l>=10]];
-const hasBadge=(n,id)=>!!(M.bad[n]||{})[id];
+// D.bd[kind_abzeichen] = Tag, an dem es verdient wurde. Ein Abzeichen geht nie verloren und gilt auf allen Geräten.
+const bid=(n,id)=>n.toLowerCase()+'_'+id;
+const hasBadge=(n,id)=>!!(D.bd||{})[bid(n,id)];
 window.hasBadge=hasBadge;window.badgeName=id=>{const b=BADGES.find(b=>b[0]===id);return b?b[1]+' '+b[2]:id};
 // prüft und merkt neue Abzeichen; gibt die neuen zurück
-function checkBadges(n){const got=M.bad[n]=M.bad[n]||{},nw=[];for(const b of BADGES)if(!got[b[0]]&&b[5](n)){got[b[0]]=today();nw.push(b)}if(nw.length)save();return nw}
+function checkBadges(n){noteBest(n);const nw=BADGES.filter(b=>!hasBadge(n,b[0])&&b[5](n));for(const b of nw)grow('bd',bid(n,b[0]),dIdx(today()));if(nw.length)saveD();return nw}
 
-// Längste Serie über alle gespeicherten Tage
-function bestStreak(n){
- const D=M.day[n]||{};let b=0,c=0,prev=null;
- for(const k of Object.keys(D).sort()){
-  if(!D[k].g){c=0;prev=null;continue}
-  const d=new Date(k+'T12:00:00');if(prev){const p=new Date(prev);p.setDate(p.getDate()+1);c=ds(p)===k?c+1:1}else c=1;
-  prev=d;b=Math.max(b,c);
- }
- return b;
+// Tage (als Nummer, siehe dIdx) mit geschafftem Tagesziel: synchronisierte Tage und ältere, nur auf diesem Gerät gemerkte
+function goalIdx(n){
+ const p=n.toLowerCase()+'_',out=new Set(),gs=D.gs||{},gu=D.gu||{};
+ for(const d in (M.day[n]||{}))if(M.day[n][d].g&&d!==today()&&!((p+dIdx(d)) in gs))out.add(dIdx(d));
+ for(const k in gs)if(k.indexOf(p)===0&&gs[k]>(gu[k]||0))out.add(+k.slice(p.length));
+ return out;
 }
+const goalDays=n=>goalIdx(n).size;
+// Längste Serie. D.bs[kind] merkt nur Serien bis gestern: vergangene Tage ändern sich nicht mehr, heute kann noch zurückgesetzt werden.
+function noteBest(n){
+ const T=dIdx(today()),G=[...goalIdx(n)].filter(i=>i<T).sort((a,b)=>a-b);let c=0,b=0,prev=null;
+ for(const i of G){c=i-1===prev?c+1:1;prev=i;b=Math.max(b,c)}
+ const k=n.toLowerCase();if(b>((D.bs||{})[k]||0)){grow('bs',k,b);saveD()}
+}
+const best=n=>Math.max((D.bs||{})[n.toLowerCase()]||0,streak(n));
+// Beantwortete Fragen: D.aq[gerät][kind] zählt nur hoch, D.aqb[kind] = Abzug durch Zurücksetzen
+const answered=n=>{const k=n.toLowerCase();let t=0;for(const dv in (D.aq||{}))t+=D.aq[dv][k]||0;return Math.max(0,t-((D.aqb||{})[k]||0))};
+
+// Wert in einem Sync-Abschnitt nur erhöhen (passt zum Max-Merge)
+function grow(sec,k,v){D[sec]=D[sec]||{};D[sec][k]=Math.max(D[sec][k]||0,v)}
 
 // ---- Synchronisierte Tageszählung (D.mq, D.mqb) und Tagesziel (D.mg) ----
 // mq[gerät][kind+fach+_Tag] = Antworten dieses Geräts; mqb = Abzug durch Zurücksetzen (wächst nur).
@@ -96,15 +106,30 @@ function unmarkDone(n){const id=gid(n,today());if(achieved(n,today())&&todayN(n)
 // Ein Tagesziel als Startwert, falls noch keines synchronisiert ist (alter lokaler Wert)
 if(!Object.values(D.mg||{}).some(o=>Object.keys(o).some(k=>k[0]==='g'))){D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+(M.goal||10)]=1;saveD()}
 
+// Einmalig: bisher nur auf diesem Gerät gespeicherte Level-Resets, Abzeichen, Serien und Fragenzahlen in die Sync-Daten übernehmen
+if(!M.mig){
+ const lb=M.lb||{};for(const k in lb)if(lb[k]>0)grow('lb',k,(D.b[k]||0)+Math.min(lb[k],stars[k]||0));
+ D.aq=D.aq||{};D.aq[dev]=D.aq[dev]||{};
+ for(const {name:n} of KIDS){
+  const k=n.toLowerCase(),bad=(M.bad||{})[n]||{},s=streak(n);let bst=(M.best||{})[n]||0;
+  for(const id in bad)grow('bd',bid(n,id),Math.max(1,dIdx(bad[id])||1));
+  if(bst&&bst===s&&achieved(n,today()))bst--; // die laufende Serie zählt heute ohnehin mit
+  if(bst>0)grow('bs',k,bst);
+  D.aq[dev][k]=Math.max(D.aq[dev][k]||0,Object.values(M.day[n]||{}).reduce((a,x)=>a+x.n,0));
+ }
+ delete M.lb;delete M.bad;delete M.best;M.mig=1;saveD();save();
+}
+
 // Wird bei jeder Antwort aufgerufen; key = Fach (z. B. "6m"), damit das Zurücksetzen es abziehen kann
 window.motAnswer=function(n,ok,key){
  const d=today();const r=dayOf(n,d);r.n++;if(ok)r.r++;
  if(key){const t=(r.t=r.t||{})[key]=r.t[key]||{n:0,r:0};t.n++;if(ok)t.r++;
   const id=qid(n,key,d);D.mq=D.mq||{};D.mq[dev]=D.mq[dev]||{};D.mq[dev][id]=(D.mq[dev][id]||0)+1}
+ const aq=((D.aq=D.aq||{})[dev]=D.aq[dev]||{}),kn=n.toLowerCase();aq[kn]=(aq[kn]||0)+1;
  const run=M.run[n]=M.run[n]||{c:0,best:0};run.c=ok?run.c+1:0;run.best=Math.max(run.best,run.c);
  if(!r.g&&motDone(n)){r.g=1;S.goalNow=true}
  markDone(n);
- M.best[n]=Math.max(M.best[n]||0,streak(n));pruneMq();save();saveD();
+ noteBest(n);pruneMq();save();saveD();
 };
 
 // Sterne zurückgesetzt (Elterneinstellung): heutige Fragen in diesem Fach zählen nicht mehr fürs Tagesziel.
@@ -115,6 +140,7 @@ window.motReset=function(key){
  // Synchronisiert: heutige Fragen (aller Geräte) bis zum Zurücksetzen abziehen
  const targets=key?KIDS.filter(k=>k.cl===Number(key[0])).map(k=>[k.name,[key]]):KIDS.map(k=>[k.name,keysOf(k.name)]);
  D.mqb=D.mqb||{};
+ for(const [n,ks] of targets){const k=n.toLowerCase(),c=ks.reduce((a,kk)=>a+qCount(n,kk),0);if(c)grow('aqb',k,((D.aqb||{})[k]||0)+c)}
  for(const [n,ks] of targets)for(const kk of ks){const id=qid(n,kk,d);D.mqb[id]=Math.max(D.mqb[id]||0,qsum(id))}
  for(const [n] of targets)unmarkDone(n);
  for(const n in M.day){
@@ -122,11 +148,8 @@ window.motReset=function(key){
   if(!key){r.n=0;r.r=0;r.t={}}
   else{const t=(r.t||{})[key];if(!t)continue;r.n=Math.max(0,r.n-t.n);r.r=Math.max(0,r.r-t.r);delete r.t[key]}
   if(r.g&&todayN(n)<motGoal())r.g=0;
-  M.best[n]=bestStreak(n);
  }
  saveD();
- // weniger Sterne heißt auch weniger Level: Level-Basis darf nicht über dem neuen Sternstand liegen
- for(const k in M.lb)if(M.lb[k]>(stars[k]||0))M.lb[k]=stars[k]||0;
  save();
 };
 
@@ -183,7 +206,7 @@ window.badgesRender=function(app){
  for(const [id,sym,name,why,rw] of BADGES){const on=hasBadge(n,id);g.append(h('div',{className:'bdg'+(on?'':' lock')},h('b',{textContent:on?sym:'🔒'}),h('span',{style:'font-weight:700',textContent:name}),h('small',{textContent:why}),...(rw?[h('div',{className:'rw',textContent:'🎁 '+rw})]:[])))}
  const L=level(n);
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏅 Meine Abzeichen'}),
-  h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${M.best[n]||0} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
+  h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${best(n)} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
 };
 // Elterneinstellung: Level zurücksetzen, Tagesziel und Maus
 window.motParent=function(){
