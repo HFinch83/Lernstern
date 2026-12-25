@@ -88,6 +88,7 @@ const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['m','🛠️ 
 const CITYG=new Set(['h','s','m','g']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
+for(const [id,name,st] of Haus.BL)DEF[id]=Object.assign({id,name,u:0,k:'c'},st);for(const [id,name] of Haus.SP)DEF[id]={id,name,u:0,k:'s2',g:'x'};Haus.TALL.forEach(id=>TALL.add(id));   // siehe haeuser.js
 for(const d of Object.values(DEF)){d.dir=!!d.dir||d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
 // gespeicherter Wert: "id" oder "id:Richtung" (0 +x, 1 +y, 2 -x, 3 -y, Richtung in die es abwärts geht)
 const parseB=v=>{const i=v.indexOf(':');return i<0?[v,0]:[v.slice(0,i),+v.slice(i+1)||0]};
@@ -256,6 +257,8 @@ let SHA=0;
 const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return a+(b-a)*t};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
+ if(d.p==='haus'&&(f===1||f===2||d.kn==='dach')){if(ctx!==NOP)Haus.face(ctx,o,e1,e2,d,f,f?sideK(f,-.16,-.32):0,sh,false,seed);const q=[o,[o[0]+e1[0],o[1]+e1[1]],[o[0]+e1[0]+e2[0],o[1]+e1[1]+e2[1]],[o[0]+e2[0],o[1]+e2[1]]];
+  ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=Math.max(.6,Math.hypot(e1[0],e1[1])/40);ctx.stroke();return q}
  const P=(u,v)=>[o[0]+u*e1[0]+v*e2[0],o[1]+u*e1[1]+v*e2[1]];
  const quad=(u0,v0,u1,v1,col)=>{ctx.beginPath();const a=P(u0,v0),b=P(u1,v0),c=P(u1,v1),e=P(u0,v1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
  const line=(u0,v0,u1,v1,col,w)=>{const a=P(u0,v0),b=P(u1,v1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.stroke()};
@@ -348,6 +351,7 @@ function sprite(ctx,id,x,y,u){
  const L=(x0,y0,x1,y1,c,w)=>{ctx.beginPath();ctx.moveTo(x+x0*u,y+y0*u);ctx.lineTo(x+x1*u,y+y1*u);ctx.strokeStyle=c;ctx.lineWidth=w*u;ctx.lineCap='round';ctx.stroke()};
  const T=(pts,c)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(x+a*u,y+b*u):ctx.moveTo(x+a*u,y+b*u));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
  const E=(cx,cy,rx,ry,c,a0,a1)=>{ctx.beginPath();ctx.ellipse(x+cx*u,y+cy*u,rx*u,ry*u,0,a0||0,a1||7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
+ if(Haus.SP.some(a=>a[0]===id)){Haus.sprite(id,R,C,L,T,E);return}
  switch(id){
  case 'steine':E(-.25,-.12,.25,.14,'#9aa1a8');E(.22,-.1,.22,.12,'#b0b6bc');E(0,-.24,.18,.12,'#878e95');break;
  case 'sonnenbl':R(-.04,-1.1,.08,1.1,'#2e7d32');E(-.18,-.5,.16,.07,'#43a047');E(.18,-.7,.16,.07,'#43a047');for(let i=0;i<12;i++){const w=i*Math.PI/6;E(Math.cos(w)*.2,-1.15+Math.sin(w)*.2,.09,.09,'#fdd835')}C(0,-1.15,.14,'#6d4c41');break;
@@ -391,6 +395,8 @@ function sprite(ctx,id,x,y,u){
 function part(ctx,P,x,y,z,d,v,seed,cov){
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],out=[],lw=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);
  const F=(o3,a3,b3,f,n)=>{const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
+ if(d.p==='haus'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite
+ if(d.k==='p')return Haus.spitze(ctx,P,x,y,z,d,sideK(1,-.02,-.3),sideK(2,-.02,-.3),sh);
  const box=(x0,y0,z0,x1,y1,z1)=>{
   if(!(z1===z+1&&cov(0,0,1)))F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0,[0,0,1]);
   if(!(y1===y+1&&z0===z&&z1===z+1&&cov(0,1,0)))F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1,[0,1,0]);
@@ -546,6 +552,7 @@ function draw(cv,B,cam,redraw,fx){
  const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
   if(m.k==='tor')return [cx-44*s-2,cy-52*s-2,cx+44*s+2,cy+28*s+2];
+  if(m.k==='haft')return [cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2];
   if(m.k==='zug')return [cx-46*s-2,cy-34*s-2,cx+46*s+2,cy+28*s+2];
   if(m.k==='flug'){const g=(m.z-m.g)*BH*s;return [cx-66*s-2,cy-64*s-2,cx+66*s+2,cy+44*s+2+(g<3*BH*s?g:0)]}
   return fi?[cx-50*s-2,cy-112*s-2,cx+50*s+2,cy+20*s+2]:CARS[m.k]?[cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2]:[cx-28*s-2,cy-68*s-2,cx+28*s+2,cy+8*s+2]};
@@ -580,6 +587,7 @@ function draw(cv,B,cam,redraw,fx){
    if(m){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='haft'){Haus.haftBild(ctx,P,m,mx,my,o,CLK,sideK(o?1:2,-.16,-.32),night,sh);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
     else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
@@ -594,6 +602,8 @@ function draw(cv,B,cam,redraw,fx){
      if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
     if(site.cells.has(wk))scaffold(ctx,out,z,s);
     if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
+    if(d.p==='haus'&&night>.05&&!dmg[wk]&&!site.cells.has(wk))Haus.night(ctx,out,d,o,night,sh,x*31+y*17+z*7);
+    if(d.auto)vehicle(ctx,P,{k:'auto',c:nightC(Haus.AUTO[wk?wk.split(',').reduce((a,b)=>a*5+ +b,0)%Haus.AUTO.length:0],Math.round(night*10)/10)},x+.5,y+.5,z+lf+d.hh,o,0,0,s);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
     if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
@@ -652,6 +662,11 @@ function draw(cv,B,cam,redraw,fx){
    ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
    if(LOD){LOD=false;clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
   }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=!!C.lod;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=false}
+  // Turmuhren zeigen die echte Uhrzeit: jede Minute neu zeichnen, auch wenn die Bewegungen ausgeschaltet sind
+  const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr'),um=Math.floor(Date.now()/6e4);
+  if(uhren.length){if(!full&&C.um!==um){const x=layer('s');LOD=!!C.lod;for(const a of uhren)patch(x,box(a),C.list);LOD=false}
+   if(C.um!==um||!C.tu){clearTimeout(C.tu);C.tu=setTimeout(()=>{C.tu=0;if(cv.isConnected&&redraw)redraw()},6e4-Date.now()%6e4+50)}}
+  C.um=um;
   if(C.dropIt){const a=C.dropIt.slice();a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
   main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
   // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
@@ -736,6 +751,7 @@ const GEB=[
  ['buecherei','Bücherei',25,18,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
  ['buerohaus','Bürohaus',30,22,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
  ['freibad','Freibad',30,18,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
+ ...Haus.GEB,
  ['kbahnhof','Kleiner Bahnhof',0,15,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
  ['flughafen','Flughafen',0,50,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
@@ -962,7 +978,7 @@ const robNote=n=>{const a=ROBMSG[n]||[];delete ROBMSG[n];return a};
 const backTxt=h=>h>1?` Alle ${h} versteckten Taler sind wieder da.`:h?' Der versteckte Taler ist wieder da.':'';
 const robHid=(n,R)=>Math.min(R.rv?R.rv.h:0,coins(n));
 // Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Talern zurück.
-function robDone(n,B,R,e){const t=backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
+function robDone(n,B,R,e){const t=(e===1?Haus.fangen(B,dstr(new Date()),siteOf(B)):'')+backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
 function robQuiz(n){
  for(const [B,R] of robAll(n)){if(!R.rv)continue;B.rv=Object.assign({},R.rv,{q:R.rv.q+1});R.rv=B.rv;
   if(B.rv.q>=ROBQ)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast den Räuber aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
@@ -1044,11 +1060,14 @@ function simStep(B,dt,figs){
   return {k,fx:x,fy:y,tx:x,ty:y,z:z+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
   ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
+ if(!same){sm.zellen=Haus.zellen(B,site);sm.tore=Haus.tore(B,site)}
+ ride.push(...Haus.haft(B,dstr(new Date()),sm.zellen));
  sm.road=road;sm.walk=walk;sm.fset=fset;const both=new Set([...road,...walk]);
  if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
   if(!set)continue;
   if(!set.size||m.hold)continue;
+  if(Haus.parken(m,dt,sm.tore))continue;
   if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&!shut.has(m.fx+','+m.fy))continue;   // Zug kommt: vor dem Bahnübergang warten
   m.p+=m.sp*dt;
   while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;const zz=[...set].find(k=>k.startsWith(m.fx+','+m.fy+','));
@@ -1200,7 +1219,7 @@ window.bwRender=function(app){
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
-  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':''));store();upd();redraw();
+  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':''));store();upd();redraw();
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
@@ -1337,7 +1356,7 @@ window.bwRender=function(app){
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
   }else{if(!sm.rb){ED.ev=null;return}
-   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
+   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B));saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat den Räuber geschnappt!${t} Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
     if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
     else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 Der Räuber hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
@@ -1430,6 +1449,7 @@ window.bwClean=function(L){
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
+  if(B.hk&&/^\d{4}-\d\d-\d\d$/.test(B.hk.d)&&+B.hk.n>0)o.hk={d:B.hk.d,n:Math.min(9,+B.hk.n)};   // Räuber im Gefängnis
   out.push(o)}
  return out;
 };
