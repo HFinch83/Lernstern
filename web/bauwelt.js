@@ -14,7 +14,7 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
 .bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
@@ -155,9 +155,10 @@ function mzMerge(o,l,c){
 function robMerge(ob,lb,cb,B){
  const o={},big=(a,b)=>!a?b:!b?a:a.i>=b.i?a:b,a=lb.rv,b=cb.rv,old=ob.rv;
  o.rs=big(lb.rs,cb.rs);o.rv=big(a,b);
- if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=ROBQ?2:0)}}
+ if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=Raub.art(a.k||b.k).q?2:0),k:a.k||b.k||'s'}}
  if(lb.hs||cb.hs){o.hs={};for(const k of HELP){const x=big((lb.hs||{})[k],(cb.hs||{})[k]);if(x)o.hs[k]=x}}
  if(lb.hv||cb.hv){o.hv={};for(const k of HELP){const x=Math.max((lb.hv||{})[k]||0,(cb.hv||{})[k]||0);if(x)o.hv[k]=x}}
+ if(lb.rg||cb.rg)o.rg=(lb.rg||'')>(cb.rg||'')?lb.rg:cb.rg;
  for(const k in o)if(!o[k]||JSON.stringify(o[k])===JSON.stringify(B[k]))delete o[k];
  return Object.keys(o).length?Object.assign({},B,o):B;
 }
@@ -459,17 +460,8 @@ function walkFig(ctx,P,m,vx,vy,z,t,u,o,redraw,s,night){
  ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y,w*.22,w*.08,0,0,7);ctx.fill();
  ctx.translate(x,y-bob);if(flip)ctx.scale(-1,1);ctx.rotate((st===1?1:-1)*.035);if(night)night(im,w,hh);else ctx.drawImage(im,-w/2,-hh*.95,w,hh);ctx.restore();
 }
-// Der Räuber: lustige Comicfigur mit Ringelpulli, Augenmaske und Taler-Sack
-function robber(ctx,P,m,vx,vy,z,t,u){
- const [x,y]=P(vx,vy,z),k=u/30,sw=m.caught?0:Math.sin(t/90)*.09*u;
- ctx.fillStyle='#263238';ctx.fillRect(x-3*k+sw,y-9*k,2.6*k,9*k);ctx.fillRect(x+.4*k-sw,y-9*k,2.6*k,9*k);
- for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#fafafa':'#212121';ctx.fillRect(x-4.5*k,y-(19.5-i*2.1)*k,9*k,2.1*k)}
- ctx.beginPath();ctx.arc(x+6.5*k,y-14*k,4*k,0,7);ctx.fillStyle='#a1683a';ctx.fill();ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(x+6.5*k,y-13.5*k,1.6*k,0,7);ctx.fill();
- ctx.beginPath();ctx.arc(x,y-23*k,3.8*k,0,7);ctx.fillStyle='#ffcc99';ctx.fill();
- ctx.fillStyle='#111';ctx.fillRect(x-4*k,y-24.5*k,8*k,2*k);ctx.fillStyle='#fff';ctx.fillRect(x-2.4*k,y-24.1*k,1.2*k,1.2*k);ctx.fillRect(x+1.2*k,y-24.1*k,1.2*k,1.2*k);
- ctx.fillStyle='#212121';ctx.beginPath();ctx.arc(x,y-26*k,3.9*k,Math.PI,0);ctx.fill();ctx.fillRect(x-1*k,y-26.4*k,6*k,1.2*k);
- if(m.caught)for(let i=0;i<3;i++){const a=t/300+i*2.1;ctx.fillStyle='#ffd54f';ctx.font=Math.round(6*k)+'px sans-serif';ctx.fillText('★',x+Math.cos(a)*7*k-2*k,y-31*k+Math.sin(a)*2*k)}
-}
+// Räuber (Figuren in raeuber.js), m.w = welcher
+function robber(ctx,P,m,vx,vy,z,t,u){const [x,y]=P(vx,vy,z);Raub.draw(ctx,m.w,x,y,u/30,t,m.caught)}
 function flames(ctx,cx,cy,u,t,water,night){
  for(let i=0;i<4;i++){const a=(t/700+i*.37)%1,sx=cx+(i-1.5)*u*.12+Math.sin(t/300+i)*u*.05,sy=cy-u*(.5+a*1.3);ctx.globalAlpha=(1-a)*(water?.8:.55);ctx.beginPath();ctx.arc(sx,sy,u*(.12+a*.2),0,7);ctx.fillStyle=water?'#eceff1':'#78909c';ctx.fill()}
  ctx.globalAlpha=1;
@@ -951,12 +943,13 @@ function linkBox(n,B,done){
 }
 // ---------- Räuber und Hilfe zwischen verbundenen Städten ----------
 // Wie bei der Verbindung ändert jedes Kind nur seine eigene Stadt:
-//   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters} = losgeschickter Räuber,
-//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben} = Räuber in dieser Stadt,
+//   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters, k: welcher (raeuber.js)} = losgeschickter Räuber,
+//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben, k: welcher} = Räuber in dieser Stadt,
+//   rg = Tag, an dem zuletzt der schlimmste Räuber losgeschickt wurde (höchstens einmal in 7 Tagen),
 //   hs = {pol|fw: {i, c, l}} = losgeschickte Hilfe,  hv = {pol|fw: i} = zuletzt verbrauchte Hilfe.
 // Versteckte Taler bleiben in der Stadtkasse (BS.coin) und sind nur gesperrt. Deshalb können sie nie verloren gehen oder
 // doppelt zurückkommen: Ist der Räuber gefangen, die Verbindung getrennt oder der Räuber ausgeschaltet, gilt die Sperre nicht mehr.
-const ROBH=5,ROBQ=3,HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
+const HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
 const linkKey=(B,X)=>Math.max(...[B,X].map(Y=>(Y.vl&&(Y.vl.t||Y.vl.r))||0));
 const robOff=()=>!!window.motRob&&motRob.off(),robGen=()=>window.motRob?motRob.gen():0;
 // Räuber aus Stadt A, der in der verbundenen Stadt V noch frei ist
@@ -964,13 +957,13 @@ const robLive=(A,V)=>{const x=A.rs;return !!x&&!robOff()&&x.c===V.id&&x.l===link
 // Räuber in der eigenen Stadt B: {X, o, rs, rv}; rv fehlt, bis das Kind ihn bemerkt hat
 function robIn(n,B){
  if(!B.city||!B.vl)return null;const L=linkState(n,B);if(L.st!=='on'||!robLive(L.X,B))return null;
- return {X:L.X,o:L.o,rs:L.X.rs,rv:B.rv&&B.rv.i===L.X.rs.i?B.rv:null};
+ const k=L.X.rs.k||'s';return {X:L.X,o:L.o,rs:L.X.rs,k,name:Raub.art(k).name,rv:B.rv&&B.rv.i===L.X.rs.i?B.rv:null};
 }
 const robAll=n=>lib(n).map(B=>[B,robIn(n,B)]).filter(a=>a[1]);
 function hidden(n){return Math.min(coins(n),robAll(n).reduce((a,[,R])=>a+(R.rv?R.rv.h:0),0))}
-// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als ROBH)
+// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als die Höchstzahl des Räubers)
 function robSee(n){
- let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(ROBH-hidden(n),cash(n))),q:0,e:0};ch=true}
+ let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(Raub.art(R.k).max-hidden(n),cash(n))),q:0,e:0,k:R.k};ch=true}
  if(ch)saveB();
 }
 const ROBMSG={};
@@ -978,10 +971,10 @@ const robNote=n=>{const a=ROBMSG[n]||[];delete ROBMSG[n];return a};
 const backTxt=h=>h>1?` Alle ${h} versteckten Taler sind wieder da.`:h?' Der versteckte Taler ist wieder da.':'';
 const robHid=(n,R)=>Math.min(R.rv?R.rv.h:0,coins(n));
 // Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Talern zurück.
-function robDone(n,B,R,e){const t=(e===1?Haus.fangen(B,dstr(new Date()),siteOf(B)):'')+backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
+function robDone(n,B,R,e){const t=(e===1?Haus.fangen(B,dstr(new Date()),siteOf(B),R.k):'')+backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
 function robQuiz(n){
  for(const [B,R] of robAll(n)){if(!R.rv)continue;B.rv=Object.assign({},R.rv,{q:R.rv.q+1});R.rv=B.rv;
-  if(B.rv.q>=ROBQ)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast den Räuber aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
+  if(B.rv.q>=Raub.art(R.k).q)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast ${R.name} aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
 }
 // Wartende Hilfe aus der verbundenen Stadt: {i, X, o}
 function helpIn(n,B,k){
@@ -992,11 +985,11 @@ const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
 // Hinweis für das Kind auf seiner Seite und in der Bauwelt, in der offenen Stadt (short) nur eine Zeile
 window.bwRobbed=function(n,short){
  robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
- for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,ROBQ-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
-  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:'Der Räuber hat keine Taler gefunden.'} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
-  out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},
-   h('p',{style:'font-weight:700',textContent:`🦹 Ein Räuber ist in „${B.name}“!`}),
-   h('p',{textContent:`${R.o} hat ihn aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
+ for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,Raub.art(R.k).q-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:`${R.name} hat keine Taler gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},Raub.bild(R.k,72),
+   h('p',{style:'font-weight:700',textContent:`🦹 ${R.name} ist in „${B.name}“!`}),
+   h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
    h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
    h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
  return out;
@@ -1011,16 +1004,23 @@ function sendBox(n,B,L,done){
  if(free.length)box.append(row(...free.map(k=>btn(`${HTXT[k][0]} ${HTXT[k][1]} schicken`,()=>{B.hs=Object.assign({},B.hs,{[k]:{i:stamp((B.hs||{})[k]),c:X.id,l}});done()}))));
  if(robOff())return box;
  const t=dstr(new Date()),mine=B.rs&&B.rs.c===X.id&&B.rs.l===l?B.rs:null,out=lib(n).find(A=>{const M=A.vl?linkState(n,A):{};return M.st==='on'&&robLive(A,M.X)}),today=lib(n).some(A=>A.rs&&A.rs.d===t);
- if(out)box.append(p(`🦹 Dein Räuber ist in „${linkState(n,out).X.name}“ unterwegs.`));
- else{
-  if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?'🚓 Dein Räuber wurde von der Polizei gefangen.':`🎉 ${o} hat deinen Räuber mit richtigen Antworten vertrieben.`));
-  if(today)box.append(h('p',{className:'mut',textContent:'🦹 Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));
-  else if(S.rcf)box.append(p(`Einen Räuber zu „${X.name}“ schicken? Er versteckt bis zu ${ROBH} Taler. ${o} bekommt sie später zurück. Du bekommst keine Taler dafür.`),
-   row(btn('Ja, losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen()};done()},'pri'),btn('Nein',()=>{S.rcf=false;render()})));
-  else box.append(row(btn('🦹 Räuber schicken',()=>{S.rcf=true;render()})));
- }
+ const nm=x=>Raub.art(x.k).name;
+ if(out)box.append(p(`🦹 ${nm(out.rs)} ist in „${linkState(n,out).X.name}“ unterwegs.`));
+ else if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?`🚓 ${nm(mine)} wurde von der Polizei gefangen.`:`🎉 ${o} hat ${nm(mine)} mit richtigen Antworten vertrieben.`));
+ // Räuber aussuchen: antippen zeigt, was er kann
+ box.append(h('p',{style:'font-weight:700;margin-top:10px',textContent:'🦹 Räuber'}));
+ const pick=h('div',{className:'bwraub'});for(const k of Raub.IDS){const a=Raub.art(k),b=btn('',()=>{S.rcf=S.rcf===k?false:k;render()},S.rcf===k?'on':'');b.append(Raub.bild(k,76),h('b',{textContent:a.name}),h('small',{className:'mut',textContent:`bis ${a.max} Taler`}));b.setAttribute('aria-pressed',S.rcf===k?'true':'false');pick.append(b)}
+ box.append(pick);
+ const k=S.rcf;if(!k){if(today&&!out)box.append(h('p',{className:'mut',textContent:'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));return box}
+ const a=Raub.art(k),wait=a.week?robWeek(n):0;
+ box.append(p(a.txt),p(`Er versteckt bis zu ${a.max} Taler, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Taler dafür.`));
+ const no=out?'Dein Räuber ist noch unterwegs.':today?'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.':wait?`${a.name} kommt nur einmal in der Woche. Noch ${wait} Tag${wait>1?'e':''}.`:'';
+ if(no)box.append(h('p',{className:'mut',textContent:no}));
+ box.append(row(...(no?[]:[btn('Losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen(),k};if(a.week)B.rg=t;done()},'pri')]),btn(no?'OK':'Abbrechen',()=>{S.rcf=false;render()})));
  return box;
 }
+// Tage, bis das Kind den schlimmsten Räuber wieder schicken darf (0 = jetzt)
+function robWeek(n){const last=lib(n).reduce((a,A)=>A.rg>a?A.rg:a,'');return last?Math.max(0,Math.min(7,7-Math.round((new Date(dstr(new Date()))-new Date(last))/864e5))):0}
 // Fahrzeug aus der anderen Stadt: fährt vom Stadtrand über die Straßen bis zum Ziel. null = keine passende Straße
 function guestTo(B,kind,tx,ty,label){
  const sm=simOf(B),at=new Map();for(const k of sm.road||[]){const [x,y,z]=k.split(',').map(Number);if(!z)at.set(x+','+y,[x,y])}
@@ -1089,7 +1089,7 @@ function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;
 const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}return sm};
 window.bwParent=function(){
  const rob=[h('h2',{textContent:'🦹 Räuber zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
-  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. Er versteckt bis zu ${ROBH} Taler, bis die Polizei ihn fängt oder das Kind ${ROBQ} Fragen richtig löst. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. ${Raub.IDS.map(k=>{const a=Raub.art(k);return `${a.name} versteckt bis zu ${a.max} Taler${a.week?' und kommt höchstens einmal in der Woche':''}`}).join(', ')}. Fängt ihn die Polizei oder löst das Kind ${Raub.art('s').q} Fragen richtig (bei ${Raub.art('g').name} ${Raub.art('g').q}), ist er weg. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row'))];
  const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
@@ -1320,15 +1320,15 @@ window.bwRender=function(app){
  // Hilfe ist fertig: verbrauchen, das Fahrzeug fährt zurück
  const sent=(E,k)=>{useHelp(B,k,E.help);E.g.back=1};
  function startFire(k){const fw=own('fw'),H=fw?null:helpIn(n,B,'fw');ED.ev={type:'fire',k,t0:performance.now(),fw,help:H};say(fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':H?`🔥 Feuer! Die Feuerwehr ${from(H)} kommt zu Hilfe …`:'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
- function startRob(){const pol=own('pol'),H=pol?null:helpIn(n,B,'pol');simOf(B).rb={k:'rb'};ED.ev={type:'rob',t0:performance.now(),pol,help:H};say(pol?'🦹 Ein Räuber schleicht durch die Stadt! Die Polizei sucht ihn schon …':H?`🦹 Ein Räuber schleicht durch die Stadt! Die Polizei ${from(H)} kommt zu Hilfe …`:'🦹 Ein Räuber schleicht durch die Stadt! Es gibt keine Polizei, die ihn fängt …')}
+ function startRob(){const pol=own('pol'),H=pol?null:helpIn(n,B,'pol'),w=Math.random()<.5?'s':'l',nm=Raub.art(w).name;simOf(B).rb={k:'rb',w};ED.ev={type:'rob',w,nm,t0:performance.now(),pol,help:H};say(`🦹 ${nm} schleicht durch die Stadt! `+(pol?'Die Polizei sucht den Räuber schon …':H?`Die Polizei ${from(H)} kommt zu Hilfe …`:'Es gibt keine Polizei, die den Räuber fängt …'))}
  window.bwEvent=t=>{if(S.view!=='bau'||!B.city)return;ED.ev=null;const a=bigs();if(t==='fire'&&a.length)startFire(pickOne(a));else startRob();kick()};
  // Räuber aus der anderen Stadt: bleibt, bis ihn die Polizei fängt oder das Kind genug Fragen gelöst hat
  function kidRob(E,R,ts){
   const sm=simOf(B);
-  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end('🦹 Der Räuber ist weg. Alle deine Taler sind wieder da.',1);return}
-  if(!sm.rb)sm.rb={k:'rb'};
-  if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say('🚓 Deine Polizei sucht den Räuber schon …');else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
-  if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat den Räuber gefangen!${t}`,1)}
+  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end(`🦹 ${E.nm} ist weg. Alle deine Taler sind wieder da.`,1);return}
+  if(!sm.rb)sm.rb={k:'rb',w:R.k};
+  if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say(`🚓 Deine Polizei sucht ${E.nm} schon …`);else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
+  if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat ${E.nm} gefangen!${t}`,1)}
  }
  // Polizei fährt zum Räuber und schnappt ihn. true = fertig
  function caught(E,sm,ts){
@@ -1343,7 +1343,7 @@ window.bwRender=function(app){
   const E=ED.ev,R=robIn(n,B);
   if(E&&E.kid){kidRob(E,R,ts);return}
   if(!E){
-   if(R&&R.rv){ED.ev={type:'rob',kid:1,i:R.rs.i,t0:ts};simOf(B).rb={k:'rb'};say(`🦹 Ein Räuber aus „${R.X.name}“ schleicht durch die Stadt!`);return}
+   if(R&&R.rv){ED.ev={type:'rob',kid:1,i:R.rs.i,nm:R.name,t0:ts};simOf(B).rb={k:'rb',w:R.k};say(`🦹 ${R.name} aus „${R.X.name}“ schleicht durch die Stadt!`);return}
    if(ts>(ED.fixAt||0)){ED.fixAt=ts+1000;const H=dmgN()?helpIn(n,B,'fw'):null;   // Hilfe repariert, was schon kaputt ist
     if(H){ED.ev={type:'fire',fix:1,k:Object.keys(B.dmg).find(k=>B.b[k]),t0:ts,help:H};say(`🚒 Die Feuerwehr ${from(H)} kommt und repariert alles …`);return}}
    if(ts>ED.evNext&&bigs().length>=8){Math.random()<.5?startFire(pickOne(bigs())):startRob()}return}
@@ -1356,17 +1356,17 @@ window.bwRender=function(app){
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
   }else{if(!sm.rb){ED.ev=null;return}
-   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B));saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat den Räuber geschnappt!${t} Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
+   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B),E.w);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat ${E.nm} geschnappt!${t} Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
-    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
-    else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 Der Räuber hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
-    else{startFire(pickOne(a));say('🦹🔥 Der Räuber hat ein Feuer gelegt und ist weggerannt!'+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
+    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 ${E.nm} hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 ${E.nm} hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else{startFire(pickOne(a));say(`🦹🔥 ${E.nm} hat ein Feuer gelegt und ist weggerannt!`+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
   }
  }
  // Sind die Bewegungen ausgeschaltet, wirken Polizei und Feuerwehr sofort
  if(B.city&&window.animOn&&!animOn()){
   const R=robIn(n,B),H=R&&!own('pol')?helpIn(n,B,'pol'):null;
-  if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat den Räuber gefangen!${t}`)}
+  if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat ${R.name} gefangen!${t}`)}
   const F=dmgN()?helpIn(n,B,'fw'):null;if(F){useHelp(B,'fw',F);B.dmg={};store();say(`🚒 Die Feuerwehr ${from(F)} hat alles repariert. Danke, ${F.o}!`)}
  }
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
@@ -1449,7 +1449,7 @@ window.bwClean=function(L){
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
-  if(B.hk&&/^\d{4}-\d\d-\d\d$/.test(B.hk.d)&&+B.hk.n>0)o.hk={d:B.hk.d,n:Math.min(9,+B.hk.n)};   // Räuber im Gefängnis
+  if(B.hk&&/^\d{4}-\d\d-\d\d$/.test(B.hk.d)&&+B.hk.n>0)o.hk={d:B.hk.d,n:Math.min(9,+B.hk.n),w:(Array.isArray(B.hk.w)?B.hk.w:[]).slice(-9).filter(k=>Raub.IDS.includes(k))};   // Räuber im Gefängnis
   out.push(o)}
  return out;
 };
@@ -1466,7 +1466,7 @@ window.bwVisitView=function(B,head){
  if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
  // Der eigene Räuber läuft auch beim Besuch durch die Stadt
- const rob=KIDS.some(k=>lib(k.name).some(x=>'v'+x.id===B.id&&robIn(k.name,x)));if(B.city)simOf(B).rb=rob?{k:'rb'}:null;
+ let rob=null;for(const k of KIDS)for(const x of lib(k.name))if('v'+x.id===B.id)rob=rob||robIn(k.name,x);if(B.city)simOf(B).rb=rob?{k:'rb',w:rob.k}:null;
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
  camGesture(cv,()=>VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
