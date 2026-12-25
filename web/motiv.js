@@ -109,6 +109,8 @@ function setPause(n,on){const k=n.toLowerCase();if(on)grow('pa',k,Math.max(stamp
 // Räuber zwischen den Städten (bauwelt.js): derselbe Schalter unter dem Schlüssel „raeuber“, ausgeschaltet = Pause an.
 // gen wächst mit jedem Einschalten, damit ein alter Räuber danach nicht wiederkommt.
 window.motRob={off:()=>pauseOn('raeuber'),gen:()=>(D.pe||{}).raeuber||0,set:on=>setPause('raeuber',!on)};
+// Post zwischen den Städten: ebenso unter dem Schlüssel „post“
+window.motPost={off:()=>pauseOn('post'),set:on=>setPause('post',!on)};
 const stampDay=t=>dIdx(ds(new Date(MEP+t*600000)));
 // Für die verpassten Tage in bauwelt.js. Tage sind Nummern (dIdx).
 window.motDay={
@@ -117,9 +119,11 @@ window.motDay={
  goals(n){const G=goalIdx(n),T=dIdx(today());
   for(let i=T-2;i<=T;i++){const c=keysOf(n).reduce((a,key)=>{const id=n.toLowerCase()+key+'_'+i;return a+Math.max(0,qsum(id)-((D.mqb||{})[id]||0))},0);if(c>=motGoal())G.add(i)}
   return G},
- // Ein Tag ist frei, wenn die Pause an diesem Tag irgendwann an war
- paused(n,i){const k=n.toLowerCase(),a=(D.pa||{})[k]||0,e=(D.pe||{})[k]||0;return !!a&&stampDay(a)<=i&&(a>e||i<=stampDay(e))}
+ // Ein Tag ist frei, wenn die Pause an diesem Tag irgendwann an war oder das Profil gesperrt war (dann kann das Kind nicht üben)
+ paused(n,i){const k=n.toLowerCase();return [k,'sp_'+k].some(x=>{const a=(D.pa||{})[x]||0,e=(D.pe||{})[x]||0;return !!a&&stampDay(a)<=i&&(a>e||i<=stampDay(e))})}
 };
+// Weitere Schalter mit eigenem Schlüssel (Sperre und Hinweise, siehe schutz.js); zeit = wann zuletzt eingeschaltet
+window.motSchalter={on:pauseOn,set:setPause,zeit:k=>MEP+((D.pa||{})[k]||0)*600000};
 // Ein Tagesziel als Startwert, falls noch keines synchronisiert ist (alter lokaler Wert)
 if(!Object.values(D.mg||{}).some(o=>Object.keys(o).some(k=>k[0]==='g'))){D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+(M.goal||10)]=1;saveD()}
 

@@ -8,7 +8,7 @@ const M={
  ()=>{const a=R(100,600),b=R(25,399);return num(`${a} + ${b} = ?`,a+b,`Rechne Hunderter, Zehner und Einer einzeln: ${a+b}`)},
  ()=>{const a=R(300,999),b=R(25,299);return num(`${a} − ${b} = ?`,a-b,`Probe: ${a-b} + ${b} = ${a}`)},
  ()=>{const m=R(2,9);return num(`${m} m = ? cm`,m*100,'1 m = 100 cm')},
- ()=>{const p=R(3,9),n=R(2,4);return num(`Ein Heft kostet ${p} €. Du kaufst ${n} Hefte und bezahlst mit 50 €. Wie viel Euro bekommst du zurück?`,50-p*n,`${n} · ${p} € = ${n*p} €, dann 50 € − ${n*p} €`)}],
+ ()=>{const p=R(3,9),n=R(2,4);return num(`Ein Buch kostet ${p} €. Du kaufst ${n} Bücher und bezahlst mit 50 €. Wie viel Euro bekommst du zurück?`,50-p*n,`${n} · ${p} € = ${n*p} €, dann 50 € − ${n*p} €`)}],
 6:[()=>{const n=R(3,9),a=R(1,n-1),k=R(2,8);return num(`Erweitere: ${a}/${n} = ?/${n*k}`,a*k,`Zähler und Nenner mal ${k}.`)},
  ()=>{const a=R(11,99),b=R(11,99);return num(`${String(a/10).replace('.',',')} + ${String(b/10).replace('.',',')} = ?`,(a+b)/10,'Komma unter Komma schreiben.')},
  ()=>{const p=[10,20,25,50,75][R(0,4)],g=20*R(2,20);return num(`${p} % von ${g} = ?`,g*p/100,`${g} · ${p} : 100 = ${g*p/100}`)},
@@ -269,15 +269,16 @@ function wtile(id){
 }
 function wback(){if(S.res!==null)return;S.used.pop();render()}
 function render(){
+ if(window.schutzVor&&schutzVor())return;   // Profil gesperrt (schutz.js)
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:name}));if(window.motKid)b.append(motKid(name));
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:(window.schutzGesperrt&&schutzGesperrt(name)?'🔒 ':'')+name}));if(window.motKid)b.append(motKid(name));
    // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Taler-Geschenke)
    const r=h('button',{type:'button',className:'kidref',style:'width:100%;padding:8px;font-size:1rem;margin-top:6px',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
    const w=h('div',{className:'kidw'});w.append(b,r);return w};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
   list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
-  list.append(btn('👪 Elterneinstellung',()=>go({view:'pw'})));
+  list.append(btn('👪 Elterneinstellung'+(window.schutzNeu&&schutzNeu()?' 🔔':''),()=>go({view:'pw'})));
   app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list,h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
@@ -290,6 +291,7 @@ function render(){
   app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}));
   if(kid&&window.bwMissed){const m=bwMissed(kid.name);if(m)app.append(m)}
   if(kid&&window.bwRobbed)app.append(...bwRobbed(kid.name));
+  if(kid&&window.bwMail)app.append(...bwMail(kid.name));
   if(kid&&window.motClass)app.append(motClass(kid.name));
   app.append(list);
  }else if(S.view==='topics'){
@@ -305,6 +307,8 @@ function render(){
   bwLibRender(app);
  }else if(S.view==='bau'){
   bwRender(app);
+ }else if(S.view==='post'){
+  bwPostRender(app);
  }else if(S.view==='werkstatt'){
   bwShopRender(app);
  }else if(S.view==='besuch'||S.view==='besuchbau'){
@@ -397,6 +401,7 @@ function render(){
   const ask=(key,label)=>go({view:'parent',cf:{key,label}});
   const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
   if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
+  if(window.schutzParent)parts.push(...schutzParent());
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
   parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an. Das Level sinkt mit. Heute in diesem Fach beantwortete Fragen zählen nicht mehr fürs Tagesziel.'}));
   if(S.cf){

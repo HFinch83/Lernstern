@@ -16,11 +16,11 @@ const m3={
  zeit:mAdd(3,
   ()=>{const h=R(7,16),m=5*R(0,11),d=5*R(3,11),t=h*60+m+d;return num(`Von ${h}:${String(m).padStart(2,'0')} Uhr bis ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} Uhr. Wie viele Minuten sind das?`,d,`Zähle in 5er-Schritten bis zur vollen Stunde und weiter.`)},
   ()=>{const e=R(1,9),c=R(5,95);return num(`${e} € ${c} ct = ? ct`,e*100+c,'1 € = 100 ct')},
-  ()=>{const p=R(2,9)*10+5,n=R(2,5);return num(`Ein Eis kostet ${p} ct. Du kaufst ${n} Eis. Wie viel Cent musst du bezahlen?`,p*n,`${n} · ${p} ct = ${p*n} ct`)}),
+  ()=>{const p=R(2,9)*10+5,n=R(2,5);return num(`Ein Brötchen kostet ${p} ct. Du kaufst ${n} Brötchen. Wie viel Cent musst du bezahlen?`,p*n,`${n} · ${p} ct = ${p*n} ct`)}),
  zeh:mAdd(3,
   ()=>{const a=R(2,9),b=R(2,9);return num(`${a} · ${b*10} = ?`,a*b*10,`${a} · ${b} = ${a*b}, also ${a} · ${b*10} = ${a*b*10}`)},
   ()=>{const a=R(2,9),b=R(2,9);return num(`${a*b*10} : ${a} = ?`,b*10,`${a*b} : ${a} = ${b}, also ${b*10}`)},
-  ()=>{const t=R(3,8),k=R(3,6);return num(`In einer Klasse sitzen je ${k} Kinder an einem Tisch. Es gibt ${t} Tische. Wie viele Kinder sind es?`,t*k,`${t} · ${k} = ${t*k}`)},
+  ()=>{const t=R(3,8),k=R(3,6);return num(`In einem Speisesaal sitzen je ${k} Kinder an einem Tisch. Es gibt ${t} Tische. Wie viele Kinder sind es?`,t*k,`${t} · ${k} = ${t*k}`)},
   ()=>{const k=R(3,6),t=R(3,8);return num(`${t*k} Kinder sollen in Gruppen zu je ${k} Kindern. Wie viele Gruppen gibt es?`,t,`${t*k} : ${k} = ${t}`)})};
 Object.assign(MT[3],{'Verdoppeln und Halbieren':m3.dop,'Stellenwerte und Ergänzen':m3.stw,'Uhrzeit und Geld':m3.zeit,'Zehnereinmaleins und Sachaufgaben':m3.zeh});
 
@@ -52,7 +52,7 @@ const m6={
   ()=>{const a=R(2,20),b=R(2,20);return num(`Wie groß ist der Abstand zwischen −${a} und ${b} auf dem Zahlenstrahl?`,a+b,`${a} + ${b}`)}),
  mw:mAdd(6,
   ()=>{const m=R(3,9),d=[R(0,3),R(0,3)],v=[m+d[0],m-d[0],m+d[1],m-d[1]];return num(`Mittelwert von ${mix(v).join(', ')}?`,m,`Summe ${4*m} : 4 = ${m}`)},
-  ()=>{const p=[10,20,25,50,75][R(0,4)],g=4*R(2,25),t=g*p/100;return num(`Wie viel Prozent sind ${t} von ${g}?`,p,`${t} : ${g} = ${dz(t/g)}, also ${p} %`)},
+  ()=>{const p=[10,20,25,50,75][R(0,4)],g=20*R(1,10),t=g*p/100;return num(`Wie viel Prozent sind ${t} von ${g}?`,p,`${t} : ${g} = ${dz(t/g)}, also ${p} %`)},
   ()=>{const n=R(11,25);return num(`${n}² = ?`,n*n,`${n} · ${n}`)},
   ()=>{const b=R(11,25),c=R(12,40);return num(`${b*c} : ${b} = ?`,c,`Probe: ${c} · ${b} = ${b*c}`)})};
 Object.assign(MT[6],{'Teilbarkeit: ggT und kgV':m6.tb,'Brüche kürzen und addieren':m6.br,'Dezimalzahlen rechnen':m6.dz,'Größen umrechnen':m6.gr,'Negative Zahlen':m6.neg,'Mittelwert, Prozent, Quadratzahlen':m6.mw});

@@ -14,14 +14,16 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
-// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 48×48. [neue Kantenlänge, Preis in Talern]
-const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150]],LANDMAX=48;
+// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Talern]
+const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150],[52,175],[56,200],[60,225],[64,250]],LANDMAX=64;
+// Alle Städte und Häuser eines Kindes zusammen: mehr Zeichen nimmt der Sync-Server nicht an (MAXW in worker.js und besuch.js)
+const FULL=445000;
 const landNext=B=>LAND.find(l=>l[0]>(B.n||12));
 const landCost=(from,to)=>LAND.reduce((a,[n,p])=>n>from&&n<=to?a+p:a,0);
 // ---------- Bauteile: [id, Name, Freischaltung (Sterne oder Abzeichen), Aussehen] ----------
@@ -69,29 +71,44 @@ const CB=[
  ['krankenhaus','Krankenhaus',{c:'#f7f7f5',p:'hosp'}],['polizei','Polizeiwache',{c:'#e9eef5',p:'police'}],
  ['feuerwehr','Feuerwache',{c:'#c0392b',p:'fire'}],['heli','Hubschrauberplatz',{c:'#5a6670',p:'heli',hh:.2}],
  ['gleis','Gleise',{c:'#a39a8c',p:'rail',hh:.1}],['bahnsteig','Bahnsteig',{c:'#c9c2b4',p:'platform',hh:.3}],
- // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zum Flughafen
- ['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
-const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x']];
+ // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zu Flughafen und Postamt
+ // Wasser: eine Straße oder ein Gleis darüber wird zur Klappbrücke (br). Steg gehört zum Hafen
+ ['see','Wasser',{c:'#3f9be8',p:'see',hh:.01,g:'w'}],['bruecke','Brücke',{c:'#4a4f55',p:'road',hh:.1,g:'x',br:1}],['gbruecke','Eisenbahnbrücke',{c:'#a39a8c',p:'rail',hh:.1,g:'x',br:1}],['steg','Steg',{c:'#a8743f',p:'steg',hh:.1,g:'x',dir:1}],
+ // Brücken über Straßen und Gleise (hb: 1 untere Rampe, 2 obere Rampe, 3 Fahrbahn oben im Feld z=1), Richtung = bergauf
+ ['hoch','Straßen\u00ADbrücke',{c:'#4a4f55',p:'road',hh:.7,dir:1,hb:3}],['ghoch','Gleis\u00ADbrücke',{c:'#a39a8c',p:'rail',hh:.7,dir:1,hb:3}],
+ ['rampe1','Rampe',{c:'#4a4f55',p:'road',hh:.35,g:'x',dir:1,hb:1}],['rampe2','Rampe',{c:'#4a4f55',p:'road',hh:.7,g:'x',dir:1,hb:2}],
+ ['grampe1','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.35,g:'x',dir:1,hb:1}],['grampe2','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.7,g:'x',dir:1,hb:2}],
+ ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
+const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
 // Preise in Talern; Einnahmen (+) und Gehälter (−) pro Tag
-const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3};
+const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
+CB.push(...Kino.BL);CSP.push(['popcorn','Popcorn','x']);   // Kino: siehe kino.js
+CB.push(...Zoo.BL);CSP.push(...Zoo.SP);   // Zoo: siehe zoo.js
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
 const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','Tulpe',10],['sonnenbl','Sonnenblume',10],['bank','Gartenbank',15],
  ['busch','Busch',20],['wzaun','Weißer Zaun',20],['vogelhaus','Vogelhaus',25],['briefk','Briefkasten',30],['kanne','Gießkanne',35],
  ['apfel','Apfelbaum',45],['fahne','Fahne',50],['kuerbis','Kürbis',50],['tanne','Tanne',60],['laterne','Laterne',70],['brunnen','Brunnen',75],
  ['kaktus','Kaktus',80],['huette','Hundehütte',85],['schaukel','Schaukel',95],['pilz','Pilz',100],['schirm','Sonnenschirm',105],
  ['zwerg','Gartenzwerg',120],['baum','Bäumchen',140],['rosen','Rosenbogen',150],['palme','Palme',170],['schneem','Schneemann',200],['fackel','Fackel','streak7']];
-const TALL=new Set(['bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
-const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+const TALL=new Set(['kran','bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
+const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
 // In der Stadt: fertige Gebäude, Straßen, eigene Häuser, Garten. Einzelteile gibt es in der Haus-Werkstatt.
-const CITYG=new Set(['h','s','m','g']),SHOPG=new Set(['b','f','d','g']);
+const CITYG=new Set(['h','s','w','m','g']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
+for(const [id,name,st] of Haus.BL)DEF[id]=Object.assign({id,name,u:0,k:'c'},st);for(const [id,name] of Haus.SP)DEF[id]={id,name,u:0,k:'s2',g:'x'};Haus.TALL.forEach(id=>TALL.add(id));   // siehe haeuser.js
 for(const d of Object.values(DEF)){d.dir=!!d.dir||d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
+for(const [id] of Zoo.SP)DEF[id].low=1;   // steht auf der Bodenplatte darunter
+Object.assign(DEF,Muell.DEF);   // Müllabfuhr: siehe muell.js
 // gespeicherter Wert: "id" oder "id:Richtung" (0 +x, 1 +y, 2 -x, 3 -y, Richtung in die es abwärts geht)
 const parseB=v=>{const i=v.indexOf(':');return i<0?[v,0]:[v.slice(0,i),+v.slice(i+1)||0]};
 
+// Höhe, in der man ein Feld in Richtung w verlässt (null = dort geht es nicht weiter). o = Richtung des Bauteils
+const HB=[0,[0,.35],[.35,.7]];
+const port=(d,o,w)=>!d.hb?0:d.hb===3?(w%2===o%2?.7:null):w===o?HB[d.hb][1]:w===(o+2)%4?HB[d.hb][0]:null;
+const midH=d=>!d.hb?0:d.hb===3?.7:(HB[d.hb][0]+HB[d.hb][1])/2;
 // ---------- Hilfen ----------
 const SHM=new Map();
 function sh(c,f){const k=c+f;let v=SHM.get(k);if(!v){if(SHM.size>4000)SHM.clear();SHM.set(k,v=sh0(c,f))}return v}
@@ -154,11 +171,20 @@ function mzMerge(o,l,c){
 function robMerge(ob,lb,cb,B){
  const o={},big=(a,b)=>!a?b:!b?a:a.i>=b.i?a:b,a=lb.rv,b=cb.rv,old=ob.rv;
  o.rs=big(lb.rs,cb.rs);o.rv=big(a,b);
- if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=ROBQ?2:0)}}
+ if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=Raub.art(a.k||b.k).q?2:0),k:a.k||b.k||'s'}}
  if(lb.hs||cb.hs){o.hs={};for(const k of HELP){const x=big((lb.hs||{})[k],(cb.hs||{})[k]);if(x)o.hs[k]=x}}
  if(lb.hv||cb.hv){o.hv={};for(const k of HELP){const x=Math.max((lb.hv||{})[k]||0,(cb.hv||{})[k]||0);if(x)o.hv[k]=x}}
+ for(const k of ['po','pi']){const L=mailMerge(ob[k],lb[k],cb[k]);if(L.length||B[k])o[k]=L}
+ if(lb.rg||cb.rg)o.rg=(lb.rg||'')>(cb.rg||'')?lb.rg:cb.rg;
  for(const k in o)if(!o[k]||JSON.stringify(o[k])===JSON.stringify(B[k]))delete o[k];
  return Object.keys(o).length?Object.assign({},B,o):B;
+}
+// Postkarten (po, pi) aus zwei Ständen: jede Karte hat eine eigene Nummer i und kommt nur einmal vor.
+// Was ein Gerät seit dem gemeinsamen Stand weggeräumt hat, bleibt weg.
+function mailMerge(o,l,c){
+ const M=L=>new Map((L||[]).map(x=>[x.i,x])),O=M(o),A=M(l),C=M(c),out=[];
+ for(const i of new Set([...A.keys(),...C.keys()]))if(A.has(i)&&C.has(i)||!O.has(i))out.push(A.get(i)||C.get(i));
+ return out.sort((a,b)=>a.i-b.i);
 }
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
@@ -175,7 +201,12 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
    // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
    if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
+   // ebenso gekaufte Schiffe
+   if(lb&&cb&&(lb.sf||cb.sf)){const a=lb.sf||'',b=cb.sf||'',all=Schiff.SHIPS.filter(x=>(a+b).includes(x[0]));for(const [t,,,p] of all)if(a.includes(t)&&b.includes(t)&&!((ob||{}).sf||'').includes(t))coin+=p;
+    const f=all.map(x=>x[0]).join('');if(B.sf!==f)B=Object.assign({},B,{sf:f})}
    if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
+   if(lb&&cb&&B.city){const z=Zoo.merge(ob||{},lb,cb,B);B=z[0];coin+=z[1]}   // gekaufte Zootiere
+   if(lb&&cb&&B.city)B=Muell.merge(lb,cb,B);
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -188,7 +219,7 @@ function cityTake(n,st){
  const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
  const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
  BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];siteSet();
- BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;
+ BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;mailKeep(n);
  // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
  return !!open&&!m.lib.includes(open);
 }
@@ -201,7 +232,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -256,15 +287,26 @@ let SHA=0;
 const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return a+(b-a)*t};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
+ if(d.p==='haus'&&(f===1||f===2||d.kn==='dach')){if(ctx!==NOP)Haus.face(ctx,o,e1,e2,d,f,f?sideK(f,-.16,-.32):0,sh,false,seed);const q=[o,[o[0]+e1[0],o[1]+e1[1]],[o[0]+e1[0]+e2[0],o[1]+e1[1]+e2[1]],[o[0]+e2[0],o[1]+e2[1]]];
+  ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=Math.max(.6,Math.hypot(e1[0],e1[1])/40);ctx.stroke();return q}
  const P=(u,v)=>[o[0]+u*e1[0]+v*e2[0],o[1]+u*e1[1]+v*e2[1]];
  const quad=(u0,v0,u1,v1,col)=>{ctx.beginPath();const a=P(u0,v0),b=P(u1,v0),c=P(u1,v1),e=P(u0,v1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(e[0],e[1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
  const line=(u0,v0,u1,v1,col,w)=>{const a=P(u0,v0),b=P(u1,v1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w||1;ctx.stroke()};
  const k=f===1||f===2?sideK(f,-.16,-.32):[0,-.16,-.32,-.16,-.08,.04,.04][f]||0,base=f===0&&d.t?d.t:d.c,col=sh(base,k),dk=sh(base,k-.22),lt=sh(base,Math.min(.5,k+.35));
  const lw=Math.max(.6,Math.hypot(e1[0],e1[1])/40);
+ if(d.p==='see'){   // Wasser ohne Kästchenlinien; Ufer (d.uf: +x, +y, -x, -y) nur dort, wo Land anfängt
+  const q=[P(0,0),P(1,0),P(1,1),P(0,1)],K=c=>d.nq?nightC(c,d.nq):c;if(f)return q;
+  quad(0,0,1,1,K(d.c));ctx.strokeStyle=K(d.c);ctx.lineWidth=lw;ctx.stroke();if(LOD)return q;
+  const u=d.uf||[],W=.1;if(rnd(seed*3)<.45){const a=.15+rnd(seed)*.3,b=.25+rnd(seed*7)*.5;line(a,b,a+.14,b-.05,K('#a9d6fa'),lw*1.2);line(a+.14,b-.05,a+.3,b,K('#a9d6fa'),lw*1.2)}
+  if(u[3])quad(0,0,1,W,K('#8b6a42'));if(u[2])quad(0,0,W,1,K('#7d5e39'));if(u[3])quad(u[2]?W:0,W,1,W+.05,K('#8cc8f7'));if(u[2])quad(W,u[3]?W:0,W+.05,1,K('#8cc8f7'));
+  if(u[1])quad(0,1-W*.8,1,1,K('#e3cf8f'));if(u[0])quad(1-W*.8,0,1,1,K('#e3cf8f'));
+  return q}
  ctx.globalAlpha=d.a||1;quad(0,0,1,1,col);
+ if(d.p==='kino'&&(f===1||f===2)){Kino.face(ctx,P,o,e1,e2,d,f,k,lw,sh);quad(0,0,1,1,'rgba(0,0,0,0)');ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();return [P(0,0),P(1,0),P(1,1),P(0,1)]}
+ if(d.p==='zoo'){if(!f)Zoo.top(quad,d,rnd,seed,LOD);else quad(0,0,1,1,sh('#c2b8a6',k));return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
-  ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
-  if((f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
+  ctx.globalAlpha=1;if(LOD<2){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke()}
+  if(LOD<2&&(f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
   return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  const pg=(pts,c)=>{ctx.beginPath();pts.forEach((q,i)=>{const a=P(q[0],q[1]);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill()};
  const circ=(cu,cv,r)=>{const o=[];for(let i=0;i<20;i++){const w=i*Math.PI/10;o.push([cu+r*Math.cos(w),cv+r*Math.sin(w)])}return o};
@@ -324,6 +366,7 @@ function face(ctx,o,e1,e2,d,f,seed){
  case 'platform':if(!side){quad(0,0,1,1,sh(base,.12));for(const u of [.33,.66])line(u,0,u,1,dk,lw);line(0,.5,1,.5,dk,lw);for(const [a,b,c,e] of [[0,.05,1,.1],[0,.9,1,.95]])quad(a,b,c,e,'#fafafa')}break;
  case 'apron':if(!side){line(.5,0,.5,1,dk,lw);line(0,.5,1,.5,dk,lw)}break;
  case 'piste':if(!side){const b=(a0,b0,a1,b1,c)=>d.q?quad(b0,a0,b1,a1,c):quad(a0,b0,a1,b1,c);b(.2,.46,.8,.54,'#fafafa');b(0,.03,1,.07,'#fafafa');b(0,.93,1,.97,'#fafafa')}break;
+ case 'teppich':if(!side){quad(.05,.05,.95,.95,'#d32f2f');for(const u of [.1,.9])line(u,0,u,1,'#f2c230',lw*1.6)}break;
  case 'sidewalk':if(!side){for(const [a,b] of [[.04,.04],[.52,.04],[.04,.52],[.52,.52]])quad(a,b,a+.44,b+.44,(a+b+seed)%2?lt:sh(base,.1))}else quad(0,0,1,.4,sh('#9e9a92',k));break;
  case 'apart':if(side){win(.25,.12,.75,.6);quad(.12,.62,.88,.68,sh('#6d4c41',k));for(let i=0;i<7;i++)quad(.14+i*.12,.68,.17+i*.12,.92,sh('#5d4037',k));quad(.12,.9,.88,.96,sh('#6d4c41',k))}break;
  case 'office':if(side){for(const [a,b,c,e] of [[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]]){quad(a,b,c,e,sh('#4f7fb0',k));line(a+.04,b+.06,a+.14,b+.06,'#d6ecff',lw*1.3)}}else quad(.1,.1,.9,.9,dk);break;
@@ -333,6 +376,8 @@ function face(ctx,o,e1,e2,d,f,seed){
   pg(circ(.5,.5,.45),Y);pg(circ(.5,.5,.39),sh(base,-.12));b(.32,.27,.41,.73);b(.59,.27,.68,.73);b(.41,.455,.59,.545);
   for(const [u,v] of [[.03,.03],[.89,.03],[.03,.89],[.89,.89]])quad(u,v,u+.08,v+.08,'#ff5252')}break;
  case 'police':if(side){quad(0,.3,1,.48,sh('#1e4fa3',k));txt(.5,.43,'POLIZEI',14,'#fff');win(.2,.58,.8,.88);quad(0,0,1,.08,sh('#1e4fa3',k))}else quad(.15,.15,.85,.85,sh('#1e4fa3',-.2));break;
+ case 'mail':if(side){quad(0,0,1,.12,sh('#ff7043',k));quad(.18,.2,.82,.58,sh('#fffdf6',k));line(.18,.2,.5,.42,sh('#00695c',k),lw*2);line(.82,.2,.5,.42,sh('#00695c',k),lw*2);txt(.5,.88,'POST',26,'#fff')}break;
+ case 'letter':if(side){quad(.2,.24,.8,.76,sh('#00897b',k));line(.2,.24,.5,.54,'#fffdf6',lw*1.6);line(.8,.24,.5,.54,'#fffdf6',lw*1.6)}break;
  case 'fire':for(const v of [.25,.5,.75])line(0,v,1,v,lt,lw*1.1);if(side){quad(.12,.3,.88,1,sh('#eceff1',k));for(let v=.38;v<.98;v+=.12)line(.14,v,.86,v,sh('#b0bec5',k),lw*1.2);quad(.22,.04,.78,.24,sh('#fafafa',k));txt(.5,.2,'112',16,'#c62828')}break;
  case 'star':{ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?.17:.38,w=Math.PI/5*i-Math.PI/2,p=P(.5+r*Math.cos(w),.5+r*Math.sin(w));i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.fillStyle=sh('#fdd835',k);ctx.fill();for(let i=0;i<4;i++)quad(rnd(seed+i)*.9,rnd(seed*3+i)*.9,rnd(seed+i)*.9+.05,rnd(seed*3+i)*.9+.05,'#fff');break}
  }
@@ -348,6 +393,8 @@ function sprite(ctx,id,x,y,u){
  const L=(x0,y0,x1,y1,c,w)=>{ctx.beginPath();ctx.moveTo(x+x0*u,y+y0*u);ctx.lineTo(x+x1*u,y+y1*u);ctx.strokeStyle=c;ctx.lineWidth=w*u;ctx.lineCap='round';ctx.stroke()};
  const T=(pts,c)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(x+a*u,y+b*u):ctx.moveTo(x+a*u,y+b*u));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
  const E=(cx,cy,rx,ry,c,a0,a1)=>{ctx.beginPath();ctx.ellipse(x+cx*u,y+cy*u,rx*u,ry*u,0,a0||0,a1||7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(.6,u/30);ctx.stroke()};
+ if(id.startsWith('zoo')){Zoo.sprite(id,T,C,R,E,(t,a,b,sz,c)=>{ctx.fillStyle=c;ctx.font=`900 ${sz*u}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText(t,x+a*u,y+b*u)});return}
+ if(Haus.SP.some(a=>a[0]===id)){Haus.sprite(id,R,C,L,T,E);return}
  switch(id){
  case 'steine':E(-.25,-.12,.25,.14,'#9aa1a8');E(.22,-.1,.22,.12,'#b0b6bc');E(0,-.24,.18,.12,'#878e95');break;
  case 'sonnenbl':R(-.04,-1.1,.08,1.1,'#2e7d32');E(-.18,-.5,.16,.07,'#43a047');E(.18,-.7,.16,.07,'#43a047');for(let i=0;i<12;i++){const w=i*Math.PI/6;E(Math.cos(w)*.2,-1.15+Math.sin(w)*.2,.09,.09,'#fdd835')}C(0,-1.15,.14,'#6d4c41');break;
@@ -373,30 +420,45 @@ function sprite(ctx,id,x,y,u){
  case 'haltestelle':R(-.04,-1.3,.08,1.3,'#78909c');C(0,-1.45,.2,'#fdd835');ctx.fillStyle='#1b5e20';ctx.font='bold '+Math.round(.26*u)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('H',x,y-1.36*u);R(.12,-.42,.5,.06,'#90a4ae');R(.12,-.82,.04,.4,'#90a4ae');R(.58,-.82,.04,.4,'#90a4ae');R(.12,-.86,.5,.06,'#b3e5fc');break;
  case 'bahnuhr':R(-.05,-1.25,.1,1.25,'#455a64');R(-.34,-.86,.68,.2,'#1e4fa3');R(-.26,-.79,.52,.06,'#fafafa');C(0,-1.42,.24,'#fafafa');L(0,-1.42,0,-1.58,'#263238',.05);L(0,-1.42,.1,-1.36,'#263238',.05);break;
  case 'windsack':R(-.04,-1.5,.08,1.5,'#cfd8dc');for(let i=0;i<4;i++)T([[.04+i*.16,-1.5+i*.03],[.2+i*.16,-1.47+i*.03],[.2+i*.16,-1.23-i*.03],[.04+i*.16,-1.2-i*.03]],i%2?'#fafafa':'#fb8c00');break;
+ case 'postkasten':R(-.05,-.55,.1,.55,'#455a64');E(0,-1.1,.32,.15,'#ff7043',Math.PI,Math.PI*2);R(-.32,-1.12,.64,.6,'#00897b');R(-.2,-1.0,.4,.07,'#00332d');R(-.17,-.84,.34,.22,'#fffdf6');L(-.17,-.84,0,-.72,'#00695c',.03);L(.17,-.84,0,-.72,'#00695c',.03);break;
+ case 'kran':u*=1.8;L(-.3,0,-.16,-1.45,'#f9a825',.09);L(.3,0,.16,-1.45,'#f9a825',.09);L(-.27,-.35,.2,-.95,'#f57f17',.05);L(.27,-.35,-.2,-.95,'#f57f17',.05);L(-.42,-1.5,1.02,-1.98,'#f9a825',.1);L(0,-1.6,0,-2.08,'#f57f17',.07);L(0,-2.08,1.02,-1.98,'#546e7a',.03);R(-.24,-1.66,.42,.26,'#eceff1');R(-.02,-1.6,.15,.12,'#4f7fb0');R(-.5,-1.56,.2,.2,'#546e7a');L(.95,-1.95,.95,-1.15,'#37474f',.03);R(.76,-1.15,.38,.24,'#e53935');break;
  case 'hydrant':R(-.16,-.52,.32,.5,'#e53935');E(0,-.54,.16,.08,'#c62828');R(-.26,-.38,.52,.1,'#c62828');C(0,-.62,.06,'#ffcdd2');break;
  case 'stadtbaum':R(-.06,-.7,.12,.7,'#6d4c41');E(0,-.06,.3,.08,'#8d6e63');C(0,-1.05,.36,'#43a047');C(-.18,-1.25,.22,'#4caf50');C(.18,-1.22,.22,'#388e3c');break;
  case 'blume':R(-.04,-.6,.08,.6,'#2e7d32');for(let i=0;i<5;i++){const w=i*Math.PI*2/5;C(Math.cos(w)*.16,-.7+Math.sin(w)*.16,.12,'#ec407a')}C(0,-.7,.09,'#fdd835');break;
  case 'tulpe':R(-.04,-.55,.08,.55,'#2e7d32');ctx.beginPath();ctx.moveTo(x-.18*u,y-.8*u);ctx.lineTo(x-.09*u,y-.68*u);ctx.lineTo(x,y-.82*u);ctx.lineTo(x+.09*u,y-.68*u);ctx.lineTo(x+.18*u,y-.8*u);ctx.quadraticCurveTo(x+.2*u,y-.5*u,x,y-.5*u);ctx.quadraticCurveTo(x-.2*u,y-.5*u,x-.18*u,y-.8*u);ctx.fillStyle='#fdd835';ctx.fill();break;
  case 'busch':C(-.3,-.25,.3,'#388e3c');C(.3,-.25,.3,'#388e3c');C(0,-.45,.35,'#43a047');C(.15,-.5,.06,'#e53935');C(-.2,-.3,.06,'#e53935');break;
  case 'zaun':for(const dx of [-.55,0,.55]){R(dx-.07,-.75,.14,.75,'#c9935a')}R(-.65,-.6,1.3,.1,'#a8703c');R(-.65,-.3,1.3,.1,'#a8703c');break;
+ case 'tonnen':Muell.bins(R);break;
  case 'fahne':R(-.04,-1.6,.08,1.6,'#9e9e9e');ctx.beginPath();ctx.moveTo(x+.04*u,y-1.6*u);ctx.lineTo(x+.7*u,y-1.42*u);ctx.lineTo(x+.04*u,y-1.2*u);ctx.fillStyle='#e53935';ctx.fill();C(0,-1.62,.07,'#fdd835');break;
  case 'laterne':R(-.05,-1.2,.1,1.2,'#37474f');R(-.18,-1.45,.36,.3,'#fff59d');R(-.22,-1.5,.44,.07,'#37474f');ctx.globalAlpha=.25;C(0,-1.3,.45,'#fff59d');ctx.globalAlpha=1;break;
  case 'pilz':R(-.1,-.35,.2,.35,'#f5f5f5');ctx.beginPath();ctx.ellipse(x,y-.38*u,.38*u,.26*u,0,Math.PI,0);ctx.fillStyle='#e53935';ctx.fill();C(-.15,-.5,.05,'#fff');C(.12,-.55,.05,'#fff');break;
  case 'baum':R(-.08,-.6,.16,.6,'#7a5230');C(0,-.85,.38,'#2e7d32');C(-.2,-1.15,.28,'#388e3c');C(.2,-1.15,.28,'#43a047');C(0,-1.4,.25,'#4caf50');break;
+ case 'popcorn':Kino.popcorn(T,C);break;
  case 'fackel':R(-.05,-.8,.1,.8,'#7a5230');C(0,-.92,.16,'#fb8c00');C(0,-.98,.09,'#ffe14d');break;
  }
 }
 // Zeichnet ein Bauteil (Würfel, Platte, Treppe, Dachschräge) in Feld x,y,z mit Blickrichtung v.
 // P projiziert, cov(dx,dy,dz) sagt, ob der Nachbar die Seite verdeckt. Gibt antippbare Flächen zurück.
 function part(ctx,P,x,y,z,d,v,seed,cov){
+ if(d.p==='kino'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite des Kinos
+ if(d.p==='zoo')d=Object.assign({},d,{q:v});   // Ränder der Gehege drehen mit
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],out=[],lw=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);
  const F=(o3,a3,b3,f,n)=>{const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
+ if(d.p==='haus'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite
+ if(d.k==='p')return Haus.spitze(ctx,P,x,y,z,d,sideK(1,-.02,-.3),sideK(2,-.02,-.3),sh);
  const box=(x0,y0,z0,x1,y1,z1)=>{
   if(!(z1===z+1&&cov(0,0,1)))F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0,[0,0,1]);
   if(!(y1===y+1&&z0===z&&z1===z+1&&cov(0,1,0)))F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1,[0,1,0]);
   if(!(x1===x+1&&z0===z&&z1===z+1&&cov(1,0,0)))F([x1,y1,z1],[x1,y0,z1],[x1,y1,z0],2,[1,0,0]);
  };
- if(d.k==='s'){
+ if(d.hb){   // Rampe oder Fahrbahn einer Brücke
+  const Z=z-(d.hb===3?1:0),[lo,hi]=HB[d.hb]||[.7,.7],up=(a,b)=>lo+(hi-lo)*(v===0?a:v===1?b:v===2?1-a:1-b),C=(a,b)=>P(x+a,y+b,Z+up(a,b)),ax=v%2===0;
+  const w=(a,b,f,n)=>{const u=d.hb===3?.58:0,q=[C(...a),C(...b),P(x+b[0],y+b[1],Z+u),P(x+a[0],y+a[1],Z+u)];ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=sh('#b7b9b6',sideK(f,-.1,-.28));ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
+  w([0,1],[1,1],1,[0,1,0]);w([1,1],[1,0],2,[1,0,0]);
+  const o=C(0,0),dd=Object.assign({},d,{rx:ax,ry:!ax,ex0:!ax,ex1:!ax,ey0:ax,ey1:ax,rl:ax?[1,0,1,0]:[0,1,0,1]});out.push({poly:face(ctx,o,sub(C(1,0),o),sub(C(0,1),o),dd,0,seed),n:[0,0,1]});
+  const L=(a,b,c,k)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=lw*k;ctx.stroke()},hp=(p,h)=>[p[0],p[1]-h*(P(x,y,0)[1]-P(x,y,1)[1])];
+  for(const e of [.03,.97]){const E=t=>ax?C(t,e):C(e,t);for(const t of [.05,.35,.65,.95])L(E(t),hp(E(t),.16),'#607d8b',1.6);L(hp(E(0),.16),hp(E(1),.16),'#78909c',2)}
+ }else if(d.k==='s'){
   box(x,y,z,x+1,y+1,z+.5);
   const h=.5;v===0?box(x,y,z+h,x+h,y+1,z+1):v===1?box(x,y,z+h,x+1,y+h,z+1):v===2?box(x+h,y,z+h,x+1,y+1,z+1):box(x,y+h,z+h,x+1,y+1,z+1);
  }else if(d.k==='r'){
@@ -418,27 +480,43 @@ function figPic(f,redraw,step){const k=JSON.stringify(f)+'|'+(step||0);let im=fi
 const LIT={wwin:[[.22,.18,.78,.72]],shutter:[[.3,.18,.7,.7]],roundwin:[[.3,.22,.7,.68]],flowerwin:[[.22,.1,.78,.55]],archwin:[[.32,.3,.68,.84]],brickwin:[[.22,.2,.78,.72]],
  stained:[[.21,.15,.79,.84]],glassdoor:[[.24,.12,.76,.9]],window:[[.05,.05,.95,.95]],glass:[[.08,.08,.92,.92]],apart:[[.25,.12,.75,.6]],shop:[[.1,.48,.62,.94]],
  office:[[.1,.12,.45,.45],[.55,.12,.9,.45],[.1,.55,.45,.88],[.55,.55,.9,.88]],hosp:[[.1,.66,.4,.88],[.6,.66,.9,.88]],police:[[.2,.58,.8,.88]]};
-const LAMP={laterne:[0,-1.3,.9],ampel:[0,-1.35,.35],fackel:[0,-.95,.7]};
+const LAMP={laterne:[0,-1.3,.9],ampel:[0,-1.35,.35],fackel:[0,-.95,.7],zootor:[0,-1.2,.9]};
+for(const id of Kino.SIGN)LAMP[id]=[0,0,0];   // mehr Platz im Bild für den Schein der Leuchtschrift
 const rotc=(x,y,r)=>r===1?[N-y,x]:r===2?[N-x,N-y]:r===3?[y,N-x]:[x,y];
 const DIRV=[[1,0],[0,1],[-1,0],[0,-1]];
 // Quader mit Mustern (für Fahrzeuge)
 function bx(ctx,P,x0,y0,z0,x1,y1,z1,d){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],F=(o3,a3,b3,f)=>{const o=P(...o3);face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,1)};
  F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0);F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1);F([x1,y1,z1],[x1,y0,z1],[x1,y1,z0],2)}
-const CARS={auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'}};
+const CARS={post:{l:.6,w:.3,c:'#00897b',s:'#ff7043',van:1},auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'},ma:{l:.76,w:.33,c:'#fb8c00'}};
+// Aufbau des Postautos: vorne das Fahrerhaus, dahinter ein hoher Kasten mit Umschlag. Was näher am Betrachter ist, kommt zuletzt.
+function postBox(ctx,P,vx,vy,z,vd,hl,hw){
+ const [fx,fy]=DIRV[vd],q=(a0,a1,z0,z1,d)=>{const x=[vx+fx*a0-fy*hw,vx+fx*a1+fy*hw],y=[vy+fy*a0+fx*hw,vy+fy*a1-fx*hw];bx(ctx,P,Math.min(...x),Math.min(...y),z+z0,Math.max(...x),Math.max(...y),z+z1,d)};
+ const cab=()=>{q(.1,hl-.04,.2,.36,{c:'#9fd3f5'});q(.1,hl-.04,.36,.4,{c:'#ff7043'})},back=()=>q(-hl,.1,.2,.5,{c:'#fffdf6',p:'letter'});
+ if(fx+fy>0){back();cab()}else{cab();back()}
+}
 function vehicle(ctx,P,m,vx,vy,z,vd,night,t,s){
+ if(m.k==='ma'){Muell.truck(ctx,P,bx,m,vx,vy,z,vd,night,t,s);return}
  const T=CARS[m.k],hl=T.l/2,hw=T.w/2,ax=vd%2===0,L=ax?hl:hw,W=ax?hw:hl,x0=vx-L,x1=vx+L,y0=vy-W,y1=vy+W,col=m.c||T.c;
  const dd={c:col},glass={c:'#9fd3f5'};
  bx(ctx,P,x0,y0,z+.04,x1,y1,z+.2,dd);
  if(T.s)bx(ctx,P,x0,y0,z+.1,x1,y1,z+.14,{c:T.s});
+ if(T.van)postBox(ctx,P,vx,vy,z,vd,hl,hw);
  // Kabine (beim Feuerwehrauto und Bus vorne bzw. ganz)
  const fx=DIRV[vd][0],fy=DIRV[vd][1],cl=m.k==='bus'?.42:.2,cx=vx+fx*(m.k==='fw'?hl-.14:0),cy=vy+fy*(m.k==='fw'?hl-.14:0);
  const cxl=ax?cl:hw*.85,cyl=ax?hw*.85:cl;
- bx(ctx,P,cx-cxl,cy-cyl,z+.2,cx+cxl,cy+cyl,z+.34,m.k==='bus'?{c:'#fff59d'}:glass);
- bx(ctx,P,cx-cxl,cy-cyl,z+.34,cx+cxl,cy+cyl,z+.37,{c:T.top||col});
+ if(!T.van)bx(ctx,P,cx-cxl,cy-cyl,z+.2,cx+cxl,cy+cyl,z+.34,m.k==='bus'?{c:'#fff59d'}:glass);
+ if(!T.van)bx(ctx,P,cx-cxl,cy-cyl,z+.34,cx+cxl,cy+cyl,z+.37,{c:T.top||col});
  if(T.lad){const lx=vx-fx*.12,ly=vy-fy*.12,ll=ax?.24:.05,lw=ax?.05:.24;bx(ctx,P,lx-ll,ly-lw,z+.2,lx+ll,ly+lw,z+.26,{c:'#cfd8dc'})}
  if(T.bl){const on=Math.floor(t/260)%2,bxp=cx,byp=cy,q=.045;bx(ctx,P,bxp-q,byp-q,z+.37,bxp+q,byp+q,z+.43,{c:on?'#2196f3':'#0d47a1'});
   const [gx,gy]=P(bxp,byp,z+.42),gr=(TW/2*s)*(.35+night*.35);if(on){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,'rgba(80,160,255,.75)');g.addColorStop(1,'rgba(80,160,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill();ctx.restore()}}
  if(night>.05){const [hx,hy]=P(vx+fx*(hl+.05),vy+fy*(hl+.05),z+.12);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=night;const hr=TW/2*s*.35,g=ctx.createRadialGradient(hx,hy,0,hx,hy,hr);g.addColorStop(0,'rgba(255,240,170,.9)');g.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.restore()}
+}
+// Umschlag, der über dem Briefkasten hüpft, solange dort Post wartet
+function mailSign(ctx,P,vx,vy,z,t,u){
+ const live=!window.animOn||animOn(),q=live?(t/900)%1:.2,b=live?Math.abs(Math.sin(t/300))*.28*u:0,[x,y]=P(vx,vy,z),cy=y-.95*u-b,w=.5*u,k=.33*u;
+ ctx.save();ctx.strokeStyle=`rgba(255,87,34,${(1-q).toFixed(2)})`;ctx.lineWidth=Math.max(1.5,u*.1);ctx.beginPath();ctx.arc(x,cy,u*(.6+q*.3),0,7);ctx.stroke();
+ ctx.fillStyle='#fffdf6';ctx.strokeStyle='#00695c';ctx.lineWidth=Math.max(1,u*.06);ctx.lineJoin='round';ctx.beginPath();ctx.rect(x-w,cy-k,w*2,k*2);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x-w,cy-k);ctx.lineTo(x,cy+k*.25);ctx.lineTo(x+w,cy-k);ctx.stroke();ctx.fillStyle='#ff5722';ctx.beginPath();ctx.arc(x+w,cy-k,u*.17,0,7);ctx.fill();ctx.restore();
 }
 function walker(ctx,P,m,vx,vy,z,t,u){
  const [x,y]=P(vx,vy,z),sw=Math.sin(t/120+m.ph)*.08*u,k=u/30;
@@ -453,16 +531,20 @@ function walkFig(ctx,P,m,vx,vy,z,t,u,o,redraw,s,night){
  ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y,w*.22,w*.08,0,0,7);ctx.fill();
  ctx.translate(x,y-bob);if(flip)ctx.scale(-1,1);ctx.rotate((st===1?1:-1)*.035);if(night)night(im,w,hh);else ctx.drawImage(im,-w/2,-hh*.95,w,hh);ctx.restore();
 }
-// Der Räuber: lustige Comicfigur mit Ringelpulli, Augenmaske und Taler-Sack
-function robber(ctx,P,m,vx,vy,z,t,u){
- const [x,y]=P(vx,vy,z),k=u/30,sw=m.caught?0:Math.sin(t/90)*.09*u;
- ctx.fillStyle='#263238';ctx.fillRect(x-3*k+sw,y-9*k,2.6*k,9*k);ctx.fillRect(x+.4*k-sw,y-9*k,2.6*k,9*k);
- for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#fafafa':'#212121';ctx.fillRect(x-4.5*k,y-(19.5-i*2.1)*k,9*k,2.1*k)}
- ctx.beginPath();ctx.arc(x+6.5*k,y-14*k,4*k,0,7);ctx.fillStyle='#a1683a';ctx.fill();ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(x+6.5*k,y-13.5*k,1.6*k,0,7);ctx.fill();
- ctx.beginPath();ctx.arc(x,y-23*k,3.8*k,0,7);ctx.fillStyle='#ffcc99';ctx.fill();
- ctx.fillStyle='#111';ctx.fillRect(x-4*k,y-24.5*k,8*k,2*k);ctx.fillStyle='#fff';ctx.fillRect(x-2.4*k,y-24.1*k,1.2*k,1.2*k);ctx.fillRect(x+1.2*k,y-24.1*k,1.2*k,1.2*k);
- ctx.fillStyle='#212121';ctx.beginPath();ctx.arc(x,y-26*k,3.9*k,Math.PI,0);ctx.fill();ctx.fillRect(x-1*k,y-26.4*k,6*k,1.2*k);
- if(m.caught)for(let i=0;i<3;i++){const a=t/300+i*2.1;ctx.fillStyle='#ffd54f';ctx.font=Math.round(6*k)+'px sans-serif';ctx.fillText('★',x+Math.cos(a)*7*k-2*k,y-31*k+Math.sin(a)*2*k)}
+// Räuber (Figuren in raeuber.js), m.w = welcher
+function robber(ctx,P,m,vx,vy,z,t,u){const [x,y]=P(vx,vy,z);Raub.draw(ctx,m.w,x,y,u/30,t,m.caught)}
+// Anlegesteg auf Pfählen, v = Richtung vom Kai weg
+function jetty(ctx,P,x,y,v,q){
+ const X=v%2?[.22,.78]:v?[.12,1]:[0,.88],Y=v%2?(v===1?[0,.88]:[.12,1]):[.22,.78],W={c:nightC('#7a5230',q)};
+ for(const a of X)for(const b of Y){const u=x+Math.min(.92,Math.max(.03,a)),w=y+Math.min(.92,Math.max(.03,b));bx(ctx,P,u-.04,w-.04,0,u+.04,w+.04,.1,W)}
+ bx(ctx,P,x+X[0],y+Y[0],.06,x+X[1],y+Y[1],.1,{c:nightC('#b9824a',q)});ctx.strokeStyle=W.c;ctx.lineWidth=Math.max(.6,Math.hypot(P(1,0,0)[0]-P(0,0,0)[0],P(1,0,0)[1]-P(0,0,0)[1])/45);
+ for(let i=1;i<6;i++){const t=i/6,q=v%2?[P(x+X[0],y+Y[0]+t*(Y[1]-Y[0]),.1),P(x+X[1],y+Y[0]+t*(Y[1]-Y[0]),.1)]:[P(x+X[0]+t*(X[1]-X[0]),y+Y[0],.1),P(x+X[0]+t*(X[1]-X[0]),y+Y[1],.1)];ctx.beginPath();ctx.moveTo(...q[0]);ctx.lineTo(...q[1]);ctx.stroke()}
+}
+// Geländer an den Seiten der Brücke, unter denen Wasser ist. ax = Fahrbahn läuft in x-Richtung
+function railing(ctx,P,x,y,ax,isSee){
+ for(const e of [0,1]){const sx=ax?0:e*2-1,sy=ax?e*2-1:0;if(!isSee(x+sx,y+sy))continue;const E=t=>ax?[x+t,y+.03+e*.94]:[x+.03+e*.94,y+t],lw=Math.max(.8,Math.hypot(P(1,0,0)[0]-P(0,0,0)[0],P(1,0,0)[1]-P(0,0,0)[1])/18);
+  const line=(a,b,c,w)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()};
+  for(const t of [.04,.35,.65,.96])line(P(...E(t),.1),P(...E(t),.27),'#c62828',lw*.8);line(P(...E(0),.27),P(...E(1),.27),'#e53935',lw)}
 }
 function flames(ctx,cx,cy,u,t,water,night){
  for(let i=0;i<4;i++){const a=(t/700+i*.37)%1,sx=cx+(i-1.5)*u*.12+Math.sin(t/300+i)*u*.05,sy=cy-u*(.5+a*1.3);ctx.globalAlpha=(1-a)*(water?.8:.55);ctx.beginPath();ctx.arc(sx,sy,u*(.12+a*.2),0,7);ctx.fillStyle=water?'#eceff1':'#78909c';ctx.fill()}
@@ -490,7 +572,8 @@ function heli(ctx,P,vx,vy,z,vd,night){
 }
 // Der feste Teil (Boden, Gebäude, Straßen) liegt fertig in einer Zwischenebene. Neu gezeichnet werden nur Autos, Leute,
 // Feuer und die Stellen, an denen sich etwas ändert. Beim Drehen und Zoomen lassen langsame Geräte feine Muster weg.
-let LOD=false;
+// LOD: 0 alles, 1 ohne feine Muster (sehr klein dargestellt oder in Bewegung), 2 nur Farbflächen (klein und in Bewegung)
+let LOD=0;
 // Baustelle: blasse Wände mit Gerüst, unten rot-weiße Absperrung
 function scaffold(ctx,out,z,s){
  for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='rgba(176,168,152,.5)';ctx.fill();
@@ -523,8 +606,10 @@ const sink=(B,x,y,z)=>{const v=B.b[x+','+y+','+(z-1)],d=v&&DEF[parseB(v)[0]];ret
 // Inhalt eines Baus in Blickrichtung r: V = Belegung, items = [x,y,z,Bauteil,Figur,Richtung,Anheben,Bewegliches,mx,my,Feld]
 function scan(B,r){
  const V=new Map(),items=[];
- for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d);items.push([vx,vy,z,d,null,(o+r)%4,d.p==='heli'?sink(B,x,y,z):0,null,0,0,k])}
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r),[id,o]=parseB(B.b[k]),d=DEF[id];if(!d)continue;V.set(vx+','+vy+','+z,d.hb?Object.assign({},d,{o:(o+r)%4}):d);items.push([vx,vy,z,d,null,(o+r)%4,d.p==='heli'||d.low?sink(B,x,y,z):0,null,0,0,k])}
  for(const k in B.f||{}){const [x,y,z]=k.split(',').map(Number),[vx,vy]=rot(x,y,r);items.push([vx,vy,z,null,B.f[k],0,0,null,0,0,k])}
+ // Müll liegt auf der Straße: flach (hh), aber nach der Straße gezeichnet (z knapp über 0)
+ for(const m of Muell.list(B)){const [vx,vy]=rot(m.x,m.y,r),[mx,my]=rotc(m.x+m.u,m.y+m.v,r);items.push([vx,vy,.01,{id:'muell',k:'x',hh:.1,ml:m},null,0,0,null,mx,my,m.x+','+m.y+',0,'+m.i])}
  return {V,items};
 }
 // fx: {night 0..1, mov [Fahrzeuge/Leute], drop {k,t0}, t Zeit in ms, fire {k,water}, live Zwischenebene benutzen}
@@ -543,9 +628,13 @@ function draw(cv,B,cam,redraw,fx){
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
  const path=(ctx,q)=>{q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath()};
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
- const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf),g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
+ const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];if(d&&d.hb)return [cx-36*s-2,cy-58*s-2,cx+36*s+2,cy+42*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  if(m.k==='schiff')return [cx-66*s-2,cy-66*s-2,cx+66*s+2,cy+36*s+2];
+  if(m.k==='klapp'||m.k==='boje')return [cx-42*s-2,cy-46*s-2,cx+42*s+2,cy+24*s+2];
+  if(m.k==='tier')return [cx-46*s-2,cy-76*s-2,cx+46*s+2,cy+26*s+2];
   if(m.k==='tor')return [cx-44*s-2,cy-52*s-2,cx+44*s+2,cy+28*s+2];
+  if(m.k==='haft')return [cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2];
   if(m.k==='zug')return [cx-46*s-2,cy-34*s-2,cx+46*s+2,cy+28*s+2];
   if(m.k==='flug'){const g=(m.z-m.g)*BH*s;return [cx-66*s-2,cy-64*s-2,cx+66*s+2,cy+44*s+2+(g<3*BH*s?g:0)]}
   return fi?[cx-50*s-2,cy-112*s-2,cx+50*s+2,cy+20*s+2]:CARS[m.k]?[cx-36*s-2,cy-40*s-2,cx+36*s+2,cy+20*s+2]:[cx-28*s-2,cy-68*s-2,cx+28*s+2,cy+8*s+2]};
@@ -568,9 +657,14 @@ function draw(cv,B,cam,redraw,fx){
  let V=null;
  const at=(x,y,z)=>V.get(x+','+y+','+z);
  const cov=(d,x,y,z)=>{const e=at(x,y,z);return solid(e)||(e&&d.a&&e.id===d.id)};
- const isRoad=(x,y,z)=>{const e=at(x,y,z);return !!e&&(e.p==='road'||e.p==='xing')};
- const isRail=(x,y)=>{const e=at(x,y,0);return !!e&&(e.p==='rail'||e.p==='xing')};
- const roadOf=(d,x,y,z)=>{const ex0=!isRoad(x-1,y,z),ex1=!isRoad(x+1,y,z),ey0=!isRoad(x,y-1,z),ey1=!isRoad(x,y+1,z),e=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!e.rx&&!e.ry)e.rx=true;return e};
+ const isRoad=(x,y,z,w)=>{const e=at(x,y,z);return !!e&&(e.p==='road'||e.p==='xing')&&port(e,e.o,w)===0};   // w = Richtung zurück
+ const railAt=(x,y)=>{const u=at(x,y,1),e=u&&u.hb&&u.p==='rail'?u:at(x,y,0);return e&&(e.p==='rail'||e.p==='xing')?e:null};
+ const isRail=(x,y)=>!!railAt(x,y);isRail.cut=(x,y,a,b)=>{const w=DIRV.findIndex(([u,v])=>u===a-x&&v===b-y),e=railAt(x,y),f=railAt(a,b);return !e||!f||port(e,e.o,w)===null||port(e,e.o,w)!==port(f,f.o,(w+2)%4)};
+ const roadOf=(d,x,y,z)=>{const ex0=!isRoad(x-1,y,z,0),ex1=!isRoad(x+1,y,z,2),ey0=!isRoad(x,y-1,z,1),ey1=!isRoad(x,y+1,z,3),e=Object.assign({},d,{rx:!(ex0&&ex1),ry:!(ey0&&ey1),ex0,ex1,ey0,ey1});if(!e.rx&&!e.ry)e.rx=true;return e};
+ // Wasser unter Brücken und Stegen gehört zum selben See; am Stadtrand geht das Wasser ohne Ufer weiter
+ const isSee=(x,y)=>{if(x<0||y<0||x>=n||y>=n)return true;const e=at(x,y,0);return !!e&&(e.p==='see'||e.p==='steg'||!!e.br)};
+ const seeOf=(x,y)=>Object.assign({},DEF.see,{nq:night>.01?night:0,uf:[[1,0],[0,1],[-1,0],[0,-1]].map(([a,b])=>!isSee(x+a,y+b))});
+ const sea=fx.live&&SIM.get(B.id)&&SIM.get(B.id).sea,openS=sea&&sea.open||'',opened=new Set(openS?openS.split(' ').map(k=>k+',0'):[]);
  const dmg=B.dmg||{},site=siteOf(B);
  const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
  // Blöcke, Figuren, Fahrzeuge und Leute (nach Tiefe sortiert) zeichnen
@@ -579,29 +673,37 @@ function draw(cv,B,cam,redraw,fx){
   for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of list){
    if(m){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='schiff'||m.k==='klapp'||m.k==='boje'){Schiff[m.k==='schiff'?'ship':m.k==='klapp'?'flap':'buoy'](ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='haft'){Haus.haftBild(ctx,P,m,mx,my,o,CLK,sideK(o?1:2,-.16,-.32),night,sh);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
+    if(m.k==='tier'){Zoo.draw(ctx,P,m,mx,my,m.ang+r*Q4,night,TW/2*s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
-    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
+    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,P,mx,my,m.z,CLK,TW/2*s);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
+   if(d0&&d0.ml){Muell.piece(ctx,d0.ml.k,...P(mx,my,.1),TW/2*s,night);continue}
    if(d0&&d0.k!=='x'){
-    const d=d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
+    const d=d0.p==='see'||d0.p==='steg'||opened.has(wk)?seeOf(x,y):d0.hb?d0:d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
     const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
-    if(dim){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
+    if(d0.p==='steg')jetty(ctx,P,x,y,o,night);else if(d0.br&&d.br)railing(ctx,P,x,y,d.p==='road'?!d.ry||d.rx:d.rl[0]||d.rl[2],isSee);
+    if(dim&&d.p!=='see'){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
      const L=LIT[d.p];if(L)for(const t of out){if(t.n[2]||t.poly.length!==4)continue;const [A,Bp,,E]=t.poly,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];
       L.forEach(([u0,v0,u1,v1],i)=>{if(dmg[wk]||d.p==='office'&&rnd(x*7+y*13+z*5+i+t.n[0]*3)<.3)return;ctx.globalAlpha=night*.92;ctx.beginPath();path(ctx,[PP(u0,v0),PP(u1,v0),PP(u1,v1),PP(u0,v1)]);ctx.fillStyle='#ffd866';ctx.fill();ctx.globalAlpha=1})}}
     if(wk&&dmg[wk])for(const t of out){const q=t.poly;ctx.beginPath();path(ctx,q);ctx.fillStyle='rgba(45,35,30,.5)';ctx.fill();
      if(q.length===4){const [A,Bp,,E]=q,PP=(u,v)=>[A[0]+u*(Bp[0]-A[0])+v*(E[0]-A[0]),A[1]+u*(Bp[1]-A[1])+v*(E[1]-A[1])];ctx.beginPath();[[.2,.1],[.45,.35],[.35,.55],[.6,.8],[.55,.95]].forEach(([u,v],i)=>{const a=PP(u,v);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(1,s*1.5);ctx.stroke()}}
     if(site.cells.has(wk))scaffold(ctx,out,z,s);
+    if(d.p==='kino'&&d.dir&&night>.05&&!dmg[wk]&&!site.cells.has(wk)){const g=Kino.night(ctx,out,Object.assign({},d,{q:o}),night,Math.max(.6,s*.9),sh);if(g)glows.push([g[0],g[1],26*s,.25])}
     if(d.p==='heli')heli(ctx,P,x+.5,y+.5,z+lf+d.hh,o,night);
+    if(d.p==='haus'&&night>.05&&!dmg[wk]&&!site.cells.has(wk))Haus.night(ctx,out,d,o,night,sh,x*31+y*17+z*7);
+    if(d.auto)vehicle(ctx,P,{k:'auto',c:nightC(Haus.AUTO[wk?wk.split(',').reduce((a,b)=>a*5+ +b,0)%Haus.AUTO.length:0],Math.round(night*10)/10)},x+.5,y+.5,z+lf+d.hh,o,0,0,s);
    }else{
     const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
-    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,e,e*2,e*2,e*2.3,dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
+    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,...(d0.id==='kran'?[e*2,e*4,e*4,e*4.3]:[e,e*2,e*2,e*2.3]),dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
     else{const im=figPic(fg,inval),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
    }
    if(site.top.has(wk)&&d0){const [cx,cy]=P(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*s)}
   }
-  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(.75*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
+  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr,ga=.75] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(ga*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
  }
  // Ein Flugzeug am Boden ist breiter als ein Feld: Häuser daneben liegen ganz dahinter oder ganz davor
  const planeDepth=(m,vx,vy,x,y)=>{let K=depth(x,y);if(m.z>1.5)return K;const wx=Math.floor(m.x),wy=Math.floor(m.y);
@@ -613,30 +715,31 @@ function draw(cv,B,cam,redraw,fx){
  const dropK=fx.drop&&fx.drop.k,dropL=fx.drop?Math.max(0,1-(CLK-fx.drop.t0)/320):0,lift=dropL?2.2*dropL*dropL:0;
  const dyn=[];
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);
-  if(m.k==='zug'||m.k==='tor'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
+  if(m.k==='zug'||m.k==='tor'||m.k==='schiff'||m.k==='klapp'||m.k==='boje'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
+  if(m.k==='tier'){dyn.push([x,y,m.z+.5+1e-5*depth(vx,vy)/1000,null,null,0,0,m,vx,vy,null,depth(x,y)]);continue}
   if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
  const fire=fx.fire&&B.b[fx.fire.k];
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
  const main=cv.getContext('2d');main.setTransform(dpr,0,0,dpr,0,0);
  // Flache Platten am Boden (Straße, Gleis, Weg) zuerst: sie verdecken nichts, was darauf steht oder fährt
- const visible=items=>{const v=items.filter(a=>cross(box(a),screen));for(const a of v)a[11]=depth(a[0],a[1])-(!a[2]&&a[3]&&a[3].hh<=.15?1e7:0);return v.sort(byDepth)};
+ const visible=items=>{const v=items.filter(a=>cross(a[12]=box(a),screen));for(const a of v)a[11]=depth(a[0],a[1])-(!a[2]&&a[3]&&a[3].hh<=.15?1e7:0);return v.sort(byDepth)};
 
  let list;
  if(!fx.live){
   const S0=scan(B,r);V=S0.V;list=visible(S0.items);ground(main);paint(main,list.concat(dyn).sort(byDepth));
  }else{
-  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4;
+  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0;
   const layer=k=>{const c=C[k]=C[k]||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x};
   // Ausschnitt q genau neu aufbauen: Boden aus der Zwischenebene, darüber alles, was hineinragt
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
    const R=[x0/dpr,y0/dpr,(x0+w)/dpr,(y0+hh)/dpr];ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.clearRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);
    ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore()};
-  const fresh=C.B!==B||C.bt!==B.t||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig;
+  const ml=Muell.list(B),fresh=C.B!==B||C.bt!==B.t||C.ml!==ml||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig||C.open!==openS;
   let old=null;
   if(fresh){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;const S0=scan(B,r);C.V=S0.V;C.all=S0.items;C.dropIt=null;
-   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(a[10]===dropK?'?':'')]));
+   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]));
    if(dropK)C.all=C.all.filter(a=>a[10]!==dropK||(C.dropIt=a,false))}
-  V=C.V;C.B=B;C.bt=B.t;C.site=site.sig;C.drop=dropK;C.r=r;C.n=n;
+  V=C.V;C.B=B;C.bt=B.t;C.ml=ml;C.site=site.sig;C.open=openS;C.drop=dropK;C.r=r;C.n=n;
   const settled=C.lod&&now-C.at>150;
   let full=C.ck!==ck||settled;
   if(full||fresh)C.list=visible(C.all);
@@ -645,21 +748,28 @@ function draw(cv,B,cam,redraw,fx){
    if(!old)full=true;
    else if(chg.length){let q=null;for(const k of chg){const [x,y,z]=k.replace('f','').split(',').map(Number),[vx,vy]=rot(x,y,r),b=box([vx,vy,z,{id:'laterne'},0,0,0]),m=54*s;
      q=q?[Math.min(q[0],b[0]-m),Math.min(q[1],b[1]-m),Math.max(q[2],b[2]+m),Math.max(q[3],b[3]+m)]:[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
-    LOD=!!C.lod;patch(layer('s'),q,C.list);LOD=false}
+    LOD=C.lod||still;patch(layer('s'),q,C.list);LOD=0}
   }
   if(full){
-   LOD=!!(C.ck&&!settled&&C.cost>20);C.lod=LOD;C.at=now;C.ck=ck;C.ph=ph;
+   C.lod=C.ck&&!settled&&C.cost>20?far?2:1:0;LOD=C.lod||still;C.at=now;C.ck=ck;C.ph=ph;
    ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
-   if(LOD){LOD=false;clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
-  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=!!C.lod;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=false}
+   LOD=0;if(C.lod){clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
+  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=C.lod||still;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=0}
+  // Turmuhren zeigen die echte Uhrzeit: jede Minute neu zeichnen, auch wenn die Bewegungen ausgeschaltet sind
+  const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr'),um=Math.floor(Date.now()/6e4);
+  if(uhren.length){if(!full&&C.um!==um){const x=layer('s');LOD=C.lod||still;for(const a of uhren)patch(x,box(a),C.list);LOD=0}
+   if(C.um!==um||!C.tu){clearTimeout(C.tu);C.tu=setTimeout(()=>{C.tu=0;if(cv.isConnected&&redraw)redraw()},6e4-Date.now()%6e4+50)}}
+  C.um=um;
   if(C.dropIt){const a=C.dropIt.slice();a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
   main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
   // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
-  dyn.sort(byDepth);let all=null;LOD=!!C.lod;
+  dyn.sort(byDepth);let all=null;LOD=C.lod||still;
   for(const a of dyn){const q=mbox(a);if(!cross(q,screen))continue;
-   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(box(b),q);
+   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(b[12],q);
+   // Ganze große Stadt im Bild: Autos sind nur wenige Punkte groß, da reicht „verdeckt oder nicht“
+   if(far&&a[7]&&a[7].k!=='feuer'){const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(!C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))paint(main,[a]);continue}
    if(C.list.some(front))patch(main,q,all=all||C.list.concat(dyn).sort(byDepth));else paint(main,[a])}
-  LOD=false;
+  LOD=0;
   list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
  // Schilder der verbundenen Stadt ganz oben, damit man sie immer lesen kann
@@ -668,7 +778,9 @@ function draw(cv,B,cam,redraw,fx){
  const VV=V;
  return {pick(px,py){
   V=VV;
-  for(let i=list.length-1;i>=0;i--){const [x,y,z0,d,,o,lf]=list[i],z=z0+lf,q=box(list[i]);if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
+  for(let i=list.length-1;i>=0;i--){const [x,y,z0,d,,o,lf]=list[i],z=z0+lf,q=box(list[i]);
+   if(d&&d.ml){const [cx,cy]=P(list[i][8],list[i][9],.1);if(Math.hypot(px-cx,py-cy+7*s)<Math.max(15,TW*s*.27))return {c:[x,y,0],n:null,ml:d.ml};continue}
+   if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
    if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z0],n:out[j].n};
     if(d.p==='heli'){const [cx,cy]=P(x+.5,y+.5,z+d.hh);if(Math.abs(px-cx)<TW*s*.25&&py<cy&&py>cy-BH*s*.75)return {c:[x,y,z0],n:[0,0,1]}}}
    else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z0],n:null}}}
@@ -681,7 +793,7 @@ function inPoly(p,q){let sgn=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1
 // Startansicht im Bauplatz: näher dran, bei großen Städten auf das Bebaute gerichtet
 function startCam(cv,B){
  const c=fit(cv,B);if(!B.city)return c;
- const z=1.7*Math.min(1.6,Math.max(1,N/CITYN));c.s*=z;c.oy*=z;
+ const z=1.7*Math.max(1,Math.min(1.6,N/CITYN),N/30);c.s*=z;c.oy*=z;
  if(N>CITYN){let x0=N,x1=0,y0=N,y1=0;for(const k in B.b){const [x,y]=k.split(',').map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
   if(x1){const dx=(x0+x1-N)/2,dy=(y0+y1-N)/2;c.ox-=(dx-dy)*TW/2*c.s;c.oy-=(dx+dy)*TH/2*c.s}}
  return c;
@@ -697,6 +809,7 @@ function fit(cv,B){
 function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getContext('2d'),u=20,ox=48,oy=12,P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2+(1-z)*u*1.1];
  if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false),d.p==='heli'&&heli(ctx,P,.5,.5,d.hh,0,0);
  else sprite(ctx,d.id,48,86,TALL.has(d.id)?44:62);return c}
+function shipIcon(t){const c=h('canvas');c.width=c.height=96;const u={s:46,f:38,k:29}[t],l={s:.9,f:1.3,k:1.8}[t];Schiff.ship(c.getContext('2d'),(x,y,z)=>[48+(x-y)*u,(t==='s'?76:62)+(x+y)*u/2-z*u*1.06],{t,l,z:0,a0:-l/2,a1:l/2,alpha:1,go:0,c:{s:'#e53935',f:'#00897b',k:'#3949ab'}[t]},0,0,0,0,u/32);return c}
 const icons={};const iconOf=(id,v)=>{const k=DEF[id].dir?id+':'+(v||0):id;return icons[k]=icons[k]||icon(DEF[id],v)};
 
 // ---------- Fertige Gebäude für die Stadt (eigene Entwürfe aus den Bauteilen) ----------
@@ -722,7 +835,10 @@ const GEB=[
  ['schule','Schule',0,26,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
  ['krankenhaus','Krankenhaus',0,34,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
  ['polizei','Polizeiwache',0,24,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
+ ['postamt','Postamt',0,25,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
+  t.box(0,2,0,3,2,0,'gehweg');t.S(0,2,0,'stadtbaum');t.S(3,2,0,'postkasten')}],
  ['feuerwache','Feuerwache',0,24,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
+ Muell.GEB,
  ['park','Park',0,8,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
   for(const [x,y,id] of [[0,0,'baum'],[2,0,'busch'],[3,0,'apfel'],[0,1,'blume'],[2,1,'bank'],[3,1,'tulpe'],[0,3,'tanne'],[2,3,'brunnen'],[3,3,'sonnenbl']])t.S(x,y,0,id)}],
  ['spielplatz','Spielplatz',5,10,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
@@ -736,12 +852,17 @@ const GEB=[
  ['buecherei','Bücherei',25,18,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
  ['buerohaus','Bürohaus',30,22,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
  ['freibad','Freibad',30,18,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
+ ...Haus.GEB,
  ['kbahnhof','Kleiner Bahnhof',0,15,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
  ['flughafen','Flughafen',0,50,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
+ ['hafen','Hafen',0,40,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
+  t.box(0,2,0,4,2,0,'gehweg');for(let x=0;x<5;x++)t.S(x,3,0,x%2?'steg:1':'see')}],
  ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
  ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
- ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}]
+ ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
+ Kino.GEB,
+ Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
 const GEBD={};for(const T of GEB)GEBD[T.id]=T;
 // eigenes Haus aus der Haus-Werkstatt als Bauplan: zusammengeschoben auf die kleinste Fläche
@@ -816,7 +937,7 @@ const siteInfo=([bid,gid])=>{for(const n in BS.lib)for(const B of BS.lib[n])if(B
 // Ein Gebäude aussuchen, das noch keine Baustelle ist (je nach Tag ein anderes)
 function pickSite(n,i,z){
  const used=new Set(Object.values(z.s).map(a=>a[1])),a=[];
- for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g))a.push([B.id,g]);
+ for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g)&&B.gp[g].t!=='hoch')a.push([B.id,g]);
  return a.length?a[Math.floor(rnd(i)*a.length)]:null;
 }
 // Verpasste Tage bis gestern buchen. Gibt true zurück, wenn sich etwas geändert hat.
@@ -865,7 +986,7 @@ function census(B){
  const g=id=>c[id]||0,inc=Math.floor(Object.keys(TAX).reduce((a,id)=>a+TAX[id]*g(id),0)),out=Object.keys(WAGE).reduce((a,id)=>a+(g(id)?WAGE[id]:0),0);
  const people=g('wohnung')*4+(g('tuer')+g('tuerrot')+g('glastuer'))*3;
  const green=['baum','stadtbaum','apfel','tanne','busch','hecke','blume','tulpe','sonnenbl','palme'].reduce((a,id)=>a+g(id),0);
- const need=[['🏥','Krankenhaus',g('krankenhaus')>0],['🚓','Polizeiwache',g('polizei')>0],['🚒','Feuerwache',g('feuerwehr')>0],['🌳','3 Bäume oder Pflanzen',green>=3],['👥','10 Einwohner',people>=10]];
+ const need=[['🏥','Krankenhaus',g('krankenhaus')>0],['🚓','Polizeiwache',g('polizei')>0],['🚒','Feuerwache',g('feuerwehr')>0],['🌳','3 Bäume oder Pflanzen',green>=3],['👥','10 Einwohner',people>=10],['🧹','Saubere Straßen',Muell.tidy(B,siteOf(B))]];
  return {c,inc,out,people,need,happy:need.filter(x=>x[2]).length};
 }
 // einmal am Tag: Steuern rein, Gehälter raus (höchstens 7 Tage nachgerechnet)
@@ -880,12 +1001,25 @@ const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4
 function bahnNet(B,site){
  const rail=new Set(),xing=new Set(),hi={},G={};
  for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]),c=x+','+y;hi[c]=Math.max(hi[c]||0,z+(DEF[id]&&DEF[id].hh<=.15?0:1));
-  if(z)continue;if(id==='gleis')rail.add(c);else if(id==='uebergang'){rail.add(c);xing.add(c)}
+  if(id==='ghoch')rail.add(c);if(z)continue;if(id==='gleis'||id==='gbruecke'||id==='grampe1'||id==='grampe2')rail.add(c);else if(id==='uebergang'){rail.add(c);xing.add(c)}
   const g=(B.grp||{})[k],t=g&&B.gp&&B.gp[g]&&B.gp[g].t;if(t!=='bahnhof'&&t!=='kbahnhof'&&t!=='flughafen')continue;
   const o=G[g]=G[g]||{id:g,t,ok:true,all:[],cells:[],apron:[]};if(site.cells.has(k))o.ok=false;
   o.all.push([x,y]);if(id==='piste')o.cells.push([x,y]);else if(id==='rollfeld')o.apron.push([x,y])}
  const L=Object.values(G).filter(o=>o.ok);
+ const el=(x,y)=>{const u=B.b[x+','+y+',1'],[id,o]=parseB(u&&parseB(u)[0]==='ghoch'?u:B.b[x+','+y+',0']||'');return [DEF[id]||{},o]};
+ rail.cut=(x,y,a,b)=>{const w=DIRV.findIndex(([u,v])=>u===a-x&&v===b-y),h=port(...el(x,y),w);return h===null||h!==port(...el(a,b),(w+2)%4)};
+ rail.hgt=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);if(!rail.has(a+','+b))return 0;const [d,o]=el(a,b);if(!d.hb||d.hb===3)return midH(d);const t=[x-a,y-b,a+1-x,b+1-y][o];return HB[d.hb][0]+.35*t};
  return {rail,xing,fast:B.sz===1,N:B.n||12,top:(x,y)=>hi[x+','+y]||0,stations:L.filter(o=>o.t!=='flughafen').map(o=>o.all),ports:L.filter(o=>o.cells.length&&o.apron.length)};
+}
+// Wasser, Brücken und Häfen einer Stadt. Ein Hafen, der gerade Baustelle ist, ruht.
+function seeNet(B,site){
+ const wat=new Map(),G={},id=(x,y)=>{const v=B.b[x+','+y+',0'];return v?parseB(v)[0]:''};
+ for(const k in B.b){const [x,y,z]=k.split(',').map(Number);if(z)continue;const [i]=parseB(B.b[k]),c=x+','+y;
+  if(i==='see')wat.set(c,0);
+  else if(i==='bruecke'||i==='gbruecke'){const way=i==='bruecke'?['strasse','bruecke','uebergang','rampe1']:['gleis','gbruecke','uebergang','grampe1'],on=(a,b)=>way.includes(id(a,b)),h=on(x-1,y)||on(x+1,y),v=on(x,y-1)||on(x,y+1);if(!(h&&v))wat.set(c,v?1:2)}   // Schiffe fahren quer zur Straße
+  const g=(B.grp||{})[k];if(!g||!(B.gp&&B.gp[g]&&B.gp[g].t==='hafen'))continue;const o=G[g]=G[g]||{id:g,ok:true,bay:[]};if(i==='see')o.bay.push(c)}
+ for(const k of site.cells){const g=(B.grp||{})[k];if(g&&G[g])G[g].ok=false}
+ return {wat,N:B.n||12,ports:Object.values(G).filter(o=>o.ok&&o.bay.length),fleet:B.sf||''};
 }
 // ---------- Städte der Geschwister verbinden ----------
 // Beide Kinder müssen zustimmen. Alles steht in der eigenen Stadt und läuft mit ihr über den Stadt-Abgleich:
@@ -904,26 +1038,27 @@ function linkState(n,B){
 // Offene Anfragen des anderen Kinds an diese Stadt
 const linkAsks=(n,B)=>{const o=otherKid(n);return o?lib(o).filter(X=>X.city&&X.vl&&X.vl.t&&X.vl.c===B.id&&B.vn!==X.vl.t&&!(B.vl&&B.vl.c===X.id&&(B.vl.t||B.vl.r===X.vl.t))):[]};
 const READY=new WeakMap();
-function linkReady(X){const g=siteOf(X).sig,r=READY.get(X);if(r&&r.t===X.t&&r.g===g)return r.v;const v=Bahn.ready(bahnNet(X,siteOf(X)));READY.set(X,{t:X.t,g,v});return v}
+function linkReady(X){const g=siteOf(X).sig,r=READY.get(X);if(r&&r.t===X.t&&r.g===g)return r.v;const v=Bahn.ready(bahnNet(X,siteOf(X)));v.ship=Schiff.ready(seeNet(X,siteOf(X)));READY.set(X,{t:X.t,g,v});return v}
 // Für die Fahrt: Name, Farben und was in der anderen Stadt ankommen kann. Beim Besuch heißt die Stadt "v"+Kennung.
 function linkInfo(B){
  if(!B.city)return null;
  for(const k of KIDS){const R=lib(k.name).find(x=>x.id===B.id||'v'+x.id===B.id);if(!R)continue;
   if(!R.vl)return null;const L=linkState(k.name,R);if(L.st!=='on')return null;
-  const v=linkReady(L.X);return {name:L.X.name,own:kCol(k.name),col:kCol(L.o),train:v.train,plane:v.plane,fast:L.X.sz===1,sig:[L.X.sz===1,L.X.id,L.X.name,v.train,v.plane].join('|')}}
+  const v=linkReady(L.X);return {name:L.X.name,own:kCol(k.name),col:kCol(L.o),train:v.train,plane:v.plane,ship:v.ship,fleet:L.X.sf||'',fast:L.X.sz===1,sig:[L.X.sz===1,L.X.id,L.X.name,v.train,v.plane,v.ship,L.X.sf||''].join('|')}}
  return null;
 }
 // Kasten unter der Stadt: anfragen, Ja oder Nein sagen, trennen. done speichert und zeichnet neu.
 function linkBox(n,B,done){
  const L=linkState(n,B),o=L.o,out=[];if(!o)return out;
  const card=(...c)=>h('div',{className:'mcardx bwlink'},...c),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),row=(...b)=>{const r=h('div',{className:'subj'},...b);r.style.marginTop='8px';return r};
- for(const X of linkAsks(n,B))out.push(card(p(`🔗 ${o} möchte „${X.name}“ mit deiner Stadt „${B.name}“ verbinden.`,1),p('Dann fahren Züge und fliegen Flugzeuge zwischen euren Städten. Möchtest du das?'+(L.st==='on'?` Die Verbindung mit „${L.X.name}“ endet dann.`:'')),
+ for(const X of linkAsks(n,B))out.push(card(p(`🔗 ${o} möchte „${X.name}“ mit deiner Stadt „${B.name}“ verbinden.`,1),p('Dann reisen Züge, Flugzeuge und Schiffe zwischen euren Städten. Möchtest du das?'+(L.st==='on'?` Die Verbindung mit „${L.X.name}“ endet dann.`:'')),
   row(btn('Ja, verbinden',()=>{B.vl={c:X.id,r:X.vl.t};delete B.vn;done()},'pri'),btn('Nein',()=>{B.vn=X.vl.t;done()}))));
  if(L.st==='on'){const a=linkReady(B),b=linkReady(L.X),X=L.X;
   const line=(i,k,go1,own,his)=>p(a[k]&&b[k]?`✅ ${i} ${go1}`:`⬜ ${i} ${a[k]?his:own}`);
   out.push(card(p(`🔗 Verbunden mit „${X.name}“ von ${o}`,1),
    line('🚆','train','Züge fahren hin und her.','Lege Gleise von deinem Bahnhof gerade bis zum Rand deiner Stadt. Dort entsteht ein Tunnel.',`In „${X.name}“ fehlt noch ein Bahnhof mit Gleisen bis zum Rand.`),
    line('✈️','plane','Flugzeuge fliegen hin und her.','Baue einen Flughafen in deiner Stadt.',`In „${X.name}“ fehlt noch ein Flughafen.`),
+   line('🚢','ship','Schiffe fahren hin und her.','Baue einen Hafen und lege Wasser von dort bis zum Rand deiner Stadt.',`In „${X.name}“ fehlt noch ein Hafen mit Wasser bis zum Rand.`),
    row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))),sendBox(n,B,L,done));
  }else if(L.st==='wait')out.push(card(p(`⏳ Du hast ${o} gefragt, ob ihr eure Städte verbindet.`,1),p(`${o} muss noch Ja sagen. Das geht in der Stadt „${L.X.name}“.`),row(btn('Anfrage zurücknehmen',()=>{delete B.vl;done()}))));
  else if(L.st==='no')out.push(card(p(`${o} möchte die Städte gerade nicht verbinden.`,1),row(btn('OK',()=>{delete B.vl;done()}))));
@@ -935,12 +1070,13 @@ function linkBox(n,B,done){
 }
 // ---------- Räuber und Hilfe zwischen verbundenen Städten ----------
 // Wie bei der Verbindung ändert jedes Kind nur seine eigene Stadt:
-//   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters} = losgeschickter Räuber,
-//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben} = Räuber in dieser Stadt,
+//   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters, k: welcher (raeuber.js)} = losgeschickter Räuber,
+//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben, k: welcher} = Räuber in dieser Stadt,
+//   rg = Tag, an dem zuletzt der schlimmste Räuber losgeschickt wurde (höchstens einmal in 7 Tagen),
 //   hs = {pol|fw: {i, c, l}} = losgeschickte Hilfe,  hv = {pol|fw: i} = zuletzt verbrauchte Hilfe.
 // Versteckte Taler bleiben in der Stadtkasse (BS.coin) und sind nur gesperrt. Deshalb können sie nie verloren gehen oder
 // doppelt zurückkommen: Ist der Räuber gefangen, die Verbindung getrennt oder der Räuber ausgeschaltet, gilt die Sperre nicht mehr.
-const ROBH=5,ROBQ=3,HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
+const HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
 const linkKey=(B,X)=>Math.max(...[B,X].map(Y=>(Y.vl&&(Y.vl.t||Y.vl.r))||0));
 const robOff=()=>!!window.motRob&&motRob.off(),robGen=()=>window.motRob?motRob.gen():0;
 // Räuber aus Stadt A, der in der verbundenen Stadt V noch frei ist
@@ -948,13 +1084,13 @@ const robLive=(A,V)=>{const x=A.rs;return !!x&&!robOff()&&x.c===V.id&&x.l===link
 // Räuber in der eigenen Stadt B: {X, o, rs, rv}; rv fehlt, bis das Kind ihn bemerkt hat
 function robIn(n,B){
  if(!B.city||!B.vl)return null;const L=linkState(n,B);if(L.st!=='on'||!robLive(L.X,B))return null;
- return {X:L.X,o:L.o,rs:L.X.rs,rv:B.rv&&B.rv.i===L.X.rs.i?B.rv:null};
+ const k=L.X.rs.k||'s';return {X:L.X,o:L.o,rs:L.X.rs,k,name:Raub.art(k).name,rv:B.rv&&B.rv.i===L.X.rs.i?B.rv:null};
 }
 const robAll=n=>lib(n).map(B=>[B,robIn(n,B)]).filter(a=>a[1]);
 function hidden(n){return Math.min(coins(n),robAll(n).reduce((a,[,R])=>a+(R.rv?R.rv.h:0),0))}
-// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als ROBH)
+// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als die Höchstzahl des Räubers)
 function robSee(n){
- let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(ROBH-hidden(n),cash(n))),q:0,e:0};ch=true}
+ let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(Raub.art(R.k).max-hidden(n),cash(n))),q:0,e:0,k:R.k};ch=true}
  if(ch)saveB();
 }
 const ROBMSG={};
@@ -962,10 +1098,10 @@ const robNote=n=>{const a=ROBMSG[n]||[];delete ROBMSG[n];return a};
 const backTxt=h=>h>1?` Alle ${h} versteckten Taler sind wieder da.`:h?' Der versteckte Taler ist wieder da.':'';
 const robHid=(n,R)=>Math.min(R.rv?R.rv.h:0,coins(n));
 // Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Talern zurück.
-function robDone(n,B,R,e){const t=backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
+function robDone(n,B,R,e){const t=(e===1?Haus.fangen(B,dstr(new Date()),siteOf(B),R.k):'')+backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
 function robQuiz(n){
  for(const [B,R] of robAll(n)){if(!R.rv)continue;B.rv=Object.assign({},R.rv,{q:R.rv.q+1});R.rv=B.rv;
-  if(B.rv.q>=ROBQ)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast den Räuber aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
+  if(B.rv.q>=Raub.art(R.k).q)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast ${R.name} aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
 }
 // Wartende Hilfe aus der verbundenen Stadt: {i, X, o}
 function helpIn(n,B,k){
@@ -976,11 +1112,11 @@ const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
 // Hinweis für das Kind auf seiner Seite und in der Bauwelt, in der offenen Stadt (short) nur eine Zeile
 window.bwRobbed=function(n,short){
  robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
- for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,ROBQ-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
-  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:'Der Räuber hat keine Taler gefunden.'} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
-  out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},
-   h('p',{style:'font-weight:700',textContent:`🦹 Ein Räuber ist in „${B.name}“!`}),
-   h('p',{textContent:`${R.o} hat ihn aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
+ for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,Raub.art(R.k).q-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:`${R.name} hat keine Taler gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},Raub.bild(R.k,72),
+   h('p',{style:'font-weight:700',textContent:`🦹 ${R.name} ist in „${B.name}“!`}),
+   h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
    h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
    h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
  return out;
@@ -995,83 +1131,241 @@ function sendBox(n,B,L,done){
  if(free.length)box.append(row(...free.map(k=>btn(`${HTXT[k][0]} ${HTXT[k][1]} schicken`,()=>{B.hs=Object.assign({},B.hs,{[k]:{i:stamp((B.hs||{})[k]),c:X.id,l}});done()}))));
  if(robOff())return box;
  const t=dstr(new Date()),mine=B.rs&&B.rs.c===X.id&&B.rs.l===l?B.rs:null,out=lib(n).find(A=>{const M=A.vl?linkState(n,A):{};return M.st==='on'&&robLive(A,M.X)}),today=lib(n).some(A=>A.rs&&A.rs.d===t);
- if(out)box.append(p(`🦹 Dein Räuber ist in „${linkState(n,out).X.name}“ unterwegs.`));
- else{
-  if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?'🚓 Dein Räuber wurde von der Polizei gefangen.':`🎉 ${o} hat deinen Räuber mit richtigen Antworten vertrieben.`));
-  if(today)box.append(h('p',{className:'mut',textContent:'🦹 Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));
-  else if(S.rcf)box.append(p(`Einen Räuber zu „${X.name}“ schicken? Er versteckt bis zu ${ROBH} Taler. ${o} bekommt sie später zurück. Du bekommst keine Taler dafür.`),
-   row(btn('Ja, losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen()};done()},'pri'),btn('Nein',()=>{S.rcf=false;render()})));
-  else box.append(row(btn('🦹 Räuber schicken',()=>{S.rcf=true;render()})));
- }
+ const nm=x=>Raub.art(x.k).name;
+ if(out)box.append(p(`🦹 ${nm(out.rs)} ist in „${linkState(n,out).X.name}“ unterwegs.`));
+ else if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?`🚓 ${nm(mine)} wurde von der Polizei gefangen.`:`🎉 ${o} hat ${nm(mine)} mit richtigen Antworten vertrieben.`));
+ // Räuber aussuchen: antippen zeigt, was er kann
+ box.append(h('p',{style:'font-weight:700;margin-top:10px',textContent:'🦹 Räuber'}));
+ const pick=h('div',{className:'bwraub'});for(const k of Raub.IDS){const a=Raub.art(k),b=btn('',()=>{S.rcf=S.rcf===k?false:k;render()},S.rcf===k?'on':'');b.append(Raub.bild(k,76),h('b',{textContent:a.name}),h('small',{className:'mut',textContent:`bis ${a.max} Taler`}));b.setAttribute('aria-pressed',S.rcf===k?'true':'false');pick.append(b)}
+ box.append(pick);
+ const k=S.rcf;if(!k){if(today&&!out)box.append(h('p',{className:'mut',textContent:'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));return box}
+ const a=Raub.art(k),wait=a.week?robWeek(n):0;
+ box.append(p(a.txt),p(`Er versteckt bis zu ${a.max} Taler, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Taler dafür.`));
+ const no=out?'Dein Räuber ist noch unterwegs.':today?'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.':wait?`${a.name} kommt nur einmal in der Woche. Noch ${wait} Tag${wait>1?'e':''}.`:'';
+ if(no)box.append(h('p',{className:'mut',textContent:no}));
+ box.append(row(...(no?[]:[btn('Losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen(),k};if(a.week)B.rg=t;done()},'pri')]),btn(no?'OK':'Abbrechen',()=>{S.rcf=false;render()})));
  return box;
 }
+// Tage, bis das Kind den schlimmsten Räuber wieder schicken darf (0 = jetzt)
+function robWeek(n){const last=lib(n).reduce((a,A)=>A.rg>a?A.rg:a,'');return last?Math.max(0,Math.min(7,7-Math.round((new Date(dstr(new Date()))-new Date(last))/864e5))):0}
 // Fahrzeug aus der anderen Stadt: fährt vom Stadtrand über die Straßen bis zum Ziel. null = keine passende Straße
-function guestTo(B,kind,tx,ty,label){
- const sm=simOf(B),at=new Map();for(const k of sm.road||[]){const [x,y,z]=k.split(',').map(Number);if(!z)at.set(x+','+y,[x,y])}
- let to=null,bd=1e9;for(const [k,[x,y]] of at){const d=Math.abs(x-tx)+Math.abs(y-ty);if(B.b[k+',0']==='strasse'&&d<bd){bd=d;to=k}}
+// src = [x,y]: nicht am Stadtrand losfahren, sondern an der Straße neben diesem Feld
+function guestTo(B,kind,tx,ty,label,src){
+ const R=simOf(B).road||new Set(),flat=(x,y,z)=>!z&&!partAt(B,x,y,z)[0].hb;   // Start und Ziel nie auf Rampen oder Brücken
+ let to=null,bd=1e9;for(const k of R){const c=k.split(',').map(Number),d=Math.abs(c[0]-tx)+Math.abs(c[1]-ty);if(!c[2]&&B.b[k]==='strasse'&&d<bd){bd=d;to=c}}
  if(!to)return null;
- const from=new Map([[to,null]]),q=[[to,0]],n=B.n||CITYN;let best=null,bs=1e9;
- for(const [k,d] of q){const [x,y]=at.get(k),sc=3*Math.min(x,y,n-1-x,n-1-y)+Math.abs(d-12);if(d>1&&sc<bs){bs=sc;best=k}
-  for(const [dx,dy] of DIRV){const j=(x+dx)+','+(y+dy);if(at.has(j)&&!from.has(j)){from.set(j,k);q.push([j,d+1])}}}
+ const from=new Map([[to.join(),null]]),q=[[to,0]],n=B.n||CITYN;let best=null,bs=1e9;
+ for(const [c,d] of q){const [x,y,z]=c,sc=src?Math.abs(x-src[0])+Math.abs(y-src[1]):3*Math.min(x,y,n-1-x,n-1-y)+Math.abs(d-12);if(d>1&&flat(x,y,z)&&sc<bs){bs=sc;best=c}
+  for(let i=0;i<4;i++){const l=hop(B,R,x,y,z,i);if(l===null)continue;const j=[x+DIRV[i][0],y+DIRV[i][1],l];if(!from.has(j.join())){from.set(j.join(),c);q.push([j,d+1])}}}
  if(!best)return null;
- const path=[];for(let k=best;k;k=from.get(k))path.push(at.get(k));
- const g={k:kind,path,u:0,v:Math.max(3,path.length/5),z:DEF.strasse.hh,label,d:0,x:0,y:0};guestStep(g,0,new Set());return sm.guest=g;
+ const path=[];for(let c=best;c;c=from.get(c.join()))path.push(c);
+ const g={k:kind,path,u:0,v:Math.max(3,path.length/5),label,d:0,x:0,y:0};guestStep(B,g,0,new Set());return simOf(B).guest=g;
 }
 // Gibt false zurück, wenn das Fahrzeug wieder weggefahren ist
-function guestStep(g,dt,shut){
- const P=g.path,m=P.length-1,cell=i=>P[Math.max(0,Math.min(m,i))].join(),i0=Math.round(g.u),nx=i0+(g.back?-1:1);
+function guestStep(B,g,dt,shut){
+ const P=g.path,m=P.length-1,cell=i=>P[Math.max(0,Math.min(m,i))].slice(0,2).join(),i0=Math.round(g.u),nx=i0+(g.back?-1:1);
  if(!(shut.has(cell(nx))&&!shut.has(cell(i0))))g.u=Math.max(0,Math.min(m,g.u+(g.back?-1:1)*g.v*dt));
  if(g.back&&g.u<=0)return false;if(g.u>=m)g.at=1;
- const i=Math.min(m-1,Math.floor(g.u)),f=g.u-i,[ax,ay]=P[i],[bx,by]=P[i+1],w=g.back?-1:1;g.d=DIRV.findIndex(([a,b])=>a===(bx-ax)*w&&b===(by-ay)*w);
+ const i=Math.min(m-1,Math.floor(g.u)),f=g.u-i,[ax,ay,al]=P[i],[bx,by,bl]=P[i+1],e=DIRV.findIndex(([a,b])=>a===bx-ax&&b===by-ay);g.d=g.back?(e+2)%4:e;
+ g.z=DEF.strasse.hh+climbH(B,{fx:ax,fy:ay,l:al,tx:bx,ty:by,tl:bl,p:f,d:e});
  const [dx,dy]=DIRV[g.d];g.x=ax+.5+(bx-ax)*f-dy*.17;g.y=ay+.5+(by-ay)*f+dx*.17;return true;
 }
+// ---------- Post zwischen verbundenen Städten ----------
+// Aussehen der Karten: post.js. Jedes Kind ändert wieder nur seine eigene Stadt:
+//   po = [{i: Nummer (Zeit), c: Stadt des anderen Kinds, d: Tag, k: Code für Bild, Gruß und Sticker}] = verschickte Karten,
+//   pi = [{i, c: aus welcher Stadt, k}] = gelesene Karten (Album). Eine Karte ist neu, solange ihre Nummer nicht in pi steht.
+// So kommt jede Karte genau einmal an, auch mit mehreren Geräten oder ohne Internet, und es braucht keinen neuen Worker.
+const MAILP=1,MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
+const mailOff=()=>!!window.motPost&&motPost.off();
+const hasPost=B=>!!census(B).c.postamt;
+const VIA=[['train','🚆','mit dem Zug'],['plane','✈️','mit dem Flugzeug'],['ship','🚢','mit dem Schiff']];   // Schiff: sobald es den Hafen gibt (linkReady().ship)
+// Womit reist Karte i? Beide Städte haben dafür immer dieselbe Antwort. Ohne Bahn, Flughafen und Hafen fährt das Postauto durch.
+function mailVia(B,X,i){const a=linkReady(B),b=linkReady(X),v=VIA.filter(([k])=>a[k]&&b[k]);return v.length?v[i%v.length]:['','🚚','mit dem Postauto']}
+const isRead=(X,i)=>(X.pi||[]).some(q=>q.i===i);
+// Neue Karten für Stadt B: {X, o, L: Karten}. null = keine Verbindung
+function mailIn(n,B){
+ if(!B.city||!B.vl||mailOff())return null;const L=linkState(n,B);if(L.st!=='on')return null;
+ return {X:L.X,o:L.o,L:hasPost(B)?(L.X.po||[]).filter(q=>q.c===B.id&&Post.ok(q.k)&&!isRead(B,q.i)):[]};
+}
+const mailNew=(n,B)=>{const M=mailIn(n,B);return M?M.L.length:0};
+const mailToday=n=>{const t=dstr(new Date());return lib(n).reduce((a,B)=>a+(B.po||[]).filter(q=>q.d===t).length,0)};
+// Karte öffnen: ins Album legen. Aus dem Album fällt nur, was auch beim Absender schon weggeräumt ist.
+function mailOpen(n,B,X,q){
+ if(isRead(B,q.i))return;const e={i:q.i,c:X.id,k:q.k},L=[...(B.pi||[]),e],keep=new Set((X.po||[]).map(p=>p.i));
+ B.pi=L.filter((p,j)=>j>=L.length-MAILA||keep.has(p.i));mailLog(n,B,'pi',e);saveB();
+}
+// Warum geht gerade keine Karte? '' = es geht
+function mailStop(n,B,L){
+ const o=L.o,X=L.X;
+ if(mailOff())return 'Die Post macht gerade Pause.';
+ if(L.st!=='on')return 'Verbinde deine Stadt zuerst mit der Stadt vom anderen Kind. Das geht unter deiner Stadt.';
+ if(!hasPost(B))return 'Deine Stadt braucht ein Postamt, das keine Baustelle ist.';
+ if(!hasPost(X))return `In „${X.name}“ fehlt noch ein Postamt. Sag ${o} Bescheid!`;
+ if(mailToday(n)>=MAILD)return `Heute hast du schon ${MAILD} Karten verschickt. Morgen geht es weiter.`;
+ if((B.po||[]).filter(q=>q.c===X.id&&!isRead(X,q.i)).length>=MAILW)return `Der Briefkasten in „${X.name}“ ist voll. ${o} muss erst Karten lesen.`;
+ if(cash(n)<MAILP)return `Das Porto kostet 🪙 ${MAILP}. Beantworte eine Frage, dann hast du wieder Taler!`;
+ return '';
+}
+// Karte verschicken. Gelesene Karten von früheren Tagen werden dabei weggeräumt, damit die Stadt klein bleibt.
+function mailSend(n,B,X,k){
+ const t=dstr(new Date()),L=B.po||[],i=Math.max(Date.now(),...L.map(q=>q.i+1)),e={i,c:X.id,d:t,k};
+ B.po=[...L.filter(q=>q.d===t||q.c===X.id&&!isRead(X,q.i)),e];
+ mailLog(n,B,'po',e);addCoin(n,-MAILP);saveB();return i;
+}
+// Laden zwei Geräte desselben Kinds im selben Moment hoch, gewinnt ein Stand und die Post des anderen fehlt. Deshalb merkt sich
+// jedes Gerät seine eigene Post (BS.mj, bleibt lokal) und trägt sie nach dem Abgleich nach. Das Porto fehlte in dem Stand auch.
+const mailLog=(n,B,w,q)=>{const J=BS.mj=BS.mj||{},t=dstr(new Date());J[n]=(J[n]||[]).filter(e=>e.w==='pi'||e.q.d===t).slice(-40);J[n].push({w,b:B.id,q})};
+function mailKeep(n){
+ const t=dstr(new Date());
+ for(const {w,b,q} of (BS.mj||{})[n]||[]){const B=cityOf(n,b);if(!B||(B[w]||[]).some(x=>x.i===q.i))continue;
+  if(w==='po'){if(q.d!==t)continue;addCoin(n,-MAILP)}   // Karten von heute räumt niemand weg
+  else{const X=cityOf(otherKid(n),q.c);if(!X||!(X.po||[]).some(x=>x.i===q.i))continue}
+  B[w]=[...(B[w]||[]),q].sort((x,y)=>x.i-y.i)}
+}
+const MD={};   // je Stadt: angefangene Karte, gerade geöffnete oder verschickte Karte (nur in dieser Sitzung)
+const mdOf=B=>MD[B.id]=MD[B.id]||{p:'stadt',t:'gruss',s:[]};
+const openPost=(n,B)=>go({view:'post',cl:S.cl,who:n,bid:B.id});
+const cards=c=>c>1?`${c} neue Postkarten`:'eine neue Postkarte';
+// Hinweis auf der Kinderseite und in „Meine Bauwelt“
+window.bwMail=n=>lib(n).filter(B=>mailNew(n,B)).map(B=>btn(`📬 Du hast ${cards(mailNew(n,B))} in „${B.name}“! Ansehen ▶`,()=>openPost(n,B),'bwland'));
+// Knopf unter der offenen Stadt
+function mailBox(n,B){
+ if(mailOff())return [];const c=mailNew(n,B);if(c)return [btn(`📬 Du hast ${cards(c)}! Ansehen ▶`,()=>openPost(n,B),'bwland')];
+ return hasPost(B)?[btn('📮 Zum Postamt',()=>openPost(n,B),'bwland')]:[];
+}
+// Straßenfahrt des Postautos: bei Zug, Flugzeug oder Schiff zwischen Postamt und Bahnhof, Flughafen oder Hafen, sonst bis zum Stadtrand
+function mailCar(B,via,out,label){
+ const sm=simOf(B),at=id=>{const k=Object.keys(B.b).find(q=>parseB(B.b[q])[0]===id);return k&&k.split(',').map(Number)},P=at('postkasten')||at('postamt');if(!P||!sm.road||!sm.road.size)return null;
+ const net=via&&bahnNet(B,siteOf(B)),H=via==='train'?(net.stations[0]||[])[0]:via==='plane'?(net.ports[0]||{apron:[]}).apron[0]:via==='ship'?at('kran'):null;
+ let g=null;if(H)g=out?guestTo(B,'post',H[0],H[1],label,P):guestTo(B,'post',P[0],P[1],label,H);
+ if(!g){g=guestTo(B,'post',P[0],P[1],label);if(g&&out){g.u=g.path.length-1;g.back=1}}
+ if(g)g.v=Math.max(2,g.path.length/6);return g;
+}
+// Läuft in der offenen Stadt mit: Umschlag über dem Briefkasten, Postauto bringt neue Karten und holt verschickte ab
+function mailTick(n,B,ts,say){
+ const D=mdOf(B),sm=simOf(B);if(ts&&ts<D.at)return;D.at=ts+500;
+ const M=mailIn(n,B),L=M?M.L:[],k=L.length?Object.keys(B.b).find(q=>B.b[q]==='postkasten'):null;
+ if(!k)sm.mail=null;else{const [x,y,z]=k.split(',').map(Number);sm.mail={k:'mail',x:x+.5,y:y+.5,z:z+1,d:0}}
+ const top=L.length?L[L.length-1].i:0;
+ if(top>(D.seen||0)){D.seen=top;D.car={i:top,X:M.X};say(`📬 Post aus „${M.X.name}“! ${L.length>1?L.length+' Karten liegen':'Eine Karte liegt'} im Briefkasten.`)}
+ if(D.van){if(D.van.at&&!D.van.back){D.ta=D.ta||ts;if(ts-D.ta>1200)D.van.back=1}if(sm.guest!==D.van){D.van=null;D.ta=0}return}
+ // Polizei und Feuerwehr aus der anderen Stadt haben Vorfahrt
+ if(!ts||!sm.road||sm.guest||(ED&&ED.ev&&ED.ev.help))return;
+ const j=D.car||D.out;if(!j)return;const out=!D.car;if(out)D.out=null;else D.car=null;
+ D.van=mailCar(B,mailVia(B,j.X,j.i)[0],out,(out?'nach ':'aus ')+j.X.name);
+}
+// Postamt: neue Karten lesen, eine Karte schreiben, Album ansehen
+window.bwPostRender=function(app){
+ const n=kidName(),get=()=>lib(n).find(x=>x.id===S.bid&&x.city),B=get();if(!B){go({view:'bauwelt',cl:S.cl,who:n});return}
+ const D=mdOf(B),L=linkState(n,B),M=mailIn(n,B),p=(t,c)=>h('p',{className:c||'',textContent:t}),h2=t=>h('h2',{textContent:t,style:'font-size:1.2rem;margin:20px 0 4px'});
+ const card=(k,c)=>{const d=h('div',{className:'pcard'+(c||'')});d.innerHTML=Post.svg(k);return d};
+ app.append(btn('← Zur Stadt',()=>{D.open=D.sent=null;go({view:'bau',cl:S.cl,who:n,bid:B.id})}),h('h1',{textContent:'📮 Postamt'}));
+ cityPull();
+ if(mailOff()){app.append(p('Die Post macht gerade Pause.','mut'));return}
+ // Neue Karten: Umschlag antippen
+ const N0=M?M.L:[];
+ if(D.open){app.append(h2(`💌 Karte aus „${D.open.from}“`),card(D.open.k,D.open.fresh?' new':''));D.open.fresh=0}
+ if(N0.length){const b=h('button',{type:'button',className:'penv',onclick:()=>{const B2=get(),m=B2&&mailIn(n,B2),q=m&&m.L[0];if(!q){render();return}mailOpen(n,B2,m.X,q);D.sent=null;D.open={k:q.k,from:m.X.name,fresh:1};render()}});
+  b.innerHTML=Post.envelope();b.setAttribute('aria-label','Umschlag öffnen');app.append(p(`📬 Du hast ${cards(N0.length)} von ${M.o}. Tippe auf den Umschlag!`,'stars'),b)}
+ // Gerade verschickt: Reise zeigen
+ if(D.sent){const w=h('div',{className:'pway'},h('span',{textContent:'🏙️'}),h('i',{textContent:D.sent.via[1]+'✉️'}),h('span',{textContent:'🏘️'}));w.setAttribute('aria-hidden','true');
+  app.append(h('div',{className:'fb ok',role:'status'},p(`✉️ Abgeschickt! Deine Karte reist ${D.sent.via[2]} nach „${D.sent.to}“.`),w))}
+ // Schreiben
+ app.append(h2('✏️ Postkarte schreiben'));
+ const stop=mailStop(n,B,L);
+ if(stop)app.append(h('div',{className:'mcardx',role:'status'},p(stop)));
+ else{
+  const code=()=>Post.code(D.p,D.t,D.s),pv=h('div',{className:'pcard'}),left=MAILD-mailToday(n);
+  const grid=(c,O,lab,on,tap)=>{const g=h('div',{className:'pgrid '+c}),bs=[];const up=()=>bs.forEach(([k,b])=>{b.classList.toggle('on',on(k));b.setAttribute('aria-pressed',String(on(k)))});
+   for(const k of Object.keys(O)){const b=btn('',()=>{tap(k);up();show()});lab(b,k);bs.push([k,b]);g.append(b)}up();return g};
+  const show=()=>{pv.innerHTML=Post.svg(code())};show();
+  const send=btn(`✉️ Abschicken · 🪙 ${MAILP}`,()=>{const B2=get(),L2=B2&&linkState(n,B2);if(!B2||mailStop(n,B2,L2)){render();return}
+   const i=mailSend(n,B2,L2.X,code());D.sent={via:mailVia(B2,L2.X,i),to:L2.X.name};D.out={i,X:L2.X};D.open=null;D.s=[];render();window.scrollTo(0,0)},'pri');send.style.width='100%';
+  app.append(pv,p('1. Bild'),grid('',Post.PICS,(b,k)=>{b.innerHTML=Post.pic(k);b.append(h('span',{textContent:Post.PICS[k][0]}))},k=>D.p===k,k=>{D.p=k}),
+   p('2. Gruß'),grid('t',Post.TXT,(b,k)=>{b.textContent=Post.TXT[k]},k=>D.t===k,k=>{D.t=k}),
+   p(`3. Sticker (bis zu ${Post.MAXS})`),grid('s',Post.STI,(b,k)=>{b.textContent=Post.STI[k]},k=>D.s.includes(k),k=>{D.s=D.s.includes(k)?D.s.filter(x=>x!==k):[...D.s,k].slice(-Post.MAXS)}),
+   send,p(`An ${L.o} in „${L.X.name}“. Du hast 🪙 ${cash(n)} Taler. Heute ${left>1?`gehen noch ${left} Karten`:'geht noch eine Karte'}.`,'mut'));
+ }
+ // Album
+ const nameOf=c=>{const X=cityOf(L.o,c);return X?`aus „${X.name}“`:'aus einer alten Stadt'},alb=(t,a)=>{if(a.length)app.append(h2(t),h('div',{className:'palb'},...a.map(([k,s])=>h('div',{},card(k),h('small',{className:'mut',textContent:s})))))};
+ alb('📖 Mein Album',(B.pi||[]).slice(-MAILA).reverse().map(q=>[q.k,nameOf(q.c)]));
+ if(L.st==='on')alb('📤 Verschickt',(B.po||[]).filter(q=>q.c===L.X.id).slice(-10).reverse().map(q=>[q.k,isRead(L.X,q.i)?'✅ gelesen':'✉️ noch nicht gelesen']));
+};
 // Hinweis in „Meine Bauwelt“, wenn das andere Kind gefragt hat
 const linkNews=n=>lib(n).filter(B=>B.city&&linkAsks(n,B).length);
 // Neuigkeiten des anderen Kinds holen: nur lesen, höchstens einmal pro Minute
 let pullAt=0;const cityPull=()=>{if(sync&&SYNC_URL&&Date.now()-pullAt>60e3&&!KIDS.some(k=>cityDirty(k.name))){pullAt=Date.now();setTimeout(citySync,200)}};
+// Weiter in Richtung d: Ebene (z) des nächsten Felds oder null. Auf Rampen und Brücken muss die Höhe am Übergang passen
+const partAt=(B,x,y,z)=>{const [id,o]=parseB(B.b[x+','+y+','+z]||'');return [DEF[id]||{},o]};
+const edgeH=(a,z,w)=>a[0].hb?port(a[0],a[1],w):z;
+function hop(B,set,x,y,z,d){
+ const h=edgeH(partAt(B,x,y,z),z,d),u=x+DIRV[d][0],v=y+DIRV[d][1];if(h===null)return null;
+ for(const q of [z,z-1,z+1])if(set.has(u+','+v+','+q)&&edgeH(partAt(B,u,v,q),q,(d+2)%4)===h)return q;
+ return null;
+}
+// Höhe unterwegs zwischen zwei Feldmitten
+function climbH(B,m){
+ const a=partAt(B,m.fx,m.fy,m.l),b=partAt(B,m.tx,m.ty,m.tl);if(!a[0].hb&&!b[0].hb)return m.l;
+ const c=q=>q[0].hb?midH(q[0]):0,e=edgeH(a,m.l,m.d),t=m.p*2;if(m.fx===m.tx&&m.fy===m.ty||e===null)return c(a);
+ return t<1?c(a)+(e-c(a))*t:e+(c(b)-e)*(t-1);
+}
 // figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
 function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
  // Straßen und Wege nur neu suchen, wenn sich an der Stadt etwas geändert hat
- const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};if(!same)Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));const ride=Bahn.step(sm.bahn,dt),shut=sm.bahn.block;
- if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;if(B.b[x+','+y+','+(z+1)]||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(id==='strasse'||id==='uebergang')road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
- const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');
+ const site=siteOf(B),link=linkInfo(B),same=sm.B===B&&sm.bt===B.t&&sm.net&&sm.ssig===site.sig&&sm.lsig===(link?link.sig:''),road=same?sm.net.road:new Set(),walk=same?sm.net.walk:new Set(),C=same?sm.net.C:{};sm.B=B;sm.bt=B.t;sm.ssig=site.sig;sm.lsig=link?link.sig:'';sm.net={road,walk,C};sm.bahn=sm.bahn||{};sm.sea=sm.sea||{};if(!same){Bahn.plan(sm.bahn,Object.assign(bahnNet(B,site),{link}));Schiff.plan(sm.sea,Object.assign(seeNet(B,site),{link}))}
+ const ride=Bahn.step(sm.bahn,dt,sm.sea.hold),near=sm.bahn.near,g=sm.guest;
+ // Klappbrücke geht erst auf, wenn niemand mehr darauf ist
+ ride.push(...Schiff.step(sm.sea,dt,k=>near.has(k)||[...sm.mov,...(sm.rb&&sm.rb.init?[sm.rb]:[]),...(sm.mt?[sm.mt]:[])].some(m=>m.fx+','+m.fy===k||m.p>=.4&&m.tx+','+m.ty===k)||!!g&&Math.floor(g.x)+','+Math.floor(g.y)===k));
+ const lift=sm.sea.hold,shut=new Set([...sm.bahn.block,...sm.sea.shut]);
+ if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;const ob=B.b[x+','+y+','+(z+1)];if(ob&&!(DEF[parseB(ob)[0]]||{}).hb||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(['strasse','uebergang','bruecke','rampe1','rampe2','hoch'].includes(id))road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
+ const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');if(C.postamt)kinds.push('post');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
+ if(!same)sm.kino=Kino.plan(B,site,walk);
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
  const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
- const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),hh=DEF[parseB(B.b[key])[0]].hh||1;
-  return {k,fx:x,fy:y,tx:x,ty:y,z:z+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
+ const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),bd=DEF[parseB(B.b[key])[0]],hb=bd.hb,hh=hb?.1:bd.hh||1;
+  return {k,fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:hh,z:(hb?midH(bd):z)+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
   ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
+ ride.push(...Zoo.step(sm,B,site,dt,!same));
+ if(!same){sm.zellen=Haus.zellen(B,site);sm.tore=Haus.tore(B,site)}
+ ride.push(...Haus.haft(B,dstr(new Date()),sm.zellen));
  sm.road=road;sm.walk=walk;sm.fset=fset;const both=new Set([...road,...walk]);
  if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
   if(!set)continue;
+  if(Kino.visit(m,dt,sm.kino))continue;
   if(!set.size||m.hold)continue;
-  if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&!shut.has(m.fx+','+m.fy))continue;   // Zug kommt: vor dem Bahnübergang warten
+  if(Haus.parken(m,dt,sm.tore))continue;
+  if(m.p<.4&&shut.size&&shut.has(m.tx+','+m.ty)&&(!shut.has(m.fx+','+m.fy)||lift.has(m.tx+','+m.ty)))continue;   // Zug oder Schiff kommt: vor Bahnübergang oder Brücke warten
   m.p+=m.sp*dt;
-  while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;const zz=[...set].find(k=>k.startsWith(m.fx+','+m.fy+','));
-   if(!zz){Object.assign(m,spawn(m.k,set));break}
-   const z=+zz.split(',')[2],opts=[];for(let d=0;d<4;d++){const nx=m.fx+DIRV[d][0],ny=m.fy+DIRV[d][1];if(set.has(nx+','+ny+','+z)&&d!==(m.d+2)%4)for(let w=d===m.d?3:1;w>0;w--)opts.push(d)}
-   if(!opts.length){const b=(m.d+2)%4;if(set.has((m.fx+DIRV[b][0])+','+(m.fy+DIRV[b][1])+','+z))opts.push(b)}
-   if(!opts.length){m.tx=m.fx;m.ty=m.fy;m.p=0;break}
-   m.d=opts[Math.floor(Math.random()*opts.length)];m.tx=m.fx+DIRV[m.d][0];m.ty=m.fy+DIRV[m.d][1];
+  while(m.p>=1){m.p-=1;m.fx=m.tx;m.fy=m.ty;m.l=m.tl;
+   if(!set.has(m.fx+','+m.fy+','+m.l)){Object.assign(m,spawn(m.k,set));break}
+   const opts=[],to=d=>hop(B,set,m.fx,m.fy,m.l,d);for(let d=0;d<4;d++){if(d!==(m.d+2)%4&&to(d)!==null)for(let w=d===m.d?3:1;w>0;w--)opts.push(d)}
+   if(!opts.length){const b=(m.d+2)%4;if(to(b)!==null)opts.push(b)}
+   if(!opts.length){m.tx=m.fx;m.ty=m.fy;m.tl=m.l;m.p=0;break}
+   m.d=opts[Math.floor(Math.random()*opts.length)];m.tl=to(m.d);m.tx=m.fx+DIRV[m.d][0];m.ty=m.fy+DIRV[m.d][1];
   }
-  const [dx,dy]=DIRV[m.d];m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
+  const [dx,dy]=DIRV[m.d];m.z=m.b+climbH(B,m);m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
  }
- if(sm.guest&&!guestStep(sm.guest,dt,shut))sm.guest=null;
- return [...sm.mov,...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
+ const ma=Muell.step(B,sm,dt,road,site,{hop:(x,y,z,d)=>hop(B,road,x,y,z,d),climb:m=>climbH(B,m),wait:(to,from)=>shut.has(to)&&(!shut.has(from)||lift.has(to))});if(ma)ride.push(ma);
+ if(sm.guest&&!guestStep(B,sm.guest,dt,shut))sm.guest=null;
+ return [...sm.mov,...(sm.mail?[sm.mail]:[]).filter(m=>!m.weg),...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
 }
 // Fahrzeug zu einer Straße neben einem Ziel schicken und dort halten
 function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;const m=sm.mov.find(v=>v.k===kind);if(!m)return null;
  let best=null,bd=1e9;for(const k of sm.road){if(B.b[k]!=='strasse')continue;const [x,y,z]=k.split(',').map(Number),dd=Math.abs(x-tx)+Math.abs(y-ty);if(dd<bd){bd=dd;best=[x,y,z]}}
- if(!best)return null;const [x,y,z]=best;Object.assign(m,{fx:x,fy:y,tx:x,ty:y,p:0,hold:1,x:x+.5,y:y+.5,z:z+(DEF.strasse.hh)});return m}
+ if(!best)return null;const [x,y,z]=best;Object.assign(m,{fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:DEF.strasse.hh,p:0,hold:1,x:x+.5,y:y+.5,z:z+(DEF.strasse.hh)});return m}
 const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}return sm};
 window.bwParent=function(){
  const rob=[h('h2',{textContent:'🦹 Räuber zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
-  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. Er versteckt bis zu ${ROBH} Taler, bis die Polizei ihn fängt oder das Kind ${ROBQ} Fragen richtig löst. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
-  h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row'))];
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. ${Raub.IDS.map(k=>{const a=Raub.art(k);return `${a.name} versteckt bis zu ${a.max} Taler${a.week?' und kommt höchstens einmal in der Woche':''}`}).join(', ')}. Fängt ihn die Polizei oder löst das Kind ${Raub.art('s').q} Fragen richtig (bei ${Raub.art('g').name} ${Raub.art('g').q}), ist er weg. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
+  h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row')),
+  h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${MAILP} Taler. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Taler lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
+  h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
  const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Taler von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
@@ -1116,7 +1410,7 @@ window.bwLibRender=function(app){
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${cash(n)} Taler in deiner Stadtkasse`}));
- app.append(...bwRobbed(n));
+ app.append(...bwRobbed(n),...bwMail(n));
  if(window.bsBox)app.append(bsBox(n));
  for(const B of linkNews(n)){const b=btn(`🔗 ${otherKid(n)} möchte eine Stadt mit „${B.name}“ verbinden. Ansehen ▶`,()=>go({view:'bau',cl:S.cl,who:n,bid:B.id}),'bwland');app.append(b)}
  cityPull();
@@ -1151,6 +1445,26 @@ window.bwShopRender=function(app){
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
+// ---------- Zoo: Tiere kaufen und Steckbriefe ----------
+// S.zoo = {g: Gebäude, a: Tier oder null (Übersicht), w: welches „Wusstest du“, neu: gerade gekauft}
+// m = Eintrag des Zoos (B.gp), geld = verfügbare Taler, buy(T) kauft ein Tier (fehlt beim Besuch)
+function zooBox(m,geld,buy){
+ const Z=S.zoo,own=Zoo.ok(m.tz),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),set=o=>{if(window.sayStop)sayStop();S.zoo=o;render()},pic=a=>{const c=Zoo.icon(a);c.setAttribute('aria-hidden','true');return c};
+ const T=Zoo.TD[Z.a],box=h('div',{className:'mcardx bwzoo'}),zu=btn('✕',()=>set(null),'zu');zu.setAttribute('aria-label','Schließen');
+ if(!T){
+  box.append(h('div',{className:'zk'},p('🦁 Zoo: '+(own?'Tippe auf ein Tier.':'Deine Gehege sind noch leer. Welches Tier zieht zuerst ein?'),1),zu));
+  const l=h('div',{className:'zl'});
+  for(const T of Zoo.TIERE){const da=own.includes(T.id);if(!da&&!buy)continue;const b=h('button',{type:'button',className:da?'da':'',onclick:()=>set({g:Z.g,a:T.id,w:0})},pic(T.id),h('span',{textContent:T.name}),h('span',{className:'lk',textContent:da?'✓ im Zoo':'🪙 '+T.p}));b.setAttribute('aria-label',T.name+(da?', ist im Zoo':`, kostet ${T.p} Taler`));l.append(b)}
+  box.append(l);if(!buy&&!own)box.append(p('Hier wohnen noch keine Tiere.'));return box;
+ }
+ const da=own.includes(T.id),wow=T.wow[Z.w%T.wow.length],say=window.sayBtn&&sayBtn('zoo',T.name+' vorlesen',()=>[T.name,...T.info.map(x=>x[1]),'Wusstest du schon? '+wow].join('. '));
+ box.append(h('div',{className:'zk'},pic(T.id),h('b',{textContent:(Z.neu?'🎉 Neu im Zoo: ':'')+T.name}),...(say?[say]:[]),zu),...T.info.map(([i,t])=>p(i+' '+t)),h('p',{className:'zw',textContent:'💡 '+wow}));
+ const row=h('div',{className:'subj'});row.style.marginTop='8px';
+ if(!da&&buy){if(T.p<=geld)row.append(btn(`Kaufen · 🪙 ${T.p}`,()=>buy(T),'pri'));else box.append(p(`${T.name}: 🪙 ${T.p}. Du hast ${geld} Taler. Beantworte Fragen, dann bekommst du neue Taler!`,1))}
+ else row.append(btn('💡 Noch mehr wissen',()=>set({g:Z.g,a:T.id,w:Z.w+1})));
+ row.append(btn('Alle Tiere',()=>set({g:Z.g,a:null,w:0})));for(const b of row.children)b.style.flex='1';box.append(row);return box;
+}
+
 // ---------- Bauen ----------
 let ED=null;
 window.bwRender=function(app){
@@ -1160,13 +1474,13 @@ window.bwRender=function(app){
  if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'h':'b',gsel:'wohnhaus',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
  if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel;PEND=null}
  if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
- if(B.city&&!(DEF[ED.sel]&&(DEF[ED.sel].g==='s'||DEF[ED.sel].g==='g')))ED.sel='strasse';
+ if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
  const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
- if(B.city){settle(B,n);robSee(n)}
+ if(B.city){settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
  const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
@@ -1179,6 +1493,7 @@ window.bwRender=function(app){
  // Straßen gehören auf den Boden, der Hubschrauberplatz auf ein flaches Dach. Gibt den Grund zurück, wenn es nicht geht.
  const noFit=(id,x,y,z)=>{
   if(id==='strasse'&&z>0)return 'Straßen gehören auf den Boden, nicht aufs Dach. Aufs Dach passt ein Hubschrauberplatz! 🚁';
+  if(id==='see'&&z>0)return '🌊 Wasser gehört auf den Boden. Tippe auf eine freie Wiese.';
   if(id==='gleis'&&z>0)return '🚆 Gleise gehören auf den Boden. Tippe auf eine freie Wiese oder auf eine Straße.';
   if(id==='heli'){const u=z>0&&defAt(x,y,z-1);
    if(!u||u.k!=='c'||u.g==='g'||u.p==='water'||u.p==='road'||u.p==='sidewalk'||u.hh<.5)return '🚁 Der Hubschrauberplatz braucht ein flaches Dach. Tippe oben auf ein flaches Dach.';
@@ -1186,28 +1501,64 @@ window.bwRender=function(app){
   return ''};
  // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
  function takeGroup(gid){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
-  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];addCoin(n,m.p||0);return {gid,keys,m}}
- function putGroup(gid,keys,m){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}B.gp[gid]=m;addCoin(n,-(m.p||0))}
+  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
+  addCoin(n,m.p||0);return {gid,keys,m}}
+ function putGroup(gid,keys,m){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}Object.assign(B.b,m.v);B.gp[gid]=m;addCoin(n,-(m.p||0))}
+ const V0=(vx,vy)=>{const [x,y]=unrot(vx,vy,ED.cam.r);return B.b[at(x,y,0)]};
+ // Der Hafen dreht sich von selbst zum Wasser und rückt höchstens 3 Felder ans Ufer. Gibt [Drehung, x, y] zurück
+ function shore(T0,cx,cy,q0){
+  const col=new Set([...Object.keys(B.b),...Object.keys(B.f)].map(k=>k.split(',').slice(0,2).join())),wet=(x,y)=>['see','bruecke','gbruecke'].includes(B.b[at(x,y,0)]);let best=null,bs=0;
+  for(let i=0;i<4;i++){const q=(q0+i)%4,T=rotT(T0,q),fs=[...new Set(Object.keys(T.b).map(k=>k.split(',').slice(0,2).join()))].map(k=>k.split(',').map(Number)),bay=Object.keys(T.b).filter(k=>T.b[k]==='see').map(k=>k.split(',').map(Number));
+   for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){const x0=cx+dx-Math.floor((T.w-1)/2),y0=cy+dy-Math.floor((T.d-1)/2);if(x0<0||y0<0||x0+T.w>N||y0+T.d>N||fs.some(([x,y])=>col.has((x+x0)+','+(y+y0))))continue;
+    const c=bay.filter(([x,y])=>DIRV.some(([a,b])=>wet(x+x0+a,y+y0+b))).length;if(!c)continue;const s=10+c*.8-Math.hypot(dx,dy)-(i?.3:0);if(s>bs){bs=s;best=[q,x0,y0]}}}
+  return best;
+ }
  function placeT(vx,vy,vz){
   const T0=tplNow();if(!T0){tell(ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
-  if(vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
-  const T=rotT(T0,(ED.dir-ED.cam.r+4)%4),[cx,cy]=unrot(vx,vy,ED.cam.r),x0=cx-Math.floor((T.w-1)/2),y0=cy-Math.floor((T.d-1)/2);
+  if(T0.id==='hafen'?vz!==-1&&!(vz===0&&V0(vx,vy)==='see'):vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
+  const q0=(ED.dir-ED.cam.r+4)%4,[cx,cy]=unrot(vx,vy,ED.cam.r),sh=T0.id==='hafen'?shore(T0,cx,cy,q0):null,T=rotT(T0,sh?sh[0]:q0),x0=sh?sh[1]:cx-Math.floor((T.w-1)/2),y0=sh?sh[2]:cy-Math.floor((T.d-1)/2);
   if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
   if(T0.p>cash(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
   const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
-  const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
+  let gid;do gid='g'+Math.random().toString(36).slice(2,6);while(B.gp[gid]);   // kurz, denn er steht an jedem Block des Gebäudes
+  const m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
-  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':''));store();upd();redraw();
+  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
+  if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};render()}
+ }
+ // Brücke über die angetippte Straße (oder das Gleis): 2 Rampen, Fahrbahn, 2 Rampen. Straßen unter den Rampen werden ersetzt
+ // und kommen beim Abreißen zurück (m.u = vorher, m.v = Straße oder Gleis unter der Brücke, wenn dort ein Bahnübergang war).
+ function buildOver(vx,vy,vz){
+  const g=ED.sel==='ghoch',nm=g?'Gleisbrücke':'Straßenbrücke',own=g?'gleis':'strasse',[x,y]=unrot(vx,vy,ED.cam.r),k0=at(x,y,0),was=B.b[k0],id=(a,b)=>parseB(B.b[at(a,b,0)]||'')[0];
+  if(vz||B.grp[k0]||!(g?['strasse','uebergang']:['strasse','gleis','uebergang']).includes(was)||taken(x,y,1)){tell(g?'🌉 Tippe auf eine Straße, dann führt eine Gleisbrücke darüber.':'🌉 Tippe auf eine Straße oder ein Gleis, dann führt eine Straßenbrücke darüber.');return}
+  const low=was==='uebergang'?(g?'strasse':'gleis'):was,like=i=>(low==='gleis'?['gleis','uebergang','gbruecke','grampe1']:['strasse','uebergang','bruecke','rampe1']).includes(i);
+  const nb=DIRV.map(([a,b])=>like(id(x+a,y+b))),tx=nb[0]+nb[2],ty=nb[1]+nb[3],axes=tx>ty?[1]:ty>tx?[0]:[1,0];   // quer zur Straße unten
+  for(const a of axes){const [dx,dy]=DIRV[a],keys={},u={};let ok=1;
+   for(const [i,p] of [[-2,'rampe1'],[-1,'rampe2'],[1,'rampe2'],[2,'rampe1']]){const cx=x+dx*i,cy=y+dy*i,k=at(cx,cy,0);
+    if(cx<0||cy<0||cx>=N||cy>=N||taken(cx,cy,1)||B.b[at(cx,cy,2)]||B.f[k]||B.b[k]&&(B.b[k]!==own||B.grp[k])){ok=0;break}
+    if(B.b[k])u[k]=B.b[k];keys[k]=[(g?'g':'')+p+':'+(i<0?a:a+2),null]}
+   if(!ok)continue;const p=costOf(ED.sel);
+   if(p>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${p}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+   keys[at(x,y,1)]=[ED.sel+':'+a,null];const v={};if(low!==was){u[k0]=was;v[k0]=low}
+   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p,name:nm,e:'🌉',t:'hoch',u,v};
+   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
+   tell(`🌉 ${nm} gebaut! −🪙 ${p} Schließe an beiden Enden ${g?'Gleise':'Straßen'} an.`);store();upd();redraw();return}
+  tell(`🌉 Hier ist zu wenig Platz. Die ${nm} braucht auf beiden Seiten 2 freie Felder oder gerade ${g?'Gleise':'Straßen'}.`);
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+ // Speicher voll? Dann nur noch abreißen
+ const full=()=>{if(ED.mode==='del'||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Reiße etwas ab oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
  function act(px,py){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
+  if(t.ml){Muell.take(B,t.ml.i);saveB();trash();upd();redraw();const m=Muell.list(B).length;tell(m?`🧹 Weg damit! Noch ${m} ${m>1?'Müllstücke':'Müllstück'}.`:'✨ Super, die ganze Stadt ist sauber!');return}
   const [vx,vy,vz]=t.c;
+  if(vz>=0&&ED.mode!=='del'){const [x,y]=unrot(vx,vy,ED.cam.r),g=B.gp[B.grp[at(x,y,vz)]];if(g&&g.t==='postamt'){openPost(n,B);return}}   // Postamt antippen
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
+  if(ED.mode!=='del'&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};render();return}}
   if(ED.mode==='del'){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
@@ -1217,6 +1568,8 @@ window.bwRender=function(app){
    ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
+  if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
+  if(ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')){buildOver(vx,vy,vz);return}
   if(!t.n){tell('Hier ist schon etwas. Tippe auf einen Block, um daneben zu bauen.');return}
   const tx=vx+t.n[0],ty=vy+t.n[1],tz=vz+t.n[2];
   if(tx<0||ty<0||tx>=N||ty>=N||tz>=HMAX){tell('Hier ist der Bauplatz zu Ende.');return}
@@ -1227,7 +1580,12 @@ window.bwRender=function(app){
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
     if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
     ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
-  {const u=defAt(x,y,tz-1);if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
+  // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
+  if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
+   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,to);B.b[g]=to;tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+  {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
+  {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
   if(ED.mode==='build'){const no=noFit(ED.sel,x,y,tz);if(no){tell(no);return}}
   if(ED.mode==='fig'){
@@ -1237,12 +1595,14 @@ window.bwRender=function(app){
    ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
-  store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():'');
+  store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():ED.mode==='build'&&ED.sel==='see'?seaTip():'');
  }
+ // Was fehlt noch, damit ein Schiff fährt?
+ function seaTip(){if(siteOf(B).cells.size)return '';const t=seeNet(B,NOSITE);return !t.ports.length?'⚓ Baue einen Hafen ans Wasser (🏘️ Gebäude), dann fährt ein Fischerboot.':Schiff.sails(t)?'':'🌊 Lege mehr Wasser direkt vor die Stege im Hafen, dann fährt dein Fischerboot los.'}
  // Was fehlt noch, damit ein Zug fährt?
  function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,Object.assign(t,{link:linkInfo(B)})),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
- camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>full()||act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
@@ -1255,6 +1615,8 @@ window.bwRender=function(app){
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
+ const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell('⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 40).');return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
+  b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+c+' Taler'));pal.append(b)};
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
   figs.forEach((F,i)=>{const b=h('button',{type:'button',className:ED.fig===i?'on':'',onclick:()=>{ED.fig=i;render()}}),d=h('div',{className:'fi'});d.innerHTML=window.figSvg?figSvg(F.fig,'-20 -8 160 200',false):'';b.append(d,h('span',{textContent:F.name}));pal.append(b)});
@@ -1275,17 +1637,27 @@ window.bwRender=function(app){
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
    const src=iconOf(d.id,ED.dir),ic=src.cloneNode();b.append(ic,h('span',{textContent:d.id==='heli'?'Hub\u00ADschrauber\u00ADplatz':d.name}));if(B.city&&!lk)b.append(h('span',{className:'lk',textContent:'🪙 '+costOf(d.id)}));ic.getContext('2d').drawImage(src,0,0);
    if(lk)b.append(h('span',{className:'lk',textContent:lockTxt(d.u)}));b.setAttribute('aria-label',d.name+(lk?', gesperrt':''));pal.append(b)}
+  if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
  }else pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
  // Taler immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
  const pill=h('div',{className:'bwcoin',role:'status'});let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${c} Taler · 👥 ${C.people} · 😊 ${C.happy}/5`;
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${c} Taler · 👥 ${C.people} · 😊 ${C.happy}/${C.need.length}`;
   pill.textContent=`🪙 ${c} Taler`;pill.setAttribute('aria-label',`${c} Taler in der Stadtkasse`);
   if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
  if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  // Musik und Stadtgeräusche (startet beim ersten Tippen)
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
+ // Müll: antippen räumt ihn weg, mit Betriebshof fährt das Müllauto. Kostet nie Taler.
+ const mbx=h('div',{className:'bwev',role:'status'});let mL=null,mD=simOf(B).mdone;
+ function trash(){
+  if(!B.city)return;mL=Muell.list(B);const m=mL.length,hof=Muell.depot(B,siteOf(B));mbx.style.display=m?'':'none';
+  const t=!m?'':hof?'🚛 Das Müllauto räumt gerade die Straßen auf.':`🗑️ Auf den Straßen ${m>1?`liegen ${m} Müllstücke`:'liegt 1 Müllstück'}. Tippe den Müll an, dann ist er weg.`+(Object.values(B.gp).some(g=>g.t==='betriebshof')?' Der Betriebshof ist gerade eine Baustelle.':m>=4?' Mit einem Betriebshof macht das ein Müllauto.':'');
+  if(mbx.textContent!==t)mbx.textContent=t}
+ // Ohne Bewegungen räumt die Müllabfuhr sofort auf
+ if(B.city&&window.animOn&&!animOn()&&Muell.depot(B,siteOf(B))&&Muell.list(B).length){Muell.take(B);saveB();upd()}
+ trash();
  // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
  const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
  const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
@@ -1301,15 +1673,15 @@ window.bwRender=function(app){
  // Hilfe ist fertig: verbrauchen, das Fahrzeug fährt zurück
  const sent=(E,k)=>{useHelp(B,k,E.help);E.g.back=1};
  function startFire(k){const fw=own('fw'),H=fw?null:helpIn(n,B,'fw');ED.ev={type:'fire',k,t0:performance.now(),fw,help:H};say(fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':H?`🔥 Feuer! Die Feuerwehr ${from(H)} kommt zu Hilfe …`:'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
- function startRob(){const pol=own('pol'),H=pol?null:helpIn(n,B,'pol');simOf(B).rb={k:'rb'};ED.ev={type:'rob',t0:performance.now(),pol,help:H};say(pol?'🦹 Ein Räuber schleicht durch die Stadt! Die Polizei sucht ihn schon …':H?`🦹 Ein Räuber schleicht durch die Stadt! Die Polizei ${from(H)} kommt zu Hilfe …`:'🦹 Ein Räuber schleicht durch die Stadt! Es gibt keine Polizei, die ihn fängt …')}
+ function startRob(){const pol=own('pol'),H=pol?null:helpIn(n,B,'pol'),w=Math.random()<.5?'s':'l',nm=Raub.art(w).name;simOf(B).rb={k:'rb',w};ED.ev={type:'rob',w,nm,t0:performance.now(),pol,help:H};say(`🦹 ${nm} schleicht durch die Stadt! `+(pol?'Die Polizei sucht den Räuber schon …':H?`Die Polizei ${from(H)} kommt zu Hilfe …`:'Es gibt keine Polizei, die den Räuber fängt …'))}
  window.bwEvent=t=>{if(S.view!=='bau'||!B.city)return;ED.ev=null;const a=bigs();if(t==='fire'&&a.length)startFire(pickOne(a));else startRob();kick()};
  // Räuber aus der anderen Stadt: bleibt, bis ihn die Polizei fängt oder das Kind genug Fragen gelöst hat
  function kidRob(E,R,ts){
   const sm=simOf(B);
-  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end('🦹 Der Räuber ist weg. Alle deine Taler sind wieder da.',1);return}
-  if(!sm.rb)sm.rb={k:'rb'};
-  if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say('🚓 Deine Polizei sucht den Räuber schon …');else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
-  if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat den Räuber gefangen!${t}`,1)}
+  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end(`🦹 ${E.nm} ist weg. Alle deine Taler sind wieder da.`,1);return}
+  if(!sm.rb)sm.rb={k:'rb',w:R.k};
+  if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say(`🚓 Deine Polizei sucht ${E.nm} schon …`);else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
+  if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat ${E.nm} gefangen!${t}`,1)}
  }
  // Polizei fährt zum Räuber und schnappt ihn. true = fertig
  function caught(E,sm,ts){
@@ -1324,7 +1696,7 @@ window.bwRender=function(app){
   const E=ED.ev,R=robIn(n,B);
   if(E&&E.kid){kidRob(E,R,ts);return}
   if(!E){
-   if(R&&R.rv){ED.ev={type:'rob',kid:1,i:R.rs.i,t0:ts};simOf(B).rb={k:'rb'};say(`🦹 Ein Räuber aus „${R.X.name}“ schleicht durch die Stadt!`);return}
+   if(R&&R.rv){ED.ev={type:'rob',kid:1,i:R.rs.i,nm:R.name,t0:ts};simOf(B).rb={k:'rb',w:R.k};say(`🦹 ${R.name} aus „${R.X.name}“ schleicht durch die Stadt!`);return}
    if(ts>(ED.fixAt||0)){ED.fixAt=ts+1000;const H=dmgN()?helpIn(n,B,'fw'):null;   // Hilfe repariert, was schon kaputt ist
     if(H){ED.ev={type:'fire',fix:1,k:Object.keys(B.dmg).find(k=>B.b[k]),t0:ts,help:H};say(`🚒 Die Feuerwehr ${from(H)} kommt und repariert alles …`);return}}
    if(ts>ED.evNext&&bigs().length>=8){Math.random()<.5?startFire(pickOne(bigs())):startRob()}return}
@@ -1337,19 +1709,20 @@ window.bwRender=function(app){
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
   }else{if(!sm.rb){ED.ev=null;return}
-   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
+   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);const t=Haus.fangen(B,dstr(new Date()),siteOf(B),E.w);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat ${E.nm} geschnappt!${t} Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
-    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
-    else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 Der Räuber hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
-    else{startFire(pickOne(a));say('🦹🔥 Der Räuber hat ein Feuer gelegt und ist weggerannt!'+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
+    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 ${E.nm} hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 ${E.nm} hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    else{startFire(pickOne(a));say(`🦹🔥 ${E.nm} hat ein Feuer gelegt und ist weggerannt!`+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
   }
  }
  // Sind die Bewegungen ausgeschaltet, wirken Polizei und Feuerwehr sofort
  if(B.city&&window.animOn&&!animOn()){
   const R=robIn(n,B),H=R&&!own('pol')?helpIn(n,B,'pol'):null;
-  if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat den Räuber gefangen!${t}`)}
+  if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat ${R.name} gefangen!${t}`)}
   const F=dmgN()?helpIn(n,B,'fw'):null;if(F){useHelp(B,'fw',F);B.dmg={};store();say(`🚒 Die Feuerwehr ${from(F)} hat alles repariert. Danke, ${F.o}!`)}
  }
+ if(B.city)mailTick(n,B,0,say);
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
@@ -1358,14 +1731,14 @@ window.bwRender=function(app){
    h('p',{textContent:`Jede richtige Antwort bringt ${PER} Taler. Bauen kostet Taler, Abbauen gibt sie zurück.`}),
    h('p',{textContent:`Jeden Tag: +${C.inc} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
-   h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von 5`}),
+   h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
-  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;render()},ED.cat===g?'on':'');tabs.append(b)}
+  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;if(g==='w')ED.sel='see';else if(ED.sel==='see')ED.sel='strasse';render()},ED.cat===g?'on':'');tabs.append(b)}
  }
  // Land kaufen: neues Land kommt an den vorderen Rändern dazu, alles Gebaute bleibt auf seinem Feld
  const land=[],nx=B.city&&ED.mode==='build'?landNext(B):null;
@@ -1385,8 +1758,20 @@ window.bwRender=function(app){
    zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
+ // Schiffe kaufen: braucht einen Hafen, jedes Schiff gibt es einmal je Stadt
+ const sfBox=[],sfT=B.city&&ED.mode==='build'&&ED.cat==='w'&&S.sf?Schiff.SHIPS.find(x=>x[0]===S.sf):null;
+ if(sfT){const [t,name,e,c]=sfT,ok=c<=cash(n),row=h('div',{className:'subj'}),zu=()=>{S.sf='';render()};
+  if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)||(B.sf||'').includes(t)){zu();return}addCoin(n,-c);B.sf=Schiff.SHIPS.map(x=>x[0]).filter(x=>x===t||(B.sf||'').includes(x)).join('');S.sf='';store();
+   say(`${e} Gekauft: ${name}! `+(siteOf(B).cells.size&&!seeNet(B,siteOf(B)).ports.length?'Der Hafen ist noch eine Baustelle. Danach geht es los.':Schiff.sails(seeNet(B,siteOf(B)))?'Schau mal in deinen Hafen.':'Lege noch mehr Wasser vor den Hafen, dann geht es los.'));render()},'pri'));
+  row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
+  sfBox.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${e} ${name} für 🪙 ${c} Taler kaufen?`:`Dafür reichen die Taler noch nicht. ${name}: 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+ // Zoo angetippt: Tiere kaufen und Steckbriefe lesen
+ const zoo=[];
+ if(S.zoo&&B.city&&B.gp[S.zoo.g]&&ED.mode!=='del')zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
+  const g=S.zoo.g,m=B.gp[g];if(!m||T.p>cash(n)||Zoo.ok(m.tz).includes(T.id)){render();return}
+  addCoin(n,-T.p);B.gp[g]=Object.assign({},m,{p:(m.p||0)+T.p,tz:Zoo.ok((m.tz||'')+T.id)});store();S.zoo={g,a:T.id,w:0,neu:1};render()}));else S.zoo=null;
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,...zoo,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1394,6 +1779,8 @@ window.bwRender=function(app){
   if(T){const g=btn(`🏙️ In „${C.name}“ hinstellen · 🪙 ${T.p}`,()=>{B.t=Date.now();saveB();PEND={bid:C.id,cat:'m',hsel:B.id};go({view:'bau',cl:S.cl,who:n,bid:C.id})},'pri');g.style.width='100%';g.style.marginTop='14px';parts.push(g)}
   else if(!B.city&&!latestCity(n))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'Gründe zuerst eine Stadt, dann kannst du dein Haus dort hinstellen.'}));
   const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
+ // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
+ schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  app.append(...parts);
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
@@ -1404,8 +1791,10 @@ window.bwRender=function(app){
   const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,figs.map(x=>x.fig)):mov;
+  if(B.city&&Muell.list(B)!==mL){trash();upd()}
+  if(mD!==simOf(B).mdone){mD=simOf(B).mdone;saveB();if(!Muell.list(B).length)tell('✨ Das Müllauto ist fertig. Die Straßen sind sauber!')}
   if(B.vl&&ts-lastPull>5000){lastPull=ts;cityPull()}   // Räuber und Hilfe kommen auch an, während die Stadt offen ist
-  if(B.city&&moving)evTick(ts);
+  if(B.city&&moving){evTick(ts);mailTick(n,B,ts,say)}
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
@@ -1425,11 +1814,14 @@ window.bwClean=function(L){
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
   if(B.sz===1)o.sz=1;
+  const ml=Muell.clean(B.ml);if(ml)o.ml=ml;
+  if(typeof B.sf==='string'&&/^[sfk]{1,3}$/.test(B.sf))o.sf=B.sf;
   // Bahnhöfe und Flughäfen wiedererkennen, damit auch beim Besuch Züge fahren und Flugzeuge fliegen
-  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen'].includes(t))o.gp[g]={t}}
+  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen','hafen','zoo'].includes(t))o.gp[g]=t==='zoo'?{t,tz:Zoo.ok(B.gp[g].tz)}:{t}}
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
+  if(B.hk&&/^\d{4}-\d\d-\d\d$/.test(B.hk.d)&&+B.hk.n>0)o.hk={d:B.hk.d,n:Math.min(9,+B.hk.n),w:(Array.isArray(B.hk.w)?B.hk.w:[]).slice(-9).filter(k=>Raub.IDS.includes(k))};   // Räuber im Gefängnis
   out.push(o)}
  return out;
 };
@@ -1446,9 +1838,11 @@ window.bwVisitView=function(B,head){
  if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
  // Der eigene Räuber läuft auch beim Besuch durch die Stadt
- const rob=KIDS.some(k=>lib(k.name).some(x=>'v'+x.id===B.id&&robIn(k.name,x)));if(B.city)simOf(B).rb=rob?{k:'rb'}:null;
+ let rob=null;for(const k of KIDS)for(const x of lib(k.name))if('v'+x.id===B.id)rob=rob||robIn(k.name,x);if(B.city)simOf(B).rb=rob?{k:'rb',w:rob.k}:null;
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
- camGesture(cv,()=>VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ // Im Zoo ein Tier antippen: Steckbrief lesen (kaufen geht beim Besuch nicht)
+ const zoo=S.zoo&&(B.gp||{})[S.zoo.g]&&S.zoo.v===B.id?zooBox(B.gp[S.zoo.g],0,null):null,look=(x,y)=>{const m=Zoo.hit(mov,x,y);if(m){S.zoo={g:m.g,a:m.a,w:0,v:B.id};render()}};
+ camGesture(cv,()=>VE.cam,redraw,look,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
@@ -1469,11 +1863,14 @@ window.bwVisitView=function(B,head){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
- return [top,cv,h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
+ return [top,cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 bwDays();
+// Für die Hinweise in der Elterneinstellung (schutz.js)
+window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;
+window.bwPic=(n,id)=>{const B=bwFind(n,id);if(!B)return null;const c=h('canvas',{className:'bwc'});c.setAttribute('aria-label','Bild von '+B.name);requestAnimationFrame(()=>{const rd=()=>{if(c.isConnected)draw(c,B,fit(c,B))};rd();setTimeout(rd,300)});return c};
 let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;
-window.back=()=>{if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
+window.back=()=>{if(S.view==='post'){go({view:'bau',cl:S.cl,who:S.who,bid:S.bid});return true}if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
 })();
