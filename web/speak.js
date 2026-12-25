@@ -94,5 +94,6 @@ window.onRender=function(){
  }
  mark();
 };
+window.sayBtn=sayBtn;window.sayStop=()=>{if(speaking)stop()}; // Vorlesen im Zoo (bauwelt.js)
 window.sayClean=clean; // für Tests
 })();
