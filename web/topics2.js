@@ -4,7 +4,7 @@ Object.assign(T.d6,{'Zeichensetzung':[
 ["Welcher Satz ist richtig?","Mama ruft: „Essen ist fertig!“","Mama ruft, „Essen ist fertig!“","Mama ruft „Essen ist fertig“!","Nach dem Begleitsatz folgt ein Doppelpunkt."],
 ["Welcher Satz ist richtig?","Als er kam, waren wir weg.","Als er kam waren wir weg.","Als, er kam waren wir weg.","Nebensatz und Hauptsatz trennt ein Komma."],
 ["Welcher Satz ist richtig?","Ich wollte gehen, aber es regnete.","Ich wollte gehen aber, es regnete.","Ich wollte gehen aber es, regnete.","Vor „aber“ steht ein Komma."],
-["Welches Zeichen endet: „Pass auf___“","!",",",":","Ein Ausruf endet mit Ausrufezeichen."]]});
+["Welches Zeichen fehlt am Ende: „Pass auf___“","!",",",":","Ein Ausruf endet mit Ausrufezeichen."]]});
 Object.assign(T.e6,{'If-Sätze und Relativsätze':[
 ["If it rains, we ___ at home.","will stay","stayed","would stayed","If-Satz Typ 1: if + present, will."],
 ["If you ___ hard, you will pass.","study","will study","studied","Im if-Teil kein will."],
@@ -25,7 +25,7 @@ Object.assign(T.s6,{'Physik: Magnet, Strom, Licht':[
 ["Was braucht Schall, um sich auszubreiten?","einen Stoff wie Luft","Vakuum","Licht","Im Vakuum gibt es keinen Schall."]]});
 T.geo={'Erde und Karte':[
 ["Wie heißt die Linie, die die Erde in Nord und Süd teilt?","Äquator","Nullmeridian","Wendekreis","Der Äquator ist der 0. Breitenkreis."],
-["Wie lange dreht sich die Erde einmal um sich selbst?","etwa 24 Stunden","etwa 365 Tage","etwa 30 Tage","365 Tage dauert der Umlauf um die Sonne."],
+["Wie lange braucht die Erde für eine Drehung um sich selbst?","etwa 24 Stunden","etwa 365 Tage","etwa 30 Tage","365 Tage dauert der Umlauf um die Sonne."],
 ["Maßstab 1 : 100 000 – wie weit ist 1 cm in echt?","1 km","100 m","10 km","100 000 cm = 1000 m."],
 ["Wie viele Kontinente zählt man meistens?","7","5","10","Europa, Asien, Afrika, Nord- und Südamerika, Australien, Antarktika."]],
 'Europa':[

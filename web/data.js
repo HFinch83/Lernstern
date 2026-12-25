@@ -27,7 +27,7 @@ e3:[
 ["Was heißt „Winter“?","winter","summer","spring","summer = Sommer, spring = Frühling."],
 ["Was bedeutet „I am hungry“?","Ich habe Hunger.","Ich bin müde.","Ich bin glücklich.","tired = müde, happy = glücklich."]],
 s3:[
-["Aus welchem Teil der Pflanze kommt das Wasser zuerst hinein?","Wurzel","Blüte","Blatt","Die Wurzeln nehmen Wasser aus dem Boden auf."],
+["Mit welchem Teil nimmt die Pflanze Wasser auf?","Wurzel","Blüte","Blatt","Die Wurzeln nehmen Wasser aus dem Boden auf."],
 ["In welcher Himmelsrichtung geht die Sonne auf?","Osten","Westen","Norden","Im Osten geht sie auf, im Westen unter."],
 ["Was wird aus Wasser, wenn es gefriert?","Eis","Dampf","Nebel","Bei 0 °C gefriert Wasser."],
 ["Wie heißt die Landeshauptstadt von Baden-Württemberg?","Stuttgart","Karlsruhe","Freiburg","Stuttgart ist der Sitz der Landesregierung."],
