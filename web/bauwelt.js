@@ -149,6 +149,17 @@ function mzMerge(o,l,c){
   if(!mz.b[i])mz.s[i]=c.s[i]||l.s[i]}
  return {mz,back};
 }
+// Räuber und Hilfe (rs, rv, hs, hv, siehe unten) aus zwei Ständen derselben Stadt zusammenführen.
+// Ein gefangener Räuber bleibt gefangen, richtige Antworten beider Geräte zählen zusammen.
+function robMerge(ob,lb,cb,B){
+ const o={},big=(a,b)=>!a?b:!b?a:a.i>=b.i?a:b,a=lb.rv,b=cb.rv,old=ob.rv;
+ o.rs=big(lb.rs,cb.rs);o.rv=big(a,b);
+ if(a&&b&&a.i===b.i){const q=a.q+b.q-(old&&old.i===a.i?old.q:0);o.rv={i:a.i,h:Math.max(a.h,b.h),q,e:Math.max(a.e,b.e)||(q>=ROBQ?2:0)}}
+ if(lb.hs||cb.hs){o.hs={};for(const k of HELP){const x=big((lb.hs||{})[k],(cb.hs||{})[k]);if(x)o.hs[k]=x}}
+ if(lb.hv||cb.hv){o.hv={};for(const k of HELP){const x=Math.max((lb.hv||{})[k]||0,(cb.hv||{})[k]||0);if(x)o.hv[k]=x}}
+ for(const k in o)if(!o[k]||JSON.stringify(o[k])===JSON.stringify(B[k]))delete o[k];
+ return Object.keys(o).length?Object.assign({},B,o):B;
+}
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Taler: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
 function cityMerge(o,l,c){
@@ -164,6 +175,7 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city){const a=(ob||{}).n||CITYN,ln=lb.n||CITYN,cn=cb.n||CITYN;coin+=landCost(a,Math.min(ln,cn));if(B.n!==Math.max(ln,cn))B=Object.assign({},B,{n:Math.max(ln,cn)})}
    // ein gekaufter Schnellzug bleibt erhalten; auf beiden Geräten gekauft: einmal Taler zurück
    if(lb&&cb&&(lb.sz||cb.sz)){if(lb.sz&&cb.sz&&!(ob||{}).sz)coin+=FAST;if(!B.sz)B=Object.assign({},B,{sz:lb.sz||cb.sz})}
+   if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -757,6 +769,8 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 BS.coin=BS.coin||{};BS.start=BS.start||{};
 const PER=2,START=40,FAST=40;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
+// Taler, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
+const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
 const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -779,8 +793,8 @@ function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD()
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${v} Taler für deine Stadtkasse!`};
 // richtige Antwort: Taler für die Stadtkasse
-window.bwEarn=function(n){if(!n)return;addCoin(n,PER);saveB()};
-window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${coins(n)})`})};
+window.bwEarn=function(n){if(!n)return;addCoin(n,PER);robQuiz(n);saveB()};
+window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${right*PER} Taler für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Taler weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Taler}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Talern in einem Stand (/stadt),
@@ -910,7 +924,7 @@ function linkBox(n,B,done){
   out.push(card(p(`🔗 Verbunden mit „${X.name}“ von ${o}`,1),
    line('🚆','train','Züge fahren hin und her.','Lege Gleise von deinem Bahnhof gerade bis zum Rand deiner Stadt. Dort entsteht ein Tunnel.',`In „${X.name}“ fehlt noch ein Bahnhof mit Gleisen bis zum Rand.`),
    line('✈️','plane','Flugzeuge fliegen hin und her.','Baue einen Flughafen in deiner Stadt.',`In „${X.name}“ fehlt noch ein Flughafen.`),
-   row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))));
+   row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))),sendBox(n,B,L,done));
  }else if(L.st==='wait')out.push(card(p(`⏳ Du hast ${o} gefragt, ob ihr eure Städte verbindet.`,1),p(`${o} muss noch Ja sagen. Das geht in der Stadt „${L.X.name}“.`),row(btn('Anfrage zurücknehmen',()=>{delete B.vl;done()}))));
  else if(L.st==='no')out.push(card(p(`${o} möchte die Städte gerade nicht verbinden.`,1),row(btn('OK',()=>{delete B.vl;done()}))));
  else if(!out.length){const cs=lib(o).filter(x=>x.city);
@@ -918,6 +932,98 @@ function linkBox(n,B,done){
    ...cs.map(X=>{const b=btn('🏙️ '+X.name,()=>{B.vl={c:X.id,t:Date.now()};S.lnk=false;done()});b.style.cssText='width:100%;margin-top:6px';return b}),row(btn('Abbrechen',()=>{S.lnk=false;render()}))));
   else out.push(btn(`🔗 Mit einer Stadt von ${o} verbinden`,()=>{S.lnk=true;render()},'bwland'))}
  return out;
+}
+// ---------- Räuber und Hilfe zwischen verbundenen Städten ----------
+// Wie bei der Verbindung ändert jedes Kind nur seine eigene Stadt:
+//   rs = {i: Zeit, c: Stadt des anderen Kinds, l: Verbindung, d: Tag, g: Stand des Eltern-Schalters} = losgeschickter Räuber,
+//   rv = {i: welcher Räuber, h: versteckte Taler, q: richtige Antworten, e: 0 da, 1 gefangen, 2 vertrieben} = Räuber in dieser Stadt,
+//   hs = {pol|fw: {i, c, l}} = losgeschickte Hilfe,  hv = {pol|fw: i} = zuletzt verbrauchte Hilfe.
+// Versteckte Taler bleiben in der Stadtkasse (BS.coin) und sind nur gesperrt. Deshalb können sie nie verloren gehen oder
+// doppelt zurückkommen: Ist der Räuber gefangen, die Verbindung getrennt oder der Räuber ausgeschaltet, gilt die Sperre nicht mehr.
+const ROBH=5,ROBQ=3,HELP=['pol','fw'],HTXT={pol:['🚓','Polizei','den nächsten Räuber'],fw:['🚒','Feuerwehr','das nächste Feuer']};
+const linkKey=(B,X)=>Math.max(...[B,X].map(Y=>(Y.vl&&(Y.vl.t||Y.vl.r))||0));
+const robOff=()=>!!window.motRob&&motRob.off(),robGen=()=>window.motRob?motRob.gen():0;
+// Räuber aus Stadt A, der in der verbundenen Stadt V noch frei ist
+const robLive=(A,V)=>{const x=A.rs;return !!x&&!robOff()&&x.c===V.id&&x.l===linkKey(A,V)&&x.g>=robGen()&&!(V.rv&&V.rv.i===x.i&&V.rv.e)};
+// Räuber in der eigenen Stadt B: {X, o, rs, rv}; rv fehlt, bis das Kind ihn bemerkt hat
+function robIn(n,B){
+ if(!B.city||!B.vl)return null;const L=linkState(n,B);if(L.st!=='on'||!robLive(L.X,B))return null;
+ return {X:L.X,o:L.o,rs:L.X.rs,rv:B.rv&&B.rv.i===L.X.rs.i?B.rv:null};
+}
+const robAll=n=>lib(n).map(B=>[B,robIn(n,B)]).filter(a=>a[1]);
+function hidden(n){return Math.min(coins(n),robAll(n).reduce((a,[,R])=>a+(R.rv?R.rv.h:0),0))}
+// Räuber kommt an: Erst wenn das Kind seine Seite oder Stadt öffnet, sind Taler versteckt (zusammen nie mehr als ROBH)
+function robSee(n){
+ let ch=false;for(const [B,R] of robAll(n))if(!R.rv){B.rv={i:R.rs.i,h:Math.max(0,Math.min(ROBH-hidden(n),cash(n))),q:0,e:0};ch=true}
+ if(ch)saveB();
+}
+const ROBMSG={};
+const robNote=n=>{const a=ROBMSG[n]||[];delete ROBMSG[n];return a};
+const backTxt=h=>h>1?` Alle ${h} versteckten Taler sind wieder da.`:h?' Der versteckte Taler ist wieder da.':'';
+const robHid=(n,R)=>Math.min(R.rv?R.rv.h:0,coins(n));
+// Räuber ist weg: e = 1 gefangen, 2 durch richtige Antworten vertrieben. Gibt den Satz zu den Talern zurück.
+function robDone(n,B,R,e){const t=backTxt(robHid(n,R));B.rv=Object.assign({},R.rv,{e});return t}
+function robQuiz(n){
+ for(const [B,R] of robAll(n)){if(!R.rv)continue;B.rv=Object.assign({},R.rv,{q:R.rv.q+1});R.rv=B.rv;
+  if(B.rv.q>=ROBQ)(ROBMSG[n]=ROBMSG[n]||[]).push(`🎉 Du hast den Räuber aus „${B.name}“ vertrieben!`+robDone(n,B,R,2))}
+}
+// Wartende Hilfe aus der verbundenen Stadt: {i, X, o}
+function helpIn(n,B,k){
+ if(!B.vl)return null;const L=linkState(n,B);if(L.st!=='on')return null;const x=(L.X.hs||{})[k];
+ return x&&x.c===B.id&&x.l===linkKey(B,L.X)&&(B.hv||{})[k]!==x.i?{i:x.i,X:L.X,o:L.o}:null;
+}
+const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
+// Hinweis für das Kind auf seiner Seite und in der Bauwelt, in der offenen Stadt (short) nur eine Zeile
+window.bwRobbed=function(n,short){
+ robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
+ for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,ROBQ-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${c} Taler sind versteckt.`:'Der Räuber hat keine Taler gefunden.'} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},
+   h('p',{style:'font-weight:700',textContent:`🦹 Ein Räuber ist in „${B.name}“!`}),
+   h('p',{textContent:`${R.o} hat ihn aus „${R.X.name}“ geschickt. `+(c?`Er hat ${c} Taler versteckt.`:'Er hat keine Taler gefunden.')}),
+   h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
+   h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
+ return out;
+};
+// Kasten in der eigenen Stadt: Räuber und Hilfe in die verbundene Stadt schicken
+function sendBox(n,B,L,done){
+ const X=L.X,o=L.o,l=linkKey(B,X),p=(t,b)=>h('p',{textContent:t,style:b?'font-weight:700':''}),row=(...b)=>{const r=h('div',{className:'subj'},...b);r.style.marginTop='8px';for(const x of b)x.style.flex='1';return r};
+ const box=h('div',{className:'mcardx bwlink'},p(`📨 In die Stadt von ${o} schicken`,1)),stamp=x=>Math.max(Date.now(),((x&&x.i)||0)+1);
+ for(const k of HELP){const x=(B.hs||{})[k],[e,name]=HTXT[k];if(x&&x.c===X.id&&x.l===l)box.append(p((X.hv||{})[k]===x.i?`✅ ${e} Deine ${name} hat in „${X.name}“ geholfen!`:`${e} Deine ${name} wartet in „${X.name}“ auf ${HTXT[k][2]}.`))}
+ if(Object.keys(X.dmg||{}).some(k=>X.b[k]))box.append(p(`🔥 In „${X.name}“ ist etwas kaputt. Deine Feuerwehr kann es reparieren.`));
+ const free=HELP.filter(k=>{const x=(B.hs||{})[k];return !x||x.c!==X.id||x.l!==l||(X.hv||{})[k]===x.i});
+ if(free.length)box.append(row(...free.map(k=>btn(`${HTXT[k][0]} ${HTXT[k][1]} schicken`,()=>{B.hs=Object.assign({},B.hs,{[k]:{i:stamp((B.hs||{})[k]),c:X.id,l}});done()}))));
+ if(robOff())return box;
+ const t=dstr(new Date()),mine=B.rs&&B.rs.c===X.id&&B.rs.l===l?B.rs:null,out=lib(n).find(A=>{const M=A.vl?linkState(n,A):{};return M.st==='on'&&robLive(A,M.X)}),today=lib(n).some(A=>A.rs&&A.rs.d===t);
+ if(out)box.append(p(`🦹 Dein Räuber ist in „${linkState(n,out).X.name}“ unterwegs.`));
+ else{
+  if(mine&&X.rv&&X.rv.i===mine.i)box.append(p(X.rv.e===1?'🚓 Dein Räuber wurde von der Polizei gefangen.':`🎉 ${o} hat deinen Räuber mit richtigen Antworten vertrieben.`));
+  if(today)box.append(h('p',{className:'mut',textContent:'🦹 Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));
+  else if(S.rcf)box.append(p(`Einen Räuber zu „${X.name}“ schicken? Er versteckt bis zu ${ROBH} Taler. ${o} bekommt sie später zurück. Du bekommst keine Taler dafür.`),
+   row(btn('Ja, losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen()};done()},'pri'),btn('Nein',()=>{S.rcf=false;render()})));
+  else box.append(row(btn('🦹 Räuber schicken',()=>{S.rcf=true;render()})));
+ }
+ return box;
+}
+// Fahrzeug aus der anderen Stadt: fährt vom Stadtrand über die Straßen bis zum Ziel. null = keine passende Straße
+function guestTo(B,kind,tx,ty,label){
+ const sm=simOf(B),at=new Map();for(const k of sm.road||[]){const [x,y,z]=k.split(',').map(Number);if(!z)at.set(x+','+y,[x,y])}
+ let to=null,bd=1e9;for(const [k,[x,y]] of at){const d=Math.abs(x-tx)+Math.abs(y-ty);if(B.b[k+',0']==='strasse'&&d<bd){bd=d;to=k}}
+ if(!to)return null;
+ const from=new Map([[to,null]]),q=[[to,0]],n=B.n||CITYN;let best=null,bs=1e9;
+ for(const [k,d] of q){const [x,y]=at.get(k),sc=3*Math.min(x,y,n-1-x,n-1-y)+Math.abs(d-12);if(d>1&&sc<bs){bs=sc;best=k}
+  for(const [dx,dy] of DIRV){const j=(x+dx)+','+(y+dy);if(at.has(j)&&!from.has(j)){from.set(j,k);q.push([j,d+1])}}}
+ if(!best)return null;
+ const path=[];for(let k=best;k;k=from.get(k))path.push(at.get(k));
+ const g={k:kind,path,u:0,v:Math.max(3,path.length/5),z:DEF.strasse.hh,label,d:0,x:0,y:0};guestStep(g,0,new Set());return sm.guest=g;
+}
+// Gibt false zurück, wenn das Fahrzeug wieder weggefahren ist
+function guestStep(g,dt,shut){
+ const P=g.path,m=P.length-1,cell=i=>P[Math.max(0,Math.min(m,i))].join(),i0=Math.round(g.u),nx=i0+(g.back?-1:1);
+ if(!(shut.has(cell(nx))&&!shut.has(cell(i0))))g.u=Math.max(0,Math.min(m,g.u+(g.back?-1:1)*g.v*dt));
+ if(g.back&&g.u<=0)return false;if(g.u>=m)g.at=1;
+ const i=Math.min(m-1,Math.floor(g.u)),f=g.u-i,[ax,ay]=P[i],[bx,by]=P[i+1],w=g.back?-1:1;g.d=DIRV.findIndex(([a,b])=>a===(bx-ax)*w&&b===(by-ay)*w);
+ const [dx,dy]=DIRV[g.d];g.x=ax+.5+(bx-ax)*f-dy*.17;g.y=ay+.5+(by-ay)*f+dx*.17;return true;
 }
 // Hinweis in „Meine Bauwelt“, wenn das andere Kind gefragt hat
 const linkNews=n=>lib(n).filter(B=>B.city&&linkAsks(n,B).length);
@@ -954,7 +1060,8 @@ function simStep(B,dt,figs){
   }
   const [dx,dy]=DIRV[m.d];m.x=m.fx+.5+(m.tx-m.fx)*m.p-dy*m.off;m.y=m.fy+.5+(m.ty-m.fy)*m.p+dx*m.off;
  }
- return [...sm.mov,...(sm.rb?[sm.rb]:[]),...ride];
+ if(sm.guest&&!guestStep(sm.guest,dt,shut))sm.guest=null;
+ return [...sm.mov,...(sm.rb?[sm.rb]:[]),...(sm.guest?[sm.guest]:[]),...ride];
 }
 // Fahrzeug zu einer Straße neben einem Ziel schicken und dort halten
 function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;const m=sm.mov.find(v=>v.k===kind);if(!m)return null;
@@ -962,6 +1069,9 @@ function park(B,kind,tx,ty){const sm=SIM.get(B.id);if(!sm||!sm.road)return null;
  if(!best)return null;const [x,y,z]=best;Object.assign(m,{fx:x,fy:y,tx:x,ty:y,p:0,hold:1,x:x+.5,y:y+.5,z:z+(DEF.strasse.hh)});return m}
 const simOf=B=>{let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}return sm};
 window.bwParent=function(){
+ const rob=[h('h2',{textContent:'🦹 Räuber zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
+  h('p',{className:'mut',textContent:`Sind zwei Städte verbunden, kann jedes Kind einmal am Tag einen Räuber in die andere Stadt schicken. Er versteckt bis zu ${ROBH} Taler, bis die Polizei ihn fängt oder das Kind ${ROBQ} Fragen richtig löst. Dann sind alle Taler wieder da. Das andere Kind bekommt nie Taler dafür. Beim Ausschalten sind versteckte Taler sofort zurück. Polizei und Feuerwehr zur Hilfe schicken geht immer.`}),
+  h('div',{className:'list',style:'margin-top:4px'},btn(robOff()?'🦹 Räuber: aus':'🦹 Räuber: an',()=>{motRob.set(robOff());render()},'row'))];
  const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${PER} Taler für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Taler von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Taler von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
@@ -980,6 +1090,7 @@ window.bwParent=function(){
   const tot=Math.floor(+((D.g||{})[gKey(k.name)])||0);
   out.push(h('p',{className:'hi',style:'margin-top:12px;font-weight:700'},h('img',{className:'av-s',src:k.img,alt:''}),h('span',{textContent:k.name+(tot?` · bisher ${tot} Taler geschenkt`:'')})),r)}
  if(sync&&giftOld)out.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Geschenke kommen erst auf den anderen Geräten an, wenn er aktualisiert ist.'}));
+ out.push(...rob);
  return out;
 };
 
@@ -1004,7 +1115,8 @@ window.bwLibRender=function(app){
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
- if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${coins(n)} Taler in deiner Stadtkasse`}));
+ if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${cash(n)} Taler in deiner Stadtkasse`}));
+ app.append(...bwRobbed(n));
  if(window.bsBox)app.append(bsBox(n));
  for(const B of linkNews(n)){const b=btn(`🔗 ${otherKid(n)} möchte eine Stadt mit „${B.name}“ verbinden. Ansehen ▶`,()=>go({view:'bau',cl:S.cl,who:n,bid:B.id}),'bwland');app.append(b)}
  cityPull();
@@ -1054,7 +1166,7 @@ window.bwRender=function(app){
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
  const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
- if(B.city)settle(B,n);
+ if(B.city){settle(B,n);robSee(n)}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
  const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
@@ -1083,7 +1195,7 @@ window.bwRender=function(app){
   if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
-  if(T0.p>coins(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${coins(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+  if(T0.p>cash(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
   const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
@@ -1113,7 +1225,7 @@ window.bwRender=function(app){
   // Straße und Gleis kreuzen sich: daraus wird ein Bahnübergang
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
-    if(c>coins(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+    if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
     ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
@@ -1121,7 +1233,7 @@ window.bwRender=function(app){
   if(ED.mode==='fig'){
    const F=figs[ED.fig];if(!F)return;if(tz+1>=HMAX||B.b[at(x,y,tz+1)]||B.f[at(x,y,tz+1)]){tell('Die Figur braucht zwei Blöcke Platz nach oben.');return}
    ED.undo.push([k,null,null]);B.f[k]=F.fig;
-  }else{const c=B.city?costOf(ED.sel):0;if(c>coins(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
+  }else{const c=B.city?costOf(ED.sel):0;if(c>cash(n)){tell(`Dafür reichen die Taler nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
    ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
@@ -1138,7 +1250,7 @@ window.bwRender=function(app){
  const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
-   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>coins(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
+   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Taler (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
    const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
@@ -1167,7 +1279,7 @@ window.bwRender=function(app){
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
  // Taler immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
  const pill=h('div',{className:'bwcoin',role:'status'});let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=coins(n);kasse.textContent=`🪙 ${c} Taler · 👥 ${C.people} · 😊 ${C.happy}/5`;
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${c} Taler · 👥 ${C.people} · 😊 ${C.happy}/5`;
   pill.textContent=`🪙 ${c} Taler`;pill.setAttribute('aria-label',`${c} Taler in der Stadtkasse`);
   if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
  if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
@@ -1179,36 +1291,70 @@ window.bwRender=function(app){
  const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
  if(B.city){const gn=giftNote(n);if(gn)say(gn)}
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
- const rep=btn('',()=>{const c=repCost();if(c>coins(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
+ const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Taler!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
  if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
  const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])&&!siteOf(B).cells.has(k)});
  const pickOne=a=>a[Math.floor(Math.random()*a.length)];
  if(ED.evNext===undefined)ED.evNext=performance.now()+25000+Math.random()*20000;
- function startFire(k){const C=census(B);ED.ev={type:'fire',k,t0:performance.now(),fw:!!C.c.feuerwehr};say(ED.ev.fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
- function startRob(){const C=census(B),sm=simOf(B);sm.rb={k:'rb'};ED.ev={type:'rob',t0:performance.now(),pol:!!C.c.polizei};say(ED.ev.pol?'🦹 Ein Räuber schleicht durch die Stadt! Die Polizei sucht ihn schon …':'🦹 Ein Räuber schleicht durch die Stadt! Es gibt keine Polizei, die ihn fängt …')}
+ const own=k=>!!census(B).c[k==='pol'?'polizei':'feuerwehr'],from=H=>`aus „${H.X.name}“`;
+ const send=(E,k,x,y)=>{E.g=guestTo(B,k,x,y,'aus '+E.help.X.name)||{at:1};if(window.cityTone)cityTone.siren(k)};
+ // Hilfe ist fertig: verbrauchen, das Fahrzeug fährt zurück
+ const sent=(E,k)=>{useHelp(B,k,E.help);E.g.back=1};
+ function startFire(k){const fw=own('fw'),H=fw?null:helpIn(n,B,'fw');ED.ev={type:'fire',k,t0:performance.now(),fw,help:H};say(fw?'🔥 Feuer! Die Feuerwehr ist schon unterwegs …':H?`🔥 Feuer! Die Feuerwehr ${from(H)} kommt zu Hilfe …`:'🔥 Feuer! Oh nein, die Stadt hat noch keine Feuerwache …')}
+ function startRob(){const pol=own('pol'),H=pol?null:helpIn(n,B,'pol');simOf(B).rb={k:'rb'};ED.ev={type:'rob',t0:performance.now(),pol,help:H};say(pol?'🦹 Ein Räuber schleicht durch die Stadt! Die Polizei sucht ihn schon …':H?`🦹 Ein Räuber schleicht durch die Stadt! Die Polizei ${from(H)} kommt zu Hilfe …`:'🦹 Ein Räuber schleicht durch die Stadt! Es gibt keine Polizei, die ihn fängt …')}
  window.bwEvent=t=>{if(S.view!=='bau'||!B.city)return;ED.ev=null;const a=bigs();if(t==='fire'&&a.length)startFire(pickOne(a));else startRob();kick()};
+ // Räuber aus der anderen Stadt: bleibt, bis ihn die Polizei fängt oder das Kind genug Fragen gelöst hat
+ function kidRob(E,R,ts){
+  const sm=simOf(B);
+  if(!R||R.rs.i!==E.i){sm.rb=null;if(E.g)E.g.back=1;end('🦹 Der Räuber ist weg. Alle deine Taler sind wieder da.',1);return}
+  if(!sm.rb)sm.rb={k:'rb'};
+  if(!E.pol&&!E.help&&!(ts<E.chk)){E.chk=ts+1000;E.pol=own('pol');E.help=E.pol?null:helpIn(n,B,'pol');E.t0=ts;if(E.pol)say('🚓 Deine Polizei sucht den Räuber schon …');else if(E.help)say(`🚓 Die Polizei ${from(E.help)} kommt zu Hilfe …`)}
+  if(caught(E,sm,ts)){const t=robDone(n,B,R,1),w=E.help?`Die Polizei ${from(E.help)}`:'Deine Polizei';saveB();end(`🚓 ${w} hat den Räuber gefangen!${t}`,1)}
+ }
+ // Polizei fährt zum Räuber und schnappt ihn. true = fertig
+ function caught(E,sm,ts){
+  const el=ts-E.t0,r=sm.rb;if(!r.init)return false;
+  if(E.help){if(el>1500&&!E.g){r.hold=1;send(E,'pol',Math.floor(r.x),Math.floor(r.y))}
+   if(!E.g||!E.g.at)return false;E.ta=E.ta||ts;r.caught=1;if(ts-E.ta<3000)return false;sent(E,'pol');sm.rb=null;return true}
+  if(!E.pol)return false;
+  if(el>2000&&!E.car){E.car=park(B,'pol',Math.floor(r.x),Math.floor(r.y))||1;if(window.cityTone)cityTone.siren('pol')}if(el>3500)r.caught=r.hold=1;
+  if(el<=6500)return false;if(E.car&&E.car.hold)E.car.hold=0;sm.rb=null;return true;
+ }
  function evTick(ts){
-  const E=ED.ev;
-  if(!E){if(ts>ED.evNext&&bigs().length>=8){Math.random()<.5?startFire(pickOne(bigs())):startRob()}return}
+  const E=ED.ev,R=robIn(n,B);
+  if(E&&E.kid){kidRob(E,R,ts);return}
+  if(!E){
+   if(R&&R.rv){ED.ev={type:'rob',kid:1,i:R.rs.i,t0:ts};simOf(B).rb={k:'rb'};say(`🦹 Ein Räuber aus „${R.X.name}“ schleicht durch die Stadt!`);return}
+   if(ts>(ED.fixAt||0)){ED.fixAt=ts+1000;const H=dmgN()?helpIn(n,B,'fw'):null;   // Hilfe repariert, was schon kaputt ist
+    if(H){ED.ev={type:'fire',fix:1,k:Object.keys(B.dmg).find(k=>B.b[k]),t0:ts,help:H};say(`🚒 Die Feuerwehr ${from(H)} kommt und repariert alles …`);return}}
+   if(ts>ED.evNext&&bigs().length>=8){Math.random()<.5?startFire(pickOne(bigs())):startRob()}return}
   const el=ts-E.t0,sm=simOf(B);
   if(E.type==='fire'){const [fx,fy]=E.k.split(',').map(Number);
-   if(!B.b[E.k]){ED.ev=null;return}
-   if(E.fw){if(el>1500&&!E.truck){E.truck=park(B,'fw',fx,fy)||1;if(window.cityTone)cityTone.siren('fw')}if(el>3000)E.water=1;
+   if(!B.b[E.k]){if(E.g)E.g.back=1;ED.ev=null;return}
+   if(E.help){if(el>1000&&!E.g)send(E,'fw',fx,fy);
+    if(E.g&&E.g.at){E.ta=E.ta||ts;E.water=1;if(ts-E.ta>4500){sent(E,'fw');if(E.fix){B.dmg={};store()}else saveB();end(`🚒 Die Feuerwehr ${from(E.help)} hat ${E.fix?'alles repariert':'das Feuer gelöscht'}. Danke, ${E.help.o}!`,1)}}}
+   else if(E.fw){if(el>1500&&!E.truck){E.truck=park(B,'fw',fx,fy)||1;if(window.cityTone)cityTone.siren('fw')}if(el>3000)E.water=1;
     if(el>8000){if(E.truck&&E.truck.hold)E.truck.hold=0;end('🚒 Die Feuerwehr hat das Feuer gelöscht. Gut, dass du eine Feuerwache hast!')}}
    else if(el>11000){B.dmg=B.dmg||{};B.dmg[E.k]=1;store();end(`🔥 Das Feuer hat einen Block kaputt gemacht. Mit 🔧 kannst du ihn reparieren. Eine Feuerwache (🪙 ${COST.feuerwehr}) löscht Feuer sofort!`,1)}
-  }else{const r=sm.rb;if(!r){ED.ev=null;return}
-   if(E.pol){if(el>2000&&!E.car){E.car=park(B,'pol',Math.floor(r.x),Math.floor(r.y))||1;if(window.cityTone)cityTone.siren('pol')}if(el>3500)r.caught=r.hold=1;
-    if(el>6500){if(E.car&&E.car.hold)E.car.hold=0;sm.rb=null;addCoin(n,5);saveB();end('🚓 Die Polizei hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.',1)}}
+  }else{if(!sm.rb){ED.ev=null;return}
+   if(E.pol||E.help){if(caught(E,sm,ts)){addCoin(n,5);saveB();end(`🚓 Die Polizei ${E.help?from(E.help)+' ':''}hat den Räuber geschnappt! Er zahlt 5 Taler Strafe in deine Stadtkasse.`,1)}}
    else if(el>10000){sm.rb=null;const w=Math.floor(Math.random()*3),a=bigs();
-    if(w===0||!a.length){const st=Math.min(coins(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
+    if(w===0||!a.length){const st=Math.min(cash(n),8);addCoin(n,-st);saveB();end(`🦹 Der Räuber hat ${st} Taler geklaut und ist weggerannt! Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
     else if(w===1){const k=pickOne(a);B.dmg=B.dmg||{};B.dmg[k]=1;store();end(`🦹 Der Räuber hat etwas kaputt gemacht und ist weggerannt! Mit 🔧 kannst du es reparieren. Eine Polizeiwache (🪙 ${COST.polizei}) fängt Räuber.`,1)}
-    else{startFire(pickOne(a));say('🦹🔥 Der Räuber hat ein Feuer gelegt und ist weggerannt!'+(ED.ev.fw?' Die Feuerwehr kommt!':''))}}
+    else{startFire(pickOne(a));say('🦹🔥 Der Räuber hat ein Feuer gelegt und ist weggerannt!'+(ED.ev.fw||ED.ev.help?' Die Feuerwehr kommt!':''))}}
   }
+ }
+ // Sind die Bewegungen ausgeschaltet, wirken Polizei und Feuerwehr sofort
+ if(B.city&&window.animOn&&!animOn()){
+  const R=robIn(n,B),H=R&&!own('pol')?helpIn(n,B,'pol'):null;
+  if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat den Räuber gefangen!${t}`)}
+  const F=dmgN()?helpIn(n,B,'fw'):null;if(F){useHelp(B,'fw',F);B.dmg={};store();say(`🚒 Die Feuerwehr ${from(F)} hat alles repariert. Danke, ${F.o}!`)}
  }
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
-   h('p',{style:'font-weight:700',textContent:`🪙 ${coins(n)} Taler in der Stadtkasse`}),
+   h('p',{style:'font-weight:700',textContent:`🪙 ${cash(n)} Taler in der Stadtkasse`}),
+   ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${hidden(n)} Taler, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
    h('p',{textContent:`Jede richtige Antwort bringt ${PER} Taler. Bauen kostet Taler, Abbauen gibt sie zurück.`}),
    h('p',{textContent:`Jeden Tag: +${C.inc} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
@@ -1223,24 +1369,24 @@ window.bwRender=function(app){
  }
  // Land kaufen: neues Land kommt an den vorderen Rändern dazu, alles Gebaute bleibt auf seinem Feld
  const land=[],nx=B.city&&ED.mode==='build'?landNext(B):null;
- if(nx&&S.land){const [m,c]=nx,row=h('div',{className:'subj'}),ok=c<=coins(n),zu=()=>{S.land=false;render()};
-  if(ok)row.append(btn('Ja, kaufen',()=>{if(c>coins(n)){render();return}
+ if(nx&&S.land){const [m,c]=nx,row=h('div',{className:'subj'}),ok=c<=cash(n),zu=()=>{S.land=false;render()};
+  if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)){render();return}
    addCoin(n,-c);B.n=m;S.land=false;store();ED.cam=null;ED.all=1;say(`🌳 Neues Land! Deine Stadt ist jetzt ${m} × ${m} Felder groß.`);render()},'pri'));
   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${c} Taler kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Taler noch nicht. Das Land kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
  else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
  // Schnellzug kaufen, sobald ein Bahnhof steht; danach zwischen beiden Zügen wechseln
  const zug=[];
  if(B.city&&ED.mode==='build'&&(B.sz||bahnNet(B,NOSITE).stations.length)){
   if(B.sz)zug.push(btn(B.sz===1?'🚄 Schnellzug fährt · zum normalen Zug wechseln':'🚆 Normaler Zug fährt · zum Schnellzug wechseln',()=>{B.sz=B.sz===1?2:1;store();render()},'bwland'));
-  else if(S.sz){const ok=FAST<=coins(n),row=h('div',{className:'subj'}),zu=()=>{S.sz=false;render()};
-   if(ok)row.append(btn('Ja, kaufen',()=>{if(FAST>coins(n)){render();return}addCoin(n,-FAST);B.sz=1;S.sz=false;store();say('🚄 Dein Schnellzug ist da! Er ist fast doppelt so schnell.');render()},'pri'));
+  else if(S.sz){const ok=FAST<=cash(n),row=h('div',{className:'subj'}),zu=()=>{S.sz=false;render()};
+   if(ok)row.append(btn('Ja, kaufen',()=>{if(FAST>cash(n)){render();return}addCoin(n,-FAST);B.sz=1;S.sz=false;store();say('🚄 Dein Schnellzug ist da! Er ist fast doppelt so schnell.');render()},'pri'));
    row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-   zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${coins(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
+   zug.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Schnellzug für 🪙 ${FAST} Taler kaufen? Er fährt dann auf deinen Gleisen.`:`Dafür reichen die Taler noch nicht. Der Schnellzug kostet 🪙 ${FAST}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Taler!`}),row))}
   else zug.push(btn(`🚄 Schnellzug kaufen · 🪙 ${FAST}`,()=>{S.sz=true;render()},'bwland'));
  }
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,hint,bar,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1251,13 +1397,14 @@ window.bwRender=function(app){
  app.append(...parts);
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
- let last=0,lastDraw=0,running=false;
+ let last=0,lastDraw=0,running=false,lastPull=0;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
   if(!cv.isConnected||S.view!=='bau'){running=false;return}
   const dt=Math.min(.1,(ts-last)/1000);last=ts;const moving=!window.animOn||animOn();
   if(ED.nv!==ED.nt)ED.nv=moving?(ED.nt>ED.nv?Math.min(ED.nt,ED.nv+dt/1.2):Math.max(ED.nt,ED.nv-dt/1.2)):ED.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,figs.map(x=>x.fig)):mov;
+  if(B.vl&&ts-lastPull>5000){lastPull=ts;cityPull()}   // Räuber und Hilfe kommen auch an, während die Stadt offen ist
   if(B.city&&moving)evTick(ts);
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
@@ -1298,6 +1445,8 @@ let VE=null;
 window.bwVisitView=function(B,head){
  if(!VE||VE.id!==B.id)VE={id:B.id,cam:null,nv:0,nt:0};
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
+ // Der eigene Räuber läuft auch beim Besuch durch die Stadt
+ const rob=KIDS.some(k=>lib(k.name).some(x=>'v'+x.id===B.id&&robIn(k.name,x)));if(B.city)simOf(B).rb=rob?{k:'rb'}:null;
  let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
  camGesture(cv,()=>VE.cam,redraw,null,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
