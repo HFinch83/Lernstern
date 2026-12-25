@@ -7,7 +7,7 @@
   [E,D].forEach(function(P){if(P&&!P.replaceChildren)P.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);if(arguments.length)this.append.apply(this,arguments)}});
   // Abbrechen von Anfragen gibt es erst ab Chrome 66: dann ohne Abbruch weiterarbeiten
   if(!window.AbortController){window.AbortController=function(){this.signal={aborted:false};};window.AbortController.prototype.abort=function(){this.signal.aborted=true}}
-  // Neuere Emojis fehlen in älteren Android-Schriften (leeres Kästchen, z. B. die Münze vor den Talern).
+  // Neuere Emojis fehlen in älteren Android-Schriften (leeres Kästchen, z. B. die Münze vor den Münzen).
   // Nur wenn ein Zeichen auf diesem Gerät fehlt, wird es überall durch ein älteres ersetzt.
   var EM={'🪙':'💰','🛝':'🎠','🧱':'🔨','🧍':'👤','🦹':'👺','🧸':'🐻','🧺':'👜','🧭':'📍','🧣':'🎀','🧤':'✋','🤧':'😷','🥐':'🍞','🟢':'💚'},miss=[];
   try{

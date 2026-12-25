@@ -38,7 +38,7 @@ const ok=s=>TIERE.filter(T=>typeof s==='string'&&s.includes(T.id)).map(T=>T.id).
 const sum=s=>[...ok(s)].reduce((a,i)=>a+TD[i].p,0);
 
 // Zwei Geräte haben dieselbe Stadt geändert (siehe cityMerge): gekaufte Tiere bleiben erhalten.
-// Dasselbe Tier auf beiden Geräten gekauft oder den Zoo inzwischen abgerissen: Taler zurück. Gibt [Stadt, Taler] zurück.
+// Dasselbe Tier auf beiden Geräten gekauft oder den Zoo inzwischen abgerissen: Münzen zurück. Gibt [Stadt, Münzen] zurück.
 function merge(ob,lb,cb,B){
  let back=0,gp=null;const G=(X,g)=>((X&&X.gp)||{})[g];
  for(const g of new Set([...Object.keys(lb.gp||{}),...Object.keys(cb.gp||{})])){

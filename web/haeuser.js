@@ -112,7 +112,7 @@ function face(ctx,o,e1,e2,d,f,k,sh,lit,seed){
  case 'gitter':if(day)quad(.2,.2,.8,.72,'#6d7a82');quad(.25,.25,.75,.67,gl);for(const u of [.37,.5,.63])line(u,.22,u,.7,'#56636b',1.9);break;
  case 'gtuer':if(day){quad(.14,.1,.86,1,'#56636b');quad(.2,.16,.8,1,'#78909c');for(const y of [.2,.94])for(const u of [.25,.42,.58,.75])oval(u,y,.018,.018,'#455a64');quad(.64,.56,.74,.7,GOLD);oval(.69,.61,.018,.018,'#263238')}quad(.34,.28,.66,.44,gl);for(const u of [.42,.5,.58])line(u,.28,u,.44,'#37474f',1.5);break;
  case 'zelle':zelle(p,0,0,lit);break;
- case 'ordnung':if(day){quad(.2,.14,.8,.84,'#6d4c41');quad(.24,.18,.76,.8,'#fffdf0');txt(.5,.3,'REGELN',11,'#c62828');['Zähne putzen','Kakao um drei','Taler zurück!'].forEach((t,i)=>txt(.5,.43+i*.13,t,6.6,'#263238'))}break;
+ case 'ordnung':if(day){quad(.2,.14,.8,.84,'#6d4c41');quad(.24,.18,.76,.8,'#fffdf0');txt(.5,.3,'REGELN',11,'#c62828');['Zähne putzen','Kakao um drei','Münzen zurück!'].forEach((t,i)=>txt(.5,.43+i*.13,t,6.6,'#263238'))}break;
  case 'fglas':quad(.06,.1,.94,.9,gl);if(day)line(.14,.2,.34,.2,'#ffffff',1.5);line(.5,.1,.5,.9,'#22313b',2);break;
  case 'lauf':quad(.05,.08,.95,.92,gl);if(day)line(.1,.15,.26,.15,'#ffffff',1.4);
   quad(.18,.8,.8,.86,'#37474f');line(.74,.8,.8,.42,'#37474f',2.6);line(.66,.44,.82,.42,'#37474f',2.4);

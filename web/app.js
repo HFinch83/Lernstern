@@ -94,7 +94,7 @@ const CODE_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint8Array(20);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return [...a].map(x=>CODE_AL[x%32]).join('')}
 const fmtCode=c=>c.match(/.{4}/g).join('-');
 const normCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
-// base: beim ersten Abgleich nur merken, welche Taler-Geschenke es schon gab (nicht noch einmal gutschreiben)
+// base: beim ersten Abgleich nur merken, welche Münz-Geschenke es schon gab (nicht noch einmal gutschreiben)
 function setSync(code){sync={code,base:1};try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}syncNow()}
 // Sparsam hochladen: Cloudflare erlaubt kostenlos nur 1000 Schreibzugriffe am Tag (für alle Geräte zusammen).
 // Die erste Änderung geht gleich hoch, danach höchstens jede Minute eine. Nach 150 Uploads dieses Geräts an einem
@@ -130,7 +130,7 @@ async function syncNow(){
   j=await r.json();if(dirty&&!j.limit)cloudCount();
   const same=JSON.stringify(D)===js;D=mx(D,j.data);if(same&&!j.limit)synced=JSON.stringify(D);
   recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
-  // Taler-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
+  // Münz-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
   giftOld=!!(j.data&&!('g' in j.data));
   // Level und Abzeichen brauchen den neuen Sync-Worker (Abschnitte lb, bd, bs, aq, aqb)
   motOld=!!(j.data&&!('bd' in j.data));
@@ -150,6 +150,8 @@ const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3
 const app=document.getElementById('app');
 function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const figEl=svg=>{const d=h('div',{className:'fig'});d.innerHTML=svg;return d};
+// Menge mit Wort: „1 Münze“, „5 Münzen“
+const muenzen=n=>n+(n===1?' Münze':' Münzen');
 const btn=(text,fn,cls='')=>h('button',{type:'button',textContent:text,onclick:fn,className:cls});
 const go=s=>{if(s.view!=='home'&&!s.who)s.who=S.who;if(tm){clearInterval(tm);tm=null}S=s;render()};
 const topics=(cl,id)=>Object.keys(id==='m'?MT[cl]:T[id]);
@@ -273,7 +275,7 @@ function render(){
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
   const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:(window.schutzGesperrt&&schutzGesperrt(name)?'🔒 ':'')+name}));if(window.motKid)b.append(motKid(name));
-   // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Taler-Geschenke)
+   // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Münz-Geschenke)
    const r=h('button',{type:'button',className:'kidref',style:'width:100%;padding:8px;font-size:1rem;margin-top:6px',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
    const w=h('div',{className:'kidw'});w.append(b,r);return w};
   const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
