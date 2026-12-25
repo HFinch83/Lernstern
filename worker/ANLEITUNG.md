@@ -48,3 +48,9 @@ Schreibzugriffe: „online“ wird pro Kind höchstens alle 90 Sekunden gespeich
 Damit ein Taler-Geschenk aus der Elterneinstellung auch auf den anderen Geräten ankommt, braucht der Sync-Worker die neue `worker.js` (er gibt jetzt zusätzlich `g` durch: wie viele Taler jedes Kind insgesamt geschenkt bekommen hat). Hochladen genauso wie oben: **Edit code** → alles ersetzen → **Deploy**. Sterne und Welten bleiben erhalten.
 
 Solange der alte Worker läuft, kommt das Geschenk nur auf dem Gerät an, auf dem es verschenkt wurde, und die Elterneinstellung sagt das.
+
+## Worker aktualisieren (für Level und Abzeichen)
+
+Damit Level und Abzeichen auf allen Geräten gleich sind, braucht der Sync-Worker die neue `worker.js` (zusätzliche Abschnitte `lb`, `bd`, `bs`, `aq`, `aqb`). Hochladen genauso wie oben: **Edit code** → alles ersetzen → **Deploy**. Alle Daten bleiben erhalten.
+
+Solange der alte Worker läuft, bleiben Level-Reset und Abzeichen auf dem einzelnen Gerät, und die Seite „Geräte-Sync“ sagt das.

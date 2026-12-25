@@ -110,8 +110,8 @@ async function syncNow(){
   const j=await r.json();D=mx(D,j.data);recompute();try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}
   // Taler-Geschenke der Eltern (D.g) braucht den neuen Sync-Worker; ein alter Worker lässt sie weg
   giftOld=!!(j.data&&!('g' in j.data));
-  // Tagesziel und Tageszählung brauchen den neuen Sync-Worker (Abschnitte mg, mq)
-  motOld=!!(j.data&&!('mg' in j.data));
+  // Level und Abzeichen brauchen den neuen Sync-Worker (Abschnitte lb, bd, bs, aq, aqb)
+  motOld=!!(j.data&&!('bd' in j.data));
   if(window.bwGifts)bwGifts(!!sync.base);
   if(window.cityPull)cityPull();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
@@ -119,7 +119,7 @@ async function syncNow(){
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
  if(syncAgain){syncAgain=false;schedSync()}
- if(['home','class','games','syncset','parent','bauwelt'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -334,7 +334,7 @@ function render(){
   else if(sync){
    const c=h('div',{className:'q',textContent:fmtCode(sync.code)});c.style.textAlign='center';c.style.fontWeight='700';c.style.userSelect='all';
    parts.push(h('p',{textContent:'Dieses Gerät ist verbunden. Gib auf anderen Geräten diesen Familien-Code ein:'}),c,h('p',{className:'mut',textContent:syncMsg||'Noch nicht abgeglichen.'}));
-   if(motOld)parts.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Tagesziel und Tageszählung gleichen sich erst aus, wenn er aktualisiert ist.'}));
+   if(motOld)parts.push(h('p',{className:'mut',textContent:'Hinweis: Der Sync-Server ist noch die alte Version. Level und Abzeichen gleichen sich erst aus, wenn er aktualisiert ist.'}));
    list.append(btn('Jetzt abgleichen',async()=>{await syncNow();render()},'pri'),btn('Sync auf diesem Gerät ausschalten',()=>{sync=null;try{localStorage.removeItem(SYNCK)}catch(e){}render()}));
    parts.push(list);
   }else{
