@@ -71,12 +71,18 @@ function pen(ctx,o,e1,e2,k,lw,sh){
 function zelle(p,rb,t,lit){
  p.quad(.1,.1,.9,.86,'#6d7a82');p.quad(.15,.15,.85,.81,lit?'#ffe9ad':'#dfe6da');p.quad(.15,.68,.85,.81,'#a98b63');
  if(rb){
-  const y=Math.abs(Math.sin(t/420))*.02,a=Math.sin(t/190)*.06;
-  p.pg([[.6,.55-y],[.66,.58-y],[.78+a,.32],[.72+a,.3]],'#212121');p.oval(.755+a,.29,.045,.045,'#ffcc99');
-  for(let i=0;i<6;i++)p.quad(.35,.5+i*.052-y,.65,.552+i*.052-y,i%2?'#fafafa':'#212121');
-  p.oval(.5,.37-y,.135,.135,'#ffcc99');p.quad(.36,.31-y,.64,.385-y,'#111111');p.oval(.44,.348-y,.032,.032,'#ffffff');p.oval(.56,.348-y,.032,.032,'#ffffff');
-  const g=Math.sin(t/900)*.012;p.oval(.44+g,.35-y,.014,.014,'#111111');p.oval(.56+g,.35-y,.014,.014,'#111111');
-  p.pg([[.365,.3-y],[.4,.215-y],[.5,.19-y],[.6,.215-y],[.635,.3-y]],'#263238');p.pg([[.44,.435-y],[.56,.435-y],[.5,.475-y]],'#b23b3b');
+  // dieselben Farben und Merkmale wie in raeuber.js
+  const y=Math.abs(Math.sin(t/420))*.02,a=Math.sin(t/190)*.06,g=Math.sin(t/900)*.012,[c1,c2,haut]={s:['#2a6fc9','#fafafa','#ffcc99'],l:['#2e9e6b','#fff3d6','#f1c27d'],g:['#2b1b45','#2b1b45','#cfe0b4']}[rb]||[],br=rb==='s'?.2:rb==='l'?.105:.16;
+  if(rb==='g')p.pg([[.5-br,.52-y],[.22,.38-y],[.27,.82],[.73,.82],[.78,.38-y],[.5+br,.52-y]],'#7a35ad');
+  p.pg([[.5+br-.05,.55-y],[.5+br+.01,.58-y],[.78+a,.32],[.72+a,.3]],c1);p.oval(.755+a,.29,.045,.045,rb==='s'?haut:'#ffffff');
+  for(let i=0;i<6;i++)p.quad(.5-br,.5+i*.052-y,.5+br,.552+i*.052-y,i%2?c2:c1);
+  if(rb==='g'){p.quad(.44,.52-y,.56,.81,'#e9e3f5');p.pg([[.42,.51-y],[.5,.55-y],[.42,.59-y]],'#e53935');p.pg([[.58,.51-y],[.5,.55-y],[.58,.59-y]],'#e53935')}
+  p.oval(.5,.37-y,rb==='s'?.155:rb==='l'?.1:.14,rb==='l'?.16:.14,haut);
+  if(rb!=='g')p.quad(rb==='s'?.35:.4,.31-y,rb==='s'?.65:.6,.385-y,rb==='s'?'#1f2b38':'#4a2c6b');
+  const ea=rb==='l'?.045:.06;for(const i of [-1,1]){p.oval(.5+i*ea,.348-y,.034,.034,'#ffffff');p.oval(.5+i*ea+g,.35-y,.015,.015,'#111111')}
+  if(rb==='s'){p.oval(.5,.415-y,.03,.03,'#f28b6b');p.pg([[.45,.45-y],[.55,.45-y],[.5,.485-y]],'#8c2f39');p.pg([[.34,.29-y],[.37,.2-y],[.5,.16-y],[.63,.2-y],[.66,.29-y]],'#fb8c00');p.quad(.33,.27-y,.67,.31-y,'#ef6c00')}
+  else if(rb==='l'){p.pg([[.52,.375-y],[.66,.42-y],[.52,.425-y]],'#e0a45c');p.pg([[.45,.465-y],[.55,.465-y],[.5,.49-y]],'#8c2f39');p.quad(.38,.24-y,.62,.275-y,'#7b4bb0');p.pg([[.41,.245-y],[.6,.245-y],[.58,.17-y],[.42,.18-y]],'#8e5cc4')}
+  else{p.oval(.5,.405-y,.036,.036,'#ef7d5a');p.pg([[.34,.4-y],[.5,.44-y],[.66,.4-y],[.6,.465-y],[.5,.455-y],[.4,.465-y]],'#2b1b45');p.quad(.33,.255-y,.67,.285-y,'#22163a');p.quad(.39,.17-y,.61,.26-y,'#22163a');p.quad(.39,.225-y,.61,.255-y,'#e53935')}
   p.quad(.3,.62,.37,.72,'#ef6c57');p.quad(.3,.62,.37,.645,'#5d3a1a');   // Tasse Kakao
  }else{p.quad(.2,.58,.8,.68,'#5c8fc4');p.quad(.2,.53,.36,.6,'#fafafa');p.quad(.18,.68,.23,.78,'#6d4c41');p.quad(.77,.68,.82,.78,'#6d4c41');p.oval(.62,.53,.055,.06,'#a8703c');p.oval(.62,.45,.042,.042,'#a8703c');p.oval(.59,.415,.017,.017,'#8a5a2e');p.oval(.65,.415,.017,.017,'#8a5a2e')}
  for(const u of [.27,.42,.58,.73])p.line(u,.12,u,.84,'#56636b',1.9);p.line(.1,.86,.9,.86,'#56636b',3);
@@ -171,21 +177,21 @@ function sprite(id,R,C,L,T,E){
 }
 
 // ---------- Räuber im Gefängnis ----------
-// B.hk = {d: Tag, n: so viele Räuber hat die Polizei an diesem Tag gefangen}. Am nächsten Tag sind sie wieder frei.
-function fangen(B,tag,site){
- B.hk={d:tag,n:Math.min(9,(B.hk&&B.hk.d===tag?B.hk.n:0)+1)};
+// B.hk = {d: Tag, n: so viele Räuber hat die Polizei an diesem Tag gefangen, w: [welche, siehe raeuber.js]}. Am nächsten Tag sind sie wieder frei.
+function fangen(B,tag,site,wer){
+ const h=B.hk&&B.hk.d===tag?B.hk:{n:0};B.hk={d:tag,n:Math.min(9,h.n+1),w:[...(h.w||[]),wer||'s'].slice(-9)};
  return zellen(B,site).length?' Jetzt sitzt er im Gefängnis. 🔒':'';
 }
 const zellen=(B,site)=>Object.keys(B.b).filter(k=>B.b[k].split(':')[0]==='zelle'&&!site.cells.has(k)&&!(B.dmg&&B.dmg[k])).sort();
-// Gefangene Räuber für die Zeichnung, je Zelle einer
+// Gefangene Räuber für die Zeichnung, je Zelle einer. Gibt es mehr Räuber als Zellen, sitzen dort die zuletzt gefangenen
 function haft(B,tag,zs){
  const h=B.hk;if(!h||h.d!==tag)return [];
- return zs.slice(0,h.n).map((k,i)=>{const [x,y,z]=k.split(',').map(Number);return {k:'haft',x:x+.5,y:y+.5,z,d:+(B.b[k]||'').split(':')[1]||0,ph:i*700}});
+ const w=(h.w||[]).slice(-zs.length);return zs.slice(0,h.n).map((k,i)=>{const [x,y,z]=k.split(',').map(Number);return {k:'haft',x:x+.5,y:y+.5,z,d:+(B.b[k]||'').split(':')[1]||0,ph:i*700,w:w[i]||'s'}});
 }
 // Zelle mit Räuber über das leere Zellenfenster zeichnen. vx/vy = Mitte des Felds, vd = Blickrichtung der Zelle
 function haftBild(ctx,P,m,vx,vy,vd,t,k,q,sh){
  if(vd>1)return;const x=vx-.5,y=vy-.5,z=m.z+1,o=vd?P(x,y+1,z):P(x+1,y+1,z),a=vd?P(x+1,y+1,z):P(x+1,y,z),b=vd?P(x,y+1,z-1):P(x+1,y+1,z-1),e1=[a[0]-o[0],a[1]-o[1]],e2=[b[0]-o[0],b[1]-o[1]];
- zelle(pen(ctx,o,e1,e2,k*(1-q),Math.max(.6,Math.hypot(e1[0],e1[1])/40),sh),1,t+m.ph,q>.4);
+ zelle(pen(ctx,o,e1,e2,k*(1-q),Math.max(.6,Math.hypot(e1[0],e1[1])/40),sh),m.w,t+m.ph,q>.4);
 }
 
 // ---------- Parkhaus ----------
