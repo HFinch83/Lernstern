@@ -20,8 +20,10 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
-// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 48×48. [neue Kantenlänge, Preis in Talern]
-const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150]],LANDMAX=48;
+// Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Talern]
+const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150],[52,175],[56,200],[60,225],[64,250]],LANDMAX=64;
+// Alle Städte und Häuser eines Kindes zusammen: mehr Zeichen nimmt der Sync-Server nicht an (MAXW in worker.js und besuch.js)
+const FULL=445000;
 const landNext=B=>LAND.find(l=>l[0]>(B.n||12));
 const landCost=(from,to)=>LAND.reduce((a,[n,p])=>n>from&&n<=to?a+p:a,0);
 // ---------- Bauteile: [id, Name, Freischaltung (Sterne oder Abzeichen), Aussehen] ----------
@@ -303,8 +305,8 @@ function face(ctx,o,e1,e2,d,f,seed){
  if(d.p==='kino'&&(f===1||f===2)){Kino.face(ctx,P,o,e1,e2,d,f,k,lw,sh);quad(0,0,1,1,'rgba(0,0,0,0)');ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  if(d.p==='zoo'){if(!f)Zoo.top(quad,d,rnd,seed,LOD);else quad(0,0,1,1,sh('#c2b8a6',k));return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  if(LOD){   // grobe Zeichnung während der Bewegung: nur Farbe, Fenster und Rand
-  ctx.globalAlpha=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();
-  if((f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
+  ctx.globalAlpha=1;if(LOD<2){ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke()}
+  if(LOD<2&&(f===1||f===2)&&LIT[d.p])for(const q of LIT[d.p])quad(q[0],q[1],q[2],q[3],sh('#8fcdf2',k));
   return [P(0,0),P(1,0),P(1,1),P(0,1)]}
  const pg=(pts,c)=>{ctx.beginPath();pts.forEach((q,i)=>{const a=P(q[0],q[1]);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.fillStyle=c;ctx.fill()};
  const circ=(cu,cv,r)=>{const o=[];for(let i=0;i<20;i++){const w=i*Math.PI/10;o.push([cu+r*Math.cos(w),cv+r*Math.sin(w)])}return o};
@@ -570,7 +572,8 @@ function heli(ctx,P,vx,vy,z,vd,night){
 }
 // Der feste Teil (Boden, Gebäude, Straßen) liegt fertig in einer Zwischenebene. Neu gezeichnet werden nur Autos, Leute,
 // Feuer und die Stellen, an denen sich etwas ändert. Beim Drehen und Zoomen lassen langsame Geräte feine Muster weg.
-let LOD=false;
+// LOD: 0 alles, 1 ohne feine Muster (sehr klein dargestellt oder in Bewegung), 2 nur Farbflächen (klein und in Bewegung)
+let LOD=0;
 // Baustelle: blasse Wände mit Gerüst, unten rot-weiße Absperrung
 function scaffold(ctx,out,z,s){
  for(const t of out){const q=t.poly;ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle='rgba(176,168,152,.5)';ctx.fill();
@@ -719,13 +722,13 @@ function draw(cv,B,cam,redraw,fx){
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
  const main=cv.getContext('2d');main.setTransform(dpr,0,0,dpr,0,0);
  // Flache Platten am Boden (Straße, Gleis, Weg) zuerst: sie verdecken nichts, was darauf steht oder fährt
- const visible=items=>{const v=items.filter(a=>cross(box(a),screen));for(const a of v)a[11]=depth(a[0],a[1])-(!a[2]&&a[3]&&a[3].hh<=.15?1e7:0);return v.sort(byDepth)};
+ const visible=items=>{const v=items.filter(a=>cross(a[12]=box(a),screen));for(const a of v)a[11]=depth(a[0],a[1])-(!a[2]&&a[3]&&a[3].hh<=.15?1e7:0);return v.sort(byDepth)};
 
  let list;
  if(!fx.live){
   const S0=scan(B,r);V=S0.V;list=visible(S0.items);ground(main);paint(main,list.concat(dyn).sort(byDepth));
  }else{
-  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4;
+  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0;
   const layer=k=>{const c=C[k]=C[k]||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x};
   // Ausschnitt q genau neu aufbauen: Boden aus der Zwischenebene, darüber alles, was hineinragt
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
@@ -745,26 +748,28 @@ function draw(cv,B,cam,redraw,fx){
    if(!old)full=true;
    else if(chg.length){let q=null;for(const k of chg){const [x,y,z]=k.replace('f','').split(',').map(Number),[vx,vy]=rot(x,y,r),b=box([vx,vy,z,{id:'laterne'},0,0,0]),m=54*s;
      q=q?[Math.min(q[0],b[0]-m),Math.min(q[1],b[1]-m),Math.max(q[2],b[2]+m),Math.max(q[3],b[3]+m)]:[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
-    LOD=!!C.lod;patch(layer('s'),q,C.list);LOD=false}
+    LOD=C.lod||still;patch(layer('s'),q,C.list);LOD=0}
   }
   if(full){
-   LOD=!!(C.ck&&!settled&&C.cost>20);C.lod=LOD;C.at=now;C.ck=ck;C.ph=ph;
+   C.lod=C.ck&&!settled&&C.cost>20?far?2:1:0;LOD=C.lod||still;C.at=now;C.ck=ck;C.ph=ph;
    ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
-   if(LOD){LOD=false;clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
-  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=!!C.lod;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=false}
+   LOD=0;if(C.lod){clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
+  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=C.lod||still;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=0}
   // Turmuhren zeigen die echte Uhrzeit: jede Minute neu zeichnen, auch wenn die Bewegungen ausgeschaltet sind
   const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr'),um=Math.floor(Date.now()/6e4);
-  if(uhren.length){if(!full&&C.um!==um){const x=layer('s');LOD=!!C.lod;for(const a of uhren)patch(x,box(a),C.list);LOD=false}
+  if(uhren.length){if(!full&&C.um!==um){const x=layer('s');LOD=C.lod||still;for(const a of uhren)patch(x,box(a),C.list);LOD=0}
    if(C.um!==um||!C.tu){clearTimeout(C.tu);C.tu=setTimeout(()=>{C.tu=0;if(cv.isConnected&&redraw)redraw()},6e4-Date.now()%6e4+50)}}
   C.um=um;
   if(C.dropIt){const a=C.dropIt.slice();a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
   main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
   // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
-  dyn.sort(byDepth);let all=null;LOD=!!C.lod;
+  dyn.sort(byDepth);let all=null;LOD=C.lod||still;
   for(const a of dyn){const q=mbox(a);if(!cross(q,screen))continue;
-   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(box(b),q);
+   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(b[12],q);
+   // Ganze große Stadt im Bild: Autos sind nur wenige Punkte groß, da reicht „verdeckt oder nicht“
+   if(far&&a[7]&&a[7].k!=='feuer'){const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(!C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))paint(main,[a]);continue}
    if(C.list.some(front))patch(main,q,all=all||C.list.concat(dyn).sort(byDepth));else paint(main,[a])}
-  LOD=false;
+  LOD=0;
   list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
  // Schilder der verbundenen Stadt ganz oben, damit man sie immer lesen kann
@@ -788,7 +793,7 @@ function inPoly(p,q){let sgn=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1
 // Startansicht im Bauplatz: näher dran, bei großen Städten auf das Bebaute gerichtet
 function startCam(cv,B){
  const c=fit(cv,B);if(!B.city)return c;
- const z=1.7*Math.min(1.6,Math.max(1,N/CITYN));c.s*=z;c.oy*=z;
+ const z=1.7*Math.max(1,Math.min(1.6,N/CITYN),N/30);c.s*=z;c.oy*=z;
  if(N>CITYN){let x0=N,x1=0,y0=N,y1=0;for(const k in B.b){const [x,y]=k.split(',').map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
   if(x1){const dx=(x0+x1-N)/2,dy=(y0+y1-N)/2;c.ox-=(dx-dy)*TW/2*c.s;c.oy-=(dx+dy)*TH/2*c.s}}
  return c;
@@ -1518,7 +1523,8 @@ window.bwRender=function(app){
   if(T0.p>cash(n)){tell(`Dafür reichen die Taler nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Taler!`);return}
   const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
-  const gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
+  let gid;do gid='g'+Math.random().toString(36).slice(2,6);while(B.gp[gid]);   // kurz, denn er steht an jedem Block des Gebäudes
+  const m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
   tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
   if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};render()}
@@ -1544,6 +1550,8 @@ window.bwRender=function(app){
  }
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
  const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+ // Speicher voll? Dann nur noch abreißen
+ const full=()=>{if(ED.mode==='del'||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Reiße etwas ab oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
  function act(px,py){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   if(t.ml){Muell.take(B,t.ml.i);saveB();trash();upd();redraw();const m=Muell.list(B).length;tell(m?`🧹 Weg damit! Noch ${m} ${m>1?'Müllstücke':'Müllstück'}.`:'✨ Super, die ganze Stadt ist sauber!');return}
@@ -1594,7 +1602,7 @@ window.bwRender=function(app){
  // Was fehlt noch, damit ein Zug fährt?
  function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,Object.assign(t,{link:linkInfo(B)})),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
- camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>full()||act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
