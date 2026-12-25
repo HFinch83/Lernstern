@@ -106,6 +106,9 @@ function unmarkDone(n){const id=gid(n,today());if(achieved(n,today())&&todayN(n)
 // ---- Pause (Krankheit, Urlaub): D.pa[kind] = zuletzt eingeschaltet, D.pe[kind] = zuletzt ausgeschaltet ----
 const pauseOn=n=>{const k=n.toLowerCase();return ((D.pa||{})[k]||0)>((D.pe||{})[k]||0)};
 function setPause(n,on){const k=n.toLowerCase();if(on)grow('pa',k,Math.max(stampNow(),((D.pe||{})[k]||0)+1));else grow('pe',k,Math.max(stampNow(),(D.pa||{})[k]||0));saveD()}
+// Räuber zwischen den Städten (bauwelt.js): derselbe Schalter unter dem Schlüssel „raeuber“, ausgeschaltet = Pause an.
+// gen wächst mit jedem Einschalten, damit ein alter Räuber danach nicht wiederkommt.
+window.motRob={off:()=>pauseOn('raeuber'),gen:()=>(D.pe||{}).raeuber||0,set:on=>setPause('raeuber',!on)};
 const stampDay=t=>dIdx(ds(new Date(MEP+t*600000)));
 // Für die verpassten Tage in bauwelt.js. Tage sind Nummern (dIdx).
 window.motDay={
