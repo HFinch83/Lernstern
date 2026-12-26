@@ -36,6 +36,7 @@ addEventListener('keydown',e=>{
 
 // --- Großer Bildschirm: Bauplatz breiter und höher; Hinweise für die Maus ---
 const MAUS=[
+ [/Ein Finger schiebt den Plan, zwei Finger zoomen/,'Ziehen mit der Maus schiebt den Plan, das Mausrad zoomt'],
  [/Ein Finger wischt waagerecht und dreht( die Darstellung)?/,'Ziehen mit der linken Maustaste dreht'],
  [/zwei Finger zoomen( und schieben)?/,'das Mausrad zoomt, Ziehen mit der rechten Maustaste schiebt']
 ];
