@@ -176,7 +176,7 @@ function answer(v){
  if(ok)S.right++;
  // Eine wiederholte Aufgabe bringt nichts mehr
  if(!S.old){
-  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q)}
+  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q,S.id)}
   if(window.motAnswer)motAnswer(n,ok,S.cl+S.id);
  }
  render();
@@ -311,7 +311,7 @@ function render(){
   const {cl,id,name}=S,alt=istAlt(wer()),fertig=t=>id!=='m'&&pool(id,t).every(([q,a])=>alt({q,a}))?' ✓':'';   // ✓ = alles schon gelöst
   list.append(btn('Alles gemischt'+fertig(),()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t+fertig(t),()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
    const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
-  app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
+  app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),...(window.bwPer?[h('p',{className:'mut',textContent:`🪙 Jede neue richtige Antwort bringt ${muenzen(bwPer(id))}.`})]:[]),list);
  }else if(S.view==='figur'){
   figRender(app);
  }else if(S.view==='figlib'){
@@ -466,7 +466,7 @@ function render(){
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.neu,t)}if(S.nw)app.append(S.nw);
-  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu):null;if(S.bwn)app.append(S.bwn);
+  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.id):null;if(S.bwn)app.append(S.bwn);
   if(S.neu<S.right)app.append(h('p',{className:'mut',textContent:S.neu?`🔁 ${S.right-S.neu} davon ${S.right-S.neu>1?'waren Wiederholungen und zählen':'war eine Wiederholung und zählt'} nicht noch einmal.`:'🔁 Das waren alles Wiederholungen. Neue Aufgaben findest du immer in Mathe bei „Alles gemischt“.'}));
   app.append(list);
  }

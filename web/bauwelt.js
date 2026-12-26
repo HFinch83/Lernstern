@@ -216,7 +216,7 @@ function cityMerge(o,l,c){
   if(B)out.push(B);
  }
  const z=mzMerge(o.mz,l.mz,c.mz);coin+=z.back;
- const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.both*PER;
+ const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.back;
  return withPd(withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz),pd.pd);
 }
 function cityTake(n,st){
@@ -945,7 +945,8 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
+// Münzen je richtige Antwort: PERH in den Hauptfächern Deutsch, Mathe und Englisch, PER in allen anderen
+const PER=2,PERH=4,HAUPT=['m','d','e'],START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 // Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
@@ -997,19 +998,25 @@ const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
 const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
 const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
 const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
-// both = Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
+// Münzen für eine Aufgabe im Fach id ('m', 'd3', 'geo' …)
+const perOf=id=>HAUPT.includes(id.replace(/\d+$/,''))?PERH:PER;
+window.bwPer=perOf;
+// Das Buch kennt nur den Hash. Der Preis beim Zusammenführen kommt deshalb aus der Fragenliste: Aufgaben der Nebenfächer PER, alle anderen PERH
+let nebenK=null;
+const perKey=k=>{if(!nebenK)nebenK=new Set(Object.keys(T).filter(id=>perOf(id)===PER).flatMap(id=>pool(id).map(([q,a])=>taskKey({q,a}))));return nebenK.has(k)?PER:PERH};
+// back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
- if(!l||!c||l===c)return {pd:l||c,both:0};
- const O=pdMap(o),L=pdMap(l),C=pdMap(c);let both=0;
- for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))both++;L.set(k,Math.max(d,e||0))}
- return {pd:pdStr(L),both};
+ if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
+ const O=pdMap(o),L=pdMap(l),C=pdMap(c);let back=0;
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k);L.set(k,Math.max(d,e||0))}
+ return {pd:pdStr(L),back};
 }
 // Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
 window.bwOld=n=>{const m=pdMap(BS.pd[n]);return q=>m.has(taskKey(q))};
-// Neue Aufgabe richtig gelöst
-window.bwEarn=function(n,q){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,PER);robQuiz(n);saveB()};
-// neu = in dieser Runde richtig gelöste neue Aufgaben
-window.bwEndNote=function(n,neu){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+// Neue Aufgabe im Fach id richtig gelöst
+window.bwEarn=function(n,q,id){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,perOf(id));robQuiz(n);saveB()};
+// neu = in dieser Runde richtig gelöste neue Aufgaben im Fach id
+window.bwEndNote=function(n,neu,id){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*perOf(id))} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
@@ -1462,7 +1469,7 @@ window.bwParent=function(){
   h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
   h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${muenzen(MAILP)}. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Münzen lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
- const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${muenzen(PER)} für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
+ const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt in Deutsch, Mathe und Englisch ${muenzen(PERH)}, in den anderen Fächern ${muenzen(PER)} für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Münzen von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Münzen von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
  const l=h('div',{className:'list'});
@@ -1826,7 +1833,7 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt in Deutsch, Mathe und Englisch ${muenzen(PERH)}, in den anderen Fächern ${muenzen(PER)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
    h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
