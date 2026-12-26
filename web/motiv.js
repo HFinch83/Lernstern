@@ -219,7 +219,7 @@ window.motEnd=function(n,right,total){
  const nw=checkBadges(n),out=[],s=streak(n),G=motGoal(),cnt=todayN(n);
  let say=null;
  if(S.goalNow){say=s>1?`Tagesziel geschafft! 🔥 ${s} Tage in Folge!`:'Tagesziel geschafft! 🎯'}
- else if(cnt<G)say=`Noch ${G-cnt} Fragen bis zum Tagesziel.`;
+ else if(cnt<G)say=`Noch ${G-cnt} neue ${G-cnt>1?'Fragen':'Frage'} bis zum Tagesziel.`;
  if(say){const m=motMouse(true,0,say);out.push(m||h('p',{className:'stars',textContent:say}))}
  if(S.fixed)out.push(h('div',{className:'fb ok bwgn',role:'status',textContent:S.fixed}));
  for(const b of nw){out.push(h('div',{className:'fnew',role:'status'},h('p',{style:'font-weight:700',textContent:`${b[1]} Neues Abzeichen: ${b[2]}!`}),h('p',{className:'mut',textContent:b[3]+(b[4]?` · Für deine Bausteinfiguren: ${b[4]}`:'')})))}

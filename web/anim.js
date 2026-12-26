@@ -129,7 +129,7 @@ window.render=function(){
   if(q.type==='num')b=app.querySelector('.disp');
   else b=[...app.querySelectorAll('.list button')].find(x=>x.textContent===S.given);
   if(b)b.classList.add(S.ok?'a-pop':'a-shake');
-  if(S.ok){const c=[...app.querySelectorAll('.list button')].find(x=>x.textContent===q.a);flyStar(c||b)}
+  if(S.ok&&!S.old){const c=[...app.querySelectorAll('.list button')].find(x=>x.textContent===q.a);flyStar(c||b)}
   const f=app.querySelector('.fb');if(f)f.classList.add('a-up');
   const n=f&&f.nextElementSibling;if(n){n.style.setProperty('--d','.25s');n.classList.add('a-in')}
  }
@@ -138,7 +138,7 @@ window.render=function(){
   const h1=app.querySelector('h1'),tot=S.qs.length;
   if(h1){countUp(h1,S.right,'',` von ${tot} richtig`);
    const row=document.createElement('div');row.className='a-row';row.setAttribute('aria-hidden','true');
-   for(let i=0;i<tot;i++){const s=document.createElement('span');s.textContent='⭐';if(i>=S.right)s.className='off';s.style.setProperty('--d',(.15+i*.09)+'s');row.append(s)}
+   for(let i=0;i<tot;i++){const s=document.createElement('span');s.textContent='⭐';if(i>=S.neu)s.className='off';s.style.setProperty('--d',(.15+i*.09)+'s');row.append(s)}
    h1.after(row)}
   if(S.right>=8)setTimeout(()=>rain(S.right===tot?46:30,['⭐','✨','🎉','⭐','🌟']),500);
  }
