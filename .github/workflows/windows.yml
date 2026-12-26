@@ -1,0 +1,23 @@
+name: Windows
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: dotnet build windows -c Release -o out/windows
+      - name: Ausprobieren
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/t" out/bilder && cp windows/test.mjs "$RUNNER_TEMP/t/" && npm install --silent --prefix "$RUNNER_TEMP/t" playwright-core@1.56.1
+          node "$RUNNER_TEMP/t/test.mjs" out/windows/Lernstern.exe out/bilder
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: Lernstern-Windows, path: out, retention-days: 14}

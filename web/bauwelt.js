@@ -256,6 +256,7 @@ const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
 // Stadt-Geste: ein Finger wischt waagerecht = die Stadt dreht sich stufenlos wie ein Drehteller mit dem Finger.
 // Beim Loslassen bleibt sie genau in diesem Winkel stehen; Bauen und Tippen gehen in jedem Winkel.
 // Zwei Finger = zoomen und schieben. Tippen (ohne Bewegung) ruft onTap auf. onDown läuft bei jedem Fingerdruck.
+// Mit der Maus: links ziehen = drehen, rechts ziehen = schieben, Mausrad = zoomen.
 const CAM_PX=140;   // Wischweg für eine Vierteldrehung
 const Q4=Math.PI/2;
 function camNorm(cam){cam.a=cam.a||0;while(cam.a>Q4/2){cam.a-=Q4;cam.r=(cam.r+1)%4}while(cam.a<-Q4/2){cam.a+=Q4;cam.r=(cam.r+3)%4}}
@@ -286,13 +287,16 @@ function topBtn(E,cv,B,redraw,done){
 }
 // getCam: die Kamera entsteht erst nach dem ersten Zeichnen, deshalb bei jeder Geste frisch holen
 function camGesture(cv,getCam,redraw,onTap,onDown){
- const pts=new Map();let start=null,moved=false,pinch=0,mid=null;
+ const pts=new Map();let start=null,moved=false,pinch=0,mid=null,pan=null;
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
  const zoomBy=f=>{const cam=getCam();const s=Math.max(.07,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
- cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+ cv.oncontextmenu=e=>e.preventDefault();
+ cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);if(e.button===2){pan=[e.offsetX,e.offsetY];return}pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false}
   if(pts.size===2){mid=two();pinch=mid[2]}};
- cv.onpointermove=e=>{const o=pts.get(e.pointerId),cam=getCam();if(!o||!cam)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+ cv.onpointermove=e=>{const o=pts.get(e.pointerId),cam=getCam();
+  if(pan&&cam){cam.ox+=e.offsetX-pan[0];cam.oy+=e.offsetY-pan[1];pan=[e.offsetX,e.offsetY];redraw();return}
+  if(!o||!cam)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
   if(pts.size!==1)return;
   if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;moved=true}
@@ -300,9 +304,10 @@ function camGesture(cv,getCam,redraw,onTap,onDown){
   else turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);redraw();
  };
  cv.onpointerup=e=>{
+  if(pan){pan=null;return}
   if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);
   pts.delete(e.pointerId);if(!pts.size)pinch=0};
- cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+ cv.onpointercancel=e=>{pan=null;pts.delete(e.pointerId);pinch=0};
 }
 const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 // Schattierung der Seitenflächen folgt dem Drehwinkel (SHA), damit beim Drehen nichts springt.
