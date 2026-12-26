@@ -106,7 +106,7 @@ const cloudN=()=>upl.d===utcDay()?upl.n:0;
 function cloudCount(){upl={d:utcDay(),n:cloudN()+1};try{localStorage.setItem(CNTK,JSON.stringify(upl))}catch(e){}}
 const cloudGap=()=>GAPS.find(g=>cloudN()<g[0])[1];
 // Wartezeit bis zum nächsten Upload; in der Elterneinstellung (Geschenke, Zurücksetzen) ohne Pause
-const cloudWait=(last,min)=>['parent','pwchg','syncset'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
+const cloudWait=(last,min)=>['parent','pwchg','syncset','preise'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
 let syncAgain=false,syncLast=0,syncDue=0,synced=null;   // synced = zuletzt abgeglichener Stand, null = seit dem Start noch keiner
 const syncDirty=()=>JSON.stringify(D)!==synced;
 function schedSync(ms){
@@ -121,7 +121,7 @@ async function syncNow(){
  if(syncBusy){syncAgain=true;return}syncBusy=true;
  clearTimeout(syncT);syncT=null;
  const js=JSON.stringify(D),dirty=synced!==null&&js!==synced;if(dirty)syncLast=Date.now();
- let j=null;
+ let j=null,neuP=false;
  try{
   const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
   const r=await fetch(SYNC_URL+'/sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sha256('lernstern:'+sync.code),data:D}),signal:c.signal});
@@ -136,6 +136,7 @@ async function syncNow(){
   motOld=!!(j.data&&!('bd' in j.data));
   // Verpasste Tagesziele werden nur nach einem Abgleich vom selben Tag gebucht (Abschnitte pa, pe und Feld mz im neuen Worker)
   dayOld=!!(j.data&&!('pa' in j.data));syncDay=new Date().toDateString();
+  neuP=!!window.Preise&&Preise.apply();   // von den Eltern geänderte Preise, vor dem Buchen in citySync
   if(window.bwGifts)bwGifts(!!sync.base);
   if(window.citySync)citySync();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
@@ -143,7 +144,7 @@ async function syncNow(){
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
  if(syncAgain){syncAgain=false;schedSync(2500)}
- if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -429,12 +430,15 @@ function render(){
    }
    const all=btn('Alle Sterne beider Kinder zurücksetzen',()=>ask(null,'alle Sterne beider Kinder'),'no');all.style.width='100%';all.style.marginTop='12px';parts.push(all);
   }
+  if(window.Preise)parts.push(...Preise.parent());
   if(window.motParent)parts.push(...motParent());
   if(window.bwParent)parts.push(...bwParent());
   if(window.animParent)parts.push(...animParent());
   if(window.toneParent)parts.push(...toneParent());
   parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
   app.append(...parts);
+ }else if(S.view==='preise'){
+  Preise.page(app);
  }else if(S.view==='pwchg'){
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort wiederholen'});
@@ -475,7 +479,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(['home','pw','parent','pwchg','syncset'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(['home','pw','parent','pwchg','syncset','preise'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
@@ -490,7 +494,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){if(window.bwDays)bwDays();syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
@@ -501,4 +505,4 @@ document.addEventListener('visibilitychange',()=>{
 });addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
