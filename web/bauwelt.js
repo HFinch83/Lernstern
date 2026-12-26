@@ -135,12 +135,13 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 // BS.tk[n] = Zeit des letzten gemeinsamen Stands, BS.sent[n+'_js'] = dieser Stand selbst.
 // Weicht der lokale Stand davon ab, ist er noch nicht hochgeladen. Hat inzwischen ein anderes Gerät etwas
 // hochgeladen, werden beide Änderungen zusammengeführt (cityMerge), damit nichts verloren geht.
-BS.tk=BS.tk||{};BS.sent=BS.sent||{};BS.mz=BS.mz||{};
+BS.tk=BS.tk||{};BS.sent=BS.sent||{};BS.mz=BS.mz||{};BS.pd=BS.pd||{};
 const withMz=(o,mz)=>{if(mz)o.mz=mz;return o};   // mz = verpasste Tagesziele, siehe dayCheck
 // Bis v1.29 wurde der Stand schon vor dem Hochladen gemerkt: dann ist er kein gemeinsamer Stand
 for(const k of KIDS)if(BS.sent[k.name]!==BS.tk[k.name])delete BS.sent[k.name+'_js'];
 const storeB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}};
-const cityState=n=>withMz({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0},BS.mz[n]);
+const withPd=(o,pd)=>{if(pd)o.pd=pd;return o};   // pd = schon bezahlte Aufgaben, siehe bwEarn
+const cityState=n=>withPd(withMz({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0},BS.mz[n]),BS.pd[n]);
 const cityJs=n=>JSON.stringify(cityState(n));
 const cityDirty=n=>cityJs(n)!==BS.sent[n+'_js'];
 let cityTimer=null,cityDue=0,cityLast=0,cityBusy=false,cityAgain=false;
@@ -215,13 +216,17 @@ function cityMerge(o,l,c){
   if(B)out.push(B);
  }
  const z=mzMerge(o.mz,l.mz,c.mz);coin+=z.back;
- return withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz);
+ const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.both*PER;
+ return withPd(withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz),pd.pd);
 }
 function cityTake(n,st){
- const c=withMz({lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},st.mz),cj=JSON.stringify(c),old=BS.sent[n+'_js'];
+ // Kennt der Cloud-Stand pd noch nicht (alter Worker), gilt das zuletzt gemeinsame Buch. Sonst wäre dieser Stand hier immer
+ // „geändert“, und zwei Geräte würden abwechselnd ohne Ende hochladen.
+ const old=BS.sent[n+'_js'],pd=st.pd||(old?JSON.parse(old).pd:BS.pd[n]);
+ const c=withPd(withMz({lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},st.mz),pd),cj=JSON.stringify(c);
  const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
  const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
- BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];siteSet();
+ BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];if(m.pd)BS.pd[n]=m.pd;else delete BS.pd[n];siteSet();
  BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;mailKeep(n);
  // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
  return !!open&&!m.lib.includes(open);
@@ -982,9 +987,29 @@ const GIFTS=[5,10,20,50,100];
 function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
-// richtige Antwort: Münzen für die Stadtkasse
-window.bwEarn=function(n){if(!n)return;addCoin(n,PER);robQuiz(n);saveB()};
-window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(right*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+// ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
+// Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
+// Tagesziel und nichts gegen Räuber (siehe answer in app.js).
+// BS.pd[kind] = Buch der gelösten Aufgaben: je Aufgabe 8 Zeichen, 5 für die Aufgabe (Hash aus Frage und Antwort) und
+// 3 für den Tag. Liegt mit den Münzen in einem Stand (/stadt), gilt also auf allen Geräten des Kindes.
+const p64=(v,l)=>{let s='';while(l--){s=P64[v%64]+s;v=Math.floor(v/64)}return s};
+const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
+const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
+const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
+const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
+// both = Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
+function pdMerge(o,l,c){
+ if(!l||!c||l===c)return {pd:l||c,both:0};
+ const O=pdMap(o),L=pdMap(l),C=pdMap(c);let both=0;
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))both++;L.set(k,Math.max(d,e||0))}
+ return {pd:pdStr(L),both};
+}
+// Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
+window.bwOld=n=>{const m=pdMap(BS.pd[n]);return q=>m.has(taskKey(q))};
+// Neue Aufgabe richtig gelöst
+window.bwEarn=function(n,q){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,PER);robQuiz(n);saveB()};
+// neu = in dieser Runde richtig gelöste neue Aufgaben
+window.bwEndNote=function(n,neu){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
@@ -1184,11 +1209,11 @@ const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
 window.bwRobbed=function(n,short){
  robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
  for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,Raub.art(R.k).q-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
-  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${muenzen(c)} ${c>1?'sind':'ist'} versteckt.`:`${R.name} hat keine Münzen gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${muenzen(c)} ${c>1?'sind':'ist'} versteckt.`:`${R.name} hat keine Münzen gefunden.`} Löse noch ${q} neue ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
   out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},Raub.bild(R.k,72),
    h('p',{style:'font-weight:700',textContent:`🦹 ${R.name} ist in „${B.name}“!`}),
    h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${muenzen(c)} versteckt.`:'Er hat keine Münzen gefunden.')}),
-   h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
+   h('p',{textContent:`Löse noch ${q} neue ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
    h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
  return out;
 };
@@ -1211,7 +1236,7 @@ function sendBox(n,B,L,done){
  box.append(pick);
  const k=S.rcf;if(!k){if(today&&!out)box.append(h('p',{className:'mut',textContent:'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));return box}
  const a=Raub.art(k),wait=a.week?robWeek(n):0;
- box.append(p(a.txt),p(`Er versteckt bis zu ${muenzen(a.max)}, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Münzen dafür.`));
+ box.append(p(a.txt),p(`Er versteckt bis zu ${muenzen(a.max)}, bis die Polizei ihn fängt oder ${o} ${a.q} neue Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Münzen dafür.`));
  const no=out?'Dein Räuber ist noch unterwegs.':today?'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.':wait?`${a.name} kommt nur einmal in der Woche. Noch ${wait} Tag${wait>1?'e':''}.`:'';
  if(no)box.append(h('p',{className:'mut',textContent:no}));
  box.append(row(...(no?[]:[btn('Losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen(),k};if(a.week)B.rg=t;done()},'pri')]),btn(no?'OK':'Abbrechen',()=>{S.rcf=false;render()})));
@@ -1801,7 +1826,7 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
    h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),

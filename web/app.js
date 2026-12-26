@@ -155,19 +155,30 @@ const muenzen=n=>n+(n===1?' Münze':' Münzen');
 const btn=(text,fn,cls='')=>h('button',{type:'button',textContent:text,onclick:fn,className:cls});
 const go=s=>{if(s.view!=='home'&&!s.who)s.who=S.who;if(tm){clearInterval(tm);tm=null}S=s;render()};
 const topics=(cl,id)=>Object.keys(id==='m'?MT[cl]:T[id]);
+const pool=(id,t)=>t?T[id][t]:Q[id].concat(...Object.values(T[id]));
+const wer=()=>AV[S.who]?S.who:AVCL[S.cl];
+const istAlt=n=>window.bwOld?bwOld(n):()=>false;   // schon einmal gelöst, siehe bwEarn in bauwelt.js
+// Neue Aufgaben kommen zuerst, damit das Tagesziel zu schaffen ist: nur sie bringen etwas
 function start(cl,id,name,t){
+ const alt=istAlt(wer());
  let qs;
- if(id==='m'){const g=mix(t?MT[cl][t].map(i=>M[cl][i]):M[cl]);qs=Array.from({length:N},(_,i)=>g[i%g.length]())}
- else{const pool=t?T[id][t]:Q[id].concat(...Object.values(T[id]));qs=mix(pool).slice(0,N).map(([q,a,x,y,why])=>({q,a,why,opts:mix([a,x,y])}))}
- go({view:'quiz',cl,id,name,t,qs,i:0,right:0,input:'',given:null});
+ if(id==='m'){const g=mix(t?MT[cl][t].map(i=>M[cl][i]):M[cl]);const da=new Set(),frei=q=>!alt(q)&&!da.has(q.q+'|'+q.a);
+  qs=Array.from({length:N},(_,i)=>{let q=g[i%g.length]();for(let k=1;k<40&&!frei(q);k++)q=g[(i+k)%g.length]();da.add(q.q+'|'+q.a);return q})}
+ else{const p=mix(pool(id,t)),old=p.filter(([q,a])=>alt({q,a})),neu=p.filter(x=>!old.includes(x));qs=mix([...neu,...old].slice(0,N)).map(([q,a,x,y,why])=>({q,a,why,opts:mix([a,x,y])}))}
+ go({view:'quiz',cl,id,name,t,qs,i:0,right:0,neu:0,input:'',given:null});
 }
 function answer(v){
  if(S.given!==null||v==='')return;
  const q=S.qs[S.i];
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
  S.given=v;S.ok=ok;sound(ok);
- if(ok){S.right++;const k=S.cl+S.id;addStar(k);if(window.bwEarn)bwEarn(AV[S.who]?S.who:AVCL[S.cl]);}
- if(window.motAnswer)motAnswer(AV[S.who]?S.who:AVCL[S.cl],ok,S.cl+S.id);
+ const n=wer();S.old=istAlt(n)(q);
+ if(ok)S.right++;
+ // Eine wiederholte Aufgabe bringt nichts mehr
+ if(!S.old){
+  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q)}
+  if(window.motAnswer)motAnswer(n,ok,S.cl+S.id);
+ }
  render();
 }
 function next(){S.i++;S.input='';S.given=null;if(S.i>=S.qs.length)S.view='end';render()}
@@ -297,8 +308,8 @@ function render(){
   if(kid&&window.motClass)app.append(motClass(kid.name));
   app.append(list);
  }else if(S.view==='topics'){
-  const {cl,id,name}=S;
-  list.append(btn('Alles gemischt',()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t,()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
+  const {cl,id,name}=S,alt=istAlt(wer()),fertig=t=>id!=='m'&&pool(id,t).every(([q,a])=>alt({q,a}))?' ✓':'';   // ✓ = alles schon gelöst
+  list.append(btn('Alles gemischt'+fertig(),()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t+fertig(t),()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
    const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
  }else if(S.view==='figur'){
@@ -434,7 +445,7 @@ function render(){
   const ok=btn('Speichern',submit,'pri');ok.style.width='100%';ok.style.marginTop='8px';app.append(ok);
  }else if(S.view==='quiz'){
   const q=S.qs[S.i],done=S.given!==null;
-  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.right}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
+  app.append(btn('✕ Beenden',()=>go({view:'class',cl:S.cl})),h('p',{className:'mut',textContent:`${S.name} · Frage ${S.i+1} von ${S.qs.length} · ★ ${S.neu}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
   if(q.type==='num'){
    app.append(h('div',{className:'disp'+(done?(S.ok?' ok':' no'):''),textContent:S.input}));
    if(!done){const pad=h('div',{className:'pad'});
@@ -447,14 +458,16 @@ function render(){
   if(done){const f=h('div',{className:'fb '+(S.ok?'ok':'no')},h('p',{textContent:S.ok?'Richtig! 🎉':`Noch nicht. Richtig ist: ${q.a}`}),h('p',{textContent:q.why}));
    const kid=AV[S.who]?S.who:AVCL[S.cl];
    if(S.feelI!==S.i){S.feelI=S.i;S.feel=kid&&window.motFeel?motFeel(kid,S.ok,S.i*3+S.right,Math.random()):(window.motMouse&&motMouse(S.ok,S.i*3+S.right))}
+   if(S.old)f.append(h('p',{className:'mut',textContent:'🔁 Diese Aufgabe hast du schon einmal gelöst. Wiederholen ist gute Übung, zählt aber nicht noch einmal.'}));
    if(S.feel)f.append(S.feel);
    const n=btn('Weiter →',next,'pri');n.style.width='100%';f.setAttribute('role','status');app.append(f,n)}
  }else{
   list.append(btn('Noch eine Runde',()=>start(S.cl,S.id,S.name,S.t),'pri'),btn('Anderes Fach',()=>go({view:'class',cl:S.cl})));
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
-  if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.right,S.qs.length):[];app.append(...S.me);
-  if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.right,t)}if(S.nw)app.append(S.nw);
-  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.right):null;if(S.bwn)app.append(S.bwn);
+  if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.qs.length):[];app.append(...S.me);
+  if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.neu,t)}if(S.nw)app.append(S.nw);
+  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu):null;if(S.bwn)app.append(S.bwn);
+  if(S.neu<S.right)app.append(h('p',{className:'mut',textContent:S.neu?`🔁 ${S.right-S.neu} davon ${S.right-S.neu>1?'waren Wiederholungen und zählen':'war eine Wiederholung und zählt'} nicht noch einmal.`:'🔁 Das waren alles Wiederholungen. Neue Aufgaben findest du immer in Mathe bei „Alles gemischt“.'}));
   app.append(list);
  }
  badge();if(window.onRender)onRender();
