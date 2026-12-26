@@ -139,6 +139,7 @@ async function syncNow(){
   neuP=!!window.Preise&&Preise.apply();   // von den Eltern geänderte Preise, vor dem Buchen in citySync
   if(window.bwGifts)bwGifts(!!sync.base);
   if(window.citySync)citySync();
+  if(window.figSync)figSync();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
   syncMsg=j.limit?'Das Tageslimit der Cloud ist erreicht. Alles bleibt auf diesem Gerät gespeichert und wird später abgeglichen.':'✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
@@ -503,6 +504,7 @@ document.addEventListener('visibilitychange',()=>{
  const free=last=>cloudN()<300||Date.now()-last>cloudGap();
  if(syncDirty()&&free(syncLast))syncNow();
  if(window.cityFlush)cityFlush(free);
+ if(window.figFlush)figFlush(free);
 });addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
