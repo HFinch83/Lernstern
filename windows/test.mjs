@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 const [exe,out]=process.argv.slice(2).map(p=>resolve(p)),warte=ms=>new Promise(r=>setTimeout(r,ms));
-const env={...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9333'};
+const env={...process.env,LERNSTERN_TEST_PORT:'9333'};
 const starten=()=>{const p=spawn(exe,{env});p.ende=new Promise(r=>p.on('exit',c=>r(c)));return p};
 async function verbinden(){
  let grund='';
@@ -40,7 +40,7 @@ const r=await s.locator('.bwc').first().boundingBox(),x=r.x+r.width/2,y=r.y+r.he
 await s.locator('.bwc').first().scrollIntoViewIfNeeded();
 await s.mouse.move(x,y);await s.mouse.wheel(0,-200);
 await s.mouse.down({button:'right'});await s.mouse.move(x+60,y+20,{steps:4});await s.mouse.up({button:'right'});
-await warte(800);await bild(s,'3-stadt');
+await warte(800);await bild(s,'3-stadt');console.log('BILD '+(await s.screenshot({type:'jpeg',quality:60})).toString('base64'));
 console.log('Bauplatz:',Math.round(r.width),'x',Math.round(r.height));
 
 // Cloud erreichbar (nur lesen, zufällige Kennung)

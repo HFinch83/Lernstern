@@ -82,7 +82,9 @@ class Fenster : Form {
   }
 
   async Task Laden() {
-    var env = await CoreWebView2Environment.CreateAsync(null, Program.Daten);
+    var port = Environment.GetEnvironmentVariable("LERNSTERN_TEST_PORT"); int nr; // nur für windows/test.mjs
+    var opt = new CoreWebView2EnvironmentOptions(int.TryParse(port, out nr) ? "--remote-debugging-port=" + nr : "");
+    var env = await CoreWebView2Environment.CreateAsync(null, Program.Daten, opt);
     await web.EnsureCoreWebView2Async(env);
     var c = web.CoreWebView2; var s = c.Settings;
     s.AreDefaultContextMenusEnabled = false; s.AreDevToolsEnabled = false; s.AreBrowserAcceleratorKeysEnabled = false;
