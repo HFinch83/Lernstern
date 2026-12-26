@@ -2,3 +2,5 @@ build/
 out/
 *.jks
 keypass*
+windows/obj/
+windows/bin/
