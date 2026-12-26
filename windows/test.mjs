@@ -1,7 +1,7 @@
 // Probelauf auf einem echten Windows (GitHub-Runner): node windows/test.mjs <Lernstern.exe> <Bilder-Ordner>
 // Steuert die laufende App über das DevTools-Protokoll. Schreibt nichts in die Cloud.
-import {spawn} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {execSync,spawn} from 'node:child_process';
+import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
@@ -10,15 +10,17 @@ const env={...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugg
 const starten=()=>{const p=spawn(exe,{env});p.ende=new Promise(r=>p.on('exit',c=>r(c)));return p};
 async function verbinden(){
  let grund='';
- for(let i=0;i<30;i++){
+ for(let i=0;i<20;i++){
   try{const b=await chromium.connectOverCDP('http://127.0.0.1:9333');const s=b.contexts()[0].pages().find(x=>x.url().startsWith('https://lernstern.example/'));if(s)return [b,s];grund='Seiten: '+b.contexts()[0].pages().map(x=>x.url());await b.close()}catch(e){grund=e.message}
   await warte(1000);
  }
  await bildschirm();
+ console.log('BILD '+readFileSync(out+'/klein.jpg').toString('base64'));
+ console.log(execSync('tasklist').toString().split('\n').filter(z=>/lernstern|webview/i.test(z)).join('\n'));
  throw new Error('App ist nicht gestartet (Exitcode '+app.exitCode+'): '+grund);
 }
 // Foto vom ganzen Bildschirm: zeigt auch Fenster und Fehlermeldungen
-const bildschirm=()=>new Promise(r=>spawn('powershell',['-NoProfile','-Command',`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${out}\\4-bildschirm.png')`],{stdio:'inherit'}).on('exit',r));
+const bildschirm=()=>new Promise(r=>spawn('powershell',['-NoProfile','-Command',`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${out}\\4-bildschirm.png');(New-Object Drawing.Bitmap $i,900,([int](900*$b.Height/$b.Width))).Save('${out}\\klein.jpg',[Drawing.Imaging.ImageFormat]::Jpeg)`],{stdio:'inherit'}).on('exit',r));
 const bild=(s,n)=>s.screenshot({path:`${out}/${n}.png`});
 const klick=async(s,t)=>{await s.locator('button',{hasText:t}).first().click();await warte(500)};
 const sicht=s=>s.evaluate(()=>S.view);
