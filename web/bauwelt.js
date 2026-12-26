@@ -157,6 +157,7 @@ async function cityCall(body){
  try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
+window.cityCall=cityCall;   // auch für die Bausteinfiguren (figur.js)
 // Verpasste Tagesziele zusammenführen. Hat beides denselben Tag gebucht (oder zurückgegeben), zählt er nur einmal:
 // back = Münzen, die dafür zurück müssen.
 function mzMerge(o,l,c){
