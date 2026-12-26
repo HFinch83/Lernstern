@@ -166,7 +166,7 @@ function answer(v){
  const q=S.qs[S.i];
  const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;
  S.given=v;S.ok=ok;sound(ok);
- if(ok){S.right++;const k=S.cl+S.id;addStar(k);if(window.bwEarn)bwEarn(AV[S.who]?S.who:AVCL[S.cl]);}
+ if(ok){S.right++;const k=S.cl+S.id;addStar(k);if(window.bwEarn){S.pay=bwEarn(AV[S.who]?S.who:AVCL[S.cl],q);S.got=(S.got||0)+S.pay}}
  if(window.motAnswer)motAnswer(AV[S.who]?S.who:AVCL[S.cl],ok,S.cl+S.id);
  render();
 }
@@ -447,6 +447,7 @@ function render(){
   if(done){const f=h('div',{className:'fb '+(S.ok?'ok':'no')},h('p',{textContent:S.ok?'Richtig! 🎉':`Noch nicht. Richtig ist: ${q.a}`}),h('p',{textContent:q.why}));
    const kid=AV[S.who]?S.who:AVCL[S.cl];
    if(S.feelI!==S.i){S.feelI=S.i;S.feel=kid&&window.motFeel?motFeel(kid,S.ok,S.i*3+S.right,Math.random()):(window.motMouse&&motMouse(S.ok,S.i*3+S.right))}
+   if(S.ok&&S.pay===0&&window.bwOldTask)f.append(bwOldTask(kid)||'');
    if(S.feel)f.append(S.feel);
    const n=btn('Weiter →',next,'pri');n.style.width='100%';f.setAttribute('role','status');app.append(f,n)}
  }else{
@@ -454,7 +455,7 @@ function render(){
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.right,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.right,t)}if(S.nw)app.append(S.nw);
-  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.right):null;if(S.bwn)app.append(S.bwn);
+  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.right,S.got):null;if(S.bwn)app.append(S.bwn);
   app.append(list);
  }
  badge();if(window.onRender)onRender();
