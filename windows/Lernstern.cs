@@ -123,7 +123,7 @@ class Fenster : Form {
   // Beim Schließen verschwindet das Fenster sofort; die App bekommt noch 4 Sekunden, um den Rest hochzuladen
   protected override async void OnFormClosing(FormClosingEventArgs e) {
     base.OnFormClosing(e);
-    if (ende || e.CloseReason != CloseReason.UserClosing || web.CoreWebView2 == null) return;
+    if (ende || e.CloseReason == CloseReason.WindowsShutDown || web.CoreWebView2 == null) return;
     e.Cancel = true; if (schliesst) return;
     schliesst = true; web.Visible = false; Hide();
     await Task.Delay(4000);

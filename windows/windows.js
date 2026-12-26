@@ -42,7 +42,8 @@ const MAUS=[
 function hinweis(){document.querySelectorAll('.bwhint').forEach(p=>{let t=p.textContent;for(const [a,b] of MAUS)t=t.replace(a,b);if(t!==p.textContent)p.textContent=t})}
 addEventListener('DOMContentLoaded',()=>{
  const st=document.createElement('style');
- st.textContent=`@media (min-width:900px){
+ st.textContent=`.who button:has(.av){width:100%}
+@media (min-width:900px){
 main:has([aria-label="Bauplatz"],[aria-label="Bau ansehen"]){max-width:1100px}
 .bwc[aria-label="Bauplatz"],.bwc[aria-label="Bau ansehen"]{height:max(420px,calc(100vh - 480px))}}`;
  document.head.append(st);

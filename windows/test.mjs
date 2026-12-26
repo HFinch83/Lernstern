@@ -61,10 +61,12 @@ const zwei=starten();assert.equal(await Promise.race([zwei.ende,warte(10000).the
 
 // Fenster schließen wie mit dem X, neu starten: die Stadt ist noch da
 const zu=()=>new Promise(r=>spawn('taskkill',['/PID',String(app.pid)],{stdio:'inherit'}).on('exit',r));
+await s.evaluate(()=>document.addEventListener('visibilitychange',()=>{localStorage['test-versteckt']=document.hidden}));
 const t0=Date.now();await zu();assert.equal(await Promise.race([app.ende,warte(20000).then(()=>'läuft noch')]),0);
-console.log('Beendet nach',Date.now()-t0,'ms');await b.close().catch(()=>{});await warte(1500);
+const dauer=Date.now()-t0;console.log('Beendet nach',dauer,'ms');assert.ok(dauer>3500,'keine Zeit zum Hochladen');await b.close().catch(()=>{});await warte(1500);
 app=starten();[b,s]=await verbinden();await s.waitForSelector('.av');
 assert.match(await s.evaluate(()=>localStorage['lernstern-bau']),/Windows-Stadt/);
+assert.equal(await s.evaluate(()=>localStorage['test-versteckt']),'true');
 await warte(1500);console.log('Spielstand nach Neustart: da. Fehler:',fehler);assert.deepEqual(fehler,[]);
 await bildschirm();
 assert.ok(existsSync(`${out}/4-bildschirm.png`));
