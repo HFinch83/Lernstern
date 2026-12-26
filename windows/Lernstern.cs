@@ -46,7 +46,7 @@ static class Program {
     Application.Run(new Fenster(zeigen));
   }
 
-  internal static void Fehler(Exception e) {
+  [MethodImpl(MethodImplOptions.NoInlining)] internal static void Fehler(Exception e) {
     if (e is WebView2RuntimeNotFoundException) {
       if (MessageBox.Show("Lernstern braucht „Microsoft Edge WebView2“. Das ist kostenlos von Microsoft.\n\nJetzt die Download-Seite öffnen?",
           "Lernstern", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)

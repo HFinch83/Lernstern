@@ -9,12 +9,16 @@ const [exe,out]=process.argv.slice(2).map(p=>resolve(p)),warte=ms=>new Promise(r
 const env={...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9333'};
 const starten=()=>{const p=spawn(exe,{env});p.ende=new Promise(r=>p.on('exit',c=>r(c)));return p};
 async function verbinden(){
- for(let i=0;i<60;i++){
-  try{const b=await chromium.connectOverCDP('http://127.0.0.1:9333');const s=b.contexts()[0].pages().find(x=>x.url().startsWith('https://lernstern.example/'));if(s)return [b,s];await b.close()}catch{}
+ let grund='';
+ for(let i=0;i<30;i++){
+  try{const b=await chromium.connectOverCDP('http://127.0.0.1:9333');const s=b.contexts()[0].pages().find(x=>x.url().startsWith('https://lernstern.example/'));if(s)return [b,s];grund='Seiten: '+b.contexts()[0].pages().map(x=>x.url());await b.close()}catch(e){grund=e.message}
   await warte(1000);
  }
- throw new Error('App ist nicht gestartet');
+ await bildschirm();
+ throw new Error('App ist nicht gestartet (Exitcode '+app.exitCode+'): '+grund);
 }
+// Foto vom ganzen Bildschirm: zeigt auch Fenster und Fehlermeldungen
+const bildschirm=()=>new Promise(r=>spawn('powershell',['-NoProfile','-Command',`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${out}\\4-bildschirm.png')`],{stdio:'inherit'}).on('exit',r));
 const bild=(s,n)=>s.screenshot({path:`${out}/${n}.png`});
 const klick=async(s,t)=>{await s.locator('button',{hasText:t}).first().click();await warte(500)};
 const sicht=s=>s.evaluate(()=>S.view);
@@ -60,6 +64,6 @@ console.log('Beendet nach',Date.now()-t0,'ms');await b.close().catch(()=>{});awa
 app=starten();[b,s]=await verbinden();await s.waitForSelector('.av');
 assert.match(await s.evaluate(()=>localStorage['lernstern-bau']),/Windows-Stadt/);
 await warte(1500);console.log('Spielstand nach Neustart: da. Fehler:',fehler);assert.deepEqual(fehler,[]);
-spawn('powershell',['-NoProfile','-Command',`Add-Type -A System.Windows.Forms,System.Drawing;$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save('${out}\\4-bildschirm.png')`],{stdio:'inherit'});
-await warte(5000);assert.ok(existsSync(`${out}/4-bildschirm.png`));
+await bildschirm();
+assert.ok(existsSync(`${out}/4-bildschirm.png`));
 await zu();await app.ende;process.exit(0);
