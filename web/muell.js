@@ -117,7 +117,7 @@ function bins(R){
 }
 // ---------- Bauteile ----------
 const DEF={tonnen:{id:'tonnen',name:'Mülltonnen',u:0,k:'x',g:'x',dir:false}};
-const GEB=['betriebshof','Betriebshof',0,35,'🚛',4,3,t=>{
+const GEB=['betriebshof','Betriebshof',0,105,'🚛',4,3,t=>{
  t.box(0,0,0,3,1,0,'beton');t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.S(3,1,0,'wfenster');
  t.box(0,0,1,3,1,1,'orange');t.S(3,1,1,'wfenster');t.S(2,1,1,'wfenster');t.flat(2,'flach',0,0,3,1);t.S(2,2,0,'tonnen');t.S(3,2,0,'stadtbaum')}];
 window.Muell={list,take,merge,clean,depot,tidy,step,piece,truck,bins,DEF,GEB,now};
