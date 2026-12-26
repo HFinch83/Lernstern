@@ -21,7 +21,7 @@ document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
 // Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Münzen]
-const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150],[52,175],[56,200],[60,225],[64,250]],LANDMAX=64;
+const LAND=[[24,90],[28,135],[32,180],[36,240],[40,300],[44,375],[48,450],[52,525],[56,600],[60,675],[64,750]],LANDMAX=64;
 // Alle Städte und Häuser eines Kindes zusammen: mehr Zeichen nimmt der Sync-Server nicht an (MAXW in worker.js und besuch.js)
 const FULL=445000;
 const landNext=B=>LAND.find(l=>l[0]>(B.n||12));
@@ -81,9 +81,12 @@ const CB=[
  ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
 // Preise in Münzen; Einnahmen (+) und Gehälter (−) pro Tag
-const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
+const COST={strasse:2,gehweg:2,beton:2,wohnung:9,buero:9,laden:12,krankenhaus:60,polizei:45,feuerwehr:45,heli:36,ampel:6,haltestelle:8,hydrant:4,stadtbaum:4,gleis:2,uebergang:4,bahnsteig:2,bahnuhr:6,see:2,bruecke:4,gbruecke:4,hoch:18,ghoch:18};
+// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Alte Preise“)
+const COST34={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
+const TAXMAX=10;   // mehr Steuern gibt es am Tag nicht, für alle Städte eines Kindes zusammen
 CB.push(...Kino.BL);CSP.push(['popcorn','Popcorn','x']);   // Kino: siehe kino.js
 CB.push(...Zoo.BL);CSP.push(...Zoo.SP);   // Zoo: siehe zoo.js
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
@@ -878,38 +881,38 @@ function mkT(w,d,f){
 }
 // [id, Name, Freischaltung ★, Preis 🪙, Zeichen, Breite, Tiefe, Bauplan]
 const GEB=[
- ['wohnhaus','Wohnhaus',0,10,'🏠',3,3,t=>{t.floor(0,'putz','wfenster');t.S(1,2,0,'tuer');t.floor(1,'putz','wfenster');t.gable(2,'dachr','dach','putz')}],
- ['mehrfam','Mehrfamilienhaus',0,18,'🏢',3,3,t=>{for(let z=0;z<4;z++)t.floor(z,'beton','wohnung');t.S(1,2,0,'glastuer');t.flat(4,'flach')}],
- ['baeckerei','Bäckerei',0,14,'🥐',3,3,t=>{t.floor(0,'putz','laden');t.S(0,2,0,'laden');t.S(2,1,0,'glastuer');t.floor(1,'putz','blumenf');t.gable(2,'dachh','holz','putz')}],
- ['schule','Schule',0,26,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
- ['krankenhaus','Krankenhaus',0,34,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
- ['polizei','Polizeiwache',0,24,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
- ['postamt','Postamt',0,25,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
+ ['wohnhaus','Wohnhaus',0,30,'🏠',3,3,t=>{t.floor(0,'putz','wfenster');t.S(1,2,0,'tuer');t.floor(1,'putz','wfenster');t.gable(2,'dachr','dach','putz')}],
+ ['mehrfam','Mehrfamilienhaus',0,54,'🏢',3,3,t=>{for(let z=0;z<4;z++)t.floor(z,'beton','wohnung');t.S(1,2,0,'glastuer');t.flat(4,'flach')}],
+ ['baeckerei','Bäckerei',0,42,'🥐',3,3,t=>{t.floor(0,'putz','laden');t.S(0,2,0,'laden');t.S(2,1,0,'glastuer');t.floor(1,'putz','blumenf');t.gable(2,'dachh','holz','putz')}],
+ ['schule','Schule',0,78,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
+ ['krankenhaus','Krankenhaus',0,102,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
+ ['polizei','Polizeiwache',0,72,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
+ ['postamt','Postamt',0,75,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
   t.box(0,2,0,3,2,0,'gehweg');t.S(0,2,0,'stadtbaum');t.S(3,2,0,'postkasten')}],
- ['feuerwache','Feuerwache',0,24,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
+ ['feuerwache','Feuerwache',0,72,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
  Muell.GEB,
- ['park','Park',0,8,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
+ ['park','Park',0,24,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
   for(const [x,y,id] of [[0,0,'baum'],[2,0,'busch'],[3,0,'apfel'],[0,1,'blume'],[2,1,'bank'],[3,1,'tulpe'],[0,3,'tanne'],[2,3,'brunnen'],[3,3,'sonnenbl']])t.S(x,y,0,id)}],
- ['spielplatz','Spielplatz',5,10,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
+ ['spielplatz','Spielplatz',5,30,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
   for(const [x,y,id] of [[3,0,'schaukel'],[3,2,'schaukel'],[3,1,'bank'],[3,3,'stadtbaum'],[0,2,'busch'],[1,2,'steine'],[0,3,'baum'],[1,3,'blume']])t.S(x,y,0,id)}],
- ['supermarkt','Supermarkt',10,22,'🛒',5,4,t=>{t.floor(0,'beton','laden');t.S(2,3,0,'glastuer');t.S(4,2,0,'laden');t.floor(1,'beton','');t.flat(2,'flach')}],
- ['kindergarten','Kindergarten',10,16,'🧸',4,3,t=>{t.floor(0,'gelb','rundf');t.S(2,2,0,'tuerrot');t.S(0,2,0,'blau');t.S(3,2,0,'rot');t.gable(1,'dachb','blau','gelb')}],
- ['eiscafe','Eiscafé',15,12,'🍦',3,3,t=>{t.floor(0,'putz','laden',0,0,2,1);t.S(0,1,0,'glastuer');t.S(2,1,0,'laden');t.floor(1,'putz','wfenster',0,0,2,1);t.gable(2,'dachr','dach','putz',0,0,2,1);
+ ['supermarkt','Supermarkt',10,66,'🛒',5,4,t=>{t.floor(0,'beton','laden');t.S(2,3,0,'glastuer');t.S(4,2,0,'laden');t.floor(1,'beton','');t.flat(2,'flach')}],
+ ['kindergarten','Kindergarten',10,48,'🧸',4,3,t=>{t.floor(0,'gelb','rundf');t.S(2,2,0,'tuerrot');t.S(0,2,0,'blau');t.S(3,2,0,'rot');t.gable(1,'dachb','blau','gelb')}],
+ ['eiscafe','Eiscafé',15,36,'🍦',3,3,t=>{t.floor(0,'putz','laden',0,0,2,1);t.S(0,1,0,'glastuer');t.S(2,1,0,'laden');t.floor(1,'putz','wfenster',0,0,2,1);t.gable(2,'dachr','dach','putz',0,0,2,1);
   t.S(0,2,0,'schirm');t.S(1,2,0,'weg');t.S(2,2,0,'schirm')}],
- ['fachwerkhaus','Fachwerkhaus',20,12,'🏡',3,3,t=>{t.floor(0,'fachwerk','laden');t.S(1,2,0,'tuerrot');t.floor(1,'fachwerk','laden');t.gable(2,'dachr','dach','fachwerk')}],
- ['marktplatz','Marktplatz',20,12,'⛲',4,4,t=>{t.box(0,0,0,3,3,0,'weg');for(const [x,y,id] of [[1,1,'brunnen'],[0,0,'laterne'],[3,3,'laterne'],[3,0,'stadtbaum'],[0,3,'stadtbaum'],[2,2,'bank']])t.S(x,y,0,id)}],
- ['buecherei','Bücherei',25,18,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
- ['buerohaus','Bürohaus',30,22,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
- ['freibad','Freibad',30,18,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
+ ['fachwerkhaus','Fachwerkhaus',20,36,'🏡',3,3,t=>{t.floor(0,'fachwerk','laden');t.S(1,2,0,'tuerrot');t.floor(1,'fachwerk','laden');t.gable(2,'dachr','dach','fachwerk')}],
+ ['marktplatz','Marktplatz',20,36,'⛲',4,4,t=>{t.box(0,0,0,3,3,0,'weg');for(const [x,y,id] of [[1,1,'brunnen'],[0,0,'laterne'],[3,3,'laterne'],[3,0,'stadtbaum'],[0,3,'stadtbaum'],[2,2,'bank']])t.S(x,y,0,id)}],
+ ['buecherei','Bücherei',25,54,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
+ ['buerohaus','Bürohaus',30,66,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
+ ['freibad','Freibad',30,54,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
  ...Haus.GEB,
- ['kbahnhof','Kleiner Bahnhof',0,15,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
- ['flughafen','Flughafen',0,50,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
+ ['kbahnhof','Kleiner Bahnhof',0,45,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
+ ['flughafen','Flughafen',0,150,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
- ['hafen','Hafen',0,40,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
+ ['hafen','Hafen',0,120,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
   t.box(0,2,0,4,2,0,'gehweg');for(let x=0;x<5;x++)t.S(x,3,0,x%2?'steg:1':'see')}],
- ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
- ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
- ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
+ ['bahnhof','Bahnhof',40,90,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
+ ['hochhaus','Hochhaus',60,96,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
+ ['rathaus','Rathaus',80,120,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
  Kino.GEB,
  Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
@@ -920,7 +923,7 @@ function houseT(H){
  const mx=Math.min(...ks.map(a=>a[0])),my=Math.min(...ks.map(a=>a[1])),mz=Math.min(...ks.map(a=>a[2]));
  const mv=o=>{const r={};for(const k in o||{}){const [x,y,z]=k.split(',').map(Number);r[(x-mx)+','+(y-my)+','+(z-mz)]=o[k]}return r};
  const nb=Object.keys(H.b||{}).length;
- return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(3,Math.ceil(nb/2)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
+ return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(9,Math.ceil(nb*1.5)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
 }
 // Bauplan um q Vierteldrehungen drehen (auch Dach und Treppe drehen mit)
 function rotT(T,q){
@@ -937,12 +940,29 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40,FAST=40;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
+const PER=2,START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 // Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
-const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
+const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||2:0};
+// ---------- Alte Preise ----------
+// Beim Abbauen gibt es zurück, was das Teil gekostet hat. Bei Gebäuden steht der Preis in B.gp. Für einzelne Teile, die
+// nicht den heutigen Preis gekostet haben (vor v1.35 gebaut oder die geschenkten Straßen einer neuen Stadt), steht er in
+// B.op: je Teil 4 Zeichen für x, y, z und Preis. Fehlt B.op, war die Stadt seit dem Update noch nicht offen.
+const P64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+const opKey=k=>k.split(',').map(c=>P64[c]).join('');
+const opAt=(B,k)=>{const s=B.op||'',q=opKey(k);for(let i=0;i<s.length;i+=4)if(s.startsWith(q,i))return i;return -1};
+const oldP=(B,k)=>{const i=opAt(B,k);return i<0?null:P64.indexOf(B.op[i+3])};   // null = heutiger Preis
+function setOldP(B,k,p){const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);if(p!=null)B.op=(B.op||'')+opKey(k)+P64[p]}
+const paid=(B,k)=>{if(!B.b[k])return 0;const p=oldP(B,k);return p==null?costOf(B.b[k]):p};
+function markOld(B){
+ if(B.op!=null)return false;
+ const g=B.grp||{},o=[],add=(k,v)=>{const [id]=parseB(v);if(DEF[id])o.push(opKey(k)+P64[COST34[id]||1])};
+ for(const k in B.b)if(!g[k])add(k,B.b[k]);
+ for(const m of Object.values(B.gp||{}))for(const k in m.u||{})if(g[k])add(k,m.u[k]);   // Straßen unter den Rampen einer Brücke
+ B.op=o.join('');return true;
+}
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hasCity=n=>lib(n).some(B=>B.city);
 // ---------- Münz-Geschenke der Eltern ----------
@@ -1038,11 +1058,13 @@ function census(B){
  const need=[['🏥','Krankenhaus',g('krankenhaus')>0],['🚓','Polizeiwache',g('polizei')>0],['🚒','Feuerwache',g('feuerwehr')>0],['🌳','3 Bäume oder Pflanzen',green>=3],['👥','10 Einwohner',people>=10],['🧹','Saubere Straßen',Muell.tidy(B,siteOf(B))]];
  return {c,inc,out,people,need,happy:need.filter(x=>x[2]).length};
 }
+// Steuern dieser Stadt am Tag: was die Städte davor in der Liste vom Höchstbetrag übrig lassen
+function taxOf(n,B,C){let left=TAXMAX;for(const X of lib(n)){if(X.id===B.id)break;if(X.city)left-=census(X).inc}return Math.max(0,Math.min(left,C.inc))}
 // einmal am Tag: Steuern rein, Gehälter raus (höchstens 7 Tage nachgerechnet)
 function settle(B,n){
  const t=dstr(new Date());if(!B.day){B.day=t;return}if(B.day===t)return;
  const days=Math.min(7,Math.round((new Date(t)-new Date(B.day))/864e5));B.day=t;if(days<1)return;
- const C=census(B),net=days*(C.inc-C.out);addCoin(n,net);B.last={days,inc:days*C.inc,out:days*C.out};saveB();
+ const C=census(B),inc=taxOf(n,B,C),net=days*(inc-C.out);addCoin(n,net);B.last={days,inc:days*inc,out:days*C.out};saveB();
 }
 const SIM=new Map();
 const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4','#546e7a','#fdd835'];
@@ -1455,6 +1477,7 @@ window.bwLibRender=function(app){
  const gn=giftNote(n);if(gn)app.append(h('div',{className:'fb ok bwgn',role:'status',textContent:gn}));
  const city=btn(L.length<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city).length+1),b:{},f:{},city:true,n:CITYN};
   for(let i=4;i<16;i++)for(const [x,y] of [[i,4],[i,15],[4,i],[15,i],[i,10]])B.b[x+','+y+',0']='strasse';
+  B.op=Object.keys(B.b).map(k=>opKey(k)+'0').join('');   // geschenkt: gibt beim Abbauen nichts zurück
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
@@ -1529,10 +1552,11 @@ window.bwRender=function(app){
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
  const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
- if(B.city){settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
+ if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
- const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
+ // Teil in Feld k austauschen (v = null: weg) und bezahlen; op = alter Preis, wenn Rückgängig ein altes Teil zurückholt
+ const swap=(k,v,op)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setOldP(B,k,v?op:null);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
@@ -1614,7 +1638,7 @@ window.bwRender=function(app){
    const gid=B.grp[k];
    if(gid?Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)}):isPad(x,y,vz+1)){tell('🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.');return}
    if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
-   ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
+   ED.undo.push([k,B.b[k]||null,B.f[k]||null,oldP(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
@@ -1626,13 +1650,13 @@ window.bwRender=function(app){
   if(taken(x,y,tz)){tell('Hier ist kein Platz.');return}
   // Straße und Gleis kreuzen sich: daraus wird ein Bahnübergang
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
-   if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
+   if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-paid(B,g);
     if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
-   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,to);B.b[g]=to;tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+   if(to){const c=costOf(to)-paid(B,g);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
+    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
@@ -1641,7 +1665,7 @@ window.bwRender=function(app){
    const F=figs[ED.fig];if(!F)return;if(tz+1>=HMAX||B.b[at(x,y,tz+1)]||B.f[at(x,y,tz+1)]){tell('Die Figur braucht zwei Blöcke Platz nach oben.');return}
    ED.undo.push([k,null,null]);B.f[k]=F.fig;
   }else{const c=B.city?costOf(ED.sel):0;if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-   ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
+   ED.undo.push([k,null,null]);swap(k,DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel)}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
   store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():ED.mode==='build'&&ED.sel==='see'?seaTip():'');
@@ -1660,11 +1684,11 @@ window.bwRender=function(app){
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
-   const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
+   const [k,b,f,op]=u;swap(k,b,op);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
- const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell('⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 40).');return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
+ const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell(`⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 ${GEBD.hafen.p}).`);return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
   b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
@@ -1777,8 +1801,8 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen, Abbauen gibt sie zurück.`}),
-   h('p',{textContent:`Jeden Tag: +${C.inc} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}

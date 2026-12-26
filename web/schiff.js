@@ -4,7 +4,7 @@
 (function(){
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]],key=(x,y)=>x+','+y,cellOf=k=>k.split(',').map(Number),PI=Math.PI;
 // Zum Kaufen, Buchstabe = Eintrag in B.sf
-const SHIPS=[['s','Segelboot','⛵',20],['f','Fähre','⛴️',40],['k','Kreuzfahrtschiff','🛳️',80]];
+const SHIPS=[['s','Segelboot','⛵',60],['f','Fähre','⛴️',120],['k','Kreuzfahrtschiff','🛳️',240]];
 // b = Fischerboot (gehört zum Hafen). l Länge, v Geschwindigkeit, c Farbe, stop = Pause am Ziel
 const KIND={b:{l:.8,v:.8,c:'#1e88e5',stop:3},s:{l:.9,v:1,c:'#e53935',stop:1},f:{l:1.3,v:.9,c:'#00897b',stop:2.5},k:{l:1.8,v:.7,c:'#3949ab',stop:2}};
 const AWAY=9,OPEN=1.2,GIVEUP=12;
