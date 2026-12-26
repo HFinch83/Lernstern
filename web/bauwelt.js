@@ -243,7 +243,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home','post'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post','parent'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -1000,6 +1000,8 @@ const GIFTS=[5,10,20,50,100];
 function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
+// Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
+window.bwDone=n=>new Set(pdMap(BS.pd[n]).keys());window.bwKey=q=>taskKey(q);
 // ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
 // Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
 // Tagesziel und nichts gegen Räuber (siehe answer in app.js).
