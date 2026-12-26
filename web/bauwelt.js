@@ -80,9 +80,12 @@ const CB=[
  ['grampe1','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.35,g:'x',dir:1,hb:1}],['grampe2','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.7,g:'x',dir:1,hb:2}],
  ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
-// Preise in Münzen; Einnahmen (+) und Gehälter (−) pro Tag
+// Preise in Münzen. Alle Preise hier und in GEB, LAND, TIERE und SHIPS sind Standardwerte, die Eltern ändern können (preise.js).
+// Einnahmen (+) und Gehälter (−) pro Tag
 const COST={strasse:2,gehweg:2,beton:2,wohnung:9,buero:9,laden:12,krankenhaus:60,polizei:45,feuerwehr:45,heli:36,ampel:6,haltestelle:8,hydrant:4,stadtbaum:4,gleis:2,uebergang:4,bahnsteig:2,bahnuhr:6,see:2,bruecke:4,gbruecke:4,hoch:18,ghoch:18};
-// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Alte Preise“)
+// Fester Bezug für bezahlte Teile (siehe „Bezahlte Preise“). Nie ändern, auch wenn COST einmal andere Standardwerte bekommt
+const COST0=Object.assign({},COST);
+// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Bezahlte Preise“)
 const COST34={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
@@ -157,6 +160,7 @@ async function cityCall(body){
  try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
+window.cityCall=cityCall;   // auch für die Bausteinfiguren (figur.js)
 // Verpasste Tagesziele zusammenführen. Hat beides denselben Tag gebucht (oder zurückgegeben), zählt er nur einmal:
 // back = Münzen, die dafür zurück müssen.
 function mzMerge(o,l,c){
@@ -216,7 +220,7 @@ function cityMerge(o,l,c){
   if(B)out.push(B);
  }
  const z=mzMerge(o.mz,l.mz,c.mz);coin+=z.back;
- const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.both*PER;
+ const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.back;
  return withPd(withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz),pd.pd);
 }
 function cityTake(n,st){
@@ -240,7 +244,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home','post'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post','parent'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -928,7 +932,7 @@ function houseT(H){
  const mx=Math.min(...ks.map(a=>a[0])),my=Math.min(...ks.map(a=>a[1])),mz=Math.min(...ks.map(a=>a[2]));
  const mv=o=>{const r={};for(const k in o||{}){const [x,y,z]=k.split(',').map(Number);r[(x-mx)+','+(y-my)+','+(z-mz)]=o[k]}return r};
  const nb=Object.keys(H.b||{}).length;
- return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(9,Math.ceil(nb*1.5)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
+ return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.ceil(Math.max(6,nb)*HAUS10/10),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
 }
 // Bauplan um q Vierteldrehungen drehen (auch Dach und Treppe drehen mit)
 function rotT(T,q){
@@ -945,22 +949,32 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
+// Münzen je richtige Antwort nach Fach (Fach-Kürzel ohne Klasse), Standardwerte. Alles hier außer START können Eltern ändern
+const PER={m:4,d:4,e:4,s:2,g:2,geo:2},START=40;
+let GARTEN=2,HAUS10=15;   // jedes Gartenteil; eigene Häuser je 10 Teile (mindestens 6 Teile)
+let FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 // Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
-const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||2:0};
-// ---------- Alte Preise ----------
+const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||GARTEN:0};
+// ---------- Bezahlte Preise ----------
 // Beim Abbauen gibt es zurück, was das Teil gekostet hat. Bei Gebäuden steht der Preis in B.gp. Für einzelne Teile, die
-// nicht den heutigen Preis gekostet haben (vor v1.35 gebaut oder die geschenkten Straßen einer neuen Stadt), steht er in
-// B.op: je Teil 4 Zeichen für x, y, z und Preis. Fehlt B.op, war die Stadt seit dem Update noch nicht offen.
+// nicht den Preis aus COST0 gekostet haben (von Eltern geänderter Preis, vor v1.35 gebaut oder die geschenkten Straßen
+// einer neuen Stadt), steht er in B.op: je Teil 4 Zeichen für x, y, z und Preis. Preise über 63 passen dort nicht hinein,
+// sie stehen in B.oq = {Feld: Preis}. Fehlt B.op, war die Stadt seit dem Update auf v1.35 noch nicht offen.
 const P64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const opKey=k=>k.split(',').map(c=>P64[c]).join('');
 const opAt=(B,k)=>{const s=B.op||'',q=opKey(k);for(let i=0;i<s.length;i+=4)if(s.startsWith(q,i))return i;return -1};
-const oldP=(B,k)=>{const i=opAt(B,k);return i<0?null:P64.indexOf(B.op[i+3])};   // null = heutiger Preis
-function setOldP(B,k,p){const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);if(p!=null)B.op=(B.op||'')+opKey(k)+P64[p]}
-const paid=(B,k)=>{if(!B.b[k])return 0;const p=oldP(B,k);return p==null?costOf(B.b[k]):p};
+const cost0=v=>COST0[parseB(v)[0]]||2;
+const paid=(B,k)=>{if(!B.b[k])return 0;if(B.oq&&B.oq[k])return B.oq[k];const i=opAt(B,k);return i<0?DEF[parseB(B.b[k])[0]]?cost0(B.b[k]):0:P64.indexOf(B.op[i+3])};
+// Merken, dass das Teil in Feld k den Preis p gekostet hat (Feld leer: vergessen)
+function setPaid(B,k,p){
+ const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);
+ if(B.oq&&B.oq[k]){delete B.oq[k];if(!Object.keys(B.oq).length)delete B.oq}
+ if(!B.b[k]||p===cost0(B.b[k]))return;
+ if(p<64)B.op=(B.op||'')+opKey(k)+P64[p];else (B.oq=B.oq||{})[k]=p;
+}
 function markOld(B){
  if(B.op!=null)return false;
  const g=B.grp||{},o=[],add=(k,v)=>{const [id]=parseB(v);if(DEF[id])o.push(opKey(k)+P64[COST34[id]||1])};
@@ -987,6 +1001,8 @@ const GIFTS=[5,10,20,50,100];
 function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
+// Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
+window.bwDone=n=>new Set(pdMap(BS.pd[n]).keys());window.bwKey=q=>taskKey(q);
 // ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
 // Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
 // Tagesziel und nichts gegen Räuber (siehe answer in app.js).
@@ -997,25 +1013,37 @@ const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
 const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
 const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
 const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
-// both = Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
+// Münzen für eine Aufgabe im Fach id ('m', 'd3', 'geo' …)
+const fach=id=>id.replace(/\d+$/,''),perOf=id=>PER[fach(id)]||2;
+// „4 Münzen in Mathe und Deutsch, 2 Münzen in BNT“ für die Fächer der Klassen cls
+function perText(...cls){
+ const G=new Map();for(const cl of cls)for(const [id,name] of SUB[cl]){const v=perOf(id);if(!G.has(v))G.set(v,new Set());G.get(v).add(name)}
+ return [...G].sort((a,b)=>b[0]-a[0]).map(([v,s])=>{const a=[...s],z=a.pop();return muenzen(v)+' in '+(a.length?a.join(', ')+' und '+z:z)}).join(', ');
+}
+window.bwPer=perOf;
+// Das Buch kennt nur den Hash. Das Fach kommt beim Zusammenführen deshalb aus der Fragenliste. Was dort nicht steht, ist Mathe
+let fachK=null;
+const perKey=k=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return perOf(fachK.get(k)||'m')};
+// back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
- if(!l||!c||l===c)return {pd:l||c,both:0};
- const O=pdMap(o),L=pdMap(l),C=pdMap(c);let both=0;
- for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))both++;L.set(k,Math.max(d,e||0))}
- return {pd:pdStr(L),both};
+ if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
+ const O=pdMap(o),L=pdMap(l),C=pdMap(c);let back=0;
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k);L.set(k,Math.max(d,e||0))}
+ return {pd:pdStr(L),back};
 }
 // Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
 window.bwOld=n=>{const m=pdMap(BS.pd[n]);return q=>m.has(taskKey(q))};
-// Neue Aufgabe richtig gelöst
-window.bwEarn=function(n,q){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,PER);robQuiz(n);saveB()};
-// neu = in dieser Runde richtig gelöste neue Aufgaben
-window.bwEndNote=function(n,neu){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+// Neue Aufgabe im Fach id richtig gelöst
+window.bwEarn=function(n,q,id){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,perOf(id));robQuiz(n);saveB()};
+// neu = in dieser Runde richtig gelöste neue Aufgaben im Fach id
+window.bwEndNote=function(n,neu,id){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*perOf(id))} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
 //   deshalb wird jeder Tag nur einmal gebucht. Die Stadt selbst wird nicht verändert.
 // Kommt später von einem anderen Gerät, dass das Ziel doch geschafft war, gibt es die Münzen zurück.
-const FINE=10,MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
+let FINE=10;
+const MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
 const SITE=new Map();     // Stadt -> Gruppen, die gerade Baustelle sind
 function siteSet(){SITE.clear();for(const n in BS.mz)for(const [bid,gid] of Object.values(BS.mz[n].s)){if(!SITE.has(bid))SITE.set(bid,new Set());SITE.get(bid).add(gid)}}
 siteSet();
@@ -1271,7 +1299,8 @@ function guestStep(B,g,dt,shut){
 //   po = [{i: Nummer (Zeit), c: Stadt des anderen Kinds, d: Tag, k: Code für Bild, Gruß und Sticker}] = verschickte Karten,
 //   pi = [{i, c: aus welcher Stadt, k}] = gelesene Karten (Album). Eine Karte ist neu, solange ihre Nummer nicht in pi steht.
 // So kommt jede Karte genau einmal an, auch mit mehreren Geräten oder ohne Internet, und es braucht keinen neuen Worker.
-const MAILP=1,MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
+let MAILP=1;
+const MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
 const mailOff=()=>!!window.motPost&&motPost.off();
 const hasPost=B=>!!census(B).c.postamt;
 const VIA=[['train','🚆','mit dem Zug'],['plane','✈️','mit dem Flugzeug'],['ship','🚢','mit dem Schiff']];   // Schiff: sobald es den Hafen gibt (linkReady().ship)
@@ -1462,7 +1491,7 @@ window.bwParent=function(){
   h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
   h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${muenzen(MAILP)}. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Münzen lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
- const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${muenzen(PER)} für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
+ const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede neue richtige Antwort bringt Münzen für die Stadt in der Bauwelt: ${perText(3,6)}. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Münzen von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Münzen von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
  const l=h('div',{className:'list'});
@@ -1580,8 +1609,8 @@ window.bwRender=function(app){
  if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
- // Teil in Feld k austauschen (v = null: weg) und bezahlen; op = alter Preis, wenn Rückgängig ein altes Teil zurückholt
- const swap=(k,v,op)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setOldP(B,k,v?op:null);addCoin(n,was-paid(B,k))};
+ // Teil in Feld k austauschen (v = null: weg) und bezahlen; p = damals bezahlter Preis, wenn Rückgängig ein Teil zurückholt
+ const swap=(k,v,p)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setPaid(B,k,p===undefined?costOf(v):p);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
@@ -1663,7 +1692,7 @@ window.bwRender=function(app){
    const gid=B.grp[k];
    if(gid?Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)}):isPad(x,y,vz+1)){tell('🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.');return}
    if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
-   ED.undo.push([k,B.b[k]||null,B.f[k]||null,oldP(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
+   ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
@@ -1677,11 +1706,11 @@ window.bwRender=function(app){
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-paid(B,g);
     if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,paid(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
    if(to){const c=costOf(to)-paid(B,g);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,paid(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
@@ -1709,7 +1738,7 @@ window.bwRender=function(app){
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
-   const [k,b,f,op]=u;swap(k,b,op);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
+   const [k,b,f,p]=u;swap(k,b,p);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
@@ -1826,7 +1855,7 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt Münzen: ${perText(S.cl)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
    h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
@@ -1963,6 +1992,19 @@ window.bwVisitView=function(B,head){
  }
  return [top,B.city?h('div',{className:'bwcv'},cv,topBtn(VE,cv,B,redraw)):cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
+// ---------- Preise, die Eltern ändern können (preise.js) ----------
+for(const [k,name] of [['m','Mathe'],['d','Deutsch'],['e','Englisch'],['s','Sachunterricht und BNT'],['g','Geschichte'],['geo','Geografie']])Preise.add('lohn',k,name,PER[k],v=>{PER[k]=v});
+for(const T of GEB)Preise.add('haus',T.id,T.e+' '+T.name,T.p,v=>{T.p=v});
+Preise.add('haus','eigen','🏡 Eigenes Haus, je 10 Bauteile',HAUS10,v=>{HAUS10=v});
+for(const id of Object.keys(COST))Preise.add('teil',id,{bruecke:'Klappbrücke für Straßen',gbruecke:'Klappbrücke für Gleise'}[id]||DEF[id].name,COST[id],v=>{COST[id]=v});
+Preise.add('teil','garten','Alles im Garten, je Teil',GARTEN,v=>{GARTEN=v});
+for(const T of Zoo.TIERE)Preise.add('tier',T.id,T.name,T.p,v=>{T.p=v});
+Preise.add('fahr','schnellzug','🚄 Schnellzug',FAST,v=>{FAST=v});
+for(const s of Schiff.SHIPS)Preise.add('fahr',s[0],s[2]+' '+s[1],s[3],v=>{s[3]=v});
+for(const l of LAND)Preise.add('land','l'+l[0],`${l[0]} × ${l[0]} Felder`,l[1],v=>{l[1]=v});
+Preise.add('mehr','porto','Porto für eine Postkarte',MAILP,v=>{MAILP=v});
+Preise.add('mehr','ziel','Verpasstes Tagesziel',FINE,v=>{FINE=v});
+Preise.apply();
 bwDays();
 // Für die Hinweise in der Elterneinstellung (schutz.js)
 window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;

@@ -130,7 +130,7 @@ function checkBuild(n,bid){
 }
 
 // ---------- Anzeige ----------
-const FREE=['home','pw','parent','pwchg','syncset'];
+const FREE=['home','pw','parent','pwchg','syncset','preise'];
 const kidNow=()=>FREE.includes(S.view)?null:AV[S.who]?S.who:AVCL[S.cl]||null;
 // Läuft vor jedem Zeichnen (render in app.js). true = die Sperr-Seite steht da, nichts weiter zeichnen.
 window.schutzVor=function(){

@@ -8,7 +8,7 @@ if(!window.bwVisitView)return;
 const ON=8*60e3,FGAP=60e3,TICK=60e3,LIVE=30e3,MAXW=450000,UK='lernstern-besuch';
 const sib=n=>Object.keys(AV).find(x=>x!==n);
 const gen=n=>/[sßxz]$/.test(n)?n+'’':n+'s';
-const cur=()=>{if(['home','pw','parent','pwchg','syncset'].includes(S.view))return null;const n=AV[S.who]?S.who:AVCL[S.cl];return n||null};
+const cur=()=>{if(['home','pw','parent','pwchg','syncset','preise'].includes(S.view))return null;const n=AV[S.who]?S.who:AVCL[S.cl];return n||null};
 const ready=()=>!!(sync&&SYNC_URL);
 const kidId=n=>sha256('lernstern-kind:'+sync.code+':'+n).slice(0,20);
 let P={},pAt=0,pNow=0,err='',busy=false,lastTick=0,cache={},loading={},asked={};

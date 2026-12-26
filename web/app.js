@@ -106,7 +106,7 @@ const cloudN=()=>upl.d===utcDay()?upl.n:0;
 function cloudCount(){upl={d:utcDay(),n:cloudN()+1};try{localStorage.setItem(CNTK,JSON.stringify(upl))}catch(e){}}
 const cloudGap=()=>GAPS.find(g=>cloudN()<g[0])[1];
 // Wartezeit bis zum nächsten Upload; in der Elterneinstellung (Geschenke, Zurücksetzen) ohne Pause
-const cloudWait=(last,min)=>['parent','pwchg','syncset'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
+const cloudWait=(last,min)=>['parent','pwchg','syncset','preise'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
 let syncAgain=false,syncLast=0,syncDue=0,synced=null;   // synced = zuletzt abgeglichener Stand, null = seit dem Start noch keiner
 const syncDirty=()=>JSON.stringify(D)!==synced;
 function schedSync(ms){
@@ -121,7 +121,7 @@ async function syncNow(){
  if(syncBusy){syncAgain=true;return}syncBusy=true;
  clearTimeout(syncT);syncT=null;
  const js=JSON.stringify(D),dirty=synced!==null&&js!==synced;if(dirty)syncLast=Date.now();
- let j=null;
+ let j=null,neuP=false;
  try{
   const c=new AbortController(),to=setTimeout(()=>c.abort(),10000);
   const r=await fetch(SYNC_URL+'/sync',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:sha256('lernstern:'+sync.code),data:D}),signal:c.signal});
@@ -136,14 +136,16 @@ async function syncNow(){
   motOld=!!(j.data&&!('bd' in j.data));
   // Verpasste Tagesziele werden nur nach einem Abgleich vom selben Tag gebucht (Abschnitte pa, pe und Feld mz im neuen Worker)
   dayOld=!!(j.data&&!('pa' in j.data));syncDay=new Date().toDateString();
+  neuP=!!window.Preise&&Preise.apply();   // von den Eltern geänderte Preise, vor dem Buchen in citySync
   if(window.bwGifts)bwGifts(!!sync.base);
   if(window.citySync)citySync();
+  if(window.figSync)figSync();
   if(sync.base){delete sync.base;try{localStorage.setItem(SYNCK,JSON.stringify(sync))}catch(e){}}
   syncMsg=j.limit?'Das Tageslimit der Cloud ist erreicht. Alles bleibt auf diesem Gerät gespeichert und wird später abgeglichen.':'✓ Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
  if(syncAgain){syncAgain=false;schedSync(2500)}
- if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -176,7 +178,7 @@ function answer(v){
  if(ok)S.right++;
  // Eine wiederholte Aufgabe bringt nichts mehr
  if(!S.old){
-  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q)}
+  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q,S.id)}
   if(window.motAnswer)motAnswer(n,ok,S.cl+S.id);
  }
  render();
@@ -311,7 +313,7 @@ function render(){
   const {cl,id,name}=S,alt=istAlt(wer()),fertig=t=>id!=='m'&&pool(id,t).every(([q,a])=>alt({q,a}))?' ✓':'';   // ✓ = alles schon gelöst
   list.append(btn('Alles gemischt'+fertig(),()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t+fertig(t),()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
    const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
-  app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),list);
+  app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),...(window.bwPer?[h('p',{className:'mut',textContent:`🪙 Jede neue richtige Antwort bringt ${muenzen(bwPer(id))}.`})]:[]),list);
  }else if(S.view==='figur'){
   figRender(app);
  }else if(S.view==='figlib'){
@@ -415,6 +417,7 @@ function render(){
   const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
   if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
   if(window.schutzParent)parts.push(...schutzParent());
+  if(window.lernParent)parts.push(...lernParent());
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
   parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Spielmarken passen sich an. Das Level sinkt mit. Heute in diesem Fach beantwortete Fragen zählen nicht mehr fürs Tagesziel.'}));
   if(S.cf){
@@ -429,12 +432,15 @@ function render(){
    }
    const all=btn('Alle Sterne beider Kinder zurücksetzen',()=>ask(null,'alle Sterne beider Kinder'),'no');all.style.width='100%';all.style.marginTop='12px';parts.push(all);
   }
+  if(window.Preise)parts.push(...Preise.parent());
   if(window.motParent)parts.push(...motParent());
   if(window.bwParent)parts.push(...bwParent());
   if(window.animParent)parts.push(...animParent());
   if(window.toneParent)parts.push(...toneParent());
   parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
   app.append(...parts);
+ }else if(S.view==='preise'){
+  Preise.page(app);
  }else if(S.view==='pwchg'){
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort wiederholen'});
@@ -466,7 +472,7 @@ function render(){
   app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.neu,t)}if(S.nw)app.append(S.nw);
-  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu):null;if(S.bwn)app.append(S.bwn);
+  if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.id):null;if(S.bwn)app.append(S.bwn);
   if(S.neu<S.right)app.append(h('p',{className:'mut',textContent:S.neu?`🔁 ${S.right-S.neu} davon ${S.right-S.neu>1?'waren Wiederholungen und zählen':'war eine Wiederholung und zählt'} nicht noch einmal.`:'🔁 Das waren alles Wiederholungen. Neue Aufgaben findest du immer in Mathe bei „Alles gemischt“.'}));
   app.append(list);
  }
@@ -475,7 +481,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(['home','pw','parent','pwchg','syncset'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(['home','pw','parent','pwchg','syncset','preise'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
@@ -490,7 +496,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){if(window.bwDays)bwDays();syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
@@ -498,7 +504,8 @@ document.addEventListener('visibilitychange',()=>{
  const free=last=>cloudN()<300||Date.now()-last>cloudGap();
  if(syncDirty()&&free(syncLast))syncNow();
  if(window.cityFlush)cityFlush(free);
+ if(window.figFlush)figFlush(free);
 });addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
