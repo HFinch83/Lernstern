@@ -14,14 +14,14 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radi
 .bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px;min-height:44px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}.bwtopv.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
 .bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
 // Land kaufen: die Stadt wächst Schritt für Schritt von 20×20 bis 64×64. [neue Kantenlänge, Preis in Münzen]
-const LAND=[[24,30],[28,45],[32,60],[36,80],[40,100],[44,125],[48,150],[52,175],[56,200],[60,225],[64,250]],LANDMAX=64;
+const LAND=[[24,90],[28,135],[32,180],[36,240],[40,300],[44,375],[48,450],[52,525],[56,600],[60,675],[64,750]],LANDMAX=64;
 // Alle Städte und Häuser eines Kindes zusammen: mehr Zeichen nimmt der Sync-Server nicht an (MAXW in worker.js und besuch.js)
 const FULL=445000;
 const landNext=B=>LAND.find(l=>l[0]>(B.n||12));
@@ -81,9 +81,12 @@ const CB=[
  ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
 // Preise in Münzen; Einnahmen (+) und Gehälter (−) pro Tag
-const COST={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
+const COST={strasse:2,gehweg:2,beton:2,wohnung:9,buero:9,laden:12,krankenhaus:60,polizei:45,feuerwehr:45,heli:36,ampel:6,haltestelle:8,hydrant:4,stadtbaum:4,gleis:2,uebergang:4,bahnsteig:2,bahnuhr:6,see:2,bruecke:4,gbruecke:4,hoch:18,ghoch:18};
+// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Alte Preise“)
+const COST34={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
+const TAXMAX=10;   // mehr Steuern gibt es am Tag nicht, für alle Städte eines Kindes zusammen
 CB.push(...Kino.BL);CSP.push(['popcorn','Popcorn','x']);   // Kino: siehe kino.js
 CB.push(...Zoo.BL);CSP.push(...Zoo.SP);   // Zoo: siehe zoo.js
 // Dekoration (steht in einem Feld, ist kein Würfel) – alles im Garten
@@ -262,6 +265,26 @@ function turn(cam,w){
  const h=(cam.h||0)*cam.s,u=-cam.ox/(TW/2*cam.s),v=-(cam.oy-h)/(TH/2*cam.s),x=(u+v)/2,y=(v-u)/2,c=Math.cos(w),s=Math.sin(w),X=x*c-y*s,Y=x*s+y*c;
  cam.ox=-(X-Y)*TW/2*cam.s;cam.oy=h-(X+Y)*TH/2*cam.s;cam.a=(cam.a||0)+w;camNorm(cam);
 }
+// Ansicht von oben: ein flacher Plan mit geraden Kästchen (cam.top). Häuser verdecken nichts, die Vorderseiten liegen unten.
+// Beim Einschalten ist die ganze Stadt im Bild, beim Ausschalten kommt die alte Ansicht zurück, auf dieselbe Stelle gerichtet.
+const TILE=TW*Math.SQRT1_2;   // Kantenlänge eines Feldes im Plan
+function topView(cam,on,cv,B){
+ if(!!cam.top===on)return;
+ if(on){
+  const a=cam.a||0,w=(a>0?Q4/2:-Q4/2)-a,s=Math.max(.07,Math.min(cv.clientWidth*.96,cv.clientHeight*.96)/((B.n||12)*TILE));
+  cam.bk={s:cam.s,ox:cam.ox,oy:cam.oy,r:cam.r,a,w,s0:s};if(a>0)cam.r=(cam.r+1)%4;
+  cam.a=-Q4/2;cam.s=s;cam.ox=cam.oy=0;cam.top=1;
+ }else{
+  const {s0,w,...old}=cam.bk,k=TW/2*cam.s,u=-cam.ox/k,v=-cam.oy/k,x=(u+v)/2,y=(v-u)/2,same=cam.s===s0&&!cam.ox&&!cam.oy;
+  Object.assign(cam,old);cam.top=0;delete cam.bk;if(same)return;
+  const c=Math.cos(w),q=Math.sin(w),X=x*c+y*q,Y=y*c-x*q;cam.ox=-(X-Y)*TW/2*cam.s;cam.oy=(cam.h||0)*cam.s-(X+Y)*TH/2*cam.s;
+ }
+}
+// Knopf unten rechts im Bild. E = ED oder VE, merkt sich die Ansicht
+function topBtn(E,cv,B,redraw,done){
+ const b=btn('',()=>{if(!E.cam)return;E.top=!E.top;topView(E.cam,E.top,cv,B);show();redraw();if(done)done()});
+ const show=()=>{b.textContent=E.top?'🏙️ Schräg':'🗺️ Von oben';b.className='bwtopv'+(E.top?' on':'');b.setAttribute('aria-label',E.top?'Stadt wieder schräg ansehen':'Stadt von oben ansehen')};show();return b;
+}
 // getCam: die Kamera entsteht erst nach dem ersten Zeichnen, deshalb bei jeder Geste frisch holen
 function camGesture(cv,getCam,redraw,onTap,onDown){
  const pts=new Map();let start=null,moved=false,pinch=0,mid=null,pan=null;
@@ -277,7 +300,8 @@ function camGesture(cv,getCam,redraw,onTap,onDown){
   if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
   if(pts.size!==1)return;
   if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;moved=true}
-  turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);redraw();
+  if(cam.top){const m=N*TILE*cam.s/2,L=v=>Math.max(-m,Math.min(m,v));cam.ox=L(cam.ox+e.offsetX-o[0]);cam.oy=L(cam.oy+e.offsetY-o[1])}   // im Plan schiebt ein Finger
+  else turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);redraw();
  };
  cv.onpointerup=e=>{
   if(pan){pan=null;return}
@@ -289,6 +313,8 @@ const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 // Schattierung der Seitenflächen folgt dem Drehwinkel (SHA), damit beim Drehen nichts springt.
 // f=1 linke Seite (Normale +y), f=2 rechte Seite (Normale +x); a/b = Helligkeit ganz links/ganz rechts.
 let SHA=0;
+// Zeichnung von oben (cam.top): nur die Oberseiten sind zu sehen
+let TOP=false;
 const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return a+(b-a)*t};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
@@ -453,13 +479,14 @@ function part(ctx,P,x,y,z,d,v,seed,cov){
  if(d.k==='p')return Haus.spitze(ctx,P,x,y,z,d,sideK(1,-.02,-.3),sideK(2,-.02,-.3),sh);
  const box=(x0,y0,z0,x1,y1,z1)=>{
   if(!(z1===z+1&&cov(0,0,1)))F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0,[0,0,1]);
+  if(TOP)return;
   if(!(y1===y+1&&z0===z&&z1===z+1&&cov(0,1,0)))F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1,[0,1,0]);
   if(!(x1===x+1&&z0===z&&z1===z+1&&cov(1,0,0)))F([x1,y1,z1],[x1,y0,z1],[x1,y1,z0],2,[1,0,0]);
  };
  if(d.hb){   // Rampe oder Fahrbahn einer Brücke
   const Z=z-(d.hb===3?1:0),[lo,hi]=HB[d.hb]||[.7,.7],up=(a,b)=>lo+(hi-lo)*(v===0?a:v===1?b:v===2?1-a:1-b),C=(a,b)=>P(x+a,y+b,Z+up(a,b)),ax=v%2===0;
   const w=(a,b,f,n)=>{const u=d.hb===3?.58:0,q=[C(...a),C(...b),P(x+b[0],y+b[1],Z+u),P(x+a[0],y+a[1],Z+u)];ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=sh('#b7b9b6',sideK(f,-.1,-.28));ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
-  w([0,1],[1,1],1,[0,1,0]);w([1,1],[1,0],2,[1,0,0]);
+  if(!TOP){w([0,1],[1,1],1,[0,1,0]);w([1,1],[1,0],2,[1,0,0])}
   const o=C(0,0),dd=Object.assign({},d,{rx:ax,ry:!ax,ex0:!ax,ex1:!ax,ey0:ax,ey1:ax,rl:ax?[1,0,1,0]:[0,1,0,1]});out.push({poly:face(ctx,o,sub(C(1,0),o),sub(C(0,1),o),dd,0,seed),n:[0,0,1]});
   const L=(a,b,c,k)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=lw*k;ctx.stroke()},hp=(p,h)=>[p[0],p[1]-h*(P(x,y,0)[1]-P(x,y,1)[1])];
   for(const e of [.03,.97]){const E=t=>ax?C(t,e):C(e,t);for(const t of [.05,.35,.65,.95])L(E(t),hp(E(t),.16),'#607d8b',1.6);L(hp(E(0),.16),hp(E(1),.16),'#78909c',2)}
@@ -473,6 +500,7 @@ function part(ctx,P,x,y,z,d,v,seed,cov){
   F(S[0],S[1],S[2],3+v,[0,0,1]);
   const wall=(ids,f,n)=>{const pts=[[X[ids[0]],Y[ids[0]],z],[X[ids[1]],Y[ids[1]],z]];for(const i of [ids[1],ids[0]])if(H[i])pts.push([X[i],Y[i],z+1]);if(pts.length<3)return;
    const q=pts.map(p=>P(...p));ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle=sh(d.c,sideK(f,-.2,-.36));ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
+  if(TOP)return out;
   if(!cov(0,1,0))wall([2,3],1,[0,1,0]);if(!cov(1,0,0))wall([3,1],2,[1,0,0]);
  }else box(x,y,z,x+1,y+1,z+(d.hh||1));
  return out;
@@ -623,18 +651,21 @@ function draw(cv,B,cam,redraw,fx){
  fx=fx||{};N=B.n||12;CLK=fx.t||0;const n=N,night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
  const dpr=window.devicePixelRatio||1,W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
- const s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-n*TH*s/2;
+ const top=!!cam.top,th=top?TW:TH,bh=top?0:BH,s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-n*th*s/2;TOP=top;
  // Stufenlos drehen: cam.r = Viertel (0..3), cam.a = Restwinkel (−45° bis +45°) um die Mitte des Bauplatzes.
  // Bis 45° bleiben dieselben Seitenflächen sichtbar, deshalb stimmt die Zeichnung in jedem Winkel.
  const ga=cam.a||0,gc=Math.cos(ga),gs=Math.sin(ga),gm=n/2;SHA=ga;
- const P=ga?(x,y,z)=>{const dx=x-gm,dy=y-gm,X=gm+dx*gc-dy*gs,Y=gm+dx*gs+dy*gc;return [ox+(X-Y)*TW/2*s,oy+(X+Y)*TH/2*s-z*BH*s]}:(x,y,z)=>[ox+(x-y)*TW/2*s,oy+(x+y)*TH/2*s-z*BH*s];
+ const P=ga?(x,y,z)=>{const dx=x-gm,dy=y-gm,X=gm+dx*gc-dy*gs,Y=gm+dx*gs+dy*gc;return [ox+(X-Y)*TW/2*s,oy+(X+Y)*th/2*s-z*bh*s]}:(x,y,z)=>[ox+(x-y)*TW/2*s,oy+(x+y)*th/2*s-z*bh*s];
+ // Bäume, Leute und Tiere stehen auch im Plan aufrecht, aber kleiner und ganz in ihrem Feld: Fußpunkt weiter unten, Größe fs
+ const fs=top?s*.68:s,PF=top?(x,y,z)=>{const q=P(x,y,z);return [q[0],q[1]+TILE*.42*s]}:P,PT=top?(x,y,z)=>{const q=P(x,y,z);return [q[0],q[1]+(TILE*.2-z*BH*.6)*s]}:P
  const depth=(x,y)=>{const dx=x+.5-gm,dy=y+.5-gm;return Math.round((dx*(gc+gs)+dy*(gc-gs))*1000)};
  const byDepth=(a,b)=>a[11]-b[11]||a[2]-b[2];
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
  const path=(ctx,q)=>{q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath()};
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
- const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];if(d&&d.hb)return [cx-36*s-2,cy-58*s-2,cx+36*s+2,cy+42*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
+ const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(top){const m=(d&&d.id==='kran'?1.3:d&&d.k!=='x'?.56:.75)*TILE*s+2;return [cx-m,cy-m,cx+m,cy+m]}if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];if(d&&d.hb)return [cx-36*s-2,cy-58*s-2,cx+36*s+2,cy+42*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
+  if(top&&['fig','geh','rb','mail','tier'].includes(m.k))return [cx-50*s-2,cy-50*s-2,cx+50*s+2,cy+34*s+2];
   if(m.k==='schiff')return [cx-66*s-2,cy-66*s-2,cx+66*s+2,cy+36*s+2];
   if(m.k==='klapp'||m.k==='boje')return [cx-42*s-2,cy-46*s-2,cx+42*s+2,cy+24*s+2];
   if(m.k==='tier')return [cx-46*s-2,cy-76*s-2,cx+46*s+2,cy+26*s+2];
@@ -654,6 +685,7 @@ function draw(cv,B,cam,redraw,fx){
   ctx.fillStyle='#7cc95e';ctx.fill();
   ctx.beginPath();for(let i=0;i<=n;i++)for(const [a,b] of [[P(i,0,0),P(i,n,0)],[P(0,i,0),P(n,i,0)]]){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
   ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);ctx.stroke();
+  if(top){if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fill()}ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=Math.max(2,5*s);ctx.stroke();return}
   const slab={c:'#8b5a2b',p:'dots'},dz=.4;
   for(let i=0;i<n;i++){let o=P(i,n,0);face(ctx,o,sub(P(i+1,n,0),o),[0,dz*BH*s],slab,1,i);o=P(n,n-i,0);face(ctx,o,sub(P(n,n-1-i,0),o),[0,dz*BH*s],slab,2,i+5)}
   if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,0)]);ctx.fill()}
@@ -680,11 +712,11 @@ function draw(cv,B,cam,redraw,fx){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='schiff'||m.k==='klapp'||m.k==='boje'){Schiff[m.k==='schiff'?'ship':m.k==='klapp'?'flap':'buoy'](ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
-    if(m.k==='haft'){Haus.haftBild(ctx,P,m,mx,my,o,CLK,sideK(o?1:2,-.16,-.32),night,sh);continue}
+    if(m.k==='haft'){if(!top)Haus.haftBild(ctx,P,m,mx,my,o,CLK,sideK(o?1:2,-.16,-.32),night,sh);continue}
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
-    if(m.k==='tier'){Zoo.draw(ctx,P,m,mx,my,m.ang+r*Q4,night,TW/2*s);continue}
+    if(m.k==='tier'){Zoo.draw(ctx,PT,m,mx,my,m.ang+r*Q4,night,TW/2*s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
-    else if(m.k==='fig')walkFig(ctx,P,m,mx,my,m.z,CLK,TW/2*s,o,redraw,s,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,P,mx,my,m.z,CLK,TW/2*s);else if(m.k==='rb')robber(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else if(m.k==='geh')walker(ctx,P,m,mx,my,m.z,CLK,TW/2*s);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
+    else if(m.k==='fig')walkFig(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs,o,redraw,fs,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,PF,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='rb')robber(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='geh')walker(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
    if(d0&&d0.ml){Muell.piece(ctx,d0.ml.k,...P(mx,my,.1),TW/2*s,night);continue}
    if(d0&&d0.k!=='x'){
@@ -702,11 +734,11 @@ function draw(cv,B,cam,redraw,fx){
     if(d.p==='haus'&&night>.05&&!dmg[wk]&&!site.cells.has(wk))Haus.night(ctx,out,d,o,night,sh,x*31+y*17+z*7);
     if(d.auto)vehicle(ctx,P,{k:'auto',c:nightC(Haus.AUTO[wk?wk.split(',').reduce((a,b)=>a*5+ +b,0)%Haus.AUTO.length:0],Math.round(night*10)/10)},x+.5,y+.5,z+lf+d.hh,o,0,0,s);
    }else{
-    const [cx,cy]=P(x+.5,y+.5,z+lf),u=TW/2*s;
+    const [cx,cy]=PF(x+.5,y+.5,z+lf),u=TW/2*fs;
     if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,...(d0.id==='kran'?[e*2,e*4,e*4,e*4.3]:[e,e*2,e*2,e*2.3]),dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
-    else{const im=figPic(fg,inval),hh=BH*s*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
+    else{const im=figPic(fg,inval),hh=BH*fs*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
    }
-   if(site.top.has(wk)&&d0){const [cx,cy]=P(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*s)}
+   if(site.top.has(wk)&&d0){const [cx,cy]=PF(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*fs)}
   }
   if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr,ga=.75] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(ga*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
  }
@@ -722,18 +754,26 @@ function draw(cv,B,cam,redraw,fx){
  for(const m of fx.mov||[]){const [vx,vy]=rotc(m.x,m.y,r),x=Math.floor(vx),y=Math.floor(vy);
   if(m.k==='zug'||m.k==='tor'||m.k==='schiff'||m.k==='klapp'||m.k==='boje'){const [cx,cy]=rotc(m.cx,m.cy,r),w=m.ang+r*Q4,a=(m.a0+m.a1)/2,px=cx+Math.cos(w)*a,py=cy+Math.sin(w)*a;dyn.push([x,y,m.z+.5+1e-5*depth(px,py)/1000,null,null,0,0,m,cx,cy,null,depth(x,y)]);continue}
   if(m.k==='tier'){dyn.push([x,y,m.z+.5+1e-5*depth(vx,vy)/1000,null,null,0,0,m,vx,vy,null,depth(x,y)]);continue}
-  if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
+  if(m.k==='flug'){dyn.push([x,y,m.z+.5,null,null,0,0,m,vx,vy,null,top?1e6:planeDepth(m,vx,vy,x,y)]);continue}dyn.push([x,y,m.z+.5,null,null,(m.d+r)%4,0,m,vx,vy,null,depth(x,y)])}
  const fire=fx.fire&&B.b[fx.fire.k];
  if(fire){const [x,y,z]=fx.fire.k.split(',').map(Number),[vx,vy]=rot(x,y,r);dyn.push([vx,vy,z+.01,null,null,0,0,{k:'feuer',z:z+(DEF[parseB(fire)[0]].hh||1),water:fx.fire.water},0,0,null,depth(vx,vy)])}
  const main=cv.getContext('2d');main.setTransform(dpr,0,0,dpr,0,0);
  // Flache Platten am Boden (Straße, Gleis, Weg) zuerst: sie verdecken nichts, was darauf steht oder fährt
  const visible=items=>{const v=items.filter(a=>cross(a[12]=box(a),screen));for(const a of v)a[11]=depth(a[0],a[1])-(!a[2]&&a[3]&&a[3].hh<=.15?1e7:0);return v.sort(byDepth)};
 
+ // Im Plan zeigt ein Schild, welches Gebäude unter dem Dach ist
+ function badges(ctx){
+  const C=cv._c;if(C.bgB!==B||C.bgT!==B.t){C.bgB=B;C.bgT=B.t;const G={};
+   for(const k in B.grp||{}){const m=B.gp[B.grp[k]];if(!m||!m.e&&!GEBD[m.t]||OFFEN.has(m.t))continue;const [x,y]=k.split(',').map(Number),g=G[B.grp[k]]=G[B.grp[k]]||[x,y,x,y,m.e||GEBD[m.t].e];g[0]=Math.min(g[0],x);g[1]=Math.min(g[1],y);g[2]=Math.max(g[2],x);g[3]=Math.max(g[3],y)}
+   C.bg=Object.values(G)}
+  for(const [x0,y0,x1,y1,e] of C.bg){const [vx,vy]=rotc((x0+x1+1)/2,(y0+y1+1)/2,r),[cx,cy]=P(vx,vy,0),d=Math.round(Math.min(40,Math.min(x1-x0+1,y1-y0+1)*TILE*s*.62));
+   if(d<9||cx<-d||cy<-d||cx>W+d||cy>Hh+d)continue;const im=badge(e,d,dpr);ctx.drawImage(im,cx-d/2-1,cy-d/2-1,d+2,d+2)}
+ }
  let list;
  if(!fx.live){
   const S0=scan(B,r);V=S0.V;list=visible(S0.items);ground(main);paint(main,list.concat(dyn).sort(byDepth));
  }else{
-  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0;
+  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,top,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0;
   const layer=k=>{const c=C[k]=C[k]||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x};
   // Ausschnitt q genau neu aufbauen: Boden aus der Zwischenebene, darüber alles, was hineinragt
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
@@ -772,27 +812,39 @@ function draw(cv,B,cam,redraw,fx){
   for(const a of dyn){const q=mbox(a);if(!cross(q,screen))continue;
    const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(b[12],q);
    // Ganze große Stadt im Bild: Autos sind nur wenige Punkte groß, da reicht „verdeckt oder nicht“
-   if(far&&a[7]&&a[7].k!=='feuer'){const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(!C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))paint(main,[a]);continue}
+   if(far&&a[7]&&a[7].k!=='feuer'){if(top){paint(main,[a]);continue}const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(!C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))paint(main,[a]);continue}
    if(C.list.some(front))patch(main,q,all=all||C.list.concat(dyn).sort(byDepth));else paint(main,[a])}
   LOD=0;
   list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
  // Schilder der verbundenen Stadt ganz oben, damit man sie immer lesen kann
  for(const a of dyn)if(a[7]&&a[7].label)Bahn.label(main,P(a[8],a[9],a[7].z+(a[7].k==='tor'?.95:.75)),a[7].label,s);
- SHA=0;
+ if(top&&fx.live)badges(main);
+ SHA=0;TOP=false;
  const VV=V;
+ // Boden: aus dem Punkt das Feld zurückrechnen
+ const field=(px,py)=>{const a=(px-ox)/(TW/2*s),b=(py-oy)/(th/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);return x>=0&&y>=0&&x<n&&y<n?[x,y]:null};
  return {pick(px,py){
   V=VV;
+  if(top){   // Plan: das oberste Teil im angetippten Feld
+   for(const a of list)if(a[3]&&a[3].ml){const [cx,cy]=P(a[8],a[9],.1);if(Math.hypot(px-cx,py-cy)<Math.max(10,TILE*s*.4))return {c:[a[0],a[1],0],n:null,ml:a[3].ml}}
+   const g=field(px,py);if(!g)return null;let b=null;for(const a of list)if(a[0]===g[0]&&a[1]===g[1]&&!(a[3]&&a[3].ml)&&(!b||a[2]>b[2]))b=a;
+   return b?{c:[b[0],b[1],b[2]],n:b[3]&&b[3].k!=='x'?[0,0,1]:null}:{c:[g[0],g[1],-1],n:[0,0,1]}}
   for(let i=list.length-1;i>=0;i--){const [x,y,z0,d,,o,lf]=list[i],z=z0+lf,q=box(list[i]);
    if(d&&d.ml){const [cx,cy]=P(list[i][8],list[i][9],.1);if(Math.hypot(px-cx,py-cy+7*s)<Math.max(15,TW*s*.27))return {c:[x,y,0],n:null,ml:d.ml};continue}
    if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
    if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z0],n:out[j].n};
     if(d.p==='heli'){const [cx,cy]=P(x+.5,y+.5,z+d.hh);if(Math.abs(px-cx)<TW*s*.25&&py<cy&&py>cy-BH*s*.75)return {c:[x,y,z0],n:[0,0,1]}}}
    else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z0],n:null}}}
-  // Boden: aus dem Punkt das Feld zurückrechnen
-  const a=(px-ox)/(TW/2*s),b=(py-oy)/(TH/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);
-  return x>=0&&y>=0&&x<n&&y<n?{c:[x,y,-1],n:[0,0,1]}:null;
+  const g=field(px,py);return g?{c:[g[0],g[1],-1],n:[0,0,1]}:null;
  }};
+}
+// Rundes Schild mit dem Zeichen des Gebäudes, fertig gemerkt. Offene Plätze erkennt man auch ohne Schild
+const OFFEN=new Set(['hoch','park','spielplatz','marktplatz','freibad','zoo']),BADGE=new Map();
+function badge(e,d,dpr){
+ const k=e+d+'|'+dpr;let c=BADGE.get(k);if(c)return c;if(BADGE.size>300)BADGE.clear();
+ c=document.createElement('canvas');c.width=c.height=Math.ceil((d+2)*dpr);const x=c.getContext('2d');x.scale(c.width/(d+2),c.width/(d+2));x.beginPath();x.arc(d/2+1,d/2+1,d/2,0,7);x.fillStyle='rgba(255,255,255,.92)';x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;x.stroke();
+ x.fillStyle='#1c2340';x.font=`${Math.round(d*.62)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,d/2+1,d/2+1+d*.04);BADGE.set(k,c);return c;
 }
 function inPoly(p,q){let sgn=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(Math.abs(c)<1e-9)continue;const s=c>0?1:-1;if(sgn&&s!==sgn)return false;sgn=s}return true}
 // Startansicht im Bauplatz: näher dran, bei großen Städten auf das Bebaute gerichtet
@@ -834,38 +886,38 @@ function mkT(w,d,f){
 }
 // [id, Name, Freischaltung ★, Preis 🪙, Zeichen, Breite, Tiefe, Bauplan]
 const GEB=[
- ['wohnhaus','Wohnhaus',0,10,'🏠',3,3,t=>{t.floor(0,'putz','wfenster');t.S(1,2,0,'tuer');t.floor(1,'putz','wfenster');t.gable(2,'dachr','dach','putz')}],
- ['mehrfam','Mehrfamilienhaus',0,18,'🏢',3,3,t=>{for(let z=0;z<4;z++)t.floor(z,'beton','wohnung');t.S(1,2,0,'glastuer');t.flat(4,'flach')}],
- ['baeckerei','Bäckerei',0,14,'🥐',3,3,t=>{t.floor(0,'putz','laden');t.S(0,2,0,'laden');t.S(2,1,0,'glastuer');t.floor(1,'putz','blumenf');t.gable(2,'dachh','holz','putz')}],
- ['schule','Schule',0,26,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
- ['krankenhaus','Krankenhaus',0,34,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
- ['polizei','Polizeiwache',0,24,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
- ['postamt','Postamt',0,25,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
+ ['wohnhaus','Wohnhaus',0,30,'🏠',3,3,t=>{t.floor(0,'putz','wfenster');t.S(1,2,0,'tuer');t.floor(1,'putz','wfenster');t.gable(2,'dachr','dach','putz')}],
+ ['mehrfam','Mehrfamilienhaus',0,54,'🏢',3,3,t=>{for(let z=0;z<4;z++)t.floor(z,'beton','wohnung');t.S(1,2,0,'glastuer');t.flat(4,'flach')}],
+ ['baeckerei','Bäckerei',0,42,'🥐',3,3,t=>{t.floor(0,'putz','laden');t.S(0,2,0,'laden');t.S(2,1,0,'glastuer');t.floor(1,'putz','blumenf');t.gable(2,'dachh','holz','putz')}],
+ ['schule','Schule',0,78,'🏫',5,4,t=>{t.floor(0,'ziegel','wfenster');t.S(2,3,0,'glastuer');t.floor(1,'ziegel','wfenster');t.flat(2,'flach');t.S(0,0,2,'fahne')}],
+ ['krankenhaus','Krankenhaus',0,102,'🏥',4,4,t=>{t.floor(0,'weiss','krankenhaus');t.S(2,3,0,'glastuer');t.S(3,1,0,'krankenhaus');t.floor(1,'weiss','wfenster');t.floor(2,'weiss','wfenster');t.flat(3,'flach')}],
+ ['polizei','Polizeiwache',0,72,'🚓',3,3,t=>{t.floor(0,'beton','glastuer');t.S(0,2,0,'polizei');t.S(2,2,0,'polizei');t.S(2,1,0,'wfenster');t.floor(1,'beton','wfenster');t.flat(2,'flach')}],
+ ['postamt','Postamt',0,75,'📮',4,3,t=>{t.floor(0,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[2,1],[3,1],[3,0]])t.S(x,y,0,'postamt');t.S(1,1,0,'glastuer');t.floor(1,'putz','',0,0,3,1);for(const [x,y] of [[0,1],[1,1],[2,1],[3,0]])t.S(x,y,1,'wfenster');t.gable(2,'dachb','blau','putz',0,0,3,1);
   t.box(0,2,0,3,2,0,'gehweg');t.S(0,2,0,'stadtbaum');t.S(3,2,0,'postkasten')}],
- ['feuerwache','Feuerwache',0,24,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
+ ['feuerwache','Feuerwache',0,72,'🚒',4,3,t=>{t.floor(0,'ziegel','wfenster');t.box(0,2,0,2,2,0,'feuerwehr');t.S(3,1,0,'tuerrot');t.floor(1,'ziegel','wfenster');t.flat(2,'flach',0,0,2,2);t.box(3,0,2,3,0,3,'ziegel');t.S(3,0,4,'flach');t.flat(2,'flach',3,1,3,2)}],
  Muell.GEB,
- ['park','Park',0,8,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
+ ['park','Park',0,24,'🌳',4,4,t=>{for(let i=0;i<4;i++){t.S(1,i,0,'weg');t.S(i,2,0,'weg')}
   for(const [x,y,id] of [[0,0,'baum'],[2,0,'busch'],[3,0,'apfel'],[0,1,'blume'],[2,1,'bank'],[3,1,'tulpe'],[0,3,'tanne'],[2,3,'brunnen'],[3,3,'sonnenbl']])t.S(x,y,0,id)}],
- ['spielplatz','Spielplatz',5,10,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
+ ['spielplatz','Spielplatz',5,30,'🛝',4,4,t=>{t.box(0,0,0,1,1,0,'sand');for(let i=0;i<4;i++)t.S(2,i,0,'kies');
   for(const [x,y,id] of [[3,0,'schaukel'],[3,2,'schaukel'],[3,1,'bank'],[3,3,'stadtbaum'],[0,2,'busch'],[1,2,'steine'],[0,3,'baum'],[1,3,'blume']])t.S(x,y,0,id)}],
- ['supermarkt','Supermarkt',10,22,'🛒',5,4,t=>{t.floor(0,'beton','laden');t.S(2,3,0,'glastuer');t.S(4,2,0,'laden');t.floor(1,'beton','');t.flat(2,'flach')}],
- ['kindergarten','Kindergarten',10,16,'🧸',4,3,t=>{t.floor(0,'gelb','rundf');t.S(2,2,0,'tuerrot');t.S(0,2,0,'blau');t.S(3,2,0,'rot');t.gable(1,'dachb','blau','gelb')}],
- ['eiscafe','Eiscafé',15,12,'🍦',3,3,t=>{t.floor(0,'putz','laden',0,0,2,1);t.S(0,1,0,'glastuer');t.S(2,1,0,'laden');t.floor(1,'putz','wfenster',0,0,2,1);t.gable(2,'dachr','dach','putz',0,0,2,1);
+ ['supermarkt','Supermarkt',10,66,'🛒',5,4,t=>{t.floor(0,'beton','laden');t.S(2,3,0,'glastuer');t.S(4,2,0,'laden');t.floor(1,'beton','');t.flat(2,'flach')}],
+ ['kindergarten','Kindergarten',10,48,'🧸',4,3,t=>{t.floor(0,'gelb','rundf');t.S(2,2,0,'tuerrot');t.S(0,2,0,'blau');t.S(3,2,0,'rot');t.gable(1,'dachb','blau','gelb')}],
+ ['eiscafe','Eiscafé',15,36,'🍦',3,3,t=>{t.floor(0,'putz','laden',0,0,2,1);t.S(0,1,0,'glastuer');t.S(2,1,0,'laden');t.floor(1,'putz','wfenster',0,0,2,1);t.gable(2,'dachr','dach','putz',0,0,2,1);
   t.S(0,2,0,'schirm');t.S(1,2,0,'weg');t.S(2,2,0,'schirm')}],
- ['fachwerkhaus','Fachwerkhaus',20,12,'🏡',3,3,t=>{t.floor(0,'fachwerk','laden');t.S(1,2,0,'tuerrot');t.floor(1,'fachwerk','laden');t.gable(2,'dachr','dach','fachwerk')}],
- ['marktplatz','Marktplatz',20,12,'⛲',4,4,t=>{t.box(0,0,0,3,3,0,'weg');for(const [x,y,id] of [[1,1,'brunnen'],[0,0,'laterne'],[3,3,'laterne'],[3,0,'stadtbaum'],[0,3,'stadtbaum'],[2,2,'bank']])t.S(x,y,0,id)}],
- ['buecherei','Bücherei',25,18,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
- ['buerohaus','Bürohaus',30,22,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
- ['freibad','Freibad',30,18,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
+ ['fachwerkhaus','Fachwerkhaus',20,36,'🏡',3,3,t=>{t.floor(0,'fachwerk','laden');t.S(1,2,0,'tuerrot');t.floor(1,'fachwerk','laden');t.gable(2,'dachr','dach','fachwerk')}],
+ ['marktplatz','Marktplatz',20,36,'⛲',4,4,t=>{t.box(0,0,0,3,3,0,'weg');for(const [x,y,id] of [[1,1,'brunnen'],[0,0,'laterne'],[3,3,'laterne'],[3,0,'stadtbaum'],[0,3,'stadtbaum'],[2,2,'bank']])t.S(x,y,0,id)}],
+ ['buecherei','Bücherei',25,54,'📚',4,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'tuer');t.S(3,1,0,'buch');t.floor(1,'ziegel','bogenf');t.gable(2,'dachg','stein','ziegel')}],
+ ['buerohaus','Bürohaus',30,66,'🏬',4,3,t=>{t.floor(0,'beton','glas');t.S(2,2,0,'glastuer');for(let z=1;z<4;z++)t.floor(z,'beton','buero');t.flat(4,'flach')}],
+ ['freibad','Freibad',30,54,'🏊',5,4,t=>{t.floor(0,'plattes','',0,0,3,3);t.box(1,1,0,2,2,0,'wasser');for(const [y,id] of [[0,'palme'],[1,'blume'],[2,'schirm'],[3,'bank']])t.S(4,y,0,id)}],
  ...Haus.GEB,
- ['kbahnhof','Kleiner Bahnhof',0,15,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
- ['flughafen','Flughafen',0,50,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
+ ['kbahnhof','Kleiner Bahnhof',0,45,'🚉',4,2,t=>{t.box(0,1,0,3,1,0,'bahnsteig');t.S(0,0,0,'bahnuhr');t.S(1,0,0,'tuerrot');t.S(2,0,0,'bogenf');t.S(1,0,1,'blumenf');t.S(2,0,1,'ziegelf');t.S(1,0,2,'dachg:1');t.S(2,0,2,'dachg:1');t.S(3,0,0,'bank')}],
+ ['flughafen','Flughafen',0,150,'✈️',8,4,t=>{t.floor(0,'weiss','glastuer',0,0,4,1);t.floor(1,'glas','glas',0,0,4,1);t.flat(2,'flach',0,0,4,1);t.box(6,0,0,6,0,2,'weiss');t.S(6,0,0,'glastuer');t.S(6,0,3,'buero');t.S(6,0,4,'flach');
   t.S(5,0,0,'stadtbaum');t.S(7,0,0,'windsack');t.box(5,1,0,7,1,0,'rollfeld');t.box(0,2,0,7,2,0,'rollfeld');t.box(0,3,0,7,3,0,'piste')}],
- ['hafen','Hafen',0,40,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
+ ['hafen','Hafen',0,120,'⚓',5,4,t=>{t.floor(0,'ziegel','wfenster',0,0,2,1);t.S(0,1,0,'garage');t.S(1,1,0,'garage');t.S(2,1,0,'tuer');t.flat(1,'flach',0,0,2,1);t.S(3,0,0,'blau');t.S(4,0,0,'orange');t.S(3,0,1,'gruen');t.S(4,1,0,'kran');t.S(3,1,0,'gehweg');
   t.box(0,2,0,4,2,0,'gehweg');for(let x=0;x<5;x++)t.S(x,3,0,x%2?'steg:1':'see')}],
- ['bahnhof','Bahnhof',40,30,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
- ['hochhaus','Hochhaus',60,32,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
- ['rathaus','Rathaus',80,40,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
+ ['bahnhof','Bahnhof',40,90,'🚉',5,3,t=>{t.floor(0,'ziegel','bogenf');t.S(2,2,0,'glastuer');t.floor(1,'ziegel','rundf');t.gable(2,'dachg','stein','ziegel');t.S(4,0,3,'fahne')}],
+ ['hochhaus','Hochhaus',60,96,'🌆',3,3,t=>{t.floor(0,'buero','glastuer');t.S(2,1,0,'glas');for(let z=1;z<8;z++)t.floor(z,'buero','buero');t.flat(8,'flach')}],
+ ['rathaus','Rathaus',80,120,'🏛️',5,4,t=>{t.floor(0,'marmor','bogenf',0,0,4,2);t.S(2,2,0,'glastuer');t.floor(1,'marmor','bogenf',0,0,4,2);for(const x of [0,2,4])t.box(x,3,0,x,3,1,'saeule');t.flat(2,'plattes');t.S(2,1,2,'fahne')}],
  Kino.GEB,
  Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
@@ -876,7 +928,7 @@ function houseT(H){
  const mx=Math.min(...ks.map(a=>a[0])),my=Math.min(...ks.map(a=>a[1])),mz=Math.min(...ks.map(a=>a[2]));
  const mv=o=>{const r={};for(const k in o||{}){const [x,y,z]=k.split(',').map(Number);r[(x-mx)+','+(y-my)+','+(z-mz)]=o[k]}return r};
  const nb=Object.keys(H.b||{}).length;
- return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(3,Math.ceil(nb/2)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
+ return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(9,Math.ceil(nb*1.5)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
 }
 // Bauplan um q Vierteldrehungen drehen (auch Dach und Treppe drehen mit)
 function rotT(T,q){
@@ -893,12 +945,29 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40,FAST=40;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
+const PER=2,START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 // Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
-const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||1:0};
+const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||2:0};
+// ---------- Alte Preise ----------
+// Beim Abbauen gibt es zurück, was das Teil gekostet hat. Bei Gebäuden steht der Preis in B.gp. Für einzelne Teile, die
+// nicht den heutigen Preis gekostet haben (vor v1.35 gebaut oder die geschenkten Straßen einer neuen Stadt), steht er in
+// B.op: je Teil 4 Zeichen für x, y, z und Preis. Fehlt B.op, war die Stadt seit dem Update noch nicht offen.
+const P64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+const opKey=k=>k.split(',').map(c=>P64[c]).join('');
+const opAt=(B,k)=>{const s=B.op||'',q=opKey(k);for(let i=0;i<s.length;i+=4)if(s.startsWith(q,i))return i;return -1};
+const oldP=(B,k)=>{const i=opAt(B,k);return i<0?null:P64.indexOf(B.op[i+3])};   // null = heutiger Preis
+function setOldP(B,k,p){const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);if(p!=null)B.op=(B.op||'')+opKey(k)+P64[p]}
+const paid=(B,k)=>{if(!B.b[k])return 0;const p=oldP(B,k);return p==null?costOf(B.b[k]):p};
+function markOld(B){
+ if(B.op!=null)return false;
+ const g=B.grp||{},o=[],add=(k,v)=>{const [id]=parseB(v);if(DEF[id])o.push(opKey(k)+P64[COST34[id]||1])};
+ for(const k in B.b)if(!g[k])add(k,B.b[k]);
+ for(const m of Object.values(B.gp||{}))for(const k in m.u||{})if(g[k])add(k,m.u[k]);   // Straßen unter den Rampen einer Brücke
+ B.op=o.join('');return true;
+}
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hasCity=n=>lib(n).some(B=>B.city);
 // ---------- Münz-Geschenke der Eltern ----------
@@ -994,11 +1063,13 @@ function census(B){
  const need=[['🏥','Krankenhaus',g('krankenhaus')>0],['🚓','Polizeiwache',g('polizei')>0],['🚒','Feuerwache',g('feuerwehr')>0],['🌳','3 Bäume oder Pflanzen',green>=3],['👥','10 Einwohner',people>=10],['🧹','Saubere Straßen',Muell.tidy(B,siteOf(B))]];
  return {c,inc,out,people,need,happy:need.filter(x=>x[2]).length};
 }
+// Steuern dieser Stadt am Tag: was die Städte davor in der Liste vom Höchstbetrag übrig lassen
+function taxOf(n,B,C){let left=TAXMAX;for(const X of lib(n)){if(X.id===B.id)break;if(X.city)left-=census(X).inc}return Math.max(0,Math.min(left,C.inc))}
 // einmal am Tag: Steuern rein, Gehälter raus (höchstens 7 Tage nachgerechnet)
 function settle(B,n){
  const t=dstr(new Date());if(!B.day){B.day=t;return}if(B.day===t)return;
  const days=Math.min(7,Math.round((new Date(t)-new Date(B.day))/864e5));B.day=t;if(days<1)return;
- const C=census(B),net=days*(C.inc-C.out);addCoin(n,net);B.last={days,inc:days*C.inc,out:days*C.out};saveB();
+ const C=census(B),inc=taxOf(n,B,C),net=days*(inc-C.out);addCoin(n,net);B.last={days,inc:days*inc,out:days*C.out};saveB();
 }
 const SIM=new Map();
 const COLS=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f4f4f4','#546e7a','#fdd835'];
@@ -1411,6 +1482,7 @@ window.bwLibRender=function(app){
  const gn=giftNote(n);if(gn)app.append(h('div',{className:'fb ok bwgn',role:'status',textContent:gn}));
  const city=btn(L.length<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city).length+1),b:{},f:{},city:true,n:CITYN};
   for(let i=4;i<16;i++)for(const [x,y] of [[i,4],[i,15],[4,i],[15,i],[i,10]])B.b[x+','+y+',0']='strasse';
+  B.op=Object.keys(B.b).map(k=>opKey(k)+'0').join('');   // geschenkt: gibt beim Abbauen nichts zurück
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  city.disabled=L.length>=MAXB;city.style.width='100%';
  app.append(city);
@@ -1485,10 +1557,11 @@ window.bwRender=function(app){
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
  const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
- if(B.city){settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
+ if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
- const pay=(oldV,newV)=>{if(B.city)addCoin(n,costOf(oldV)-costOf(newV))};
+ // Teil in Feld k austauschen (v = null: weg) und bezahlen; op = alter Preis, wenn Rückgängig ein altes Teil zurückholt
+ const swap=(k,v,op)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setOldP(B,k,v?op:null);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
@@ -1570,7 +1643,7 @@ window.bwRender=function(app){
    const gid=B.grp[k];
    if(gid?Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)}):isPad(x,y,vz+1)){tell('🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.');return}
    if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
-   ED.undo.push([k,B.b[k]||null,B.f[k]||null]);pay(B.b[k],null);if(B.dmg)delete B.dmg[k];delete B.b[k];delete B.f[k];store();upd();redraw();return;
+   ED.undo.push([k,B.b[k]||null,B.f[k]||null,oldP(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
@@ -1582,13 +1655,13 @@ window.bwRender=function(app){
   if(taken(x,y,tz)){tell('Hier ist kein Platz.');return}
   // Straße und Gleis kreuzen sich: daraus wird ein Bahnübergang
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
-   if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-costOf(was);
+   if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-paid(B,g);
     if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,'uebergang');B.b[g]='uebergang';tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
-   if(to){const c=costOf(to)-costOf(was);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null]);if(ED.undo.length>200)ED.undo.shift();pay(was,to);B.b[g]=to;tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+   if(to){const c=costOf(to)-paid(B,g);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
+    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
@@ -1597,7 +1670,7 @@ window.bwRender=function(app){
    const F=figs[ED.fig];if(!F)return;if(tz+1>=HMAX||B.b[at(x,y,tz+1)]||B.f[at(x,y,tz+1)]){tell('Die Figur braucht zwei Blöcke Platz nach oben.');return}
    ED.undo.push([k,null,null]);B.f[k]=F.fig;
   }else{const c=B.city?costOf(ED.sel):0;if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-   ED.undo.push([k,null,null]);B.b[k]=DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel;pay(null,B.b[k])}
+   ED.undo.push([k,null,null]);swap(k,DEF[ED.sel].dir?ED.sel+':'+((ED.dir-ED.cam.r+4)%4):ED.sel)}
   ED.drop={k,t0:performance.now()};kick();
   if(ED.undo.length>200)ED.undo.shift();
   store();upd();redraw();tell(ED.mode==='build'&&ED.sel==='gleis'?railTip():ED.mode==='build'&&ED.sel==='see'?seaTip():'');
@@ -1616,11 +1689,11 @@ window.bwRender=function(app){
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
-   const [k,b,f]=u;pay(B.b[k],b);delete B.b[k];delete B.f[k];if(b)B.b[k]=b;if(f)B.f[k]=f;store();upd();redraw()}),
+   const [k,b,f,op]=u;swap(k,b,op);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
- const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell('⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 40).');return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
+ const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell(`⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 ${GEBD.hafen.p}).`);return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
   b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
  if(ED.mode==='fig'){
   if(!figs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch keine Bausteinfiguren. Baue zuerst eine Figur, dann kannst du sie hier hinstellen.'}));
@@ -1733,13 +1806,13 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen, Abbauen gibt sie zurück.`}),
-   h('p',{textContent:`Jeden Tag: +${C.inc} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger wischt waagerecht und dreht die Darstellung, zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
@@ -1776,7 +1849,7 @@ window.bwRender=function(app){
   const g=S.zoo.g,m=B.gp[g];if(!m||T.p>cash(n)||Zoo.ok(m.tz).includes(T.id)){render();return}
   addCoin(n,-T.p);B.gp[g]=Object.assign({},m,{p:(m.p||0)+T.p,tz:Zoo.ok((m.tz||'')+T.id)});store();S.zoo={g,a:T.id,w:0,neu:1};render()}));else S.zoo=null;
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill):cv,...zoo,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill,topBtn(ED,cv,B,redraw,()=>render())):cv,...zoo,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1787,7 +1860,7 @@ window.bwRender=function(app){
  // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
  schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  app.append(...parts);
- curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;redraw();kick()});
+ curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;if(ED.top)topView(ED.cam,true,cv,B);redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
  let last=0,lastDraw=0,running=false,lastPull=0;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -1856,7 +1929,7 @@ window.bwVisitView=function(B,head){
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv)}
- requestAnimationFrame(()=>{if(!VE.cam)VE.cam=startCam(cv,B);redraw();kick()});
+ requestAnimationFrame(()=>{if(!VE.cam)VE.cam=startCam(cv,B);if(VE.top)topView(VE.cam,true,cv,B);redraw();kick()});
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
@@ -1868,7 +1941,7 @@ window.bwVisitView=function(B,head){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
- return [top,cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
+ return [top,B.city?h('div',{className:'bwcv'},cv,topBtn(VE,cv,B,redraw)):cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 bwDays();
 // Für die Hinweise in der Elterneinstellung (schutz.js)

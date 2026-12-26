@@ -22,33 +22,33 @@ const TALL=['dachhantel','dachpizza','dacheis','tisch','brezel'];
 
 const sign=(t,id,z,y)=>{for(let i=0;i<SIGN[id][1];i++)t.S(i,y,z,id+'schild'+i+':1')};
 const GEB=[
- ['kirche','Kirche',0,45,'⛪',5,3,t=>{
+ ['kirche','Kirche',0,135,'⛪',5,3,t=>{
   for(const z of [0,1])t.floor(z,'kirchwand','kirchwand',1,0,4,2);
   for(const x of [2,3])for(const y of [0,2])t.S(x,y,1,'kirchfenster');
   t.S(4,1,1,'kirchfenster');t.gable(2,'dachr','dach','kirchwand',1,0,4,2);
   t.S(0,2,0,'kirchtuer:1');t.S(0,2,1,'kirchfenster');t.S(0,2,2,'kirchwand');t.S(0,2,3,'kirchuhr');t.S(0,2,4,'kirchglocke');t.S(0,2,5,'kirchspitze');
   t.S(0,0,0,'busch');t.S(0,1,0,'rosen')}],
- ['gefaengnis','Gefängnis',0,40,'🔒',4,3,t=>{
+ ['gefaengnis','Gefängnis',0,120,'🔒',4,3,t=>{
   t.floor(0,'gefwand','gefwand');t.floor(1,'gefwand','gefwand');t.S(3,1,0,'gefgitter');t.S(0,1,0,'gefgitter');t.S(3,1,1,'gefgitter');t.S(0,1,1,'gefgitter');
   t.S(0,2,0,'zelle:1');t.S(1,2,0,'geftuer:1');t.S(2,2,0,'gefplakat:1');t.S(3,2,0,'zelle:1');sign(t,'gef',1,2);
   t.flat(2,'flach');t.S(0,0,2,'gefwand');t.S(0,0,3,'gefgitter');t.S(0,0,4,'flach')}],
- ['fitness','Fitnessstudio',0,30,'🏋️',4,3,t=>{
+ ['fitness','Fitnessstudio',0,90,'🏋️',4,3,t=>{
   t.floor(0,'fitwand','fitwand');t.floor(1,'fitwand','fitwand');t.S(3,1,0,'fitfenster');t.S(3,1,1,'fitfenster');t.S(0,1,1,'fitfenster');
   t.S(0,2,0,'fitlauf:1');t.S(1,2,0,'fittuer:1');t.S(2,2,0,'fithantel:1');t.S(3,2,0,'fitlauf:1');sign(t,'fit',1,2);
   t.flat(2,'flach');t.S(1,1,3,'dachhantel')}],
- ['pizzeria','Pizzeria',0,25,'🍕',3,4,t=>{
+ ['pizzeria','Pizzeria',0,75,'🍕',3,4,t=>{
   t.floor(0,'pizwand','',0,0,2,2);t.floor(1,'pizwand','',0,0,2,2);t.S(2,1,0,'pizfenster');t.S(0,1,0,'pizfenster');
   t.S(0,2,0,'pizfenster');t.S(1,2,0,'piztuer:1');t.S(2,2,0,'pizfenster');sign(t,'piz',1,2);t.flat(2,'flach',0,0,2,2);t.S(1,1,3,'dachpizza');
   t.S(0,3,0,'tisch');t.S(1,3,0,'weg');t.S(2,3,0,'tisch')}],
- ['eisdiele','Eisdiele',0,25,'🍨',3,4,t=>{
+ ['eisdiele','Eisdiele',0,75,'🍨',3,4,t=>{
   t.floor(0,'eiswand','',0,0,2,2);t.floor(1,'eiswand','',0,0,2,2);t.S(2,1,0,'eisfenster');t.S(0,1,0,'eisfenster');
   t.S(0,2,0,'eistheke:1');t.S(1,2,0,'eistuer:1');t.S(2,2,0,'eisfenster');sign(t,'eis',1,2);t.flat(2,'flach',0,0,2,2);t.S(1,1,3,'dacheis');
   t.S(0,3,0,'tisch');t.S(1,3,0,'weg');t.S(2,3,0,'tisch')}],
- ['gasthaus','Gasthaus',0,25,'🍽️',3,4,t=>{
+ ['gasthaus','Gasthaus',0,75,'🍽️',3,4,t=>{
   t.floor(0,'fachwerk','',0,0,2,2);t.floor(1,'fachwerk','',0,0,2,2);t.S(2,1,0,'gastfenster');t.S(0,1,0,'gastfenster');t.S(2,1,1,'gastfenster');t.S(0,1,1,'gastfenster');
   t.S(0,2,0,'gastfenster');t.S(1,2,0,'gasttuer:1');t.S(2,2,0,'gastfenster');sign(t,'gast',1,2);t.gable(2,'dachh','holz','fachwerk',0,0,2,2);
   t.S(0,3,0,'brezel');t.S(1,3,0,'weg');t.S(2,3,0,'tisch')}],
- ['parkhaus','Parkhaus',0,30,'🅿️',4,3,t=>{
+ ['parkhaus','Parkhaus',0,90,'🅿️',4,3,t=>{
   for(let z=0;z<3;z++)t.floor(z,'parkdeck','');t.S(1,2,0,'parktor:1');
   for(let x=0;x<4;x++)for(let y=0;y<3;y++)t.S(x,y,3,((x+y*2)%3?'parkauto':'parkdach')+(y?':1':':3'));
   for(let z=0;z<3;z++)t.S(3,2,z,'parkwand');t.S(3,2,3,'parkp');t.S(3,2,4,'flach')}]
@@ -163,7 +163,8 @@ function spitze(ctx,P,x,y,z,d,kL,kR,sh){
  const T=P(x+.5,y+.5,z+d.hh),A=P(x-.06,y+1.06,z),B=P(x+1.06,y+1.06,z),C=P(x+1.06,y-.06,z),mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],lw=Math.max(.6,Math.hypot(B[0]-A[0],B[1]-A[1])/40);
  const ln=(a,b,c,w)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=lw*w;ctx.stroke()};
  const K=P(x+.5,y+.5,z+d.hh+.34),q=P(x+.5,y+.5,z+d.hh+.22),r=lw*4;ln(T,K,GOLD,2.6);ln([q[0]-r,q[1]],[q[0]+r,q[1]],GOLD,2.6);
- return [[A,B,kL,[0,1,0]],[B,C,kR,[1,0,0]]].map(([a,b,k,n])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(T[0],T[1]);ctx.closePath();ctx.fillStyle=sh(d.c,k);ctx.fill();
+ const D=P(x-.06,y-.06,z),top=Math.abs(P(x,y,z+1)[1]-P(x,y,z)[1])<1e-6;   // von oben sieht man alle vier Flächen
+ return [...(top?[[C,D,kL*.4,[0,0,1]],[D,A,kR*.4,[0,0,1]]]:[]),[A,B,kL,[0,1,0]],[B,C,kR,[1,0,0]]].map(([a,b,k,n])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(T[0],T[1]);ctx.closePath();ctx.fillStyle=sh(d.c,k);ctx.fill();
   for(const t of [.2,.4,.6,.8])ln(mix(a,T,t),mix(b,T,t),sh(d.c,k-.18),1.2);
   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(T[0],T[1]);ctx.closePath();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();return {poly:[a,b,T],n}});
 }

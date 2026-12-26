@@ -8,7 +8,7 @@
 const BODEN={s:'#e2c377',l:'#a9c56a',e:'#eaf4fa',w:'#58b7ea'},BL=[];
 for(const g in BODEN)for(const f of 'mkc')BL.push(['zoo'+g+f,'Gehege',{c:BODEN[g],p:'zoo',zg:g,zf:f,hh:.1,g:'x',dir:1}]);
 const SP=[['zootor','Zoo-Tor','x'],['zoobaum','Schirmakazie','x'],['zoofels','Felsen','x'],['zooeis','Eisberg','x']];
-const GEB=['zoo','Zoo',0,50,'🦁',10,4,t=>{
+const GEB=['zoo','Zoo',0,150,'🦁',10,4,t=>{
  // Gehege x0..x1, y 0..2; Richtungen: 0 +x, 1 +y, 2 -x, 3 -y
  const pen=(x0,x1,g,g2)=>{for(let x=x0;x<=x1;x++)for(let y=0;y<3;y++){const L=x===x0,R=x===x1,b=y===2?g2:g;
   t.S(x,y,0,'zoo'+b+(y===1?(L?'k:2':R?'k:0':'m:0'):y===0?(L?'c:2':R?'c:3':'k:3'):L?'c:1':R?'c:0':'k:1'))}};
@@ -20,17 +20,17 @@ const GEB=['zoo','Zoo',0,50,'🦁',10,4,t=>{
 // ---------- Tiere ----------
 // [Kürzel, Name, Preis, Gehege, r = Platz (Radius in Feldern), Tempo, Anzahl, Steckbrief, Wusstest du …]
 const TIERE=[
- ['p','Pinguine',10,'e',.2,.32,3,[['🌍','leben am Südpol, in der Antarktis (Kaiserpinguine)'],['🐟','fressen Fische, Krebstiere und Tintenfische'],['📏','über 1 m lang, 25 bis 45 kg schwer']],
+ ['p','Pinguine',30,'e',.2,.32,3,[['🌍','leben am Südpol, in der Antarktis (Kaiserpinguine)'],['🐟','fressen Fische, Krebstiere und Tintenfische'],['📏','über 1 m lang, 25 bis 45 kg schwer']],
   ['Pinguine sind Vögel. Sie können nicht fliegen, aber super schwimmen.','Kaiserpinguine können über 500 m tief tauchen.','Bei den Kaiserpinguinen brütet der Vater das Ei aus. Er hält es über 2 Monate lang auf seinen Füßen warm.']],
- ['r','Seehund',15,'e',.34,.3,1,[['🌍','lebt an den Küsten der Nordsee und Ostsee'],['🐟','frisst 3 bis 5 kg Fisch am Tag'],['📏','wird bis zu 100 kg schwer']],
+ ['r','Seehund',45,'e',.34,.3,1,[['🌍','lebt an den Küsten der Nordsee und Ostsee'],['🐟','frisst 3 bis 5 kg Fisch am Tag'],['📏','wird bis zu 100 kg schwer']],
   ['Der Seehund ist ein Säugetier. Er atmet Luft und muss zum Atmen auftauchen.','Mit seinen Barthaaren spürt er seine Beute im Wasser.','Er schwimmt bis zu 35 km/h schnell.']],
- ['z','Zebra',15,'s',.42,.5,1,[['🌍','lebt in Afrika'],['🌿','ist ein Pflanzenfresser und frisst vor allem Gras'],['📏','ein neugeborenes Fohlen wiegt schon etwa 30 kg']],
+ ['z','Zebra',45,'s',.42,.5,1,[['🌍','lebt in Afrika'],['🌿','ist ein Pflanzenfresser und frisst vor allem Gras'],['📏','ein neugeborenes Fohlen wiegt schon etwa 30 kg']],
   ['Kein Zebra hat genau die gleichen Streifen wie ein anderes.','Zebras rennen auf kurzen Strecken bis zu 80 km/h schnell.','Die Streifen helfen wohl gegen Stechfliegen: Die können darauf schlecht landen.']],
- ['l','Löwe',20,'l',.42,.36,1,[['🌍','lebt vor allem in den Savannen Afrikas'],['🥩','ist ein Fleischfresser und jagt zum Beispiel Zebras und Antilopen'],['📏','wiegt 120 bis 240 kg']],
+ ['l','Löwe',60,'l',.42,.36,1,[['🌍','lebt vor allem in den Savannen Afrikas'],['🥩','ist ein Fleischfresser und jagt zum Beispiel Zebras und Antilopen'],['📏','wiegt 120 bis 240 kg']],
   ['Löwen leben in einer Gruppe. Sie heißt Rudel.','Sein Gebrüll ist bis zu 8 km weit zu hören.','Löwen schlafen und ruhen bis zu 20 Stunden am Tag.']],
- ['g','Giraffe',25,'s',.42,.42,1,[['🌍','lebt in den Savannen Afrikas'],['🌿','frisst Blätter, am liebsten von Akazien'],['📏','wird bis zu 5,50 m hoch, so hoch wie ein Haus mit zwei Stockwerken']],
+ ['g','Giraffe',75,'s',.42,.42,1,[['🌍','lebt in den Savannen Afrikas'],['🌿','frisst Blätter, am liebsten von Akazien'],['📏','wird bis zu 5,50 m hoch, so hoch wie ein Haus mit zwei Stockwerken']],
   ['Ihr Hals ist sehr lang. Trotzdem hat er nur 7 Halswirbel, genau wie deiner!','Ihre Zunge ist etwa 50 cm lang und dunkelblau.','Die Giraffe ist das höchste Tier der Welt.']],
- ['e','Elefant',30,'s',.55,.32,1,[['🌍','lebt in Afrika (es gibt auch Elefanten in Asien)'],['🌿','frisst Gras, Blätter, Wurzeln und Rinde'],['📏','wird fast 4 m hoch und mehrere Tonnen schwer']],
+ ['e','Elefant',90,'s',.55,.32,1,[['🌍','lebt in Afrika (es gibt auch Elefanten in Asien)'],['🌿','frisst Gras, Blätter, Wurzeln und Rinde'],['📏','wird fast 4 m hoch und mehrere Tonnen schwer']],
   ['Im Rüssel ist kein einziger Knochen, nur Muskeln.','Der Afrikanische Elefant ist das größte Tier, das an Land lebt.','Mit dem Rüssel riecht, greift und trinkt der Elefant.']]
 ].map(([id,name,p,g,r,v,n,info,wow])=>({id,name,p,g,r,v,n,info,wow}));
 const TD={};for(const T of TIERE)TD[T.id]=T;

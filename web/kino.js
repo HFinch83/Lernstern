@@ -9,7 +9,7 @@ const BL=[['kinowand','Kinowand',{c:LILA,p:'kino',kn:'wand',g:'x'}],['kinofilm',
  ...['kaese','hai','gurke','dino'].map(b=>['plakat'+b,'Filmplakat',wand(b)]),
  ['teppich','Roter Teppich',{c:'#c62828',p:'teppich',hh:.15,g:'x'}]];
 const SIGN=['kinoK','kinoI','kinoN','kinoO'];
-const GEB=['kino','Kino',0,35,'🎬',4,4,t=>{
+const GEB=['kino','Kino',0,105,'🎬',4,4,t=>{
  for(const z of [0,1])t.floor(z,'kinowand','',0,0,3,2);
  t.floor(2,'kinofilm','',0,0,3,2);t.flat(3,'flach',0,0,3,2);t.S(1,1,4,'popcorn');
  t.S(0,2,0,'plakatkaese:1');t.S(1,2,0,'kinotuer:1');t.S(2,2,0,'kinotuer:1');t.S(3,2,0,'plakathai:1');
