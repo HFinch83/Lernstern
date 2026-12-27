@@ -39,7 +39,8 @@ function ersetzen(t){
   if(weg){for(const x of s.split(PIKTO))if(x)f.append(x.search(PIKTO)>=0?h('span',{className:'ic ict',textContent:x}):x);continue}
   f.append(s);
  }
- t.replaceWith(f);
+ // Nichts ersetzt (z. B. „→“ in einem Satz)? Dann nicht anfassen, sonst meldet der Beobachter unten denselben Text endlos neu.
+ if(f.firstElementChild)t.replaceWith(f);
 }
 function symbole(n){
  if(n.nodeType===3){ersetzen(n);return}
