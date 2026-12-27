@@ -66,7 +66,7 @@ async function tun(names,a){
  const p=syncNow();go({view:'parent'});await p;
 }
 function stand(){
- if(!sync)return ['no','Der Geräte-Sync ist aus. Die Sperre gilt nur auf diesem Gerät. Richte unten den Geräte-Sync mit dem Familien-Code ein.'];
+ if(!sync)return ['no','Der Geräte-Sync ist aus. Die Sperre gilt nur auf diesem Gerät. Richte unter „Geräte-Sync“ den Familien-Code ein.'];
  if(syncBusy)return ['','… wird gesendet'];
  if(syncDirty())return ['no','Noch nicht gesendet. '+(syncMsg.startsWith('✓')?'Bitte kurz warten.':syncMsg)];
  return ['ok','✓ Gesendet. Ein Gerät mit Internet übernimmt es in weniger als einer Minute.'];

@@ -265,24 +265,27 @@ function render(){
  if(window.schutzVor&&schutzVor())return;   // Profil gesperrt (schutz.js)
  const list=h('div',{className:'list'});app.replaceChildren();
  if(S.view==='home'){
-  const mk=(name,cl,src)=>{const b=h('button',{type:'button',onclick:()=>go({view:'class',cl,who:name})});b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{textContent:(window.schutzGesperrt&&schutzGesperrt(name)?'🔒 ':'')+name}));if(window.motKid)b.append(motKid(name));
+  const mk=(name,cl,src)=>{const b=h('button',{type:'button',className:'kidb',onclick:()=>go({view:'class',cl,who:name})});
+   b.append(h('img',{className:'av',src,alt:'Foto von '+name}),h('span',{className:'kidt'},h('b',{textContent:(window.schutzGesperrt&&schutzGesperrt(name)?'🔒 ':'')+name}),h('span',{className:'mut',textContent:'Klasse '+cl}),...(window.motKid?[motKid(name)]:[])));
    // Eigener Knopf: lädt den neuesten Stand aus der Cloud (Sterne, Tagesziel, Münz-Geschenke)
-   const r=h('button',{type:'button',className:'kidref',style:'width:100%;padding:8px;font-size:1rem;margin-top:6px',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
-   const w=h('div',{className:'kidw'});w.append(b,r);return w};
-  const who=h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img)));
-  list.append(btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}));
-  list.append(btn('👪 Elterneinstellung'+(window.schutzNeu&&schutzNeu()?' 🔔':''),()=>go({view:'pw'})));
-  app.append(h('h1',{textContent:'⭐ Hallo und willkommen bei Lernstern!'}),h('p',{textContent:'Wer ist gerade dabei zu lernen?'}),who,list,h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
+   const r=h('button',{type:'button',className:'kidref',textContent:'⟳ Aktualisieren',onclick:async e=>{e.stopPropagation();if(!sync){r.textContent='Geräte-Sync ist aus';return}r.disabled=true;r.textContent='… lädt';await syncNow();r.disabled=false;r.textContent=syncMsg.startsWith('✓')?'✓ aktuell':'Kein Abgleich möglich'}});
+   r.setAttribute('aria-label',name+': neuesten Stand laden');
+   return h('div',{className:'kidw'},b,r)};
+  app.append(h('div',{className:'logo'},sym('star'),'Lernstern'),h('h1',{textContent:'Wer lernt heute?'}),h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img))),
+   h('div',{className:'fuss'},
+    btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}),
+    h('button',{type:'button',onclick:()=>go({view:'pw'})},sym('settings'),' Eltern'+(window.schutzNeu&&schutzNeu()?' 🔔':''))),
+   h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
+  list.classList.add('faecher');
   for(const [id,name] of [...SUB[S.cl],['games',PRUEF]]){
-   const isG=id==='games',b=btn('',()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name}),'row');
-   b.append(h('span',{textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
+   const isG=id==='games',b=h('button',{type:'button',className:'row',onclick:()=>go(isG?{view:'games',cl:S.cl}:{view:'topics',cl:S.cl,id,name})});
+   b.append(fachSym(id),isG?h('span',{className:'fn'},'Profi-Prüfung',h('small',{className:'mut',textContent:'Schwerer, doppelte Münzen'})):h('span',{className:'fn',textContent:name}),h('span',{className:'stars',textContent:isG?'🎟 '+marken(S.cl).avail:'★ '+(stars[S.cl+id]||0)}));
    list.append(b)}
-  if(kid&&window.figRow)list.append(figRow(kid.name));
-  if(kid&&window.bwRow)list.append(bwRow(kid.name));
-  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{className:'hi'},...(kid?[h('img',{className:'av-s',src:kid.img,alt:'Foto von '+kid.name})]:[]),h('span',{textContent:`Hallo ${kid?kid.name:''}!`})),h('p',{className:'mut',textContent:`Klasse ${S.cl} · Was möchtest du üben?`}));
+  app.append(btn('← Wechseln',()=>go({view:'home'})),h('h1',{textContent:`Hallo ${kid?kid.name:''}`}));
   if(kid&&window.bwMissed){const m=bwMissed(kid.name);if(m)app.append(m)}
+  if(kid&&window.bwNeu&&bwNeu(kid.name))app.append(bwRow(kid.name));   // ein Geschenk der Eltern wartet
   if(kid&&window.bwRobbed)app.append(...bwRobbed(kid.name));
   if(kid&&window.bwMail)app.append(...bwMail(kid.name));
   if(kid&&window.motClass)app.append(motClass(kid.name));
