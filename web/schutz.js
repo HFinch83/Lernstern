@@ -53,7 +53,9 @@ let L={ev:[],sig:[]};try{L=Object.assign(L,JSON.parse(localStorage.getItem(SK)))
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(L))}catch(e){}};
 const lk=n=>'sp_'+n.toLowerCase(),hk=(n,a)=>'sh'+a+'_'+n.toLowerCase();
 const locked=n=>!!n&&!!window.motSchalter&&motSchalter.on(lk(n));
-window.schutzGesperrt=locked;
+// el = Sperre durch die Eltern (sperre.js)
+const el=n=>!!n&&!!window.sperreBis&&!!sperreBis(n);
+window.schutzGesperrt=n=>locked(n)||el(n);
 function note(n,a,o){L.ev.push(Object.assign({n,a,t:Date.now()},o));L.ev=L.ev.slice(-20);save();motSchalter.set(hk(n,a),true)}
 // Prüft einen fertig geschriebenen Text. Gibt true zurück, wenn das Profil jetzt gesperrt ist (Text nicht speichern).
 function check(n,txt,a){
@@ -132,6 +134,7 @@ function checkBuild(n,bid){
 // ---------- Anzeige ----------
 const FREE=['home','pw','parent','pwchg','syncset','preise'];
 const kidNow=()=>FREE.includes(S.view)?null:AV[S.who]?S.who:AVCL[S.cl]||null;
+window.schutzKind=kidNow;
 // Läuft vor jedem Zeichnen (render in app.js). true = die Sperr-Seite steht da, nichts weiter zeichnen.
 window.schutzVor=function(){
  rendering=true;
@@ -141,13 +144,12 @@ window.schutzVor=function(){
   if(S.view==='bau')last={n:kidNow(),bid:S.bid};
   // Das Feld verschwindet gleich beim Neuzeichnen. Das ist kein „fertig geschrieben“.
   const f=document.activeElement;if(f&&app.contains(f))f.onchange=null;
-  const n=kidNow();if(!locked(n))return false;
+  const n=kidNow();if(!locked(n)&&!el(n))return false;
   last=null;S=toLock(n);
   app.replaceChildren(btn('← Zurück',()=>go({view:'home'})),
-   h('h1',{className:'hi'},h('img',{className:'av-s',src:AV[n],alt:'Foto von '+n}),h('span',{textContent:'🔒 Dein Profil ist gesperrt'})),
+   h('h1',{className:'hi'},h('img',{className:'av-s',src:AV[n],alt:'Foto von '+n}),h('span',{textContent:locked(n)?'🔒 Dein Profil ist gesperrt':'🔒 Gerade gesperrt'})),
    h('div',{className:'q',style:'font-size:1.1rem'},
-    h('p',{textContent:'Du hast ein Wort geschrieben, das nicht in diese App gehört.'}),
-    h('p',{textContent:'Sprich bitte mit Mama oder Papa. Sie können dein Profil wieder öffnen.'}),
+    ...(locked(n)?['Du hast ein Wort geschrieben, das nicht in diese App gehört.','Sprich bitte mit Mama oder Papa. Sie können dein Profil wieder öffnen.']:sperreInfo(n)).map(t=>h('p',{textContent:t})),
     h('p',{textContent:'Deine Sterne und deine Städte bleiben erhalten.'})),
    btn('👪 Zur Elterneinstellung',()=>go({view:'pw'})));
   return true;

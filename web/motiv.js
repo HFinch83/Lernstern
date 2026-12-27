@@ -115,12 +115,13 @@ const stampDay=t=>dIdx(ds(new Date(MEP+t*600000)));
 // Für die verpassten Tage in bauwelt.js. Tage sind Nummern (dIdx).
 window.motDay={
  today:()=>dIdx(today()),
+ idx:t=>dIdx(ds(new Date(t))),
  // Tage mit geschafftem Ziel. Die letzten Tage werden auch aus der Summe aller Geräte berechnet.
  goals(n){const G=goalIdx(n),T=dIdx(today());
   for(let i=T-2;i<=T;i++){const c=keysOf(n).reduce((a,key)=>{const id=n.toLowerCase()+key+'_'+i;return a+Math.max(0,qsum(id)-((D.mqb||{})[id]||0))},0);if(c>=motGoal())G.add(i)}
   return G},
  // Ein Tag ist frei, wenn die Pause an diesem Tag irgendwann an war oder das Profil gesperrt war (dann kann das Kind nicht üben)
- paused(n,i){const k=n.toLowerCase();return [k,'sp_'+k].some(x=>{const a=(D.pa||{})[x]||0,e=(D.pe||{})[x]||0;return !!a&&stampDay(a)<=i&&(a>e||i<=stampDay(e))})}
+ paused(n,i){const k=n.toLowerCase();return [k,'sp_'+k].some(x=>{const a=(D.pa||{})[x]||0,e=(D.pe||{})[x]||0;return !!a&&stampDay(a)<=i&&(a>e||i<=stampDay(e))})||!!window.sperreTag&&sperreTag(n,i)}
 };
 // Weitere Schalter mit eigenem Schlüssel (Sperre und Hinweise, siehe schutz.js); zeit = wann zuletzt eingeschaltet
 window.motSchalter={on:pauseOn,set:setPause,zeit:k=>MEP+((D.pa||{})[k]||0)*600000};

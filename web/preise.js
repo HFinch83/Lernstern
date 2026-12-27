@@ -56,7 +56,7 @@ function page(app){
  const alle=f=>{for(const x of LIST){const v=f(x);if(v)set(x,clamp(v))}rows.forEach(f=>f());leiste()};
  const kauf=x=>x.g!=='lohn'&&x.g!=='mehr';
  app.append(btn('← Elterneinstellung',raus),h('h1',{textContent:'🪙 Preise'}),
-  h('p',{className:'mut',textContent:`Die Preise gelten für beide Kinder und auf allen verbundenen Geräten. Möglich sind 1 bis ${MAXP} Münzen. Was die Kinder schon gebaut haben, bleibt stehen. Beim Abbauen bekommen sie zurück, was sie damals bezahlt haben.`}),
+  h('p',{className:'mut',textContent:`Die Preise gelten für beide Kinder und auf allen verbundenen Geräten. Möglich sind 1 bis ${MAXP} Münzen. Was die Kinder schon gebaut haben, bleibt stehen. Verkaufen sie ein Gebäude, bekommen sie 30 % von dem, was sie damals bezahlt haben. Straßen und einzelne Teile geben den vollen Preis zurück.`}),
   h('p',{style:'font-weight:700;margin-top:14px',textContent:'Alles zum Kaufen auf einmal ändern'}),
   h('div',{className:'prall'},btn('Halb so teuer',()=>alle(x=>kauf(x)&&now(x)/2)),btn('Doppelt so teuer',()=>alle(x=>kauf(x)&&now(x)*2))),
   h('div',{className:'prall'},btn('Alle Preise auf Standard',()=>alle(x=>x.d))));
