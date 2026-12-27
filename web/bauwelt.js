@@ -1023,7 +1023,7 @@ function perText(...cls){
 window.bwPer=perOf;
 // Das Buch kennt nur den Hash. Das Fach kommt beim Zusammenführen deshalb aus der Fragenliste. Was dort nicht steht, ist Mathe
 let fachK=null;
-const perKey=k=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return perOf(fachK.get(k)||'m')};
+const perKey=k=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return window.Profi&&Profi.werte().get(k)||perOf(fachK.get(k)||'m')};
 // back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
  if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
@@ -1033,10 +1033,11 @@ function pdMerge(o,l,c){
 }
 // Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
 window.bwOld=n=>{const m=pdMap(BS.pd[n]);return q=>m.has(taskKey(q))};
-// Neue Aufgabe im Fach id richtig gelöst
-window.bwEarn=function(n,q,id){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,perOf(id));robQuiz(n);saveB()};
+// Neue Aufgabe im Fach id richtig gelöst, mal = so viel mehr Münzen (Profi-Prüfung)
+window.bwEarn=function(n,q,id,mal=1){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,perOf(id)*mal);robQuiz(n);saveB()};
 // neu = in dieser Runde richtig gelöste neue Aufgaben im Fach id
-window.bwEndNote=function(n,neu,id){if(!neu||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(neu*perOf(id))} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+window.bwEndNote=(n,neu,id)=>bwCoinNote(n,neu*perOf(id));
+window.bwCoinNote=function(n,v){if(!v||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(v)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
