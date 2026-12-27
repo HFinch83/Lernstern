@@ -1,17 +1,28 @@
 package de.lernstern.app;
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.TextView;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 public class MainActivity extends Activity {
   private WebView web;
   private Voice voice;
+  private Datei datei;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     try { start(); } catch (Throwable t) { showError(t); }
@@ -22,6 +33,8 @@ public class MainActivity extends Activity {
     web.getSettings().setDomStorageEnabled(true);
     voice = new Voice(this, web);
     web.addJavascriptInterface(voice, "LernTTS");
+    datei = new Datei(this, web);
+    web.addJavascriptInterface(datei, "LernDatei");
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
   }
@@ -31,6 +44,10 @@ public class MainActivity extends Activity {
     TextView v = new TextView(this); v.setPadding(32, 32, 32, 32); v.setTextIsSelectable(true);
     v.setText("Lernstern konnte nicht starten.\nBitte ein Foto davon an die Eltern schicken.\n\n" + w);
     setContentView(v);
+  }
+  @Override protected void onActivityResult(int req, int res, Intent d) {
+    super.onActivityResult(req, res, d);
+    if (datei != null) datei.ergebnis(req, res, d);
   }
   @Override protected void onPause() { super.onPause(); if (voice != null) voice.pause(); }
   @Override protected void onDestroy() { if (voice != null) voice.shutdown(); super.onDestroy(); }
@@ -88,4 +105,62 @@ class Voice extends UtteranceProgressListener implements TextToSpeech.OnInitList
   @Override public void onDone(String id) { end(id, true); }
   @Override public void onStop(String id, boolean interrupted) { if (!id.equals(DE)) end(id, true); }
   @Override public void onError(String id) { end(id, id.equals(DE)); }
+}
+// Datensicherung: Datei speichern und öffnen über das Datei-Fenster von Android (ohne Berechtigung, auch Google Drive).
+// In JavaScript als window.LernDatei, die Antwort kommt in window.dateiFertig(1 fertig, 0 Fehler, -1 abgebrochen).
+class Datei {
+  private static final int SPEICHERN = 71, OEFFNEN = 72, MAX = 8000000;
+  private final Activity act;
+  private final WebView web;
+  private volatile String text = "";
+  Datei(Activity act, WebView web) { this.act = act; this.web = web; }
+  // Der Inhalt wartet in einer Datei: Android kann die App beenden, solange das Fenster offen ist
+  private File warte() { return new File(act.getCacheDir(), "sicherung.json"); }
+  private void fertig(int r) { act.runOnUiThread(() -> web.evaluateJavascript("window.dateiFertig&&window.dateiFertig(" + r + ")", null)); }
+  private void fenster(String aktion, String typ, String name, int req) {
+    Intent i = new Intent(aktion).addCategory(Intent.CATEGORY_OPENABLE).setType(typ);
+    if (name != null) i.putExtra(Intent.EXTRA_TITLE, name);
+    act.runOnUiThread(() -> { try { act.startActivityForResult(i, req); } catch (RuntimeException e) { fertig(0); } });
+  }
+  @JavascriptInterface public void speichern(String name, String inhalt) {
+    try (OutputStream o = new FileOutputStream(warte())) { o.write(inhalt.getBytes(StandardCharsets.UTF_8)); }
+    catch (IOException e) { fertig(0); return; }
+    fenster(Intent.ACTION_CREATE_DOCUMENT, "application/json", name, SPEICHERN);
+  }
+  @JavascriptInterface public void oeffnen() { fenster(Intent.ACTION_OPEN_DOCUMENT, "*/*", null, OEFFNEN); }
+  @JavascriptInterface public String inhalt() { String t = text; text = ""; return t; }
+  void ergebnis(int req, int res, Intent d) {
+    if (req != SPEICHERN && req != OEFFNEN) return;
+    Uri u = res == Activity.RESULT_OK && d != null ? d.getData() : null;
+    if (u == null) { if (req == SPEICHERN) warte().delete(); fertig(-1); return; }
+    new Thread(() -> {   // Google Drive kann dauern
+      try { if (req == SPEICHERN) schreiben(u); else text = lesen(u); fertig(1); }
+      catch (IOException | RuntimeException e) { fertig(0); }
+    }).start();
+  }
+  private OutputStream ziel(Uri u) throws IOException {
+    // "wt" kürzt eine schon vorhandene längere Datei, das kann aber nicht jeder Speicherort
+    try { return act.getContentResolver().openOutputStream(u, "wt"); }
+    catch (IOException | RuntimeException e) { return act.getContentResolver().openOutputStream(u, "w"); }
+  }
+  private void schreiben(Uri u) throws IOException {
+    try (InputStream in = new FileInputStream(warte()); OutputStream o = ziel(u)) {
+      if (o == null) throw new IOException("kein Ziel");
+      kopieren(in, o);
+    }
+    warte().delete();
+  }
+  private String lesen(Uri u) throws IOException {
+    ByteArrayOutputStream o = new ByteArrayOutputStream();
+    try (InputStream in = act.getContentResolver().openInputStream(u)) {
+      if (in == null) throw new IOException("keine Datei");
+      kopieren(in, o);
+    }
+    return new String(o.toByteArray(), StandardCharsets.UTF_8);
+  }
+  private static void kopieren(InputStream in, OutputStream o) throws IOException {
+    byte[] b = new byte[65536]; int n, sum = 0;
+    while ((n = in.read(b)) > 0) { sum += n; if (sum > MAX) throw new IOException("zu groß"); o.write(b, 0, n); }
+    o.flush();
+  }
 }

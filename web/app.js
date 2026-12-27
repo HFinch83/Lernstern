@@ -106,7 +106,7 @@ const cloudN=()=>upl.d===utcDay()?upl.n:0;
 function cloudCount(){upl={d:utcDay(),n:cloudN()+1};try{localStorage.setItem(CNTK,JSON.stringify(upl))}catch(e){}}
 const cloudGap=()=>GAPS.find(g=>cloudN()<g[0])[1];
 // Wartezeit bis zum nächsten Upload; in der Elterneinstellung (Geschenke, Zurücksetzen) ohne Pause
-const cloudWait=(last,min)=>['parent','pwchg','syncset','preise'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
+const cloudWait=(last,min)=>['parent','pwchg','syncset','preise','sicher'].includes(S.view)?min:Math.max(min,last+cloudGap()-Date.now());
 let syncAgain=false,syncLast=0,syncDue=0,synced=null;   // synced = zuletzt abgeglichener Stand, null = seit dem Start noch keiner
 const syncDirty=()=>JSON.stringify(D)!==synced;
 function schedSync(ms){
@@ -407,6 +407,7 @@ function render(){
   if(window.schutzParent)parts.push(...schutzParent());
   if(window.lernParent)parts.push(...lernParent());
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
+  if(window.Sicherung)parts.push(...Sicherung.parent());
   parts.push(sec('⭐ Sterne zurücksetzen'),h('p',{className:'mut',textContent:'Setzt die Sterne auf 0. Die Prüfungsmarken passen sich an. Das Level sinkt mit. Heute in diesem Fach beantwortete Fragen zählen nicht mehr fürs Tagesziel.'}));
   if(S.cf){
    const box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich ${S.cf.label} auf 0 setzen? Das kann man nicht rückgängig machen.`}));
@@ -429,6 +430,8 @@ function render(){
   app.append(...parts);
  }else if(S.view==='preise'){
   Preise.page(app);
+ }else if(S.view==='sicher'){
+  Sicherung.page(app);
  }else if(S.view==='pwchg'){
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Neues Passwort wiederholen'});
@@ -469,7 +472,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(['home','pw','parent','pwchg','syncset','preise'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(['home','pw','parent','pwchg','syncset','preise','sicher'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
@@ -484,7 +487,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise','sicher'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){if(window.bwDays)bwDays();syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
@@ -496,4 +499,4 @@ document.addEventListener('visibilitychange',()=>{
 });addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'||S.view==='sicher'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
