@@ -16,7 +16,7 @@ let PIKTO=/([\u2600-\u27BF]\uFE0F?)/g,ANFANG=/^[^A-Za-zÄÖÜäöü]+/;
 try{PIKTO=new RegExp('(\\p{Extended_Pictographic}\\uFE0F?)','gu')}catch(e){}
 // Aufgaben, Antworten, Filme, Postkarten und Gefühle bleiben, wie sie sind
 const FEST='.ic,.ex,.lkueb,.merk,.pcard,.penv,.pgrid,.pway,.fx,.tiles,.mgrid,.disp,svg,script,style';
-const OHNE='h1,h2,.bwtabs,.ftabs,.pop h2';   // hier stehen gar keine Emojis
+const OHNE='h1,h2,.bwtabs,.ftabs,.fenster h2';   // hier stehen gar keine Emojis
 function darf(p){
  if(p.closest(FEST))return false;
  if(p.closest('.say,.hk,.bk,.lkplay,.lktwo,.pri'))return true;
@@ -69,11 +69,12 @@ function kopf(){
 }
 
 // ---------- Menü unten ----------
-const TABS=[['class','Lernen','graduation-cap'],['bauwelt','Stadt','building-2'],['figlib','Figuren','blocks'],['badges','Abzeichen','medal']];
+const TABS=[['class','Lernen','graduation-cap'],['bauwelt','Stadt','building-2'],['figlib','Figuren','blocks'],['boerse','Börse','trending-up'],['badges','Abzeichen','medal']];
 function menue(){
- if(!TABS.some(t=>t[0]===S.view)||app.querySelector('h1.hi'))return false;   // h1.hi: Profil gesperrt
+ if(!TABS.some(t=>t[0]===S.view)||S.view==='boerse'&&S.fa!==undefined||app.querySelector('h1.hi'))return false;   // h1.hi: Profil gesperrt
  const n=S.who||AVCL[S.cl],nav=h('nav',{className:'tabn'});nav.setAttribute('aria-label','Menü');
  for(const [v,t,i] of TABS){
+  if(v==='boerse'&&(!window.Boerse||Boerse.aus()))continue;
   const b=h('button',{type:'button',className:S.view===v?'on':'',onclick:()=>{if(S.view!==v){go({view:v,cl:S.cl,who:n});scrollTo(0,0)}}},sym(i),h('span',{textContent:t}));
   if(S.view===v)b.setAttribute('aria-current','page');
   if(v==='bauwelt'&&S.view!==v&&window.bwNeu&&bwNeu(n)){b.append(h('i',{className:'pkt'}));b.setAttribute('aria-label','Stadt, ein Geschenk wartet')}
@@ -103,6 +104,7 @@ const LISTE=[
   ['Münzen schenken','Münzen schenken','gift'],
   ['Preise','Preise','tag',null,'preise'],
   ['Stadtkasse','Stadtkasse','wallet'],
+  ['Börse','Börse','trending-up',()=>an(Boerse.aus())],
   ['Post zwischen den Städten','Post zwischen den Städten','mail',()=>an(motPost.off())],
   ['Räuber zwischen den Städten','Räuber zwischen den Städten','venetian-mask',()=>an(motRob.off())]]],
  ['App',[
@@ -120,7 +122,7 @@ function liste(extra){
  for(const [g,L] of [...LISTE,...(extra.length?[['Weitere',extra.map(t=>[t,t,'settings'])]]:[])]){
   const box=h('div',{className:'elg'});
   for(const [key,name,ico,st,seite] of L){
-   if(key==='Preise'&&!window.Preise||key==='Datensicherung'&&!window.Sicherung)continue;
+   if(key==='Preise'&&!window.Preise||key==='Börse'&&!window.Boerse||key==='Datensicherung'&&!window.Sicherung)continue;
    const s=st?st():'',b=h('button',{type:'button',onclick:()=>{tiefe=0;if(seite)go({view:seite,m:''});else{offen=key;go({view:'parent'})}}},sym(ico),h('span',{className:'eln',textContent:name}));
    if(s)b.append(h('small',{className:s[0]==='!'?'neu':'',textContent:s.replace('!','')}));
    b.append(sym('chevron-right'));box.append(b)}
@@ -130,7 +132,7 @@ function liste(extra){
 const elternKopf=()=>h('div',{className:'kopf el'},h('h1',{textContent:'Eltern'}),btn('Fertig',()=>go({view:'home'}),'pri'));
 function fenster(name,inhalt){
  const x=h('button',{type:'button',className:'bk',onclick:zu},sym('x'));x.setAttribute('aria-label','Schließen');
- const t=h('h2',{textContent:name}),body=h('div',{className:'popb'},...inhalt),d=h('div',{className:'popf',tabIndex:-1},h('div',{className:'popk'},t,x),body),p=h('div',{className:'pop',onclick:e=>{if(e.target===p)zu()}},d);
+ const t=h('h2',{textContent:name}),body=h('div',{className:'popb'},...inhalt),d=h('div',{className:'popf',tabIndex:-1},h('div',{className:'popk'},t,x),body),p=h('div',{className:'fenster',onclick:e=>{if(e.target===p)zu()}},d);
  d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',name);
  body.onscroll=()=>{tiefe=body.scrollTop};
  return [p,d,body];
@@ -153,7 +155,7 @@ function eltern(){
 }
 const zurueck=window.back;
 window.back=()=>{if(S.view==='parent'&&offen){zu();return true}return zurueck?zurueck():false};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&app.querySelector('.pop'))zu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&app.querySelector('.fenster'))zu()});
 
 // ---------- Nach jedem Neuzeichnen ----------
 // Als letzte Datei geladen, damit auch früh beendete Seiten (z. B. „gesperrt“) und die Bewegungen aus anim.js schon fertig sind
@@ -162,7 +164,7 @@ window.render=function(){
  davor();
  eltern();
  kopf();
- const nav=menue(),s=blatt(),pop=!!app.querySelector('.pop');
+ const nav=menue(),s=blatt(),pop=!!app.querySelector('.fenster');
  app.className='v-'+S.view+(nav?' mitnav':'');
  document.body.classList.toggle('fest',pop);
  // Platz unter dem Inhalt, damit die Leiste nichts verdeckt (sie wächst noch, wenn Schrift und Bilder da sind)

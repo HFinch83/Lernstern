@@ -145,7 +145,7 @@ async function syncNow(){
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
  if(syncAgain){syncAgain=false;schedSync(2500)}
- if(['home','class','games','syncset','parent','bauwelt','badges'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt','badges','boerse'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -274,6 +274,7 @@ function render(){
   app.append(h('div',{className:'logo'},sym('star'),'Lernstern'),h('h1',{textContent:'Wer lernt heute?'}),h('div',{className:'who'},...KIDS.map(k=>mk(k.name,k.cl,k.img))),
    h('div',{className:'fuss'},
     btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}),
+    ...(window.Musik&&Musik.elternAn()?[Musik.knopf()]:[]),
     h('button',{type:'button',onclick:()=>go({view:'pw'})},sym('settings'),' Eltern'+(window.schutzNeu&&schutzNeu()?' 🔔':''))),
    h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
  }else if(S.view==='class'){
@@ -312,6 +313,8 @@ function render(){
   bwShopRender(app);
  }else if(S.view==='besuch'||S.view==='besuchbau'){
   if(window.bsRender)bsRender(app);
+ }else if(S.view==='boerse'){
+  Boerse.page(app);
  }else if(S.view==='badges'){
   badgesRender(app);
  }else if(S.view==='lektion'){
@@ -427,8 +430,10 @@ function render(){
   if(window.Preise)parts.push(...Preise.parent());
   if(window.motParent)parts.push(...motParent());
   if(window.bwParent)parts.push(...bwParent());
+  if(window.Boerse)parts.push(...Boerse.parent());
   if(window.animParent)parts.push(...animParent());
   if(window.toneParent)parts.push(...toneParent());
+  if(window.Musik)parts.push(...Musik.eltern());   // gleich nach dem Stadt-Ton: gehört in dasselbe Fenster
   parts.push(sec('🔑 Passwort'),h('div',{className:'list'},btn('Eltern-Passwort ändern',()=>go({view:'pwchg'}),'row')));
   app.append(...parts);
  }else if(S.view==='preise'){

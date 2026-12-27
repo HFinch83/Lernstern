@@ -1,6 +1,7 @@
 // Lektionen: kurzer Unterricht vor den Fragen. Eine Lektion hat vier Schritte:
 // 1 Film (animierte Bilder mit Vorlese-Stimme), 2 Mach mit (selbst ausprobieren), 3 Merke, 4 Probe (zwei Fragen).
 // Wer eine Lektion zum ersten Mal beendet, bekommt Münzen (bwLek).
+// Lektionen ohne Thema (Börse) bringen eigene Probefragen (fragen) und ein eigenes Ziel (ende: [Knopf, Aufruf]) mit.
 // Beim ersten Mal ist die Lektion Pflicht, danach startet sie über den Knopf 🎬. Die Inhalte stehen in lektionen3*.js und lektionen6*.js.
 (function(){
 const LEK={},STEPS=['Film','Mach mit','Merke','Probe'],TONK='lernstern-lektion-ton';
@@ -200,7 +201,7 @@ function merke(L,app){
 const frage=([q,a,x,y,why])=>({q,a,why,opts:mix([a,x,y])});
 function probe(L,app){
  const ps=L.p,[typ,tipp]=ps[S.k];
- if(S.pk!==S.k){S.pk=S.k;S.pq=S.id==='m'?M[S.cl][MT[S.cl][S.t][typ]]():frage(T[S.id][S.t][typ]);S.pin='';S.pv=0;S.pres=null}
+ if(S.pk!==S.k){S.pk=S.k;S.pq=S.id==='m'?M[S.cl][MT[S.cl][S.t][typ]]():frage((L.fragen||T[S.id][S.t])[typ]);S.pin='';S.pv=0;S.pres=null}
  const q=S.pq,zu=S.pres!==null&&(S.pres.ok||S.pv>1);
  const pruefe=v=>{if(v===''||S.pres)return;const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;sound(ok);S.pv++;S.pres={ok,v};render()};
  app.append(h('p',{className:'mut',textContent:`Probefrage ${S.k+1} von ${ps.length}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
@@ -218,13 +219,13 @@ function probe(L,app){
  const letzte=S.k===ps.length-1;
  if(letzte){if(S.lohn===undefined)S.lohn=bwLek(wer(),lekQ(keyOf(S.cl,S.id,S.t)));
   app.append(h('p',{className:'lkfin',textContent:'🎓 Lektion geschafft!'+(S.lohn?` Du bekommst ${muenzen(S.lohn)} 🪙`:'')}))}
- const w=letzte?btn(`✏️ Jetzt die ${N} Fragen 🪙`,()=>start(S.cl,S.id,S.name,S.t),'pri'):btn('Weiter ▶',()=>{S.k++;render()},'pri');w.style.width='100%';app.append(w);
+ const w=letzte&&L.ende?btn(L.ende[0],L.ende[1],'pri'):letzte?btn(`✏️ Jetzt die ${N} Fragen 🪙`,()=>start(S.cl,S.id,S.name,S.t),'pri'):btn('Weiter ▶',()=>{S.k++;render()},'pri');w.style.width='100%';app.append(w);
 }
 
 window.lekRender=function(app){
  const L=get(S.cl,S.id,S.t);
  const st=box('lkst',...STEPS.map((n,i)=>h('span',{className:i===S.i?'jetzt':i<S.i?'da':'',textContent:n})));
- app.append(btn('← Zurück',()=>go({view:'topics',cl:S.cl,id:S.id,name:S.name})),h('h1',{textContent:S.t}),st);
+ app.append(btn('← Zurück',()=>L.ende?L.ende[1]():go({view:'topics',cl:S.cl,id:S.id,name:S.name})),h('h1',{textContent:S.t}),st);
  [film,machmit,merke,probe][S.i](L,app);
 };
 document.head.append(h('style',{textContent:`

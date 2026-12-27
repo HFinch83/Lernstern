@@ -11,16 +11,17 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radi
 .bwpal button{padding:6px 4px;min-height:98px;justify-content:center;hyphens:auto;-webkit-hyphens:auto;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.1}
 .bwpal canvas,.bwpal .fi{width:48px;height:48px;display:block}.bwpal .fi svg{width:100%;height:100%}
 .bwpal button:disabled{opacity:.45}.bwpal .lk{color:var(--star);font-weight:700}
-.bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.bwlib{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
-.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
+.bwhs{display:flex;flex-direction:column;gap:6px}.bwhs>button:first-child{flex:1}.bwlib .bwvh{min-height:44px;flex-direction:row;justify-content:center;font-size:.9rem}
+.bwlib .fb button{font-size:1rem;padding:10px}.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px}.bwob{position:absolute;top:18px;left:18px;right:84px;display:flex;gap:8px;align-items:center;pointer-events:none}.bwob>*{pointer-events:auto}
 .bwcv button{border:0;background:var(--card);min-height:44px;border-radius:14px;padding:4px 12px;font-size:.9rem;font-weight:700;box-shadow:0 2px 8px rgba(10,18,38,.16)}.bwcv .bk{width:44px;height:44px;padding:0}.bwcv .bwk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:1rem;align-content:center}.bwk.up{animation:bwcUp .6s}.bwk.down{animation:bwcDn .6s}.bwcv .on{background:var(--acc);color:var(--bg)}
 .v-bau .bwcv{margin:-18px -18px 14px}.v-bau .bwcv .bwc{margin:0;border-radius:0}.bwzm{position:absolute;right:18px;top:84px;display:grid;gap:8px}.bwzm button{width:44px;padding:0;font-size:1.15rem}.bwcv .bwtop{position:absolute;left:18px;bottom:14px;margin:0;gap:8px}.bwcv .bwtop .bwtopv{position:static}
 .bwseg{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:12px 0 4px}.bwseg button{flex:1;min-width:0;border:0;background:none;min-height:46px;border-radius:13px;padding:4px;font-size:.95rem}.bwseg .on{background:var(--acc);color:var(--bg)}.bwname{display:block;margin-top:18px}.bwname input{margin-top:4px}
 @keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;gap:20px;margin:6px -18px 8px;padding:0 18px;overflow-x:auto;scrollbar-width:none}.bwtabs::-webkit-scrollbar{display:none}.bwtabs button{flex:none;min-height:44px;padding:4px 0;font-size:.98rem;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut)}
-.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.evm{display:flex;align-items:center;gap:8px;cursor:pointer}.evm span:first-child{flex:1;min-width:0}.evm button{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-2px -6px -2px 0;border:0;background:none;display:flex;align-items:center;justify-content:center}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -248,7 +249,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home','post','parent'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post','parent','boerse'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -277,7 +278,8 @@ window.bwHolen=async function(n){
 // Die Tage seit der Sicherung kosten nichts: Ohne Sync weiß das Gerät nicht, ob das Tagesziel da geschafft war.
 window.bwZurueck=function(n,st){
  const zahl=v=>Math.max(0,Math.floor(+v)||0),alt=pdMap(typeof st.pd==='string'?st.pd:''),pd=pdMap(BS.pd[n]);let coin=zahl(st.coin);
- for(const k of pd.keys())if(!alt.has(k))coin+=perKey(k);
+ for(const [k,d] of pd)if(!alt.has(k))coin+=perKey(k,d);
+ coin=Math.max(0,coin);
  for(const [k,d] of alt)pd.set(k,Math.max(d,pd.get(k)||0));
  BS.lib[n]=JSON.parse(JSON.stringify(st.lib));BS.coin[n]=coin;BS.start[n]=zahl(st.start);
  (BS.gseen=BS.gseen||{})[n]=zahl(st.gseen);(BS.gnote=BS.gnote||{})[n]=zahl(st.gnote);
@@ -1031,7 +1033,8 @@ function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD()
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
 // Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
-window.bwDone=n=>new Set(pdMap(BS.pd[n]).keys());window.bwKey=q=>taskKey(q);
+// (ohne die Käufe und Verkäufe der Börse, die mit im Buch stehen)
+window.bwDone=n=>new Set([...pdMap(BS.pd[n])].filter(([,d])=>!isTrade(d)).map(x=>x[0]));window.bwKey=q=>taskKey(q);
 // ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
 // Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
 // Tagesziel und nichts gegen Räuber (siehe answer in app.js).
@@ -1041,6 +1044,7 @@ const p64=(v,l)=>{let s='';while(l--){s=P64[v%64]+s;v=Math.floor(v/64)}return s}
 const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
 const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
 const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
+const isTrade=d=>!!window.Boerse&&Boerse.istHandel(d);   // Kauf oder Verkauf an der Börse (boerse.js), keine Aufgabe
 const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
 // Münzen für eine Aufgabe im Fach id ('m', 'd3', 'geo' …)
 const fach=id=>id.replace(/\d+$/,''),perOf=id=>PER[fach(id)]||2;
@@ -1056,12 +1060,19 @@ let fachK=null;
 const LEKM=10;let lekS=null;window.bwLekM=LEKM;
 const lekK=()=>lekS||(lekS=new Set(lekKeys()));
 window.bwLek=function(n,q){const m=pdMap(BS.pd[n]),key=taskKey(q);if(!n||m.has(key))return 0;m.set(key,motDay.today());BS.pd[n]=pdStr(m);addCoin(n,LEKM);saveB();return LEKM};
-const perKey=k=>{if(lekK().has(k))return LEKM;if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return window.Profi&&Profi.werte().get(k)||perOf(fachK.get(k)||'m')};
+const fachMap=()=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return fachK};
+// Münzen, die der Eintrag k mit dem Wert d gebracht hat (ein Aktienkauf ist negativ)
+const perKey=(k,d)=>{if(isTrade(d))return Boerse.wert(k,d);if(lekK().has(k))return LEKM;return window.Profi&&Profi.werte().get(k)||perOf(fachMap().get(k)||'m')};
+// Für die Börse: das ganze Buch, das Fach eines Eintrags (null = Lektion), freie Münzen, Kauf oder Verkauf buchen
+window.bwBuch=n=>pdMap(BS.pd[n]);window.bwUn64=un64;window.bwCash=n=>cash(n);
+window.bwFach=k=>lekK().has(k)?null:window.Profi&&Profi.faecher().get(k)||fachMap().get(k)||'m';
+window.bwHandel=function(n,neu,coin){const m=pdMap(BS.pd[n]);let e;do{e=neu();e[0]=p64(e[0],5)}while(m.has(e[0]));m.set(e[0],e[1]);BS.pd[n]=pdStr(m);addCoin(n,coin);saveB()};
 // back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
  if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
  const O=pdMap(o),L=pdMap(l),C=pdMap(c);let back=0;
- for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k);L.set(k,Math.max(d,e||0))}
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k,d);L.set(k,Math.max(d,e||0))}
+ if(window.Boerse)back+=Boerse.heilen(L,C);
  return {pd:pdStr(L),back};
 }
 // Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
@@ -1588,20 +1599,44 @@ window.bwLibRender=function(app){
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
+// ---------- Gebäude in der Stadt B wegnehmen (Stadt und Haus-Werkstatt) ----------
+// Nimmt die Gruppe gid aus der Stadt. Münzen bucht der Aufrufer. Gibt Felder und Eintrag für Rückgängig zurück
+function grpOut(B,gid){
+ const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
+ const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
+ return {gid,keys,m};
+}
+const siteHas=(B,gid)=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+// Steht auf dem Gebäude ein Hubschrauberplatz?
+const padOn=(B,gid)=>Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [x,y,z]=q.split(',').map(Number),v=B.b[x+','+y+','+(z+1)],d=v&&DEF[parseB(v)[0]];return !!d&&d.p==='heli'});
+// Wo steht das eigene Haus id in den Städten des Kindes? Verkäufliche zuerst, dann das teuerste. no = warum es gerade nicht geht
+const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).filter(g=>C.gp[g].t===id).map(g=>({C,g,m:C.gp[g],
+ no:siteHas(C,g)?'🚧 Es ist gerade eine Baustelle. Schaffe dein Tagesziel, dann kannst du es verkaufen.':padOn(C,g)?'🚁 Auf dem Dach steht ein Hubschrauberplatz. Nimm ihn zuerst in der Stadt weg.':''})))
+ .sort((a,b)=>!!a.no-!!b.no||(b.m.p||0)-(a.m.p||0));
+
 // ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
 let PEND=null;
 const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer.'}));
+  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Steht ein Haus in der Stadt, kannst du es hier wieder verkaufen.'}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
  if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
  const g=h('div',{className:'bwlib'}),cvs=[];
- for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});
-  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:T?`in der Stadt 🪙 ${T.p}`:'noch leer'}));b.setAttribute('aria-label',B.name+' öffnen');g.append(b);cvs.push([c,B])}
+ // Verkaufen: nur Häuser, die in einer Stadt stehen, denn nur dafür hat das Kind bezahlt (Bauen in der Werkstatt kostet nichts)
+ for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),x=W[0],box=h('div',{className:'bwhs'},b);
+  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:!T?'noch leer':x?`${W.length>1?W.length+'-mal':'steht'} in der Stadt`:`Aufstellen: 🪙 ${T.p}`}));b.setAttribute('aria-label',B.name+' öffnen');g.append(box);cvs.push([c,B]);
+  if(!x)continue;
+  const v=btn(`Verkaufen 🪙 ${erloes(x.m)}`,()=>{S.vh=S.vh===B.id?null:B.id;S.msg='';render()},'bwvh');v.setAttribute('aria-label',`${B.name} verkaufen für ${muenzen(erloes(x.m))}`);box.append(v);
+  if(S.vh!==B.id)continue;
+  const row=h('div',{className:'subj'}),zu=()=>{S.vh=null;render()};row.style.marginTop='8px';
+  if(!x.no)row.append(btn('Ja, verkaufen',()=>{const y=stehen(n,B.id)[0];if(!y||y.no||y.g!==x.g){render();return}   // inzwischen vom Abgleich geändert: neu fragen
+   const e=erloes(y.m);grpOut(y.C,y.g);addCoin(n,e);y.C.t=Date.now();saveB();go({view:'werkstatt',cl:S.cl,who:n,msg:`💰 Verkauft: ${B.name}! +${muenzen(e)} für deine Stadtkasse.`})},'pri'));
+  row.append(btn(x.no?'OK':'Nein, behalten',zu));
+  g.append(h('div',{className:'fb '+(x.no?'no':'ok'),role:'alert',style:'grid-column:1/-1;margin:0'},h('p',{textContent:x.no||`🏡 ${B.name} in „${x.C.name}“ verkaufen? Gekostet hat es ${muenzen(x.m.p||0)}. Du bekommst ${muenzen(erloes(x.m))}. Es verschwindet aus der Stadt. Dein Bauplan bleibt hier.`}),row))}
  app.append(g);
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
@@ -1665,9 +1700,7 @@ window.bwRender=function(app){
   return ''};
  // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
  // v = Münzen, die es dafür gibt bzw. die es kostet (fehlt: der volle Preis)
- function takeGroup(gid,v){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
-  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
-  addCoin(n,v===undefined?m.p||0:v);return {gid,keys,m}}
+ function takeGroup(gid,v){const g=grpOut(B,gid);addCoin(n,v===undefined?g.m.p||0:v);return g}
  function putGroup(gid,keys,m,v){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}Object.assign(B.b,m.v);B.gp[gid]=m;addCoin(n,-(v===undefined?m.p||0:v))}
  const V0=(vx,vy)=>{const [x,y]=unrot(vx,vy,ED.cam.r);return B.b[at(x,y,0)]};
  // Der Hafen dreht sich von selbst zum Wasser und rückt höchstens 3 Felder ans Ufer. Gibt [Drehung, x, y] zurück
@@ -1714,11 +1747,10 @@ window.bwRender=function(app){
   tell(`🌉 Hier ist zu wenig Platz. Die ${nm} braucht auf beiden Seiten 2 freie Felder oder gerade ${g?'Gleise':'Straßen'}.`);
  }
  const PADTXT='🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.';
- const padOn=gid=>Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)});
  // Gebäude oder Brücke wegnehmen, Münzen gutschreiben und für Rückgängig merken
  const takeOut=gid=>{const v=erloes(B.gp[gid]||{}),g=takeGroup(gid,v);ED.undo.push({g:gid,put:0,keys:g.keys,m:g.m,v});if(ED.undo.length>200)ED.undo.shift();store();return v};
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
- const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+ const isSite=gid=>siteHas(B,gid);
  // Speicher voll? Dann nur noch abreißen
  const full=()=>{if(weg||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Verkaufe ein Gebäude oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
  function act(px,py){
@@ -1732,7 +1764,7 @@ window.bwRender=function(app){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    const gid=B.grp[k],m=gid&&(B.gp[gid]||{p:0,name:'Gebäude'});
    if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit „Abbauen“ weg.');return}
-   if(gid?padOn(gid):isPad(x,y,vz+1)){tell(PADTXT);return}
+   if(gid?padOn(B,gid):isPad(x,y,vz+1)){tell(PADTXT);return}
    if(gid&&isHaus(m)){S.vk=gid;render();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
    if(gid){takeOut(gid);tell(`${m.e||'🌉'} ${m.name} abgerissen.`+(m.p?` 🪙 ${m.p} zurück in die Stadtkasse.`:''));upd();redraw();return}
    ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
@@ -1829,8 +1861,13 @@ window.bwRender=function(app){
  if(B.city&&window.animOn&&!animOn()&&Muell.depot(B,siteOf(B))&&Muell.list(B).length){Muell.take(B);saveB();upd()}
  trash();
  // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
- const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
- const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
+ // Die Meldung steht unter der Stadt. Antippen schließt sie, sonst geht sie nach 15 Sekunden von selbst weg.
+ const evt=h('span',{role:'status'}),evx=h('button',{type:'button'},sym('x')),evb=h('div',{className:'bwev evm',onclick:()=>evZu()},evt,evx);evx.setAttribute('aria-label','Meldung schließen');
+ const evZu=()=>{ED.evMsg='';evb.style.display='none'};
+ if(ED.evMsg)evt.textContent=ED.evMsg;else evb.style.display='none';
+ ED.evZu=evZu;
+ const say=t=>{const e=ED;e.evMsg=t;evt.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop');
+  clearTimeout(e.evT);e.evT=setTimeout(()=>{if(ED===e)e.evZu()},15000)};
  if(B.city){const gn=giftNote(n);if(gn)say(gn)}
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
  const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Münzen!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
@@ -1945,7 +1982,7 @@ window.bwRender=function(app){
  if(S.vk&&B.city&&weg&&B.gp[S.vk]){
   const g=S.vk,m=B.gp[g],row=h('div',{className:'subj'});
   row.append(btn('Ja, verkaufen',()=>{S.vk=null;if(!B.gp[g]){render();return}
-   const no=isSite(g)?SITETXT:padOn(g)?PADTXT:'';if(no){say(no);render();return}
+   const no=isSite(g)?SITETXT:padOn(B,g)?PADTXT:'';if(no){say(no);render();return}
    const v=takeOut(g);say(`💰 Verkauft: ${m.name}! +${muenzen(v)} für deine Stadtkasse.`);render()},'pri'),btn('Nein, behalten',()=>{S.vk=null;render()}));
   row.style.marginTop='8px';
   vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
