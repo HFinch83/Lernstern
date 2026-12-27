@@ -1,22 +1,7 @@
-// Animierte Erklärungen. Schlüssel: Klasse|Fach|Thema. Jede Erklärung besteht aus Szenen (Bild + Text).
+// Animierte Bilder für die Lektionen (lektion.js): zwei fertige Filme und die Bausteine für alle anderen.
 // Im Bild bekommen Elemente eine Klasse (f = einblenden, fill = einfärben, draw = Linie zeichnen, out = ausblenden)
 // und mit --d die Verzögerung in Sekunden.
 (function(){
-const st=document.createElement('style');
-st.textContent=`.ex{background:var(--card);border-radius:18px;padding:10px;margin:12px 0}
-.ex svg{width:100%;height:auto;display:block;color:var(--ink);font-family:system-ui,sans-serif}
-.ex .f{opacity:0;animation:exIn .6s var(--d,0s) forwards}.ex .out{animation:exOut .5s var(--d,0s) forwards}
-.ex .fill{fill-opacity:0;animation:exFill .5s var(--d,0s) forwards}
-.ex .draw{stroke-dasharray:300;stroke-dashoffset:300;animation:exDraw .8s var(--d,0s) forwards}
-.ex .pop{transform-box:fill-box;transform-origin:center;opacity:0;animation:exPop .5s var(--d,0s) forwards}
-@keyframes exIn{to{opacity:1}}@keyframes exOut{to{opacity:0}}@keyframes exFill{to{fill-opacity:1}}
-@keyframes exDraw{to{stroke-dashoffset:0}}@keyframes exPop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
-.cap{font-size:1.15rem;min-height:5.5em;opacity:0;animation:exIn .6s .2s forwards}
-.dots{text-align:center;letter-spacing:6px;color:var(--mut)}.dots b{color:var(--acc)}
-.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-@media (prefers-reduced-motion:reduce){.ex *,.cap{animation-duration:.01s!important;animation-delay:0s!important}}`;
-document.head.append(st);
-
 const O='#f39c12',B='#3b8fd9',G='#27ae60';
 const d=s=>`style="--d:${s}s"`;
 // Streifen mit n Teilen; col[i] = Farbe von Teil i (oder leer), del[i] = wann er sich einfärbt
@@ -41,9 +26,9 @@ const BRUECHE=[
  {t:'Was ist ein Bruch?',c:'Der Streifen ist in 4 gleich große Teile geteilt. 1 Teil ist gefärbt. Das nennt man ein Viertel und schreibt es als Bruch: 1/4.',
   s:svg(bar(40,40,300,4,[O],[1])+frac(395,48,1,4,'pop',2.2,32)+txt(190,150,'„ein Viertel“',3))},
  {t:'Zähler und Nenner',c:'Unten steht der Nenner: In wie viele Teile ist das Ganze geteilt? Oben steht der Zähler: Wie viele Teile nehmen wir?',
-  s:svg(bar(20,30,240,4,[O,O,O],[.4,.9,1.4])+frac(330,52,3,4,'f',1.9,40)+
-   `<g class="f" ${d(2.6)} fill="${O}" font-size="20" font-weight="700"><text x="365" y="52">← Zähler</text></g>`+
-   `<g class="f" ${d(3.4)} fill="${B}" font-size="20" font-weight="700"><text x="365" y="102">← Nenner</text></g>`+
+  s:svg(bar(20,30,240,4,[O,O,O],[.4,.9,1.4])+frac(302,52,3,4,'f',1.9,40)+
+   `<g class="f" ${d(2.6)} fill="${O}" font-size="19" font-weight="700"><text x="334" y="52">← Zähler</text></g>`+
+   `<g class="f" ${d(3.4)} fill="${B}" font-size="19" font-weight="700"><text x="334" y="102">← Nenner</text></g>`+
    `<text class="f" ${d(2.6)} x="140" y="130" font-size="20" text-anchor="middle" fill="${O}">3 Teile genommen</text>`+
    `<text class="f" ${d(3.4)} x="140" y="160" font-size="20" text-anchor="middle" fill="${B}">4 Teile insgesamt</text>`)},
  {t:'Plus mit gleichem Nenner',c:'Beide Brüche haben Viertel. Die Teile sind gleich groß, also zählen wir nur die Zähler zusammen: 1 + 2 = 3. Der Nenner 4 bleibt.',
@@ -97,17 +82,93 @@ const FLAECHE=[
    `<text class="f" ${d(1.4)} x="220" y="155" font-size="22" text-anchor="middle" fill="${G}" font-weight="700">Länge × Breite, Einheit cm²</text>`)}
 ];
 
-window.EXPL={'6|m|Brüche':BRUECHE,'6|m|Flächeninhalt':FLAECHE,'6|m|📐 Fläche und Umfang':FLAECHE};
-window.hasExpl=(cl,id,t)=>!!EXPL[cl+'|'+id+'|'+t];
-window.exRender=function(app){
- const sc=EXPL[S.key],k=S.k,s=sc[k];
- const box=h('div',{className:'ex'});box.innerHTML=s.s;
- const dots=h('p',{className:'dots'});dots.innerHTML=sc.map((_,i)=>i===k?'<b>●</b>':'○').join('');
- const back=btn('◀',()=>{S.k--;render()}),again=btn('↻ Nochmal',()=>render()),
-  fwd=k<sc.length-1?btn('Weiter ▶',()=>{S.k++;render()},'pri'):btn('✏️ Jetzt üben',()=>start(S.cl,S.id,S.name,S.t),'pri');
- back.disabled=k===0;back.setAttribute('aria-label','Vorherige Szene');
- app.append(btn('← Zurück',()=>go({view:'topics',cl:S.cl,id:S.id,name:S.name})),
-  h('h1',{textContent:'🎬 '+S.t}),h('p',{className:'mut',textContent:`${k+1}. ${s.t}`}),box,
-  h('p',{className:'cap',textContent:s.c}),dots,h('div',{className:'ctl'},back,again,fwd));
-};
+
+// ---------- Bausteine für die Lektionen (lektionen3.js, lektionen6.js), Zeichenfläche 360 × 200 ----------
+const INK='currentColor',ROT='#e0533d';
+// Text: o = {z:Größe, c:Farbe, a:Ausrichtung, p:1 = aufploppen}
+const t=(x,y,s,at=0,o={})=>`<text class="${o.p?'pop':'f'}" ${d(at)} x="${x}" y="${y}" font-size="${o.z||22}" font-weight="700" text-anchor="${o.a||'middle'}" fill="${o.c||INK}">${s}</text>`;
+const r=(x,y,w,hh,c,at=0,o=1)=>`<g class="f" ${d(at)}><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="${c}" fill-opacity="${o}" stroke="${INK}" stroke-width="2"/></g>`;
+const l=(x1,y1,x2,y2,at=0,c=INK,w=3.5)=>`<line class="draw" ${d(at)} x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const k=(x,y,rad,c,at=0)=>`<circle class="pop" ${d(at)} cx="${x}" cy="${y}" r="${rad}" fill="${c}" stroke="${INK}" stroke-width="1.5"/>`;
+// n Punkte in Reihen zu cols
+const punkte=(n,cols,x,y,g,c,at=0,dt=.1,rad=9)=>Array.from({length:n},(_,i)=>k(x+i%cols*g,y+Math.floor(i/cols)*g,rad,c,at+i*dt)).join('');
+// Rechenzeilen untereinander, eine nach der anderen
+const zeilen=(a,at=.3,dt=1.3,o={})=>a.map((s,i)=>t(o.x||180,(o.y||50)+i*(o.dy||42),s,at+i*dt,{z:o.z||26,c:Array.isArray(o.c)?o.c[i]:o.c,a:o.a})).join('');
+// Zahlenstrahl. hops = [von, bis, Text, wann]
+function nl(min,max,o={}){
+ const st=o.st||1,X=v=>20+(v-min)/(max-min)*320,y=o.y||130;let s=`<line x1="10" y1="${y}" x2="350" y2="${y}" stroke="${INK}" stroke-width="3"/>`;
+ for(let v=min;v<=max;v+=st)s+=`<line x1="${X(v)}" y1="${y-6}" x2="${X(v)}" y2="${y+6}" stroke="${INK}" stroke-width="2"/>`+((v-min)%(o.lab||st)?'':`<text x="${X(v)}" y="${y+26}" font-size="${o.z||15}" font-weight="700" text-anchor="middle" fill="${INK}">${o.f?o.f(v):String(v).replace('-','−')}</text>`);
+ for(const [a,b,tx,at,c] of o.hops||[])s+=`<path class="draw" ${d(at)} d="M${X(a)} ${y-8} Q${(X(a)+X(b))/2} ${y-8-Math.min(56,16+Math.abs(X(b)-X(a))*.6)} ${X(b)} ${y-8}" fill="none" stroke="${c||O}" stroke-width="4"/>`+(tx?t((X(a)+X(b))/2,y-20-Math.min(34,10+Math.abs(X(b)-X(a))*.35),tx,at+.5,{z:17,c:c||O}):'');
+ for(const [v,c,at] of o.pt||[])s+=k(X(v),y,8,c,at||0);
+ return s;
+}
+// Stellenwerte als Platten, Stangen und Würfel
+function stell(hh,z,e,x,y,at=0){
+ let s='',px=x;
+ for(let i=0;i<hh;i++){s+=r(px,y,36,36,B,at+i*.15);px+=13}if(hh)px+=30;
+ for(let i=0;i<z;i++){s+=r(px,y,6,36,O,at+.5+i*.12);px+=10}if(z)px+=6;
+ for(let i=0;i<e;i++)s+=r(px+i%2*10,y+28-Math.floor(i/2)*9,7,7,G,at+1+i*.1);
+ return s;
+}
+// Uhr; von/bis = gefärbte Minuten
+function uhr(x,y,R0,std,min,at=0,von,bis){
+ const p=(g,q)=>[x+q*Math.sin(g*Math.PI/180),y-q*Math.cos(g*Math.PI/180)],f=a=>a.map(v=>v.toFixed(1)).join(' ');
+ let s=`<circle cx="${x}" cy="${y}" r="${R0}" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+ if(bis!==undefined)s+=bis-von>=60?`<circle class="fill" ${d(at)} cx="${x}" cy="${y}" r="${R0-3}" fill="${O}" opacity=".6"/>`:`<path class="fill" ${d(at)} d="M${x} ${y}L${f(p(von*6,R0-3))}A${R0-3} ${R0-3} 0 ${bis-von>30?1:0} 1 ${f(p(bis*6,R0-3))}Z" fill="${O}" opacity=".6"/>`;
+ for(let i=0;i<12;i++)s+=`<line x1="${f(p(i*30,R0-3)).split(' ')[0]}" y1="${f(p(i*30,R0-3)).split(' ')[1]}" x2="${f(p(i*30,R0-(i%3?8:13))).split(' ')[0]}" y2="${f(p(i*30,R0-(i%3?8:13))).split(' ')[1]}" stroke="${INK}" stroke-width="2.5"/>`;
+ return s+`<path d="M${f(p(min*6,R0*.78))}L${x} ${y}L${f(p((std%12)*30+min/2,R0*.5))}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
+}
+const b=(s,hh=200)=>`<svg viewBox="0 0 360 ${hh}" role="img">${s}</svg>`;
+// Fertiges Bild aus geo.js mit Beschriftung darüber (Zeichenfläche 320 × 220)
+const auf=(bild,s)=>bild.replace('</svg>',s+'</svg>');
+// ---------- Bilder für Sprachen und Sachfächer ----------
+// Schrift so groß wie möglich, aber höchstens w breit
+let mctx=null;const breit=(s,z)=>{mctx=mctx||document.createElement('canvas').getContext('2d');if(!mctx)return s.length*z*.56;mctx.font=`700 ${z}px system-ui,sans-serif`;return mctx.measureText(s).width*1.04};
+const passt=(s,z,w)=>Math.max(9,Math.min(z,Math.floor(z*w/(breit(s,z)||1)*10)/10));
+const tf=(x,y,s,at,w,o={})=>t(x,y,s,at,Object.assign({},o,{z:passt(s,o.z||22,w)}));
+// Name unter einem Sinnbild: Ist er zu lang, kommt er in zwei Zeilen
+function name(x,y,s,at,w,o){
+ if(passt(s,o.z,w)<o.z*.85&&s.includes(' ')){
+  const l=[...s].map((c,i)=>c===' '?i:0).filter(Boolean).sort((a,b)=>Math.abs(a-s.length/2)-Math.abs(b-s.length/2))[0],a=s.slice(0,l),b1=s.slice(l+1),z=Math.min(passt(a,o.z,w),passt(b1,o.z,w));
+  return t(x,y,a,at,Object.assign({},o,{z}))+t(x,y+z+1,b1,at,Object.assign({},o,{z}));
+ }
+ return tf(x,y,s,at,w,o);
+}
+// Sinnbilder mit Namen darunter: [[Emoji, Text, Farbe]]
+function em(a,dt=.8){
+ const zwei=a.length>4||a.length===4&&a.some(x=>passt(x[1],20,80)<16),p=zwei?Math.ceil(a.length/2):a.length,w=352/p;
+ return b(a.map(([e,s,c],i)=>{const x=4+w*(i%p+.5),y=zwei?48+Math.floor(i/p)*98:95;return t(x,y,e,.2+i*dt,{z:zwei?36:Math.min(52,w*.5),p:1})+(s?name(x,y+(zwei?26:42),s,.4+i*dt,w-8,{z:zwei?17:20,c}):'')}).join(''));
+}
+// Zeilen „links → rechts“: [[links, rechts]]; o.s = anderes Zeichen
+function pr(a,o={}){
+ const dy=Math.min(52,184/a.length),y0=108-(a.length-1)*dy/2;
+ return b(a.map(([l1,r1],i)=>tf(88,y0+i*dy,l1,.2+i*1.1,158,{z:o.z||25})+t(180,y0+i*dy,o.s||'→',.6+i*1.1,{z:22,c:O})+tf(272,y0+i*dy,r1,.8+i*1.1,158,{z:o.z||25,c:[B,G,ROT,O][i%4]})).join(''));
+}
+// Satz mit bunten Teilen: [[Wort, Farbe, Name darunter]]
+function sz(a,o={}){
+ const z=o.z||27,lines=[[]];let w=0;
+ for(const x of a){const bw=Math.max(breit(x[0],z),x[2]?breit(x[2],15):0)+9;if(w+bw>346&&lines[lines.length-1].length){lines.push([]);w=0}lines[lines.length-1].push({s:x[0],c:x[1],n:x[2],w:bw});w+=bw}
+ const dy=lines.length>2?60:76;let k1=0,s='';
+ lines.forEach((li,j)=>{let x=180-li.reduce((q,e)=>q+e.w,0)/2;const y=(o.y||(lines.length>1?105-(lines.length-1)*dy/2:100))+j*dy;
+  for(const e of li){const at=e.c?.8+k1++*.9:.2;s+=t(x+e.w/2,y,e.s,.2,{z})+(e.c?t(x+e.w/2,y,e.s,at,{z,c:e.c})+l(x+5,y+8,x+e.w-5,y+8,at,e.c,3):'')+(e.n?t(x+e.w/2,y+27,e.n,at+.3,{z:15,c:e.c}):'');x+=e.w}});
+ return b(s+(o.u?tf(180,190,o.u,1.2+k1*.9,340,{z:20}):''));
+}
+// Ablauf mit Pfeilen: [[Emoji, Text]]
+function kt(a){
+ const zwei=a.length>4,p=zwei?Math.ceil(a.length/2):a.length,w=352/p;
+ return b(a.map(([e,s],i)=>{const x=4+w*(i%p+.5),y=zwei?48+Math.floor(i/p)*98:95;return t(x,y,e,.2+i,{z:zwei?34:Math.min(44,w*.42),p:1})+name(x,y+(zwei?26:40),s,.4+i,w-10,{z:17})+(i<a.length-1?t(i%p===p-1?x:x+w/2,i%p===p-1?y+50:y-10,i%p===p-1?'↙':'→',.7+i,{z:20,c:O}):'')}).join(''));
+}
+// Zeitstrahl: [[Jahr, Ereignis]]
+function zs(a){
+ const w=340/a.length;
+ return b(l(8,100,346,100,0,'currentColor',4)+`<path d="M344 92L356 100L344 108Z" fill="currentColor"/>`+a.map(([j,s],i)=>{const x=10+w*(i+.5),o1=i%2;return k(x,100,8,[B,G,ROT,O][i%4],.4+i)+t(x,o1?80:130,j,.6+i,{z:18,c:[B,G,ROT,O][i%4]})+tf(x,o1?56:154,s,.8+i,Math.min(170,w*1.75),{z:17})}).join(''));
+}
+// Großes Sinnbild links, Zeilen rechts
+const ge=(e,a,c)=>b(t(70,122,e,.2,{z:78,p:1})+a.map((s,i)=>tf(242,105-(a.length-1)*21+i*42,s,.7+i*1.1,222,{z:25,c:c?c[i]:[B,G,ROT,O][i%4]})).join(''));
+// Vokabeln: [[Emoji, Englisch, Deutsch]]. Gibt gleich die ganze Szene zurück, gesprochen in beiden Sprachen
+function vk(a,vor=''){
+ const z=Math.ceil(a.length/2),dy=184/z;
+ return [(vor?vor+' ':'')+a.map(([,e,g])=>`${g}: [[${e}]].`).join(' '),b(a.map(([e,en,de],i)=>{const x=4+i%2*180,y=8+dy*(Math.floor(i/2)+.5);return t(x+25,y+10,e,.2+i*1.3,{z:32,p:1})+tf(x+52,y-1,en,.4+i*1.3,122,{z:21,c:B,a:'start'})+tf(x+52,y+20,de,.6+i*1.3,122,{z:16,a:'start'})}).join(''))];
+}
+window.BILD={O,B,G,ROT,INK,d,t,r,l,k,punkte,zeilen,nl,stell,uhr,b,auf,bar,frac,grid,BRUECHE:BRUECHE.map(x=>[x.c,x.s]),em,pr,sz,kt,zs,ge,vk,tf,FLAECHE:FLAECHE.map(x=>[x.c,x.s])};
 })();

@@ -122,7 +122,7 @@ window.render=function(){
  }
  if(S.view==='quiz'){const p=app.querySelector('p.mut');if(p)p.classList.add('a-cnt')}
  if(!live()){lastGiven=S.given;return}
- if(fresh&&S.view!=='explain')stagger(app);
+ if(fresh&&S.view!=='lektion')stagger(app);
  // Quiz: Antwort ausgewertet
  if(S.view==='quiz'&&!fresh&&lastGiven===null&&S.given!==null){
   const q=S.qs[S.i];let b=null;

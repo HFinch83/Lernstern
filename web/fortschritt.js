@@ -19,7 +19,7 @@ function probe(cl){
 }
 // Je Fach {id,name,da,ges,p (Anteil 0 bis 1),th:[[Thema,Anteil,Text]]}; bei Mathe ist da = Zahl gelöster Aufgaben, ges fehlt
 function stand(kid){
- const buch=bwDone(kid.name),cl=kid.cl,fest=new Set(window.Profi?Profi.werte().keys():[]),faecher=[];
+ const buch=bwDone(kid.name),cl=kid.cl,fest=new Set([...lekKeys(),...(window.Profi?Profi.werte().keys():[])]),faecher=[];
  const zahl=ks=>{let n=0;for(const k of ks)if(buch.has(k))n++;return n};
  for(const [id,name] of SUB[cl]){
   if(id==='m')continue;
