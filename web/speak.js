@@ -50,18 +50,20 @@ const opt=o=>SYM[String(o).trim()]||clean(o);
 function liste(a){a=a.map(opt);return a.length>1?a.slice(0,-1).join('; ')+'; oder '+a[a.length-1]:a[0]||''}
 
 // --- Sprechen ---
-let speaking=false,lastKey='';
+let speaking=false,lastKey='',danach=null;   // danach = Aufruf nach dem Satz (Film in lektion.js)
 function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}
+let akt=null;
 function speak(text){
  stop();speaking=true;mark();
  if(NAT){NAT.speak(text);return}
  const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.9;const v=voice();if(v)u.voice=v;
- u.onend=u.onerror=()=>window.ttsDone();
+ u.onend=u.onerror=()=>{if(u===akt)window.ttsDone()};akt=u;   // ein abgebrochener Satz meldet sich noch, zählt aber nicht
  speechSynthesis.speak(u);
 }
-function stop(){if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
-window.ttsDone=()=>{speaking=false;mark()};
-window.ttsErr=()=>{speaking=false;mark();alertMsg('Auf diesem Gerät ist keine deutsche Stimme installiert. Sie lässt sich in den Android-Einstellungen unter „Sprachausgabe“ nachladen.')};
+function stop(){danach=null;akt=null;if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
+const fertig=err=>{const f=danach;danach=null;speaking=false;mark();if(f)f(err)};
+window.ttsDone=()=>fertig();
+window.ttsErr=()=>{fertig(true);alertMsg('Auf diesem Gerät ist keine deutsche Stimme installiert. Sie lässt sich in den Android-Einstellungen unter „Sprachausgabe“ nachladen.')};
 function alertMsg(m){if(document.querySelector('.saymsg'))return;const p=h('div',{className:'fb no saymsg',role:'alert',textContent:m});app.append(p)}
 function mark(){document.querySelectorAll('.say').forEach(b=>{b.classList.toggle('on',speaking&&b.dataset.k===cur);b.textContent=speaking&&b.dataset.k===cur?'⏹':'🔊'})}
 let cur='';
@@ -88,12 +90,10 @@ window.onRender=function(){
  if(S.view==='quiz'){
   const box=app.querySelector('.q');if(box)box.prepend(sayBtn('q','Aufgabe vorlesen',aufgabe));
   const fb=app.querySelector('.fb');if(fb){const r=h('div',{className:'sayrow'},sayBtn('fb','Erklärung vorlesen',rueck));fb.prepend(r)}
- }else if(S.view==='explain'){
-  const cap=app.querySelector('.cap'),sc=window.EXPL&&EXPL[S.key]&&EXPL[S.key][S.k];
-  if(cap&&sc)cap.before(h('div',{className:'sayrow'},sayBtn('ex','Erklärung vorlesen',()=>clean(sc.t+'. '+sc.c))));
  }
  mark();
 };
+window.sayText=(t,f)=>{cur='lek';speak(clean(t));danach=f};
 window.sayBtn=sayBtn;window.sayStop=()=>{if(speaking)stop()}; // Vorlesen im Zoo (bauwelt.js)
 window.sayClean=clean; // für Tests
 })();

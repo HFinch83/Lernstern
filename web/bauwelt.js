@@ -1023,7 +1023,11 @@ function perText(...cls){
 window.bwPer=perOf;
 // Das Buch kennt nur den Hash. Das Fach kommt beim Zusammenführen deshalb aus der Fragenliste. Was dort nicht steht, ist Mathe
 let fachK=null;
-const perKey=k=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return perOf(fachK.get(k)||'m')};
+// Fertige Lektionen (lektion.js) stehen mit im Buch: Jede bringt genau einmal LEKM Münzen, auf allen Geräten zusammen
+const LEKM=10;let lekS=null;window.bwLekM=LEKM;
+const lekK=()=>lekS||(lekS=new Set(lekKeys()));
+window.bwLek=function(n,q){const m=pdMap(BS.pd[n]),key=taskKey(q);if(!n||m.has(key))return 0;m.set(key,motDay.today());BS.pd[n]=pdStr(m);addCoin(n,LEKM);saveB();return LEKM};
+const perKey=k=>{if(lekK().has(k))return LEKM;if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return perOf(fachK.get(k)||'m')};
 // back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
  if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};

@@ -311,8 +311,11 @@ function render(){
   app.append(list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S,alt=istAlt(wer()),fertig=t=>id!=='m'&&pool(id,t).every(([q,a])=>alt({q,a}))?' ✓':'';   // ✓ = alles schon gelöst
-  list.append(btn('Alles gemischt'+fertig(),()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{const b=btn(t+fertig(t),()=>start(cl,id,name,t));if(!window.hasExpl||!hasExpl(cl,id,t))return b;
-   const v=btn('🎬',()=>go({view:'explain',cl,id,name,t,key:cl+'|'+id+'|'+t,k:0}));v.setAttribute('aria-label','Erklärung ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
+  list.append(btn('Alles gemischt'+fertig(),()=>start(cl,id,name),'pri'),...topics(cl,id).map(t=>{if(!lekDa(cl,id,t))return btn(t+fertig(t),()=>start(cl,id,name,t));
+   // Mit Lektion: beim ersten Mal kommt sie vor den Fragen, danach startet sie über 🎬
+   const lek=()=>lekStart(cl,id,name,t),da=lekFertig(wer(),cl,id,t),b=btn(t+fertig(t),da?()=>start(cl,id,name,t):lek),v=btn('🎬',lek);
+   if(!da)b.append(h('small',{className:'lkneu',textContent:`🎓 Zuerst eine kurze Lektion: +${muenzen(bwLekM)}`}));
+   v.setAttribute('aria-label','Lektion ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),...(window.bwPer?[h('p',{className:'mut',textContent:`🪙 Jede neue richtige Antwort bringt ${muenzen(bwPer(id))}.`})]:[]),list);
  }else if(S.view==='figur'){
   figRender(app);
@@ -330,8 +333,8 @@ function render(){
   if(window.bsRender)bsRender(app);
  }else if(S.view==='badges'){
   badgesRender(app);
- }else if(S.view==='explain'){
-  exRender(app);
+ }else if(S.view==='lektion'){
+  lekRender(app);
  }else if(S.view==='games'){
   const mk2=marken(S.cl),gt=GT(S.cl);
   for(const [kind,title,id] of GAMES[S.cl]){
