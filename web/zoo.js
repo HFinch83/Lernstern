@@ -1,7 +1,7 @@
 // Zoo für die Stadt: Gehege mit Wassergraben statt Gittern, sechs Tiere zum Kaufen, kurze Steckbriefe.
 // bauwelt.js holt sich hier Bauteile (BL, SP), das Gebäude (GEB), die Zeichnung und die Bewegung der Tiere.
 // Welche Tiere da sind, steht beim Gebäude: B.gp[Gruppe].tz = Kürzel der Tiere, z. B. "egp". Der Preis der Tiere
-// steckt in B.gp[Gruppe].p, deshalb gibt es beim Abreißen alles zurück.
+// steckt in B.gp[Gruppe].p, deshalb zählen sie beim Verkaufen des Zoos mit.
 (function(){
 // ---------- Bauteile ----------
 // Boden: s Savanne, l Löwen, e Eis, w Becken. Form: m Mitte, k ein Rand (Richtung q), c Ecke (Ränder q und q+1)
