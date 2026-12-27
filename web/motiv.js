@@ -142,6 +142,10 @@ if(!M.mig){
  delete M.lb;delete M.bad;delete M.best;M.mig=1;saveD();save();
 }
 
+// Datensicherung (sicherung.js): was nur auf diesem Gerät liegt. Zurückholen nimmt je Wert den größeren
+window.motSichern=()=>({day:M.day,run:M.run,perf:M.perf});
+window.motZurueck=o=>{for(const k of ['day','run','perf'])M[k]=mx(M[k],o[k]);save()};
+
 // Wird bei jeder Antwort aufgerufen; key = Fach (z. B. "6m"), damit das Zurücksetzen es abziehen kann
 window.motAnswer=function(n,ok,key){
  const d=today();const r=dayOf(n,d);r.n++;if(ok)r.r++;

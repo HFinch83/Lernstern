@@ -681,6 +681,15 @@ window.figSync=async function(){
  if(figAgain){figAgain=false;figSync()}
 };
 window.figFlush=free=>{if(KIDS.some(k=>FS.neu[k.name])&&free(figLast))figSync()};
+// Datensicherung (sicherung.js). Zurückgeholte Figuren gelten als gerade geändert, sonst gewinnt ein neuerer Löschvermerk.
+// Figuren, die es in der Datei nicht gibt, bleiben erhalten.
+window.figSichern=n=>figNorm(lib(n));window.figHolen=figPull;
+window.figZurueck=function(n,L){
+ const da=new Map(figNorm(lib(n)).map(x=>[x.id,x])),gl=(a,b)=>!!a&&a.name===b.name&&JSON.stringify(a.fig)===JSON.stringify(b.fig);let ch=false;
+ for(const x of figNorm(L)){if(x.del||gl(da.get(x.id),x))continue;x.t=Date.now();da.set(x.id,x);if(FS.del[n])delete FS.del[n][x.id];ch=true}
+ if(ch){FS.lib[n]=figNorm([...da.values()]);figChanged(n)}
+ peak(n);
+};
 KIDS.forEach(k=>peak(k.name));   // Höchststand merken, bevor ein Abgleich Sterne zurücksetzt
 
 const isLock=(n,s,p)=>typeof s==='string'?!(window.hasBadge&&hasBadge(n,s)):(s||0)>p;

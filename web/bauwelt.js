@@ -259,6 +259,29 @@ window.citySync=async function(){
  if(cityAgain){cityAgain=false;cityKick()}
 };
 
+// ---------- Datensicherung (sicherung.js) ----------
+window.bwSichern=n=>JSON.parse(cityJs(n));
+// Neuesten Cloud-Stand übernehmen, wie in citySync. false = Cloud nicht erreichbar
+window.bwHolen=async function(n){
+ const r=await cityCall({kid:n.toLowerCase(),get:1});if(!r)return false;
+ if(r.state&&r.state.t>(BS.tk[n]||0)){if(cityTake(n,r.state))ED=null;storeB()}
+ return true;
+};
+// Stadt und Münzen auf den Stand der Sicherung setzen. BS.tk und BS.sent bleiben: Dadurch gilt das als neue Änderung
+// dieses Geräts, wird hochgeladen und kommt so auch auf die anderen Geräte.
+// Das Buch der gelösten Aufgaben geht nicht zurück (jede zählt nur einmal), die Münzen für seitdem gelöste kommen dazu.
+// Die Tage seit der Sicherung kosten nichts: Ohne Sync weiß das Gerät nicht, ob das Tagesziel da geschafft war.
+window.bwZurueck=function(n,st){
+ const zahl=v=>Math.max(0,Math.floor(+v)||0),alt=pdMap(typeof st.pd==='string'?st.pd:''),pd=pdMap(BS.pd[n]);let coin=zahl(st.coin);
+ for(const k of pd.keys())if(!alt.has(k))coin+=perKey(k);
+ for(const [k,d] of alt)pd.set(k,Math.max(d,pd.get(k)||0));
+ BS.lib[n]=JSON.parse(JSON.stringify(st.lib));BS.coin[n]=coin;BS.start[n]=zahl(st.start);
+ (BS.gseen=BS.gseen||{})[n]=zahl(st.gseen);(BS.gnote=BS.gnote||{})[n]=zahl(st.gnote);
+ if(pd.size)BS.pd[n]=pdStr(pd);else delete BS.pd[n];
+ const z=st.mz;if(z&&z.b&&z.s)BS.mz[n]={d:Math.max(zahl(z.d),motDay.today()-1),n:zahl(z.n),b:Object.assign({},z.b),s:Object.assign({},z.s)};else delete BS.mz[n];
+ siteSet();SIM.clear();ED=null;saveB();
+};
+
 // ---------- Zeichnen ----------
 const rot=(x,y,r)=>r===1?[N-1-y,x]:r===2?[N-1-x,N-1-y]:r===3?[y,N-1-x]:[x,y];
 const unrot=(x,y,r)=>rot(x,y,(4-r)%4);
