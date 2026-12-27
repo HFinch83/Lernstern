@@ -69,11 +69,12 @@ function kopf(){
 }
 
 // ---------- Menü unten ----------
-const TABS=[['class','Lernen','graduation-cap'],['bauwelt','Stadt','building-2'],['figlib','Figuren','blocks'],['badges','Abzeichen','medal']];
+const TABS=[['class','Lernen','graduation-cap'],['bauwelt','Stadt','building-2'],['figlib','Figuren','blocks'],['boerse','Börse','trending-up'],['badges','Abzeichen','medal']];
 function menue(){
- if(!TABS.some(t=>t[0]===S.view)||app.querySelector('h1.hi'))return false;   // h1.hi: Profil gesperrt
+ if(!TABS.some(t=>t[0]===S.view)||S.view==='boerse'&&S.fa!==undefined||app.querySelector('h1.hi'))return false;   // h1.hi: Profil gesperrt
  const n=S.who||AVCL[S.cl],nav=h('nav',{className:'tabn'});nav.setAttribute('aria-label','Menü');
  for(const [v,t,i] of TABS){
+  if(v==='boerse'&&(!window.Boerse||Boerse.aus()))continue;
   const b=h('button',{type:'button',className:S.view===v?'on':'',onclick:()=>{if(S.view!==v){go({view:v,cl:S.cl,who:n});scrollTo(0,0)}}},sym(i),h('span',{textContent:t}));
   if(S.view===v)b.setAttribute('aria-current','page');
   if(v==='bauwelt'&&S.view!==v&&window.bwNeu&&bwNeu(n)){b.append(h('i',{className:'pkt'}));b.setAttribute('aria-label','Stadt, ein Geschenk wartet')}
@@ -103,6 +104,7 @@ const LISTE=[
   ['Münzen schenken','Münzen schenken','gift'],
   ['Preise','Preise','tag',null,'preise'],
   ['Stadtkasse','Stadtkasse','wallet'],
+  ['Börse','Börse','trending-up',()=>an(Boerse.aus())],
   ['Post zwischen den Städten','Post zwischen den Städten','mail',()=>an(motPost.off())],
   ['Räuber zwischen den Städten','Räuber zwischen den Städten','venetian-mask',()=>an(motRob.off())]]],
  ['App',[
@@ -120,7 +122,7 @@ function liste(extra){
  for(const [g,L] of [...LISTE,...(extra.length?[['Weitere',extra.map(t=>[t,t,'settings'])]]:[])]){
   const box=h('div',{className:'elg'});
   for(const [key,name,ico,st,seite] of L){
-   if(key==='Preise'&&!window.Preise||key==='Datensicherung'&&!window.Sicherung)continue;
+   if(key==='Preise'&&!window.Preise||key==='Börse'&&!window.Boerse||key==='Datensicherung'&&!window.Sicherung)continue;
    const s=st?st():'',b=h('button',{type:'button',onclick:()=>{tiefe=0;if(seite)go({view:seite,m:''});else{offen=key;go({view:'parent'})}}},sym(ico),h('span',{className:'eln',textContent:name}));
    if(s)b.append(h('small',{className:s[0]==='!'?'neu':'',textContent:s.replace('!','')}));
    b.append(sym('chevron-right'));box.append(b)}

@@ -80,7 +80,7 @@ const key=(q,a)=>({q:'Profi: '+q,a});
 const fest=(kind,id,cl)=>kind==='mem'?MEM[id]&&MEM[id].map(([a,b])=>key(a,b)):kind==='sort'?Object.keys(SORT[id]).flatMap(c=>SORT[id][c].map(w=>key(id+' '+w,c))):kind==='word'?WORT[cl].map(([w,t])=>key(t,w)):null;
 const neuZuerst=(list,n,alt,k)=>{const m=mix(list),neu=m.filter(x=>!alt(k(x)));return [...neu,...m.filter(x=>!neu.includes(x))].slice(0,n)};
 const neueRechnung=(cl,alt,da)=>{let q;for(let i=0;i<40;i++){q=rechne(cl);if(!da.has(q.q)&&!alt(key(q.q,q.a)))break}da.add(q.q);return q};
-let werte=null;
+let werte=null,faecher=null;
 window.Profi={FAKTOR,REGEL,TXT,LISTE,SORT,key,neueRechnung,
  karten(id,alt){const n=REGEL.mem.n;if(id==='mal3'){const da=new Set();return Array.from({length:n},()=>malPaar(da))}return neuZuerst(MEM[id],n,alt,([a,b])=>key(a,b))},
  woerter(id,alt){const cs=Object.keys(SORT[id]),n=Math.round(REGEL.sort.n/cs.length);return mix(cs.flatMap(c=>neuZuerst(SORT[id][c],n,alt,w=>key(id+' '+w,c)).map(w=>({w,c}))))},
@@ -90,6 +90,10 @@ window.Profi={FAKTOR,REGEL,TXT,LISTE,SORT,key,neueRechnung,
  per:id=>FAKTOR*(window.bwPer?bwPer(id):0),
  // Wie viele Aufgaben sind noch neu? null = werden immer neu erzeugt
  offen(kind,id,cl,alt){const f=fest(kind,id,cl);return f?f.filter(q=>!alt(q)).length:null},
+ // Hash der festen Prüfungsaufgaben -> Fach (für die Kurse der Börse)
+ faecher(){
+  if(!faecher){faecher=new Map();for(const cl of [3,6])for(const [kind,,id,fach] of LISTE[cl]){const f=fest(kind,id,cl);if(f)f.forEach((q,i)=>faecher.set(bwKey(q),fach||WORT[cl][i][2]))}}
+  return faecher},
  // Hash der festen Prüfungsaufgaben -> Münzen (für den Abgleich und den Lernfortschritt)
  werte(){
   if(!werte){werte=new Map();for(const cl of [3,6])for(const [kind,,id,fach] of LISTE[cl]){const f=fest(kind,id,cl);if(f)f.forEach((q,i)=>werte.set(bwKey(q),FAKTOR*bwPer(fach||WORT[cl][i][2])))}}

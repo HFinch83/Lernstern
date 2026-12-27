@@ -248,7 +248,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home','post','parent'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post','parent','boerse'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -277,7 +277,8 @@ window.bwHolen=async function(n){
 // Die Tage seit der Sicherung kosten nichts: Ohne Sync weiß das Gerät nicht, ob das Tagesziel da geschafft war.
 window.bwZurueck=function(n,st){
  const zahl=v=>Math.max(0,Math.floor(+v)||0),alt=pdMap(typeof st.pd==='string'?st.pd:''),pd=pdMap(BS.pd[n]);let coin=zahl(st.coin);
- for(const k of pd.keys())if(!alt.has(k))coin+=perKey(k);
+ for(const [k,d] of pd)if(!alt.has(k))coin+=perKey(k,d);
+ coin=Math.max(0,coin);
  for(const [k,d] of alt)pd.set(k,Math.max(d,pd.get(k)||0));
  BS.lib[n]=JSON.parse(JSON.stringify(st.lib));BS.coin[n]=coin;BS.start[n]=zahl(st.start);
  (BS.gseen=BS.gseen||{})[n]=zahl(st.gseen);(BS.gnote=BS.gnote||{})[n]=zahl(st.gnote);
@@ -1031,7 +1032,8 @@ function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD()
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
 // Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
-window.bwDone=n=>new Set(pdMap(BS.pd[n]).keys());window.bwKey=q=>taskKey(q);
+// (ohne die Käufe und Verkäufe der Börse, die mit im Buch stehen)
+window.bwDone=n=>new Set([...pdMap(BS.pd[n])].filter(([,d])=>!isTrade(d)).map(x=>x[0]));window.bwKey=q=>taskKey(q);
 // ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
 // Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
 // Tagesziel und nichts gegen Räuber (siehe answer in app.js).
@@ -1041,6 +1043,7 @@ const p64=(v,l)=>{let s='';while(l--){s=P64[v%64]+s;v=Math.floor(v/64)}return s}
 const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
 const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
 const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
+const isTrade=d=>!!window.Boerse&&Boerse.istHandel(d);   // Kauf oder Verkauf an der Börse (boerse.js), keine Aufgabe
 const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
 // Münzen für eine Aufgabe im Fach id ('m', 'd3', 'geo' …)
 const fach=id=>id.replace(/\d+$/,''),perOf=id=>PER[fach(id)]||2;
@@ -1056,12 +1059,19 @@ let fachK=null;
 const LEKM=10;let lekS=null;window.bwLekM=LEKM;
 const lekK=()=>lekS||(lekS=new Set(lekKeys()));
 window.bwLek=function(n,q){const m=pdMap(BS.pd[n]),key=taskKey(q);if(!n||m.has(key))return 0;m.set(key,motDay.today());BS.pd[n]=pdStr(m);addCoin(n,LEKM);saveB();return LEKM};
-const perKey=k=>{if(lekK().has(k))return LEKM;if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return window.Profi&&Profi.werte().get(k)||perOf(fachK.get(k)||'m')};
+const fachMap=()=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return fachK};
+// Münzen, die der Eintrag k mit dem Wert d gebracht hat (ein Aktienkauf ist negativ)
+const perKey=(k,d)=>{if(isTrade(d))return Boerse.wert(k,d);if(lekK().has(k))return LEKM;return window.Profi&&Profi.werte().get(k)||perOf(fachMap().get(k)||'m')};
+// Für die Börse: das ganze Buch, das Fach eines Eintrags (null = Lektion), freie Münzen, Kauf oder Verkauf buchen
+window.bwBuch=n=>pdMap(BS.pd[n]);window.bwUn64=un64;window.bwCash=n=>cash(n);
+window.bwFach=k=>lekK().has(k)?null:window.Profi&&Profi.faecher().get(k)||fachMap().get(k)||'m';
+window.bwHandel=function(n,neu,coin){const m=pdMap(BS.pd[n]);let e;do{e=neu();e[0]=p64(e[0],5)}while(m.has(e[0]));m.set(e[0],e[1]);BS.pd[n]=pdStr(m);addCoin(n,coin);saveB()};
 // back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
  if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
  const O=pdMap(o),L=pdMap(l),C=pdMap(c);let back=0;
- for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k);L.set(k,Math.max(d,e||0))}
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k,d);L.set(k,Math.max(d,e||0))}
+ if(window.Boerse)back+=Boerse.heilen(L,C);
  return {pd:pdStr(L),back};
 }
 // Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
