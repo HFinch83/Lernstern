@@ -1,7 +1,7 @@
 // Lektionen: kurzer Unterricht vor den Fragen. Eine Lektion hat vier Schritte:
 // 1 Film (animierte Bilder mit Vorlese-Stimme), 2 Mach mit (selbst ausprobieren), 3 Merke, 4 Probe (zwei Fragen).
 // Wer eine Lektion zum ersten Mal beendet, bekommt Münzen (bwLek).
-// Beim ersten Mal ist die Lektion Pflicht, danach startet sie über den Knopf 🎬. Die Inhalte stehen in lektionen3.js und lektionen6.js.
+// Beim ersten Mal ist die Lektion Pflicht, danach startet sie über den Knopf 🎬. Die Inhalte stehen in lektionen3*.js und lektionen6*.js.
 (function(){
 const LEK={},STEPS=['Film','Mach mit','Merke','Probe'],TONK='lernstern-lektion-ton';
 let ton=true;try{ton=localStorage.getItem(TONK)!=='0'}catch(e){}
@@ -10,7 +10,7 @@ const keyOf=(cl,id,t)=>cl+'|'+id+'|'+t;
 const lekQ=key=>({q:'Lektion '+key,a:'fertig'});
 const get=(cl,id,t)=>LEK[keyOf(cl,id,t)];
 window.lekAdd=(cl,id,t,o)=>{LEK[keyOf(cl,id,t)]=o};
-window.lekL=(cl,t)=>get(cl,'m',t);   // für Tests
+window.lekL=get;   // für Tests
 window.lekDa=(cl,id,t)=>!!get(cl,id,t);
 window.lekFertig=(n,cl,id,t)=>!!window.bwOld&&bwOld(n)(lekQ(keyOf(cl,id,t)));
 window.lekKeys=()=>Object.keys(LEK).map(k=>bwKey(lekQ(k)));
@@ -23,7 +23,7 @@ const melde=(el,cls,...ps)=>{el.className='fb '+cls;el.replaceChildren(...ps.fil
 
 // ---------- 1 Film ----------
 function film(L,app){
- const st=S,k=S.k,[text,bild]=L.f[k],n=L.f.length,lang=S.cl===3?90:70;
+ const st=S,k=S.k,[roh,bild]=L.f[k],text=roh.replace(/\[\[|\]\]/g,''),n=L.f.length,lang=S.cl===3?90:70;
  const pic=box('ex');pic.innerHTML=bild;
  const anim=Math.max(0,...(bild.match(/--d:[\d.]+/g)||[]).map(x=>+x.slice(4)))+1.4,lesen=1.5+text.length*lang/1000;
  let zeit=0,pause=false,sprich=ton&&!!window.sayText,ende=false;
@@ -40,10 +40,10 @@ function film(L,app){
  const iv=tm=setInterval(()=>{
   if(S!==st||S.i!==0||S.k!==k||!pic.isConnected){clearInterval(iv);return}
   if(pause||document.hidden)return;
-  if(!zeit&&sprich)sayText(text,err=>{sprich=false;if(err)ton=false});
+  if(!zeit&&sprich)sayText(roh,err=>{sprich=false;if(err)ton=false});
   zeit+=.2;
   // Mit Stimme endet die Szene, wenn der Satz gesprochen ist. Meldet sich die Stimme nicht, geht es trotzdem weiter
-  const dauer=Math.max(anim,lesen),fertig=zeit>=anim&&(ton&&window.sayText?!sprich&&zeit>=Math.min(lesen,anim+1)||zeit>4+text.length*.14:zeit>=dauer);
+  const dauer=Math.max(anim,lesen),fertig=zeit>=anim&&(ton&&window.sayText?!sprich&&zeit>=Math.min(lesen,anim+1)||zeit>4+text.length*.14+roh.split('[[').length*.8:zeit>=dauer);
   bar.style.width=(k+Math.min(1,fertig?1:zeit/dauer*.95))/n*100+'%';
   if(!fertig)return;
   clearInterval(iv);
@@ -142,6 +142,22 @@ const UEB={
   male();el.append(z,da,h('p',{className:'mut lkk',textContent:'Tippe unten zum Dazulegen, oben zum Wegnehmen.'}),kn);
   return ()=>sum()===o.goal||(sum()<o.goal?'Es ist noch zu wenig. ':'Das ist zu viel. ')+o.tipp;
  },
+ // Was gehört zusammen? Links und rechts je eine Karte antippen. en = linke Karten sind Englisch und werden vorgelesen
+ paare(o,el){
+  let a=null,b=null,n=0;const li=box('lkspalte'),re=box('lkspalte');
+  const pruef=()=>{if(!a||!b)return;const [x,y]=[a,b];a=b=null;x.classList.remove('wahl');y.classList.remove('wahl');
+   if(o.paare.find(p=>p[0]===x.textContent)[1]===y.textContent){x.disabled=y.disabled=true;x.classList.add('ok');y.classList.add('ok');li.insertBefore(x,li.children[n]);re.insertBefore(y,re.children[n]);n++;o.sag('');if(n===o.paare.length)o.fertig();else sound(true)}
+   else{sound(false);for(const e of [x,y]){e.classList.add('no');setTimeout(()=>e.classList.remove('no'),500)}o.sag(o.tipp)}};
+  for(const t of mix(o.paare.map(p=>p[0]))){const e=btn(t,()=>{if(a)a.classList.remove('wahl');a=e;e.classList.add('wahl');if(o.en&&ton&&window.sayText)sayText('[['+t+']]');pruef()});li.append(e)}
+  for(const t of mix(o.paare.map(p=>p[1]))){const e=btn(t,()=>{if(b)b.classList.remove('wahl');b=e;e.classList.add('wahl');pruef()});re.append(e)}
+  el.append(box('lkpaare',li,re));return null;
+ },
+ // Die richtigen Wörter im Satz antippen
+ markier(o,el){
+  const an=new Set(),z=box('lkteile');
+  o.satz.forEach((t,i)=>{const e=btn(t,()=>{an.has(i)?an.delete(i):an.add(i);e.classList.toggle('wahl',an.has(i));e.setAttribute('aria-pressed',an.has(i))});z.append(e)});
+  el.append(z);return ()=>an.size===o.goal.length&&o.goal.every(i=>an.has(i));
+ },
  // Richtige Linien antippen
  linien(o,el){
   const an=new Set();el.innerHTML=`<svg viewBox="0 0 360 200">${o.bild}${o.linien.map((l,i)=>`<g data-i="${i}" tabindex="0" role="button" aria-label="Linie ${i+1}"><line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="transparent" stroke-width="26"/><line class="l" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke-dasharray="7 6"/></g>`).join('')}</svg>`;
@@ -180,10 +196,11 @@ function merke(L,app){
 }
 
 // ---------- 4 Probe ----------
-// Die Probefragen kommen aus denselben Aufgabentypen wie die Runde danach. Einzeln zählen sie nicht, Münzen gibt es für die ganze Lektion
+// Die Probefragen kommen aus demselben Thema wie die Runde danach (Mathe: Aufgabentyp, sonst Nummer der Frage). Einzeln zählen sie nicht, Münzen gibt es für die ganze Lektion
+const frage=([q,a,x,y,why])=>({q,a,why,opts:mix([a,x,y])});
 function probe(L,app){
  const ps=L.p,[typ,tipp]=ps[S.k];
- if(S.pk!==S.k){S.pk=S.k;S.pq=S.id==='m'?M[S.cl][MT[S.cl][S.t][typ]]():null;S.pin='';S.pv=0;S.pres=null}
+ if(S.pk!==S.k){S.pk=S.k;S.pq=S.id==='m'?M[S.cl][MT[S.cl][S.t][typ]]():frage(T[S.id][S.t][typ]);S.pin='';S.pv=0;S.pres=null}
  const q=S.pq,zu=S.pres!==null&&(S.pres.ok||S.pv>1);
  const pruefe=v=>{if(v===''||S.pres)return;const ok=q.type==='num'?Number(v.replace(',','.'))===Number(q.a.replace(',','.')):v===q.a;sound(ok);S.pv++;S.pres={ok,v};render()};
  app.append(h('p',{className:'mut',textContent:`Probefrage ${S.k+1} von ${ps.length}`}),h('div',{className:'q'},q.q,...(q.fig?[figEl(q.fig)]:[])));
@@ -237,6 +254,7 @@ document.head.append(h('style',{textContent:`
 .lkkisten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.lkkiste{min-height:84px;border-style:dashed;font-weight:700}.lkkiste small{font-weight:400;color:var(--mut)}.lkkiste:disabled{opacity:1}
 .lkweg{display:grid;gap:6px;min-height:58px}.lkweg span{background:var(--okbg);border:2px solid var(--ok);border-radius:12px;padding:10px;text-align:center;font-weight:700}.lkweg.quer{display:flex;justify-content:center}
 .lkteile,.lkda{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.lkteile button{font-weight:700}.lkda{min-height:44px}.lkda button{padding:4px 10px;min-height:44px;background:var(--okbg);border-color:var(--ok)}.lkmuenz{border-color:var(--acc)}
+.wahl{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)}.lkpaare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lkspalte{display:grid;gap:8px;align-content:start}.lkspalte button{padding:8px;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .lkreg{padding:0;height:54px;border:0;background:none;accent-color:var(--acc)}
 .lkueb g[data-i]{cursor:pointer;outline-offset:2px}.lkueb g .l{stroke:var(--mut);stroke-width:3}.lkueb g.an .l{stroke:#e0533d;stroke-width:5;stroke-dasharray:none}
 .lkskip{width:100%;margin-top:8px;border:0;background:none;color:var(--mut)}

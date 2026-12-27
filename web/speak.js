@@ -51,16 +51,23 @@ function liste(a){a=a.map(opt);return a.length>1?a.slice(0,-1).join('; ')+'; ode
 
 // --- Sprechen ---
 let speaking=false,lastKey='',danach=null;   // danach = Aufruf nach dem Satz (Film in lektion.js)
-function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}
-let akt=null;
-function speak(text){
+function voice(en){const v=speechSynthesis.getVoices();return en?v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang)):v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}
+let akt=null,enNr=0;
+function speak(text,en){
  stop();speaking=true;mark();
- if(NAT){NAT.speak(text);return}
- const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.9;const v=voice();if(v)u.voice=v;
+ if(NAT){
+  if(!en){NAT.speak(text);return}
+  // Englisch läuft über speakEn (MainActivity), die Meldung kommt als hoerEnde. Minus-Nummern gehören hierher, die anderen zu hoeren.js.
+  const n=-++enNr,vor=window.hoerEnde;
+  if(!vor||!vor.lek){window.hoerEnde=(x,ok)=>{if(x===-enNr)fertig();else if(vor&&x>0)vor(x,ok)};window.hoerEnde.lek=true}
+  if(NAT.speakEn)NAT.speakEn(text,false,n);else setTimeout(()=>window.hoerEnde(n,false));   // ohne englische Stimme bleibt der Text zum Lesen
+  return;
+ }
+ const u=new SpeechSynthesisUtterance(text);u.lang=en?'en-GB':'de-DE';u.rate=.9;const v=voice(en);if(v)u.voice=v;
  u.onend=u.onerror=()=>{if(u===akt)window.ttsDone()};akt=u;   // ein abgebrochener Satz meldet sich noch, zählt aber nicht
  speechSynthesis.speak(u);
 }
-function stop(){danach=null;akt=null;if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
+function stop(){danach=null;akt=null;enNr++;if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
 const fertig=err=>{const f=danach;danach=null;speaking=false;mark();if(f)f(err)};
 window.ttsDone=()=>fertig();
 window.ttsErr=()=>{fertig(true);alertMsg('Auf diesem Gerät ist keine deutsche Stimme installiert. Sie lässt sich in den Android-Einstellungen unter „Sprachausgabe“ nachladen.')};
@@ -93,7 +100,12 @@ window.onRender=function(){
  }
  mark();
 };
-window.sayText=(t,f)=>{cur='lek';speak(clean(t));danach=f};
+// Satz für die Lektionen: [[...]] ist Englisch und wird mit englischer Stimme gesprochen, ein Teil nach dem anderen
+window.sayText=(t,f)=>{
+ const teile=String(t).split(/\[\[|\]\]/).map((x,i)=>[i%2?x.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim():clean(x).replace(/^[\s.,:;!?]+/,''),!!(i%2)]).filter(x=>/[\p{L}\p{N}]/u.test(x[0]));
+ const los=i=>{if(i>=teile.length){if(f)f();return}cur='lek';speak(...teile[i]);danach=err=>err?f&&f(err):los(i+1)};
+ los(0);
+};
 window.sayBtn=sayBtn;window.sayStop=()=>{if(speaking)stop()}; // Vorlesen im Zoo (bauwelt.js)
 window.sayClean=clean; // für Tests
 })();

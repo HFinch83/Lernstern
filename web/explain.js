@@ -121,5 +121,54 @@ function uhr(x,y,R0,std,min,at=0,von,bis){
 const b=(s,hh=200)=>`<svg viewBox="0 0 360 ${hh}" role="img">${s}</svg>`;
 // Fertiges Bild aus geo.js mit Beschriftung darüber (Zeichenfläche 320 × 220)
 const auf=(bild,s)=>bild.replace('</svg>',s+'</svg>');
-window.BILD={O,B,G,ROT,INK,d,t,r,l,k,punkte,zeilen,nl,stell,uhr,b,auf,bar,frac,grid,BRUECHE:BRUECHE.map(x=>[x.c,x.s]),FLAECHE:FLAECHE.map(x=>[x.c,x.s])};
+// ---------- Bilder für Sprachen und Sachfächer ----------
+// Schrift so groß wie möglich, aber höchstens w breit
+let mctx=null;const breit=(s,z)=>{mctx=mctx||document.createElement('canvas').getContext('2d');if(!mctx)return s.length*z*.56;mctx.font=`700 ${z}px system-ui,sans-serif`;return mctx.measureText(s).width*1.04};
+const passt=(s,z,w)=>Math.max(9,Math.min(z,Math.floor(z*w/(breit(s,z)||1)*10)/10));
+const tf=(x,y,s,at,w,o={})=>t(x,y,s,at,Object.assign({},o,{z:passt(s,o.z||22,w)}));
+// Name unter einem Sinnbild: Ist er zu lang, kommt er in zwei Zeilen
+function name(x,y,s,at,w,o){
+ if(passt(s,o.z,w)<o.z*.85&&s.includes(' ')){
+  const l=[...s].map((c,i)=>c===' '?i:0).filter(Boolean).sort((a,b)=>Math.abs(a-s.length/2)-Math.abs(b-s.length/2))[0],a=s.slice(0,l),b1=s.slice(l+1),z=Math.min(passt(a,o.z,w),passt(b1,o.z,w));
+  return t(x,y,a,at,Object.assign({},o,{z}))+t(x,y+z+1,b1,at,Object.assign({},o,{z}));
+ }
+ return tf(x,y,s,at,w,o);
+}
+// Sinnbilder mit Namen darunter: [[Emoji, Text, Farbe]]
+function em(a,dt=.8){
+ const zwei=a.length>4||a.length===4&&a.some(x=>passt(x[1],20,80)<16),p=zwei?Math.ceil(a.length/2):a.length,w=352/p;
+ return b(a.map(([e,s,c],i)=>{const x=4+w*(i%p+.5),y=zwei?48+Math.floor(i/p)*98:95;return t(x,y,e,.2+i*dt,{z:zwei?36:Math.min(52,w*.5),p:1})+(s?name(x,y+(zwei?26:42),s,.4+i*dt,w-8,{z:zwei?17:20,c}):'')}).join(''));
+}
+// Zeilen „links → rechts“: [[links, rechts]]; o.s = anderes Zeichen
+function pr(a,o={}){
+ const dy=Math.min(52,184/a.length),y0=108-(a.length-1)*dy/2;
+ return b(a.map(([l1,r1],i)=>tf(88,y0+i*dy,l1,.2+i*1.1,158,{z:o.z||25})+t(180,y0+i*dy,o.s||'→',.6+i*1.1,{z:22,c:O})+tf(272,y0+i*dy,r1,.8+i*1.1,158,{z:o.z||25,c:[B,G,ROT,O][i%4]})).join(''));
+}
+// Satz mit bunten Teilen: [[Wort, Farbe, Name darunter]]
+function sz(a,o={}){
+ const z=o.z||27,lines=[[]];let w=0;
+ for(const x of a){const bw=Math.max(breit(x[0],z),x[2]?breit(x[2],15):0)+9;if(w+bw>346&&lines[lines.length-1].length){lines.push([]);w=0}lines[lines.length-1].push({s:x[0],c:x[1],n:x[2],w:bw});w+=bw}
+ const dy=lines.length>2?60:76;let k1=0,s='';
+ lines.forEach((li,j)=>{let x=180-li.reduce((q,e)=>q+e.w,0)/2;const y=(o.y||(lines.length>1?105-(lines.length-1)*dy/2:100))+j*dy;
+  for(const e of li){const at=e.c?.8+k1++*.9:.2;s+=t(x+e.w/2,y,e.s,.2,{z})+(e.c?t(x+e.w/2,y,e.s,at,{z,c:e.c})+l(x+5,y+8,x+e.w-5,y+8,at,e.c,3):'')+(e.n?t(x+e.w/2,y+27,e.n,at+.3,{z:15,c:e.c}):'');x+=e.w}});
+ return b(s+(o.u?tf(180,190,o.u,1.2+k1*.9,340,{z:20}):''));
+}
+// Ablauf mit Pfeilen: [[Emoji, Text]]
+function kt(a){
+ const zwei=a.length>4,p=zwei?Math.ceil(a.length/2):a.length,w=352/p;
+ return b(a.map(([e,s],i)=>{const x=4+w*(i%p+.5),y=zwei?48+Math.floor(i/p)*98:95;return t(x,y,e,.2+i,{z:zwei?34:Math.min(44,w*.42),p:1})+name(x,y+(zwei?26:40),s,.4+i,w-10,{z:17})+(i<a.length-1?t(i%p===p-1?x:x+w/2,i%p===p-1?y+50:y-10,i%p===p-1?'↙':'→',.7+i,{z:20,c:O}):'')}).join(''));
+}
+// Zeitstrahl: [[Jahr, Ereignis]]
+function zs(a){
+ const w=340/a.length;
+ return b(l(8,100,346,100,0,'currentColor',4)+`<path d="M344 92L356 100L344 108Z" fill="currentColor"/>`+a.map(([j,s],i)=>{const x=10+w*(i+.5),o1=i%2;return k(x,100,8,[B,G,ROT,O][i%4],.4+i)+t(x,o1?80:130,j,.6+i,{z:18,c:[B,G,ROT,O][i%4]})+tf(x,o1?56:154,s,.8+i,Math.min(170,w*1.75),{z:17})}).join(''));
+}
+// Großes Sinnbild links, Zeilen rechts
+const ge=(e,a,c)=>b(t(70,122,e,.2,{z:78,p:1})+a.map((s,i)=>tf(242,105-(a.length-1)*21+i*42,s,.7+i*1.1,222,{z:25,c:c?c[i]:[B,G,ROT,O][i%4]})).join(''));
+// Vokabeln: [[Emoji, Englisch, Deutsch]]. Gibt gleich die ganze Szene zurück, gesprochen in beiden Sprachen
+function vk(a,vor=''){
+ const z=Math.ceil(a.length/2),dy=184/z;
+ return [(vor?vor+' ':'')+a.map(([,e,g])=>`${g}: [[${e}]].`).join(' '),b(a.map(([e,en,de],i)=>{const x=4+i%2*180,y=8+dy*(Math.floor(i/2)+.5);return t(x+25,y+10,e,.2+i*1.3,{z:32,p:1})+tf(x+52,y-1,en,.4+i*1.3,122,{z:21,c:B,a:'start'})+tf(x+52,y+20,de,.6+i*1.3,122,{z:16,a:'start'})}).join(''))];
+}
+window.BILD={O,B,G,ROT,INK,d,t,r,l,k,punkte,zeilen,nl,stell,uhr,b,auf,bar,frac,grid,BRUECHE:BRUECHE.map(x=>[x.c,x.s]),em,pr,sz,kt,zs,ge,vk,tf,FLAECHE:FLAECHE.map(x=>[x.c,x.s])};
 })();
