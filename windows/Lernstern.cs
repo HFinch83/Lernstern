@@ -61,7 +61,8 @@ class Fenster : Form {
   // Feste Adresse: daran hängt der gespeicherte Spielstand (localStorage). Nie ändern!
   const string Adresse = "https://lernstern.example/";
   static readonly Dictionary<string, string> Typ = new Dictionary<string, string> {
-    { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".jpg", "image/jpeg" } };
+    { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".jpg", "image/jpeg" },
+    { ".woff2", "font/woff2" }, { ".txt", "text/plain; charset=utf-8" } };
   readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
   readonly RegisteredWaitHandle warte;
   bool ende, schliesst;
@@ -83,7 +84,8 @@ class Fenster : Form {
 
   async Task Laden() {
     var port = Environment.GetEnvironmentVariable("LERNSTERN_TEST_PORT"); int nr; // nur für windows/test.mjs
-    var opt = new CoreWebView2EnvironmentOptions(int.TryParse(port, out nr) ? "--remote-debugging-port=" + nr : "");
+    var test = int.TryParse(port, out nr);
+    var opt = new CoreWebView2EnvironmentOptions(test ? "--remote-debugging-port=" + nr : "");
     var env = await CoreWebView2Environment.CreateAsync(null, Program.Daten, opt);
     await web.EnsureCoreWebView2Async(env);
     var c = web.CoreWebView2; var s = c.Settings;
@@ -94,6 +96,8 @@ class Fenster : Form {
     c.WebResourceRequested += (o, e) => {
       var pfad = new Uri(e.Request.Uri).AbsolutePath.TrimStart('/'); if (pfad == "") pfad = "index.html";
       var b = Program.Res("web/" + pfad); string typ;
+      // Im Test nie den echten Sync-Server ansprechen
+      if (test && pfad == "config.js") b = System.Text.Encoding.UTF8.GetBytes("window.SYNC_URL='" + Adresse + "test-sync';");
       if (!Typ.TryGetValue(Path.GetExtension(pfad), out typ)) typ = "application/octet-stream";
       e.Response = b == null ? env.CreateWebResourceResponse(null, 404, "Not Found", "")
         : env.CreateWebResourceResponse(new MemoryStream(b), 200, "OK", "Content-Type: " + typ + "\r\nCache-Control: no-store");
@@ -101,11 +105,32 @@ class Fenster : Form {
     // Die App bleibt bei sich: keine fremden Seiten, keine neuen Fenster
     c.NavigationStarting += (o, e) => { if (!e.Uri.StartsWith(Adresse, StringComparison.Ordinal)) e.Cancel = true; };
     c.NewWindowRequested += (o, e) => e.Handled = true;
-    c.WebMessageReceived += (o, e) => { if (e.TryGetWebMessageAsString() == "vollbild") Vollbild(); };
+    // BeginInvoke: ein Datei-Fenster darf nicht mitten in der Meldung aufgehen
+    c.WebMessageReceived += (o, e) => { var m = e.TryGetWebMessageAsString().Split(new[] { '\n' }, 3); BeginInvoke((Action)(() => Meldung(m))); };
     c.ProcessFailed += (o, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload(); };
     await c.AddScriptToExecuteOnDocumentCreatedAsync(System.Text.Encoding.UTF8.GetString(Program.Res("windows.js")));
     c.Navigate(Adresse + "index.html");
     web.Focus();
+  }
+
+  void Meldung(string[] m) {
+    if (m[0] == "vollbild") Vollbild();
+    else if (m[0] == "speichern" && m.Length == 3) Datei(new SaveFileDialog { FileName = m[1] }, d => { File.WriteAllText(d, m[2]); return ""; });
+    else if (m[0] == "oeffnen") Datei(new OpenFileDialog(), d => {
+      if (new FileInfo(d).Length > 8000000) throw new IOException("zu groß");
+      return File.ReadAllText(d);
+    });
+  }
+
+  // Datensicherung. Antwort an windows.js: 1 fertig, 0 Fehler, -1 abgebrochen; danach der Inhalt der Datei
+  void Datei(FileDialog f, Func<string, string> tun) {
+    string antwort;
+    using (f) {
+      f.Filter = "Lernstern-Sicherung (*.json)|*.json"; f.DefaultExt = "json";
+      if (f.ShowDialog(this) != DialogResult.OK) antwort = "-1\n";
+      else try { antwort = "1\n" + tun(f.FileName); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { antwort = "0\n"; }
+    }
+    web.CoreWebView2.PostWebMessageAsString(antwort);
   }
 
   void Vollbild() {
