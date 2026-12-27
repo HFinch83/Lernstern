@@ -29,11 +29,23 @@ const klick=async(s,t)=>{await s.locator('button',{hasText:t}).first().click();a
 const zeig=async(s,n)=>{await bild(s,n);console.log('BILD '+(await s.screenshot({type:'jpeg',quality:60})).toString('base64'))};
 const worker=(await import(pathToFileURL(resolve('worker/worker.js')))).default,kv=new Map();
 const KV={get:async(k,t)=>{const v=kv.get(k)??null;return v&&t==='json'?JSON.parse(v):v},put:async(k,v)=>{kv.set(k,v)},delete:async k=>{kv.delete(k)}};
+// Dasselbe ohne Playwright: Playwright hält die Seite immer sichtbar, dann merkt die App das Schließen nicht
+async function cloudDirekt(){
+ const ziel=(await (await fetch('http://127.0.0.1:9333/json/list')).json()).find(z=>z.url.startsWith('https://lernstern.example/'));
+ const ws=new WebSocket(ziel.webSocketDebuggerUrl);await new Promise((ja,nein)=>{ws.onopen=ja;ws.onerror=nein});
+ let n=0;const sende=(method,params)=>ws.send(JSON.stringify({id:++n,method,params}));
+ ws.onmessage=async m=>{
+  const {method,params:p}=JSON.parse(m.data);if(method!=='Fetch.requestPaused')return;
+  const a=await antwort(p.request.url,p.request.method,p.request.postData);
+  console.log('  Anfrage beim Schließen:',new URL(p.request.url).pathname,a.status);
+  sende('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:a.status,responseHeaders:[...a.headers].map(([name,value])=>({name,value})),body:Buffer.from(await a.text()).toString('base64')});
+ };
+ sende('Fetch.enable',{patterns:[{urlPattern:'https://sync.example/*'}]});await warte(500);
+}
 const cloudHat=t=>[...kv.values()].some(v=>v.includes(t));
-let laut=false;   // Anfragen beim Schließen ins Protokoll
+const antwort=(url,method,body)=>worker.fetch(new Request('https://x'+new URL(url).pathname,{method,body}),{KV});
 const cloud=s=>s.route('https://sync.example/**',async r=>{
- const q=r.request(),a=await worker.fetch(new Request('https://x'+new URL(q.url()).pathname,{method:q.method(),body:q.postData()}),{KV});
- if(laut)console.log('  Anfrage',Date.now()%1e6,q.url().slice(-6),(q.postData()||'').slice(75,130),a.status);
+ const q=r.request(),a=await antwort(q.url(),q.method(),q.postData());
  await r.fulfill({status:a.status,body:await a.text(),headers:Object.fromEntries(a.headers)});
 });
 // Tippt in das vorderste Fenster (Datei-Fenster von Windows)
@@ -83,16 +95,17 @@ const zwei=starten();assert.equal(await Promise.race([zwei.ende,warte(10000).the
 // Stadt umbenennen und sofort schließen: der Rest muss noch in die Cloud, und nach dem Neustart ist alles da
 await s.evaluate(()=>go({view:'bauwelt',cl:6}));await warte(500);await s.evaluate(()=>go({view:'bau',cl:6,bid:JSON.parse(localStorage['lernstern-bau']).lib.Johannes[0].id}));await warte(500);
 await s.locator('input').first().fill('Windows-Stadt');await s.locator('input').first().blur();await warte(200);
-await s.evaluate(()=>document.addEventListener('visibilitychange',()=>{localStorage['test-versteckt']=document.hidden}));laut=true;
+await s.evaluate(()=>document.addEventListener('visibilitychange',()=>{localStorage['test-versteckt']=document.hidden+' '+Date.now()}));
 console.log('Vor dem Schließen in der Cloud:',cloudHat('Windows-Stadt'));
+await b.close();await cloudDirekt();
 const zu=()=>new Promise(r=>spawn('taskkill',['/PID',String(app.pid)],{stdio:'inherit'}).on('exit',r));
 const t0=Date.now();await zu();assert.equal(await Promise.race([app.ende,warte(20000).then(()=>'läuft noch')]),0);
 const dauer=Date.now()-t0;console.log('Beendet nach',dauer,'ms');assert.ok(dauer>3500,'keine Zeit zum Hochladen');
 const hochgeladen=cloudHat('Windows-Stadt');
-await b.close().catch(()=>{});await warte(1500);
+await warte(1500);
 app=starten();[b,s]=await verbinden();await s.waitForSelector('.av');
 assert.match(await s.evaluate(()=>localStorage['lernstern-bau']),/Windows-Stadt/);
-assert.equal(await s.evaluate(()=>localStorage['test-versteckt']),'true');
+const versteckt=await s.evaluate(()=>localStorage['test-versteckt']);console.log('Versteckt:',versteckt,'Schließen:',t0);assert.match(versteckt,/^true/);
 console.log('Hochgeladen beim Schließen:',hochgeladen);assert.ok(hochgeladen,'Stadt fehlt in der Cloud');
 await warte(1500);console.log('Spielstand nach Neustart: da. Fehler:',fehler);assert.deepEqual(fehler,[]);
 await bildschirm();assert.ok(existsSync(`${out}/4-bildschirm.png`));
