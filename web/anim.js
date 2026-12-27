@@ -20,13 +20,6 @@ button{transition:transform .12s}button:not(:disabled):active{transform:scale(.9
 .a-shake{animation:aShake .45s ease-in-out}
 @keyframes aShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .a-up{animation:aIn .4s ease-out both}
-.a-float{animation:aFloat 3.2s ease-in-out var(--d,0s) infinite}
-@keyframes aFloat{50%{transform:translateY(-6px)}}
-.a-tw{display:inline-block;animation:aTw 2.4s ease-in-out infinite}
-@keyframes aTw{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(14deg) scale(1.2)}}
-.a-sky{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-.a-sky i{position:absolute;font-style:normal;opacity:0;animation:aSky var(--t) ease-in-out var(--d) infinite}
-@keyframes aSky{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.55;transform:scale(1) rotate(30deg)}}
 .a-fly{position:fixed;z-index:50;pointer-events:none;font-size:30px;line-height:1;margin:-15px 0 0 -15px}
 .a-sp{position:fixed;z-index:49;pointer-events:none;color:var(--star);font-size:18px;line-height:1;margin:-9px 0 0 -9px}
 .a-rain{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
@@ -47,23 +40,13 @@ button{transition:transform .12s}button:not(:disabled):active{transform:scale(.9
 .fbox .a-pop svg{animation:aPop .45s cubic-bezier(.3,1.7,.5,1)}
 .fnew{animation:aIn .5s .4s both,aGlow 1.6s 1s ease-in-out 3}
 @keyframes aGlow{50%{box-shadow:0 0 0 4px var(--star),0 0 22px rgba(255,193,77,.7)}}
-.noanim .a-in,.noanim .a-badge,.noanim .a-float,.noanim .a-tw,.noanim .a-row span,.noanim .mbar i,.noanim .mouse svg,.noanim .mouse svg *,.noanim .fx .mini,.noanim .fx .mini *,.noanim .flib svg,.noanim .fstrip svg,.noanim .bwpal svg,.noanim .fnew,.noanim .a-up{animation:none!important}
-.noanim .a-sky{display:none}
-@media (prefers-reduced-motion:reduce){.a-in,.a-badge,.a-float,.a-tw,.a-row span,.mbar i,.mouse svg,.mouse svg *,.fx .mini,.fx .mini *,.flib svg,.fstrip svg,.bwpal svg,.fnew,.a-up{animation:none!important}.a-sky{display:none}button:active{transform:none}}`;
+.noanim .a-in,.noanim .a-badge,.noanim .a-row span,.noanim .mbar i,.noanim .mouse svg,.noanim .mouse svg *,.noanim .fx .mini,.noanim .fx .mini *,.noanim .flib svg,.noanim .fstrip svg,.noanim .bwpal svg,.noanim .fnew,.noanim .a-up{animation:none!important}
+@media (prefers-reduced-motion:reduce){.a-in,.a-badge,.a-row span,.mbar i,.mouse svg,.mouse svg *,.fx .mini,.fx .mini *,.flib svg,.fstrip svg,.bwpal svg,.fnew,.a-up{animation:none!important}button:active{transform:none}}`;
 document.head.append(st);
 const setBody=()=>document.body&&document.body.classList.toggle('noanim',!on);
 setBody();
 window.animOn=live;
 
-// Himmel mit leise funkelnden Sternen auf der Startseite
-let sky=null;
-function skyShow(v){
- if(v&&!sky){sky=document.createElement('div');sky.className='a-sky';
-  for(let i=0;i<14;i++){const s=document.createElement('i');s.textContent=i%3?'✦':'⭐';
-   s.style.cssText=`left:${(i*37+11)%96}%;top:${(i*53+7)%92}%;font-size:${12+(i*7)%16}px;color:var(--star);--t:${3+(i%5)*.7}s;--d:${(i*.45)%3}s`;sky.append(s)}
-  document.body.prepend(sky)}
- if(sky)sky.style.display=v?'':'none';
-}
 // Bewegt ein Element und entfernt es danach immer, auch wenn der Browser die Bewegung nicht kann.
 // Alte Web-Ansichten (z. B. Chrome 71) brauchen in jedem Schritt dieselben Angaben, sonst brechen sie mit einem Fehler ab.
 function fly(e,steps,opt,done){
@@ -96,7 +79,7 @@ function countUp(el,to,pre,post){
  if(!el)return;let i=0;el.textContent=pre+0+post;
  const t=setInterval(()=>{i++;el.textContent=pre+Math.min(i,to)+post;if(i>=to)clearInterval(t)},Math.max(60,600/Math.max(1,to)));
 }
-const GRIDS='.list,.who,.bgrid,.flib,.mgrid,.tiles,.bwlib,.subj';
+const GRIDS='.list,.who,.elg,.bgrid,.flib,.mgrid,.tiles,.bwlib,.subj';
 function stagger(app){
  let i=0;
  for(const c of app.children){
@@ -113,23 +96,18 @@ window.render=function(){
  const app=document.getElementById('app');
  const key=S.view+'|'+(S.view==='quiz'?S.i:'')+'|'+(S.who||S.cl||'')+'|'+(S.bid||S.ed&&S.ed.fid||'');
  const fresh=key!==lastKey;lastKey=key;
- skyShow(S.view==='home'&&live());
  // Figurenbibliothek: Figuren hüpfen nacheinander
  app.querySelectorAll('.flib button svg,.fstrip svg,.bwpal .fi svg').forEach((s,i)=>s.style.setProperty('--d',(i*.37%2.8).toFixed(2)+'s'));
- if(S.view==='home'){
-  app.querySelectorAll('.who .av').forEach((a,i)=>{a.classList.add('a-float');a.style.setProperty('--d',i*1.1+'s')});
-  const t=app.querySelector('h1');if(t&&t.textContent.startsWith('⭐')){t.textContent=t.textContent.slice(1);t.prepend(Object.assign(document.createElement('span'),{className:'a-tw',textContent:'⭐'}))}
- }
  if(S.view==='quiz'){const p=app.querySelector('p.mut');if(p)p.classList.add('a-cnt')}
  if(!live()){lastGiven=S.given;return}
- if(fresh&&S.view!=='explain')stagger(app);
+ if(fresh&&S.view!=='lektion')stagger(app);
  // Quiz: Antwort ausgewertet
  if(S.view==='quiz'&&!fresh&&lastGiven===null&&S.given!==null){
   const q=S.qs[S.i];let b=null;
   if(q.type==='num')b=app.querySelector('.disp');
   else b=[...app.querySelectorAll('.list button')].find(x=>x.textContent===S.given);
   if(b)b.classList.add(S.ok?'a-pop':'a-shake');
-  if(S.ok){const c=[...app.querySelectorAll('.list button')].find(x=>x.textContent===q.a);flyStar(c||b)}
+  if(S.ok&&!S.old){const c=[...app.querySelectorAll('.list button')].find(x=>x.textContent===q.a);flyStar(c||b)}
   const f=app.querySelector('.fb');if(f)f.classList.add('a-up');
   const n=f&&f.nextElementSibling;if(n){n.style.setProperty('--d','.25s');n.classList.add('a-in')}
  }
@@ -138,7 +116,7 @@ window.render=function(){
   const h1=app.querySelector('h1'),tot=S.qs.length;
   if(h1){countUp(h1,S.right,'',` von ${tot} richtig`);
    const row=document.createElement('div');row.className='a-row';row.setAttribute('aria-hidden','true');
-   for(let i=0;i<tot;i++){const s=document.createElement('span');s.textContent='⭐';if(i>=S.right)s.className='off';s.style.setProperty('--d',(.15+i*.09)+'s');row.append(s)}
+   for(let i=0;i<tot;i++){const s=document.createElement('span');s.textContent='⭐';if(i>=S.neu)s.className='off';s.style.setProperty('--d',(.15+i*.09)+'s');row.append(s)}
    h1.after(row)}
   if(S.right>=8)setTimeout(()=>rain(S.right===tot?46:30,['⭐','✨','🎉','⭐','🌟']),500);
  }

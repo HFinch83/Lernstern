@@ -86,8 +86,10 @@ async function welt(body, env) {
 }
 
 // ---------- Stadt je Kind (/stadt) ----------
-// st:<familie>:<kind>  {t, lib, coin, start, gseen, gnote, mz}. Wer zuletzt geändert hat (größere Zeit t), gewinnt.
+// st:<familie>:<kind>  {t, lib, coin, start, gseen, gnote, mz, pd}. Wer zuletzt geändert hat (größere Zeit t), gewinnt.
 // mz = Buch der verpassten Tagesziele {d: geprüft bis Tag, n: bis Tag gelesen, b{tag:Taler}, s{tag:[Stadt,Gebäude]}}
+// pd = schon bezahlte Aufgaben, je Aufgabe 8 Zeichen (5 Aufgabe, 3 Tag)
+const PD = /^(?:[\w-]{8}){1,25000}$/;
 const KIDN = /^[a-z]{1,16}$/, TAG = /^\d{1,5}$/, GID = /^[a-z0-9]{1,24}$/;
 function cleanMz(m) {
   if (!m || typeof m !== 'object') return undefined;
@@ -109,6 +111,9 @@ async function stadt(body, env) {
     // Ältere Apps kennen mz nicht: dann bleibt das gespeicherte Buch erhalten
     const mz = cleanMz(p.mz) || (cur && cur.mz);
     if (mz) st.mz = mz;
+    // Ebenso pd
+    const pd = typeof p.pd === 'string' && PD.test(p.pd) ? p.pd : cur && cur.pd;
+    if (pd) st.pd = pd;
     const s = JSON.stringify(st);
     if (s.length > MAXW) return J({ error: 'too large' }, 413);
     if (!cur || st.t >= ts(cur.t)) return (await put(env, key, s)) ? J({ state: st }) : LIMIT();

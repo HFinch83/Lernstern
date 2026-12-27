@@ -51,6 +51,7 @@ function engine(ctx,out){
  let nBar=0,nNote=0,nCar=0,nNat=0,bar=0;
  function plan(t0,t1){
   const bl=night>.5?6:4;
+  if(window.Musik&&Musik.an())nBar=Math.max(nBar,t1);   // klassische Musik (musik.js) spielt statt dieser einfachen Melodie
   while(nBar<t1){const t=Math.max(nBar,t0);pad(t,CHORDS[bar%4],bl);
    const step=night>.5?1:.5;for(let u=0;u<bl;u+=step)if(Math.random()<.55)pluck(t+u,PENTA[Math.floor(Math.random()*5)]+(Math.random()<.3?12:0));
    bar++;nBar=t+bl}
@@ -76,6 +77,7 @@ window.cityTone={
  // Wird von der Stadtansicht aufgerufen: isAlive sagt, ob die Stadt noch offen ist
  attach(isAlive,getNight){alive=isAlive;nightFn=getNight;if(AC2&&AC2.state==='running')start()},
  tap(){start()},
+ stumm:()=>!!P.parent&&!P.kid,   // 🔇 in der Stadt schaltet auch die klassische Musik dort aus
  siren(kind){if(E&&AC2)E.horn(AC2.currentTime+.05,kind)},
  // 🔊/🔇-Knopf für die Stadt (null, wenn die Eltern den Stadt-Ton ausgeschaltet haben)
  button(){
@@ -89,7 +91,7 @@ window.cityTone={
 window.toneParent=function(){
  const b=btn(P.parent?'🎵 Stadt-Ton: an':'🎵 Stadt-Ton: aus',()=>{P.parent=P.parent?0:1;saveP();if(!P.parent)stop();render()},'row');
  return [h('h2',{textContent:'🎵 Musik und Geräusche in der Stadt',style:'font-size:1.2rem;margin:22px 0 0'}),
-  h('p',{className:'mut',textContent:'Leise Musik, Stadtgeräusche und Martinshorn bei Feuerwehr und Polizei. Die Kinder können den Ton in der Stadt mit 🔊 selbst aus- und einschalten.'}),
+  h('p',{className:'mut',textContent:'Stadtgeräusche, eine einfache Melodie (wenn die klassische Musik aus ist) und Martinshorn bei Feuerwehr und Polizei. Die Kinder können den Ton in der Stadt mit 🔊 selbst aus- und einschalten.'}),
   h('div',{className:'list',style:'margin-top:4px'},b)];
 };
 })();

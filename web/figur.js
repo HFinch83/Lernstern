@@ -623,7 +623,7 @@ function figSvg(f,vb='0 -8 120 200',withBg=false,step=0){
 // ---------- Speicher: Bibliothek mit Figuren je Kind ----------
 const FK='lernstern-figur',MAXF=24;
 let FS={};try{FS=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
-FS.lib=FS.lib||{};FS.peak=FS.peak||{};
+FS.lib=FS.lib||{};FS.peak=FS.peak||{};FS.del=FS.del||{};FS.neu=FS.neu||{};   // del/neu: siehe Abgleich
 const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(FS))}catch(e){}};
 const kidOf=n=>KIDS.find(k=>k.name===n);
 const lib=n=>FS.lib[n]=FS.lib[n]||[];
@@ -631,6 +631,67 @@ function totalStars(n){const k=kidOf(n);if(!k)return 0;let t=0;for(const [id] of
 // Freischalten nach der höchsten je erreichten Sternzahl (Zurücksetzen nimmt nichts weg)
 function peak(n){const t=totalStars(n);if(t>(FS.peak[n]||0)){FS.peak[n]=t;saveF()}return FS.peak[n]||0}
 window.figStars=totalStars;window.figPeak=peak;
+
+// ---------- Abgleich der Figuren zwischen den Geräten ----------
+// Je Kind ein eigener Stand im Worker (/stadt mit dem Kürzel fig<kind>, dafür reicht der Worker ab v1.24):
+// lib = [{id,name,fig,t}] und gelöschte Figuren als {id,t,del:1}, t = zuletzt geändert, coin = Höchststand der Sterne (siehe figPull).
+// Zusammengeführt wird je Figur, die neuere Änderung gilt. Fehlt eine Figur im Cloud-Stand ohne Löschvermerk, bleibt sie erhalten.
+// FS.del[kind]{id:t} = Löschvermerke, FS.neu[kind] = 1: es gibt Änderungen, die noch nicht in der Cloud sind.
+const MAXDEL=200;
+// Fehlende Teile kommen aus der Standardfigur. Die Namen sind sortiert, damit gleiche Figuren auch als Text gleich sind
+const figClean=v=>{const a=Object.assign({},DEF.Alexander),o={};if(v&&typeof v==='object')for(const k of Object.keys(v).slice(0,40))if(/^[a-zA-Z]{1,12}$/.test(k)&&typeof v[k]==='string'&&/^[#a-zA-Z0-9_]{1,24}$/.test(v[k]))a[k]=v[k];for(const k of Object.keys(a).sort())o[k]=a[k];return o};
+// Ein Stand in fester Form: jede Figur einmal, nach id sortiert (die id beginnt mit der Zeit, das ist also die Reihenfolge des Bauens)
+function figNorm(L){
+ const M=new Map(),js=JSON.stringify;
+ for(const x of L){if(!x||typeof x.id!=='string'||!/^f[a-z0-9]{1,30}$/.test(x.id))continue;
+  const t=+x.t||0,y=x.del?{id:x.id,t,del:1}:{id:x.id,name:String(x.name||'Figur').slice(0,20),fig:figClean(x.fig),t},o=M.get(x.id);
+  if(!o||y.t>o.t||y.t===o.t&&js(y)>js(o))M.set(x.id,y)}
+ const all=[...M.values()].sort((a,b)=>a.id<b.id?-1:1),old=new Set(all.filter(x=>x.del).sort((a,b)=>b.t-a.t).slice(MAXDEL));
+ return all.filter(x=>!old.has(x));
+}
+const figState=n=>figNorm([...lib(n),...Object.entries(FS.del[n]||{}).map(([id,t])=>({id,t,del:1}))]);
+let figBusy=false,figAgain=false,figTimer=null,figLast=0;
+// Eine Figur wurde gebaut, geändert oder gelöscht: speichern und bald hochladen
+function figChanged(n){
+ FS.neu[n]=1;saveF();
+ if(!sync||!SYNC_URL||figTimer)return;
+ figTimer=setTimeout(()=>{figTimer=null;figSync()},cloudWait(figLast,1500));
+}
+// Erst den Cloud-Stand holen und zusammenführen, dann nur hochladen, was dort fehlt
+async function figPull(n){
+ const kid='fig'+n.toLowerCase(),r=await cityCall({kid,get:1});if(!r)return;
+ const st=r.state||{},cloud=figNorm(Array.isArray(st.lib)?st.lib:[]),vor=JSON.stringify(figState(n)),pv=peak(n);
+ const all=figNorm([...cloud,...figState(n)]),js=JSON.stringify(all);
+ FS.lib[n]=all.filter(x=>!x.del);FS.del[n]={};for(const x of all)if(x.del)FS.del[n][x.id]=x.t;
+ // Höchststand der Sterne: er folgt sonst aus den Sternen. Nur nach dem Zurücksetzen von Sternen muss er selbst mit
+ const cp=+st.coin||0,p=Math.max(pv,cp),mehr=p>cp&&p>totalStars(n);
+ FS.peak[n]=p;
+ if(js===JSON.stringify(cloud)&&!mehr)delete FS.neu[n];
+ saveF();
+ if((js!==vor||p!==pv)&&['class','figlib','bauwelt'].includes(S.view))render();
+ if(js===JSON.stringify(cloud)&&!mehr)return;
+ const t=Math.max(Date.now(),(+st.t||0)+1);figLast=Date.now();
+ const a=await cityCall({kid,put:{t,lib:all,coin:mehr?p:cp}});
+ if(a&&a.state&&a.state.t===t){cloudCount();if(JSON.stringify(figState(n))===js){delete FS.neu[n];saveF()}}
+}
+window.figSync=async function(){
+ if(!sync||!SYNC_URL||!window.cityCall)return;if(figBusy){figAgain=true;return}figBusy=true;
+ clearTimeout(figTimer);figTimer=null;
+ try{for(const k of KIDS)await figPull(k.name)}finally{figBusy=false}
+ if(figAgain){figAgain=false;figSync()}
+};
+window.figFlush=free=>{if(KIDS.some(k=>FS.neu[k.name])&&free(figLast))figSync()};
+// Datensicherung (sicherung.js). Zurückgeholte Figuren gelten als gerade geändert, sonst gewinnt ein neuerer Löschvermerk.
+// Figuren, die es in der Datei nicht gibt, bleiben erhalten.
+window.figSichern=n=>figNorm(lib(n));window.figHolen=figPull;
+window.figZurueck=function(n,L){
+ const da=new Map(figNorm(lib(n)).map(x=>[x.id,x])),gl=(a,b)=>!!a&&a.name===b.name&&JSON.stringify(a.fig)===JSON.stringify(b.fig);let ch=false;
+ for(const x of figNorm(L)){if(x.del||gl(da.get(x.id),x))continue;x.t=Date.now();da.set(x.id,x);if(FS.del[n])delete FS.del[n][x.id];ch=true}
+ if(ch){FS.lib[n]=figNorm([...da.values()]);figChanged(n)}
+ peak(n);
+};
+KIDS.forEach(k=>peak(k.name));   // Höchststand merken, bevor ein Abgleich Sterne zurücksetzt
+
 const isLock=(n,s,p)=>typeof s==='string'?!(window.hasBadge&&hasBadge(n,s)):(s||0)>p;
 const lockTxt=s=>typeof s==='string'?'🔒 '+(window.badgeName?badgeName(s):s):'🔒 '+s+' ★';window.figSvg=figSvg;
 const FULL=()=>'-20 -8 160 200'; // gleiche Größe für alle Figuren, Platz für Begleiter
@@ -697,9 +758,10 @@ window.figRender=function(app){
  }
  const save=()=>{const L=lib(n),name=(ed.name||'').trim()||'Figur '+(L.length+1);
   if(window.schutzText&&schutzText(n,name,2))return;
-  if(ed.fid){const x=L.find(x=>x.id===ed.fid);if(x){x.name=name;x.fig=f}}
-  else{if(L.length>=MAXF)return;L.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,fig:f})}
-  saveF();go({view:'figlib',cl:S.cl,who:n,msg:`✓ „${name}“ ist in deiner Bibliothek.`})};
+  if(ed.fid){const x=L.find(x=>x.id===ed.fid);if(x){x.name=name;x.fig=f;x.t=Math.max(Date.now(),(x.t||0)+1)}
+   else{const t=Math.max(Date.now(),((FS.del[n]||{})[ed.fid]||0)+1);if(FS.del[n])delete FS.del[n][ed.fid];L.push({id:ed.fid,name,fig:f,t})}}   // inzwischen auf einem anderen Gerät gelöscht
+  else{if(L.length>=MAXF)return;L.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,fig:f,t:Date.now()})}
+  figChanged(n);go({view:'figlib',cl:S.cl,who:n,msg:`✓ „${name}“ ist in deiner Bibliothek.`})};
  const sv=btn('💾 Speichern',save,'pri');
  const parts=[btn('← Abbrechen',()=>go({view:'figlib',cl:S.cl,who:n})),h('h1',{textContent:ed.fid?'🧱 Figur ändern':'🧱 Neue Figur'}),box,nm,
   h('div',{className:'subj'},sv,btn('🎲 Zufall',()=>{const o={},pick=a=>{const ok=a.filter(x=>!isLock(n,x[2],p));return ok[Math.floor(Math.random()*ok.length)]};
@@ -713,7 +775,7 @@ window.figRender=function(app){
   parts.push(h('p',{style:'margin:14px 0 0;font-weight:700',textContent:cat.cname}),sw);
  }
  if(ed.fid){
-  if(S.del){const bx=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${ed.name}“ wirklich löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{FS.lib[n]=lib(n).filter(x=>x.id!==ed.fid);saveF();go({view:'figlib',cl:S.cl,who:n,msg:'Figur gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()})));parts.push(bx)}
+  if(S.del){const bx=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${ed.name}“ wirklich löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{const x=lib(n).find(x=>x.id===ed.fid);(FS.del[n]=FS.del[n]||{})[ed.fid]=Math.max(Date.now(),((x||{}).t||0)+1);FS.lib[n]=lib(n).filter(x=>x.id!==ed.fid);figChanged(n);go({view:'figlib',cl:S.cl,who:n,msg:'Figur gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()})));parts.push(bx)}
   else{const d=btn('🗑 Figur löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
  }
  const sv2=btn('💾 Speichern',save,'pri');sv2.style.width='100%';sv2.style.marginTop='10px';parts.push(sv2);

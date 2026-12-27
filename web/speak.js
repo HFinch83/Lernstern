@@ -2,7 +2,7 @@
 // In der Android-App über die Sprachausgabe des Geräts (window.LernTTS), im Browser über die Web Speech API.
 (function(){
 const st=document.createElement('style');
-st.textContent=`.say{float:right;min-width:48px;min-height:48px;padding:6px 10px;margin:-8px -8px 6px 10px;font-size:1.3rem;line-height:1}
+st.textContent=`.say{float:right;min-width:48px;min-height:48px;padding:6px 10px;margin:-4px 0 6px 10px;font-size:1.3rem;line-height:1}
 .say.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sayrow{display:flex;justify-content:flex-end}.sayrow .say{float:none;margin:0}`;
 document.head.append(st);
@@ -50,18 +50,27 @@ const opt=o=>SYM[String(o).trim()]||clean(o);
 function liste(a){a=a.map(opt);return a.length>1?a.slice(0,-1).join('; ')+'; oder '+a[a.length-1]:a[0]||''}
 
 // --- Sprechen ---
-let speaking=false,lastKey='';
-function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}
-function speak(text){
+let speaking=false,lastKey='',danach=null;   // danach = Aufruf nach dem Satz (Film in lektion.js)
+function voice(en){const v=speechSynthesis.getVoices();return en?v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang)):v.find(x=>/^de[-_]DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}
+let akt=null,enNr=0;
+function speak(text,en){
  stop();speaking=true;mark();
- if(NAT){NAT.speak(text);return}
- const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.9;const v=voice();if(v)u.voice=v;
- u.onend=u.onerror=()=>window.ttsDone();
+ if(NAT){
+  if(!en){NAT.speak(text);return}
+  // Englisch läuft über speakEn (MainActivity), die Meldung kommt als hoerEnde. Minus-Nummern gehören hierher, die anderen zu hoeren.js.
+  const n=-++enNr,vor=window.hoerEnde;
+  if(!vor||!vor.lek){window.hoerEnde=(x,ok)=>{if(x===-enNr)fertig();else if(vor&&x>0)vor(x,ok)};window.hoerEnde.lek=true}
+  if(NAT.speakEn)NAT.speakEn(text,false,n);else setTimeout(()=>window.hoerEnde(n,false));   // ohne englische Stimme bleibt der Text zum Lesen
+  return;
+ }
+ const u=new SpeechSynthesisUtterance(text);u.lang=en?'en-GB':'de-DE';u.rate=.9;const v=voice(en);if(v)u.voice=v;
+ u.onend=u.onerror=()=>{if(u===akt)window.ttsDone()};akt=u;   // ein abgebrochener Satz meldet sich noch, zählt aber nicht
  speechSynthesis.speak(u);
 }
-function stop(){if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
-window.ttsDone=()=>{speaking=false;mark()};
-window.ttsErr=()=>{speaking=false;mark();alertMsg('Auf diesem Gerät ist keine deutsche Stimme installiert. Sie lässt sich in den Android-Einstellungen unter „Sprachausgabe“ nachladen.')};
+function stop(){danach=null;akt=null;enNr++;if(NAT)NAT.stop();else speechSynthesis.cancel();speaking=false;mark()}
+const fertig=err=>{const f=danach;danach=null;speaking=false;mark();if(f)f(err)};
+window.ttsDone=()=>fertig();
+window.ttsErr=()=>{fertig(true);alertMsg('Auf diesem Gerät ist keine deutsche Stimme installiert. Sie lässt sich in den Android-Einstellungen unter „Sprachausgabe“ nachladen.')};
 function alertMsg(m){if(document.querySelector('.saymsg'))return;const p=h('div',{className:'fb no saymsg',role:'alert',textContent:m});app.append(p)}
 function mark(){document.querySelectorAll('.say').forEach(b=>{b.classList.toggle('on',speaking&&b.dataset.k===cur);b.textContent=speaking&&b.dataset.k===cur?'⏹':'🔊'})}
 let cur='';
@@ -88,11 +97,14 @@ window.onRender=function(){
  if(S.view==='quiz'){
   const box=app.querySelector('.q');if(box)box.prepend(sayBtn('q','Aufgabe vorlesen',aufgabe));
   const fb=app.querySelector('.fb');if(fb){const r=h('div',{className:'sayrow'},sayBtn('fb','Erklärung vorlesen',rueck));fb.prepend(r)}
- }else if(S.view==='explain'){
-  const cap=app.querySelector('.cap'),sc=window.EXPL&&EXPL[S.key]&&EXPL[S.key][S.k];
-  if(cap&&sc)cap.before(h('div',{className:'sayrow'},sayBtn('ex','Erklärung vorlesen',()=>clean(sc.t+'. '+sc.c))));
  }
  mark();
+};
+// Satz für die Lektionen: [[...]] ist Englisch und wird mit englischer Stimme gesprochen, ein Teil nach dem anderen
+window.sayText=(t,f)=>{
+ const teile=String(t).split(/\[\[|\]\]/).map((x,i)=>[i%2?x.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim():clean(x).replace(/^[\s.,:;!?]+/,''),!!(i%2)]).filter(x=>/[\p{L}\p{N}]/u.test(x[0]));
+ const los=i=>{if(i>=teile.length){if(f)f();return}cur='lek';speak(...teile[i]);danach=err=>err?f&&f(err):los(i+1)};
+ los(0);
 };
 window.sayBtn=sayBtn;window.sayStop=()=>{if(speaking)stop()}; // Vorlesen im Zoo (bauwelt.js)
 window.sayClean=clean; // für Tests

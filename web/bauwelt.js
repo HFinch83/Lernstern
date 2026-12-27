@@ -3,20 +3,25 @@
 // und mit Abzeichen freigeschaltet. Bauten werden pro Gerät gespeichert (lernstern-bau).
 (function(){
 const st=document.createElement('style');
-st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff);touch-action:none;margin:8px 0}
+st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff);touch-action:none;margin:8px 0}
 @media (prefers-color-scheme:dark){.bwc{background:linear-gradient(#1d2b55,#2c3f73)}}
 .bwbar{display:flex;gap:4px}.bwbar button{flex:1;min-width:0;padding:4px 0;min-height:46px;font-size:1.05rem}
-.bwbar .on,.bwpal .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.bwpal{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 8px}
-.bwpal button{flex:none;width:76px;padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.72rem;line-height:1.1}
+.bwpal .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.bwpal{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:92px;gap:8px;margin:0 -18px;padding:3px 18px 12px;overflow-x:auto;scrollbar-width:thin}.bwpal>p{grid-column:1/span 3}
+.bwpal button{padding:6px 4px;min-height:98px;justify-content:center;hyphens:auto;-webkit-hyphens:auto;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.1}
 .bwpal canvas,.bwpal .fi{width:48px;height:48px;display:block}.bwpal .fi svg{width:100%;height:100%}
 .bwpal button:disabled{opacity:.45}.bwpal .lk{color:var(--star);font-weight:700}
-.bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.bwlib{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
-.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px;min-height:44px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}.bwtopv.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
-.bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwhs{display:flex;flex-direction:column;gap:6px}.bwhs>button:first-child{flex:1}.bwlib .bwvh{min-height:44px;flex-direction:row;justify-content:center;font-size:.9rem}
+.bwlib .fb button{font-size:1rem;padding:10px}.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px}.bwob{position:absolute;top:18px;left:18px;right:84px;display:flex;gap:8px;align-items:center;pointer-events:none}.bwob>*{pointer-events:auto}
+.bwcv button{border:0;background:var(--card);min-height:44px;border-radius:14px;padding:4px 12px;font-size:.9rem;font-weight:700;box-shadow:0 2px 8px rgba(10,18,38,.16)}.bwcv .bk{width:44px;height:44px;padding:0}.bwcv .bwk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:1rem;align-content:center}.bwk.up{animation:bwcUp .6s}.bwk.down{animation:bwcDn .6s}.bwcv .on{background:var(--acc);color:var(--bg)}
+.v-bau .bwcv{margin:-18px -18px 14px}.v-bau .bwcv .bwc{margin:0;border-radius:0}.bwzm{position:absolute;right:18px;top:84px;display:grid;gap:8px}.bwzm button{width:44px;padding:0;font-size:1.15rem}.bwcv .bwtop{position:absolute;left:18px;bottom:14px;margin:0;gap:8px}.bwcv .bwtop .bwtopv{position:static}
+.bwseg{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:12px 0 4px}.bwseg button{flex:1;min-width:0;border:0;background:none;min-height:46px;border-radius:13px;padding:4px;font-size:.95rem}.bwseg .on{background:var(--acc);color:var(--bg)}.bwname{display:block;margin-top:18px}.bwname input{margin-top:4px}
+@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwtabs{display:flex;gap:20px;margin:6px -18px 8px;padding:0 18px;overflow-x:auto;scrollbar-width:none}.bwtabs::-webkit-scrollbar{display:none}.bwtabs button{flex:none;min-height:44px;padding:4px 0;font-size:.98rem;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut)}
+.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.evm{display:flex;align-items:center;gap:8px;cursor:pointer}.evm span:first-child{flex:1;min-width:0}.evm button{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-2px -6px -2px 0;border:0;background:none;display:flex;align-items:center;justify-content:center}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -80,9 +85,12 @@ const CB=[
  ['grampe1','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.35,g:'x',dir:1,hb:1}],['grampe2','Gleisrampe',{c:'#a39a8c',p:'rail',hh:.7,g:'x',dir:1,hb:2}],
  ['postamt','Postamt',{c:'#00897b',p:'mail',g:'x'}],['uebergang','Bahnübergang',{c:'#4a4f55',p:'xing',hh:.1,g:'x'}],['rollfeld','Rollfeld',{c:'#aeb4b8',p:'apron',hh:.1,g:'x'}],['piste','Startbahn',{c:'#3f454b',p:'piste',hh:.1,g:'x',dir:1}]];
 const CSP=[['ampel','Ampel'],['haltestelle','Bushaltestelle'],['hydrant','Hydrant'],['stadtbaum','Straßenbaum'],['bahnuhr','Bahnhofsuhr'],['windsack','Windsack','x'],['kran','Hafenkran','x'],['postkasten','Stadtbriefkasten','x']];
-// Preise in Münzen; Einnahmen (+) und Gehälter (−) pro Tag
+// Preise in Münzen. Alle Preise hier und in GEB, LAND, TIERE und SHIPS sind Standardwerte, die Eltern ändern können (preise.js).
+// Einnahmen (+) und Gehälter (−) pro Tag
 const COST={strasse:2,gehweg:2,beton:2,wohnung:9,buero:9,laden:12,krankenhaus:60,polizei:45,feuerwehr:45,heli:36,ampel:6,haltestelle:8,hydrant:4,stadtbaum:4,gleis:2,uebergang:4,bahnsteig:2,bahnuhr:6,see:2,bruecke:4,gbruecke:4,hoch:18,ghoch:18};
-// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Alte Preise“)
+// Fester Bezug für bezahlte Teile (siehe „Bezahlte Preise“). Nie ändern, auch wenn COST einmal andere Standardwerte bekommt
+const COST0=Object.assign({},COST);
+// Preise bis v1.34, nur für Teile, die schon vorher in der Stadt standen (siehe „Bezahlte Preise“)
 const COST34={strasse:1,gehweg:1,beton:1,wohnung:3,buero:3,laden:4,krankenhaus:20,polizei:15,feuerwehr:15,heli:12,ampel:3,haltestelle:4,hydrant:2,stadtbaum:2,gleis:1,uebergang:2,bahnsteig:1,bahnuhr:3,see:1,bruecke:2,gbruecke:2,hoch:6,ghoch:6};
 // Steuern je Block (abgerundet), Gehalt je Dienst (egal wie groß das Gebäude ist)
 const TAX={laden:1,wohnung:.5,buero:.5},WAGE={krankenhaus:5,polizei:3,feuerwehr:3};
@@ -135,12 +143,13 @@ const lib=n=>BS.lib[n]=BS.lib[n]||[];
 // BS.tk[n] = Zeit des letzten gemeinsamen Stands, BS.sent[n+'_js'] = dieser Stand selbst.
 // Weicht der lokale Stand davon ab, ist er noch nicht hochgeladen. Hat inzwischen ein anderes Gerät etwas
 // hochgeladen, werden beide Änderungen zusammengeführt (cityMerge), damit nichts verloren geht.
-BS.tk=BS.tk||{};BS.sent=BS.sent||{};BS.mz=BS.mz||{};
+BS.tk=BS.tk||{};BS.sent=BS.sent||{};BS.mz=BS.mz||{};BS.pd=BS.pd||{};
 const withMz=(o,mz)=>{if(mz)o.mz=mz;return o};   // mz = verpasste Tagesziele, siehe dayCheck
 // Bis v1.29 wurde der Stand schon vor dem Hochladen gemerkt: dann ist er kein gemeinsamer Stand
 for(const k of KIDS)if(BS.sent[k.name]!==BS.tk[k.name])delete BS.sent[k.name+'_js'];
 const storeB=()=>{try{localStorage.setItem(BK,JSON.stringify(BS))}catch(e){}};
-const cityState=n=>withMz({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0},BS.mz[n]);
+const withPd=(o,pd)=>{if(pd)o.pd=pd;return o};   // pd = schon bezahlte Aufgaben, siehe bwEarn
+const cityState=n=>withPd(withMz({lib:lib(n),coin:coins(n),start:BS.start[n]||0,gseen:((BS.gseen||{})[n])||0,gnote:((BS.gnote||{})[n])||0},BS.mz[n]),BS.pd[n]);
 const cityJs=n=>JSON.stringify(cityState(n));
 const cityDirty=n=>cityJs(n)!==BS.sent[n+'_js'];
 let cityTimer=null,cityDue=0,cityLast=0,cityBusy=false,cityAgain=false;
@@ -156,6 +165,7 @@ async function cityCall(body){
  try{const r=await fetch(SYNC_URL+'/stadt',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({id:sha256('lernstern:'+sync.code)},body)),signal:c.signal});
   clearTimeout(to);if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
+window.cityCall=cityCall;   // auch für die Bausteinfiguren (figur.js)
 // Verpasste Tagesziele zusammenführen. Hat beides denselben Tag gebucht (oder zurückgegeben), zählt er nur einmal:
 // back = Münzen, die dafür zurück müssen.
 function mzMerge(o,l,c){
@@ -215,13 +225,17 @@ function cityMerge(o,l,c){
   if(B)out.push(B);
  }
  const z=mzMerge(o.mz,l.mz,c.mz);coin+=z.back;
- return withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz);
+ const pd=pdMerge(o.pd,l.pd,c.pd);coin-=pd.back;
+ return withPd(withMz({lib:out,coin:Math.max(0,coin),start:l.start||c.start,gseen:Math.max(l.gseen,c.gseen),gnote:l.gnote===o.gnote?c.gnote:c.gnote===o.gnote?l.gnote:Math.max(l.gnote,c.gnote)},z.mz),pd.pd);
 }
 function cityTake(n,st){
- const c=withMz({lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},st.mz),cj=JSON.stringify(c),old=BS.sent[n+'_js'];
+ // Kennt der Cloud-Stand pd noch nicht (alter Worker), gilt das zuletzt gemeinsame Buch. Sonst wäre dieser Stand hier immer
+ // „geändert“, und zwei Geräte würden abwechselnd ohne Ende hochladen.
+ const old=BS.sent[n+'_js'],pd=st.pd||(old?JSON.parse(old).pd:BS.pd[n]);
+ const c=withPd(withMz({lib:st.lib||[],coin:st.coin||0,start:st.start||0,gseen:st.gseen||0,gnote:st.gnote||0},st.mz),pd),cj=JSON.stringify(c);
  const open=S.view==='bau'&&kidName()===n?lib(n).find(B=>B.id===S.bid):null;
  const m=old&&cityDirty(n)?cityMerge(JSON.parse(old),cityState(n),c):c;
- BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];siteSet();
+ BS.lib[n]=m.lib;BS.coin[n]=m.coin;BS.start[n]=m.start;BS.gseen=BS.gseen||{};BS.gseen[n]=m.gseen;BS.gnote=BS.gnote||{};BS.gnote[n]=m.gnote;if(m.mz)BS.mz[n]=m.mz;else delete BS.mz[n];if(m.pd)BS.pd[n]=m.pd;else delete BS.pd[n];siteSet();
  BS.tk[n]=BS.sent[n]=st.t;BS.sent[n+'_js']=cj;mailKeep(n);
  // Der gerade offene Bau kam neu aus der Cloud: Bauplatz neu zeichnen, sonst baut das Kind am alten weiter
  return !!open&&!m.lib.includes(open);
@@ -235,7 +249,7 @@ window.citySync=async function(){
    const st=r.state;
    if(st&&st.t>(BS.tk[n]||0)){const re=cityTake(n,st);storeB();
     if(re)ED=null;
-    if(re||['bauwelt','class','home','post'].includes(S.view))render()}
+    if(re||['bauwelt','class','home','post','parent','boerse'].includes(S.view))render()}
    // Verpasste Tage erst jetzt buchen: Tagesziele und Stadt sind auf dem Stand der Cloud
    if(dayOld&&BS.mz[n]){delete BS.mz[n];siteSet();storeB()}   // alter Worker: später ab dem Tag des neuen Workers zählen
    if(!dayOld&&syncDay===new Date().toDateString()&&dayCheck(n)){storeB();if(['bau','bauwelt','class','home'].includes(S.view))render()}
@@ -248,6 +262,30 @@ window.citySync=async function(){
   }
  }finally{cityBusy=false}
  if(cityAgain){cityAgain=false;cityKick()}
+};
+
+// ---------- Datensicherung (sicherung.js) ----------
+window.bwSichern=n=>JSON.parse(cityJs(n));
+// Neuesten Cloud-Stand übernehmen, wie in citySync. false = Cloud nicht erreichbar
+window.bwHolen=async function(n){
+ const r=await cityCall({kid:n.toLowerCase(),get:1});if(!r)return false;
+ if(r.state&&r.state.t>(BS.tk[n]||0)){if(cityTake(n,r.state))ED=null;storeB()}
+ return true;
+};
+// Stadt und Münzen auf den Stand der Sicherung setzen. BS.tk und BS.sent bleiben: Dadurch gilt das als neue Änderung
+// dieses Geräts, wird hochgeladen und kommt so auch auf die anderen Geräte.
+// Das Buch der gelösten Aufgaben geht nicht zurück (jede zählt nur einmal), die Münzen für seitdem gelöste kommen dazu.
+// Die Tage seit der Sicherung kosten nichts: Ohne Sync weiß das Gerät nicht, ob das Tagesziel da geschafft war.
+window.bwZurueck=function(n,st){
+ const zahl=v=>Math.max(0,Math.floor(+v)||0),alt=pdMap(typeof st.pd==='string'?st.pd:''),pd=pdMap(BS.pd[n]);let coin=zahl(st.coin);
+ for(const [k,d] of pd)if(!alt.has(k))coin+=perKey(k,d);
+ coin=Math.max(0,coin);
+ for(const [k,d] of alt)pd.set(k,Math.max(d,pd.get(k)||0));
+ BS.lib[n]=JSON.parse(JSON.stringify(st.lib));BS.coin[n]=coin;BS.start[n]=zahl(st.start);
+ (BS.gseen=BS.gseen||{})[n]=zahl(st.gseen);(BS.gnote=BS.gnote||{})[n]=zahl(st.gnote);
+ if(pd.size)BS.pd[n]=pdStr(pd);else delete BS.pd[n];
+ const z=st.mz;if(z&&z.b&&z.s)BS.mz[n]={d:Math.max(zahl(z.d),motDay.today()-1),n:zahl(z.n),b:Object.assign({},z.b),s:Object.assign({},z.s)};else delete BS.mz[n];
+ siteSet();SIM.clear();ED=null;saveB();
 };
 
 // ---------- Zeichnen ----------
@@ -928,7 +966,7 @@ function houseT(H){
  const mx=Math.min(...ks.map(a=>a[0])),my=Math.min(...ks.map(a=>a[1])),mz=Math.min(...ks.map(a=>a[2]));
  const mv=o=>{const r={};for(const k in o||{}){const [x,y,z]=k.split(',').map(Number);r[(x-mx)+','+(y-my)+','+(z-mz)]=o[k]}return r};
  const nb=Object.keys(H.b||{}).length;
- return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.max(9,Math.ceil(nb*1.5)),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
+ return {id:H.id,name:H.name,e:'🏡',u:0,p:Math.ceil(Math.max(6,nb)*HAUS10/10),w:Math.max(...ks.map(a=>a[0]))-mx+1,d:Math.max(...ks.map(a=>a[1]))-my+1,b:mv(H.b),f:mv(H.f)};
 }
 // Bauplan um q Vierteldrehungen drehen (auch Dach und Treppe drehen mit)
 function rotT(T,q){
@@ -945,22 +983,34 @@ function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h(
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
-const PER=2,START=40,FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
+// Münzen je richtige Antwort nach Fach (Fach-Kürzel ohne Klasse), Standardwerte. Alles hier außer START können Eltern ändern
+const PER={m:4,d:4,e:4,s:2,g:2,geo:2},START=40;
+let GARTEN=2,HAUS10=15;   // jedes Gartenteil; eigene Häuser je 10 Teile (mindestens 6 Teile)
+let FAST=120;   // FAST = Preis des Schnellzugs (B.sz: 1 gekauft und fährt, 2 gekauft und steht im Depot)
 const coins=n=>BS.coin[n]||0;
 // Münzen, die das Kind ausgeben kann: ohne die, die ein Räuber gerade versteckt (siehe „Räuber und Hilfe“)
 const cash=n=>coins(n)-hidden(n);
 const addCoin=(n,v)=>{BS.coin[n]=Math.max(0,coins(n)+v)};
-const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||2:0};
-// ---------- Alte Preise ----------
-// Beim Abbauen gibt es zurück, was das Teil gekostet hat. Bei Gebäuden steht der Preis in B.gp. Für einzelne Teile, die
-// nicht den heutigen Preis gekostet haben (vor v1.35 gebaut oder die geschenkten Straßen einer neuen Stadt), steht er in
-// B.op: je Teil 4 Zeichen für x, y, z und Preis. Fehlt B.op, war die Stadt seit dem Update noch nicht offen.
+const costOf=v=>{if(!v)return 0;const [id]=parseB(v),d=DEF[id];return d?COST[id]||GARTEN:0};
+// ---------- Bezahlte Preise ----------
+// Gebäude (auch selbst gebaute Häuser) lassen sich nur verkaufen: dafür gibt es VKP Prozent des Preises aus B.gp.
+// Brücken sind auch Gruppen (t 'hoch'), zählen aber wie Straßen: Beim Abbauen gibt es zurück, was das Teil gekostet hat. Für einzelne Teile, die
+// nicht den Preis aus COST0 gekostet haben (von Eltern geänderter Preis, vor v1.35 gebaut oder die geschenkten Straßen
+// einer neuen Stadt), steht er in B.op: je Teil 4 Zeichen für x, y, z und Preis. Preise über 63 passen dort nicht hinein,
+// sie stehen in B.oq = {Feld: Preis}. Fehlt B.op, war die Stadt seit dem Update auf v1.35 noch nicht offen.
+const VKP=30,isHaus=m=>m.t!=='hoch',erloes=m=>isHaus(m)?Math.round((m.p||0)*VKP/100):m.p||0;
 const P64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const opKey=k=>k.split(',').map(c=>P64[c]).join('');
 const opAt=(B,k)=>{const s=B.op||'',q=opKey(k);for(let i=0;i<s.length;i+=4)if(s.startsWith(q,i))return i;return -1};
-const oldP=(B,k)=>{const i=opAt(B,k);return i<0?null:P64.indexOf(B.op[i+3])};   // null = heutiger Preis
-function setOldP(B,k,p){const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);if(p!=null)B.op=(B.op||'')+opKey(k)+P64[p]}
-const paid=(B,k)=>{if(!B.b[k])return 0;const p=oldP(B,k);return p==null?costOf(B.b[k]):p};
+const cost0=v=>COST0[parseB(v)[0]]||2;
+const paid=(B,k)=>{if(!B.b[k])return 0;if(B.oq&&B.oq[k])return B.oq[k];const i=opAt(B,k);return i<0?DEF[parseB(B.b[k])[0]]?cost0(B.b[k]):0:P64.indexOf(B.op[i+3])};
+// Merken, dass das Teil in Feld k den Preis p gekostet hat (Feld leer: vergessen)
+function setPaid(B,k,p){
+ const i=opAt(B,k);if(i>=0)B.op=B.op.slice(0,i)+B.op.slice(i+4);
+ if(B.oq&&B.oq[k]){delete B.oq[k];if(!Object.keys(B.oq).length)delete B.oq}
+ if(!B.b[k]||p===cost0(B.b[k]))return;
+ if(p<64)B.op=(B.op||'')+opKey(k)+P64[p];else (B.oq=B.oq||{})[k]=p;
+}
 function markOld(B){
  if(B.op!=null)return false;
  const g=B.grp||{},o=[],add=(k,v)=>{const [id]=parseB(v);if(DEF[id])o.push(opKey(k)+P64[COST34[id]||1])};
@@ -987,15 +1037,63 @@ const GIFTS=[5,10,20,50,100];
 function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD();bwGifts(false)}
 // Geschenk einmal zeigen (Bauwelt-Start oder Stadt), dann vergessen
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
-// richtige Antwort: Münzen für die Stadtkasse
-window.bwEarn=function(n){if(!n)return;addCoin(n,PER);robQuiz(n);saveB()};
-window.bwEndNote=function(n,right){if(!right||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(right*PER)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
+// Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
+// (ohne die Käufe und Verkäufe der Börse, die mit im Buch stehen)
+window.bwDone=n=>new Set([...pdMap(BS.pd[n])].filter(([,d])=>!isTrade(d)).map(x=>x[0]));window.bwKey=q=>taskKey(q);
+// ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
+// Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
+// Tagesziel und nichts gegen Räuber (siehe answer in app.js).
+// BS.pd[kind] = Buch der gelösten Aufgaben: je Aufgabe 8 Zeichen, 5 für die Aufgabe (Hash aus Frage und Antwort) und
+// 3 für den Tag. Liegt mit den Münzen in einem Stand (/stadt), gilt also auf allen Geräten des Kindes.
+const p64=(v,l)=>{let s='';while(l--){s=P64[v%64]+s;v=Math.floor(v/64)}return s};
+const un64=s=>[...s].reduce((a,c)=>a*64+P64.indexOf(c),0);
+const pdMap=s=>{const m=new Map();for(let i=0;i<(s||'').length;i+=8)m.set(s.slice(i,i+5),un64(s.slice(i+5,i+8)));return m};
+const pdStr=m=>[...m].map(([k,d])=>k+p64(d,3)).sort().join('');
+const isTrade=d=>!!window.Boerse&&Boerse.istHandel(d);   // Kauf oder Verkauf an der Börse (boerse.js), keine Aufgabe
+const taskKey=q=>{let x=2166136261;for(const c of q.q+'|'+q.a)x=Math.imul(x^c.codePointAt(0),16777619);x^=x>>>15;x=Math.imul(x,2246822519);x^=x>>>13;return p64((x>>>0)%2**30,5)};   // schneller Hash (FNV), kein sha256: die Themenliste prüft alle Fragen
+// Münzen für eine Aufgabe im Fach id ('m', 'd3', 'geo' …)
+const fach=id=>id.replace(/\d+$/,''),perOf=id=>PER[fach(id)]||2;
+// „4 Münzen in Mathe und Deutsch, 2 Münzen in BNT“ für die Fächer der Klassen cls
+function perText(...cls){
+ const G=new Map();for(const cl of cls)for(const [id,name] of SUB[cl]){const v=perOf(id);if(!G.has(v))G.set(v,new Set());G.get(v).add(name)}
+ return [...G].sort((a,b)=>b[0]-a[0]).map(([v,s])=>{const a=[...s],z=a.pop();return muenzen(v)+' in '+(a.length?a.join(', ')+' und '+z:z)}).join(', ');
+}
+window.bwPer=perOf;
+// Das Buch kennt nur den Hash. Das Fach kommt beim Zusammenführen deshalb aus der Fragenliste. Was dort nicht steht, ist Mathe
+let fachK=null;
+// Fertige Lektionen (lektion.js) stehen mit im Buch: Jede bringt genau einmal LEKM Münzen, auf allen Geräten zusammen
+const LEKM=10;let lekS=null;window.bwLekM=LEKM;
+const lekK=()=>lekS||(lekS=new Set(lekKeys()));
+window.bwLek=function(n,q){const m=pdMap(BS.pd[n]),key=taskKey(q);if(!n||m.has(key))return 0;m.set(key,motDay.today());BS.pd[n]=pdStr(m);addCoin(n,LEKM);saveB();return LEKM};
+const fachMap=()=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return fachK};
+// Münzen, die der Eintrag k mit dem Wert d gebracht hat (ein Aktienkauf ist negativ)
+const perKey=(k,d)=>{if(isTrade(d))return Boerse.wert(k,d);if(lekK().has(k))return LEKM;return window.Profi&&Profi.werte().get(k)||perOf(fachMap().get(k)||'m')};
+// Für die Börse: das ganze Buch, das Fach eines Eintrags (null = Lektion), freie Münzen, Kauf oder Verkauf buchen
+window.bwBuch=n=>pdMap(BS.pd[n]);window.bwUn64=un64;window.bwCash=n=>cash(n);
+window.bwFach=k=>lekK().has(k)?null:window.Profi&&Profi.faecher().get(k)||fachMap().get(k)||'m';
+window.bwHandel=function(n,neu,coin){const m=pdMap(BS.pd[n]);let e;do{e=neu();e[0]=p64(e[0],5)}while(m.has(e[0]));m.set(e[0],e[1]);BS.pd[n]=pdStr(m);addCoin(n,coin);saveB()};
+// back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
+function pdMerge(o,l,c){
+ if(!l||!c||l===c&&l===o)return {pd:l||c,back:0};
+ const O=pdMap(o),L=pdMap(l),C=pdMap(c);let back=0;
+ for(const [k,d] of C){const e=L.get(k);if(e!==undefined&&e!==O.get(k)&&d!==O.get(k))back+=perKey(k,d);L.set(k,Math.max(d,e||0))}
+ if(window.Boerse)back+=Boerse.heilen(L,C);
+ return {pd:pdStr(L),back};
+}
+// Prüfer für das Kind n: hat es die Aufgabe q schon einmal richtig gelöst?
+window.bwOld=n=>{const m=pdMap(BS.pd[n]);return q=>m.has(taskKey(q))};
+// Neue Aufgabe im Fach id richtig gelöst, mal = so viel mehr Münzen (Profi-Prüfung)
+window.bwEarn=function(n,q,id,mal=1){if(!n)return;const m=pdMap(BS.pd[n]);m.set(taskKey(q),motDay.today());BS.pd[n]=pdStr(m);addCoin(n,perOf(id)*mal);robQuiz(n);saveB()};
+// neu = in dieser Runde richtig gelöste neue Aufgaben im Fach id
+window.bwEndNote=(n,neu,id)=>bwCoinNote(n,neu*perOf(id));
+window.bwCoinNote=function(n,v){if(!v||!hasCity(n))return null;return h('p',{className:'stars',textContent:`🪙 +${muenzen(v)} für deine Stadt (jetzt ${cash(n)})`},...robNote(n).map(t=>h('span',{style:'display:block',textContent:t})))};
 // ---------- Verpasstes Tagesziel: Münzen weg oder ein Gebäude wird zur Baustelle ----------
 // BS.mz[kind] = {d: bis zu diesem Tag geprüft, n: bis zu diesem Tag hat das Kind die Nachricht gelesen,
 //   b{tag: abgezogene Münzen}, s{tag: [Stadt, Gebäude-Gruppe]}}. Liegt mit den Münzen in einem Stand (/stadt),
 //   deshalb wird jeder Tag nur einmal gebucht. Die Stadt selbst wird nicht verändert.
 // Kommt später von einem anderen Gerät, dass das Ziel doch geschafft war, gibt es die Münzen zurück.
-const FINE=10,MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
+let FINE=10;
+const MAXRUN=3;   // höchstens 3 verpasste Tage in Folge kosten etwas
 const SITE=new Map();     // Stadt -> Gruppen, die gerade Baustelle sind
 function siteSet(){SITE.clear();for(const n in BS.mz)for(const [bid,gid] of Object.values(BS.mz[n].s)){if(!SITE.has(bid))SITE.set(bid,new Set());SITE.get(bid).add(gid)}}
 siteSet();
@@ -1189,11 +1287,11 @@ const useHelp=(B,k,H)=>{B.hv=Object.assign({},B.hv,{[k]:H.i})};
 window.bwRobbed=function(n,short){
  robSee(n);const out=robNote(n).map(t=>h('div',{className:'fb ok',role:'status',textContent:t}));
  for(const [B,R] of robAll(n)){const c=robHid(n,R),q=Math.max(1,Raub.art(R.k).q-R.rv.q),pol=census(B).c.polizei||helpIn(n,B,'pol');
-  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${muenzen(c)} ${c>1?'sind':'ist'} versteckt.`:`${R.name} hat keine Münzen gefunden.`} Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
+  if(short){if(short===B)out.push(h('div',{className:'bwev',textContent:`🦹 ${c?`${muenzen(c)} ${c>1?'sind':'ist'} versteckt.`:`${R.name} hat keine Münzen gefunden.`} Löse noch ${q} neue ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg.`}));continue}
   out.push(h('div',{className:'mcardx bwrob',role:'status',style:'border-color:var(--star)'},Raub.bild(R.k,72),
    h('p',{style:'font-weight:700',textContent:`🦹 ${R.name} ist in „${B.name}“!`}),
    h('p',{textContent:`${R.o} hat den Räuber aus „${R.X.name}“ geschickt. `+(c?`Er hat ${muenzen(c)} versteckt.`:'Er hat keine Münzen gefunden.')}),
-   h('p',{textContent:`Löse noch ${q} ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
+   h('p',{textContent:`Löse noch ${q} neue ${q>1?'Fragen':'Frage'} richtig, dann läuft er weg${c?' und du bekommst alles zurück':''}.`}),
    h('p',{textContent:pol?'🚓 Die Polizei fängt ihn auch, sobald du deine Stadt öffnest.':`🚓 Auch eine Polizeiwache fängt ihn. Oder ${R.o} schickt dir die Polizei.`})))}
  return out;
 };
@@ -1216,7 +1314,7 @@ function sendBox(n,B,L,done){
  box.append(pick);
  const k=S.rcf;if(!k){if(today&&!out)box.append(h('p',{className:'mut',textContent:'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.'}));return box}
  const a=Raub.art(k),wait=a.week?robWeek(n):0;
- box.append(p(a.txt),p(`Er versteckt bis zu ${muenzen(a.max)}, bis die Polizei ihn fängt oder ${o} ${a.q} Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Münzen dafür.`));
+ box.append(p(a.txt),p(`Er versteckt bis zu ${muenzen(a.max)}, bis die Polizei ihn fängt oder ${o} ${a.q} neue Fragen richtig löst. Dann bekommt ${o} alle zurück. Du bekommst keine Münzen dafür.`));
  const no=out?'Dein Räuber ist noch unterwegs.':today?'Heute hast du schon einen Räuber geschickt. Morgen geht es wieder.':wait?`${a.name} kommt nur einmal in der Woche. Noch ${wait} Tag${wait>1?'e':''}.`:'';
  if(no)box.append(h('p',{className:'mut',textContent:no}));
  box.append(row(...(no?[]:[btn('Losschicken',()=>{S.rcf=false;B.rs={i:stamp(B.rs),c:X.id,l,d:t,g:robGen(),k};if(a.week)B.rg=t;done()},'pri')]),btn(no?'OK':'Abbrechen',()=>{S.rcf=false;render()})));
@@ -1251,7 +1349,8 @@ function guestStep(B,g,dt,shut){
 //   po = [{i: Nummer (Zeit), c: Stadt des anderen Kinds, d: Tag, k: Code für Bild, Gruß und Sticker}] = verschickte Karten,
 //   pi = [{i, c: aus welcher Stadt, k}] = gelesene Karten (Album). Eine Karte ist neu, solange ihre Nummer nicht in pi steht.
 // So kommt jede Karte genau einmal an, auch mit mehreren Geräten oder ohne Internet, und es braucht keinen neuen Worker.
-const MAILP=1,MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
+let MAILP=1;
+const MAILD=5,MAILW=15,MAILA=30;   // Porto, Karten am Tag, höchstens ungelesene Karten beim anderen Kind, Karten im Album
 const mailOff=()=>!!window.motPost&&motPost.off();
 const hasPost=B=>!!census(B).c.postamt;
 const VIA=[['train','🚆','mit dem Zug'],['plane','✈️','mit dem Flugzeug'],['ship','🚢','mit dem Schiff']];   // Schiff: sobald es den Hafen gibt (linkReady().ship)
@@ -1442,7 +1541,7 @@ window.bwParent=function(){
   h('h2',{textContent:'📮 Post zwischen den Städten',style:'font-size:1.2rem;margin:22px 0 0'}),
   h('p',{className:'mut',textContent:`Sind zwei Städte verbunden und haben beide ein Postamt, können die Kinder sich Postkarten schicken: höchstens ${MAILD} am Tag, jede kostet ${muenzen(MAILP)}. Sie wählen Bild, Gruß und Sticker aus. Eigene Texte und Münzen lassen sich nicht verschicken. Beim Ausschalten warten Karten, die noch unterwegs sind.`}),
   h('div',{className:'list',style:'margin-top:4px'},btn(mailOff()?'📮 Post: aus':'📮 Post: an',()=>{motPost.set(mailOff());render()},'row'))];
- const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede richtige Antwort bringt ${muenzen(PER)} für die Stadt in der Bauwelt. Die Sterne bleiben davon unberührt.`})];
+ const sec=h('h2',{textContent:'🏙️ Stadtkasse',style:'font-size:1.2rem;margin:22px 0 0'}),out=[sec,h('p',{className:'mut',textContent:`Jede neue richtige Antwort bringt Münzen für die Stadt in der Bauwelt: ${perText(3,6)}. Die Sterne bleiben davon unberührt.`})];
  if(S.bwcf){const n=S.bwcf,box=h('div',{className:'fb no',role:'alert'},h('p',{textContent:`Wirklich die Münzen von ${n} auf 0 setzen?`}));
   const row=h('div',{className:'subj'},btn('Ja, zurücksetzen',()=>{BS.coin[n]=0;saveB();go({view:'parent',done:`✓ Die Münzen von ${n} stehen auf 0.`})},'pri'),btn('Abbrechen',()=>go({view:'parent'})));row.style.marginTop='8px';box.append(row);out.push(box);return out}
  const l=h('div',{className:'list'});
@@ -1465,6 +1564,7 @@ window.bwParent=function(){
 };
 
 // ---------- Kinderseite ----------
+window.bwNeu=n=>!!(BS.gnote&&BS.gnote[n]);   // ein Geschenk wartet noch
 window.bwRow=function(n){
  const L=lib(n),b=btn('',()=>go({view:'bauwelt',cl:S.cl,who:n}),'row');
  b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:BS.gnote&&BS.gnote[n]?`🎁 Ein Geschenk wartet: ${muenzen(BS.gnote[n])}!`:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
@@ -1504,20 +1604,44 @@ window.bwLibRender=function(app){
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
+// ---------- Gebäude in der Stadt B wegnehmen (Stadt und Haus-Werkstatt) ----------
+// Nimmt die Gruppe gid aus der Stadt. Münzen bucht der Aufrufer. Gibt Felder und Eintrag für Rückgängig zurück
+function grpOut(B,gid){
+ const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
+ const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
+ return {gid,keys,m};
+}
+const siteHas=(B,gid)=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+// Steht auf dem Gebäude ein Hubschrauberplatz?
+const padOn=(B,gid)=>Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [x,y,z]=q.split(',').map(Number),v=B.b[x+','+y+','+(z+1)],d=v&&DEF[parseB(v)[0]];return !!d&&d.p==='heli'});
+// Wo steht das eigene Haus id in den Städten des Kindes? Verkäufliche zuerst, dann das teuerste. no = warum es gerade nicht geht
+const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).filter(g=>C.gp[g].t===id).map(g=>({C,g,m:C.gp[g],
+ no:siteHas(C,g)?'🚧 Es ist gerade eine Baustelle. Schaffe dein Tagesziel, dann kannst du es verkaufen.':padOn(C,g)?'🚁 Auf dem Dach steht ein Hubschrauberplatz. Nimm ihn zuerst in der Stadt weg.':''})))
+ .sort((a,b)=>!!a.no-!!b.no||(b.m.p||0)-(a.m.p||0));
+
 // ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
 let PEND=null;
 const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer.'}));
+  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Steht ein Haus in der Stadt, kannst du es hier wieder verkaufen.'}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
  if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
  const g=h('div',{className:'bwlib'}),cvs=[];
- for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});
-  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:T?`in der Stadt 🪙 ${T.p}`:'noch leer'}));b.setAttribute('aria-label',B.name+' öffnen');g.append(b);cvs.push([c,B])}
+ // Verkaufen: nur Häuser, die in einer Stadt stehen, denn nur dafür hat das Kind bezahlt (Bauen in der Werkstatt kostet nichts)
+ for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),x=W[0],box=h('div',{className:'bwhs'},b);
+  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:!T?'noch leer':x?`${W.length>1?W.length+'-mal':'steht'} in der Stadt`:`Aufstellen: 🪙 ${T.p}`}));b.setAttribute('aria-label',B.name+' öffnen');g.append(box);cvs.push([c,B]);
+  if(!x)continue;
+  const v=btn(`Verkaufen 🪙 ${erloes(x.m)}`,()=>{S.vh=S.vh===B.id?null:B.id;S.msg='';render()},'bwvh');v.setAttribute('aria-label',`${B.name} verkaufen für ${muenzen(erloes(x.m))}`);box.append(v);
+  if(S.vh!==B.id)continue;
+  const row=h('div',{className:'subj'}),zu=()=>{S.vh=null;render()};row.style.marginTop='8px';
+  if(!x.no)row.append(btn('Ja, verkaufen',()=>{const y=stehen(n,B.id)[0];if(!y||y.no||y.g!==x.g){render();return}   // inzwischen vom Abgleich geändert: neu fragen
+   const e=erloes(y.m);grpOut(y.C,y.g);addCoin(n,e);y.C.t=Date.now();saveB();go({view:'werkstatt',cl:S.cl,who:n,msg:`💰 Verkauft: ${B.name}! +${muenzen(e)} für deine Stadtkasse.`})},'pri'));
+  row.append(btn(x.no?'OK':'Nein, behalten',zu));
+  g.append(h('div',{className:'fb '+(x.no?'no':'ok'),role:'alert',style:'grid-column:1/-1;margin:0'},h('p',{textContent:x.no||`🏡 ${B.name} in „${x.C.name}“ verkaufen? Gekostet hat es ${muenzen(x.m.p||0)}. Du bekommst ${muenzen(erloes(x.m))}. Es verschwindet aus der Stadt. Dein Bauplan bleibt hier.`}),row))}
  app.append(g);
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
@@ -1552,6 +1676,8 @@ window.bwRender=function(app){
  if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel;PEND=null}
  if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
  if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
+ if(!S.da){S.da=1;ED.undo=[]}   // Rückgängig gibt den vollen Preis zurück und gilt deshalb nur, bis das Kind die Stadt verlässt
+ const weg=ED.mode==='del'||ED.mode==='vk';   // Abbauen oder Verkaufen
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
@@ -1560,8 +1686,8 @@ window.bwRender=function(app){
  if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
  let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
- // Teil in Feld k austauschen (v = null: weg) und bezahlen; op = alter Preis, wenn Rückgängig ein altes Teil zurückholt
- const swap=(k,v,op)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setOldP(B,k,v?op:null);addCoin(n,was-paid(B,k))};
+ // Teil in Feld k austauschen (v = null: weg) und bezahlen; p = damals bezahlter Preis, wenn Rückgängig ein Teil zurückholt
+ const swap=(k,v,p)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setPaid(B,k,p===undefined?costOf(v):p);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
@@ -1578,10 +1704,9 @@ window.bwRender=function(app){
    if(B.b[at(x,y,z+1)]||B.f[at(x,y,z+1)])return '🚁 Der Hubschrauber braucht Platz nach oben.'}
   return ''};
  // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
- function takeGroup(gid){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
-  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
-  addCoin(n,m.p||0);return {gid,keys,m}}
- function putGroup(gid,keys,m){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}Object.assign(B.b,m.v);B.gp[gid]=m;addCoin(n,-(m.p||0))}
+ // v = Münzen, die es dafür gibt bzw. die es kostet (fehlt: der volle Preis)
+ function takeGroup(gid,v){const g=grpOut(B,gid);addCoin(n,v===undefined?g.m.p||0:v);return g}
+ function putGroup(gid,keys,m,v){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}Object.assign(B.b,m.v);B.gp[gid]=m;addCoin(n,-(v===undefined?m.p||0:v))}
  const V0=(vx,vy)=>{const [x,y]=unrot(vx,vy,ED.cam.r);return B.b[at(x,y,0)]};
  // Der Hafen dreht sich von selbst zum Wasser und rückt höchstens 3 Felder ans Ufer. Gibt [Drehung, x, y] zurück
  function shore(T0,cx,cy,q0){
@@ -1626,24 +1751,28 @@ window.bwRender=function(app){
    tell(`🌉 ${nm} gebaut! −🪙 ${p} Schließe an beiden Enden ${g?'Gleise':'Straßen'} an.`);store();upd();redraw();return}
   tell(`🌉 Hier ist zu wenig Platz. Die ${nm} braucht auf beiden Seiten 2 freie Felder oder gerade ${g?'Gleise':'Straßen'}.`);
  }
+ const PADTXT='🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.';
+ // Gebäude oder Brücke wegnehmen, Münzen gutschreiben und für Rückgängig merken
+ const takeOut=gid=>{const v=erloes(B.gp[gid]||{}),g=takeGroup(gid,v);ED.undo.push({g:gid,put:0,keys:g.keys,m:g.m,v});if(ED.undo.length>200)ED.undo.shift();store();return v};
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
- const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+ const isSite=gid=>siteHas(B,gid);
  // Speicher voll? Dann nur noch abreißen
- const full=()=>{if(ED.mode==='del'||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Reiße etwas ab oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
+ const full=()=>{if(weg||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Verkaufe ein Gebäude oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
  function act(px,py){
   N=B.n||12;const t=hits&&hits.pick(px,py);if(!t)return;
   if(t.ml){Muell.take(B,t.ml.i);saveB();trash();upd();redraw();const m=Muell.list(B).length;tell(m?`🧹 Weg damit! Noch ${m} ${m>1?'Müllstücke':'Müllstück'}.`:'✨ Super, die ganze Stadt ist sauber!');return}
   const [vx,vy,vz]=t.c;
-  if(vz>=0&&ED.mode!=='del'){const [x,y]=unrot(vx,vy,ED.cam.r),g=B.gp[B.grp[at(x,y,vz)]];if(g&&g.t==='postamt'){openPost(n,B);return}}   // Postamt antippen
+  if(vz>=0&&!weg){const [x,y]=unrot(vx,vy,ED.cam.r),g=B.gp[B.grp[at(x,y,vz)]];if(g&&g.t==='postamt'){openPost(n,B);return}}   // Postamt antippen
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
-  if(ED.mode!=='del'&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};render();return}}
-  if(ED.mode==='del'){
+  if(!weg&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};render();return}}
+  if(weg){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
-   // ein ganzes Gebäude wird auf einmal abgerissen und gibt seinen Preis zurück
-   const gid=B.grp[k];
-   if(gid?Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)}):isPad(x,y,vz+1)){tell('🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.');return}
-   if(B.grp[k]){const g=takeGroup(B.grp[k]);ED.undo.push({g:g.gid,put:0,keys:g.keys,m:g.m});tell(`${g.m.e||'🏠'} ${g.m.name} abgerissen.`+(g.m.p?` 🪙 ${g.m.p} zurück in die Stadtkasse.`:''));store();upd();redraw();return}
-   ED.undo.push([k,B.b[k]||null,B.f[k]||null,oldP(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
+   const gid=B.grp[k],m=gid&&(B.gp[gid]||{p:0,name:'Gebäude'});
+   if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit „Abbauen“ weg.');return}
+   if(gid?padOn(B,gid):isPad(x,y,vz+1)){tell(PADTXT);return}
+   if(gid&&isHaus(m)){S.vk=gid;render();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
+   if(gid){takeOut(gid);tell(`${m.e||'🌉'} ${m.name} abgerissen.`+(m.p?` 🪙 ${m.p} zurück in die Stadtkasse.`:''));upd();redraw();return}
+   ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
@@ -1657,11 +1786,11 @@ window.bwRender=function(app){
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-paid(B,g);
     if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,paid(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,'uebergang');tell('🚦 Ein Bahnübergang! Die Autos warten, wenn der Zug kommt.');store();upd();redraw();return}}
   // Straße oder Gleis über Wasser: daraus wird eine Klappbrücke
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g],pr=[was,ED.sel],to=!B.grp[g]&&pr.includes('see')?pr.includes('strasse')?'bruecke':pr.includes('gleis')?'gbruecke':'':'';
    if(to){const c=costOf(to)-paid(B,g);if(c>cash(n)){tell(`Dafür reichen die Münzen nicht (kostet 🪙 ${c}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
-    ED.undo.push([g,was,null,oldP(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
+    ED.undo.push([g,was,null,paid(B,g)]);if(ED.undo.length>200)ED.undo.shift();swap(g,to);tell('🌉 Eine Klappbrücke! Kommt ein Schiff, geht sie auf.');store();upd();redraw();return}}
   {const u=defAt(x,y,tz-1);if(u&&(u.p==='see'||u.p==='steg')){tell('🌊 Auf dem Wasser kann nichts stehen. Nur Straßen und Gleise gehen darüber, dann entsteht eine Brücke.');return}if(u&&u.br){tell('🌉 Das ist eine Klappbrücke, da kann nichts stehen.');return}if(u&&(u.p==='rail'||u.p==='xing')){tell('🚆 Hier fährt der Zug, da kann nichts stehen.');return}if(u&&(u.p==='piste'||u.p==='apron')){tell('✈️ Hier rollen Flugzeuge, da kann nichts stehen.');return}}
   {const o=defAt(x,y,tz+1);if(o&&o.hb&&!(ED.mode==='build'&&(ED.sel==='strasse'||ED.sel==='gleis'&&o.id==='hoch'))){tell('🌉 Unter die Brücke passen nur Straßen'+(o.id==='hoch'?' und Gleise.':'.'));return}}
   if(isPad(x,y,tz-1)){tell('🚁 Hier steht schon ein Hubschrauber.');return}
@@ -1684,14 +1813,14 @@ window.bwRender=function(app){
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
- const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);return b};
- const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),tool('🧍','fig','Figur hinstellen'),
+ const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);b.setAttribute('aria-pressed',String(ED.mode===m));return b};
+ const bar=h('div',{className:'bwseg'},tool('Bauen','build','Bauen'),tool('Abbauen','del','Abbauen'),...(B.city?[tool('Verkaufen','vk','Gebäude verkaufen')]:[]),tool('Figuren','fig','Figur hinstellen')),zm=h('div',{className:'bwzm'},
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
-   if(u.g){if(u.put)takeGroup(u.g);else{if((u.m.p||0)>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.m.p}).`);return}putGroup(u.g,u.keys,u.m)}store();upd();redraw();return}
-   const [k,b,f,op]=u;swap(k,b,op);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
+   if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da. −${muenzen(u.v)}`)}store();upd();redraw();if(S.vk)render();return}
+   const [k,b,f,p]=u;swap(k,b,p);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
- [...bar.children].slice(3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
+ [...zm.children].forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
  const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell(`⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 ${GEBD.hafen.p}).`);return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
   b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
@@ -1709,21 +1838,21 @@ window.bwRender=function(app){
   for(const H of hs){const T=houseT(H),b=h('button',{type:'button',className:ED.hsel===H.id?'on':'',onclick:()=>{ED.hsel=H.id;tell(`🏡 ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T,'h:'+H.id+':'+(H.t||0)),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:H.name}),h('span',{className:'lk',textContent:'🪙 '+T.p}));
    b.setAttribute('aria-label',H.name+', kostet '+muenzen(T.p));pal.append(b)}
-  const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));wb.style.cssText='width:100%;flex:1 1 100%;min-height:44px;font-size:.95rem;flex-direction:row;justify-content:center';pal.append(wb);
+  const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));pal.append(wb);
  }else if(ED.mode==='build'){
   const ord=d=>typeof d.u==='number'?d.u:1e4;
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
    const src=iconOf(d.id,ED.dir),ic=src.cloneNode();b.append(ic,h('span',{textContent:d.id==='heli'?'Hub\u00ADschrauber\u00ADplatz':d.name}));if(B.city&&!lk)b.append(h('span',{className:'lk',textContent:'🪙 '+costOf(d.id)}));ic.getContext('2d').drawImage(src,0,0);
    if(lk)b.append(h('span',{className:'lk',textContent:lockTxt(d.u)}));b.setAttribute('aria-label',d.name+(lk?', gesperrt':''));pal.append(b)}
   if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
- }else pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
+ }else if(ED.mode==='del')pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
- // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
- const pill=h('div',{className:'bwcoin',role:'status'});let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${muenzen(c)} · 👥 ${C.people} · 😊 ${C.happy}/${C.need.length}`;
-  pill.textContent=`🪙 ${muenzen(c)}`;pill.setAttribute('aria-label',`${muenzen(c)} in der Stadtkasse`);
-  if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
- if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
+ // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen. Antippen zeigt die Stadtkasse.
+ let lastC=null;
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.replaceChildren(...[`🪙 ${c}`,`👥 ${C.people}`,`😊 ${C.happy}/${C.need.length}`].map(t=>h('span',{textContent:t})));
+  kasse.setAttribute('aria-label',`Stadtkasse anzeigen: ${muenzen(c)}, ${C.people} Einwohner, Zufriedenheit ${C.happy} von ${C.need.length}`);
+  if(lastC!==null&&lastC!==c){kasse.classList.remove('up','down');void kasse.offsetWidth;kasse.classList.add(c>lastC?'up':'down')}lastC=c}
+ if(B.city)upd();
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  // Musik und Stadtgeräusche (startet beim ersten Tippen)
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
@@ -1737,8 +1866,13 @@ window.bwRender=function(app){
  if(B.city&&window.animOn&&!animOn()&&Muell.depot(B,siteOf(B))&&Muell.list(B).length){Muell.take(B);saveB();upd()}
  trash();
  // Ereignisse: Feuer und Räuber (nur solange das Kind in der Stadt ist)
- const evb=h('div',{className:'bwev',role:'status'});if(ED.evMsg)evb.textContent=ED.evMsg;else evb.style.display='none';
- const say=t=>{ED.evMsg=t;evb.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop')};
+ // Die Meldung steht unter der Stadt. Antippen schließt sie, sonst geht sie nach 15 Sekunden von selbst weg.
+ const evt=h('span',{role:'status'}),evx=h('button',{type:'button'},sym('x')),evb=h('div',{className:'bwev evm',onclick:()=>evZu()},evt,evx);evx.setAttribute('aria-label','Meldung schließen');
+ const evZu=()=>{ED.evMsg='';evb.style.display='none'};
+ if(ED.evMsg)evt.textContent=ED.evMsg;else evb.style.display='none';
+ ED.evZu=evZu;
+ const say=t=>{const e=ED;e.evMsg=t;evt.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop');
+  clearTimeout(e.evT);e.evT=setTimeout(()=>{if(ED===e)e.evZu()},15000)};
  if(B.city){const gn=giftNote(n);if(gn)say(gn)}
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
  const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Münzen!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
@@ -1806,13 +1940,13 @@ window.bwRender=function(app){
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
-   h('p',{textContent:`Jede richtige Antwort bringt ${muenzen(PER)}. Bauen kostet Münzen. Beim Abbauen bekommst du zurück, was du bezahlt hast.`}),
+   h('p',{textContent:`Jede richtige Antwort bringt Münzen: ${perText(S.cl)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Für ein verkauftes Gebäude bekommst du ${VKP} % vom Kaufpreis. Bei Straßen und einzelnen Teilen bekommst du zurück, was du bezahlt hast.`}),
    h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':B.city&&ED.mode==='del'?'Tippe auf etwas, um es abzureißen. Ein ganzes Gebäude verschwindet auf einmal und du bekommst seinen Preis zurück.':''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='vk'?`Tippe auf ein Gebäude, um es zu verkaufen. Auch deine selbst gebauten Häuser gehen. Du bekommst ${VKP} % vom Kaufpreis.`:B.city&&ED.mode==='del'?`Tippe auf etwas, um es abzureißen. Bei Straßen und einzelnen Teilen bekommst du den Preis zurück, für ganze Gebäude ${VKP} %.`:''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
@@ -1845,11 +1979,26 @@ window.bwRender=function(app){
   sfBox.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${e} ${name} für 🪙 ${muenzen(c)} kaufen?`:`Dafür reichen die Münzen noch nicht. ${name}: 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
  // Zoo angetippt: Tiere kaufen und Steckbriefe lesen
  const zoo=[];
- if(S.zoo&&B.city&&B.gp[S.zoo.g]&&ED.mode!=='del')zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
+ if(S.zoo&&B.city&&B.gp[S.zoo.g]&&!weg)zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
   const g=S.zoo.g,m=B.gp[g];if(!m||T.p>cash(n)||Zoo.ok(m.tz).includes(T.id)){render();return}
   addCoin(n,-T.p);B.gp[g]=Object.assign({},m,{p:(m.p||0)+T.p,tz:Zoo.ok((m.tz||'')+T.id)});store();S.zoo={g,a:T.id,w:0,neu:1};render()}));else S.zoo=null;
+ // Gebäude mit ⛏️ oder 💰 angetippt: erst fragen, dann verkaufen
+ const vkBox=[];
+ if(S.vk&&B.city&&weg&&B.gp[S.vk]){
+  const g=S.vk,m=B.gp[g],row=h('div',{className:'subj'});
+  row.append(btn('Ja, verkaufen',()=>{S.vk=null;if(!B.gp[g]){render();return}
+   const no=isSite(g)?SITETXT:padOn(B,g)?PADTXT:'';if(no){say(no);render();return}
+   const v=takeOut(g);say(`💰 Verkauft: ${m.name}! +${muenzen(v)} für deine Stadtkasse.`);render()},'pri'),btn('Nein, behalten',()=>{S.vk=null;render()}));
+  row.style.marginTop='8px';
+  vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
+ }else S.vk=null;
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill,topBtn(ED,cv,B,redraw,()=>render())):cv,...zoo,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const zu=btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`}),'bk');zu.setAttribute('aria-label','Fertig');
+ if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
+ // Bild oben mit den Knöpfen darauf, darunter Meldungen, dann Werkzeuge und Bauteile. Seltenes (Land, Verbinden, Name) steht unten.
+ const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'},cv,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top),
+  ...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),
+  ...zoo,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1860,6 +2009,8 @@ window.bwRender=function(app){
  // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
  schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  app.append(...parts);
+ // Beim Neuzeichnen bleibt die Reihe der Bauteile dort stehen, wo das Kind hingewischt hat
+ const px=ED.mode+ED.cat;pal.scrollLeft=(ED.px||{})[px]||0;pal.onscroll=()=>{(ED.px=ED.px||{})[px]=pal.scrollLeft};
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;if(ED.top)topView(ED.cam,true,cv,B);redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
  let last=0,lastDraw=0,running=false,lastPull=0;
@@ -1924,7 +2075,7 @@ window.bwVisitView=function(B,head){
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
- [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
+ [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Größer','Kleiner'][i]));
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
@@ -1943,6 +2094,19 @@ window.bwVisitView=function(B,head){
  }
  return [top,B.city?h('div',{className:'bwcv'},cv,topBtn(VE,cv,B,redraw)):cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
+// ---------- Preise, die Eltern ändern können (preise.js) ----------
+for(const [k,name] of [['m','Mathe'],['d','Deutsch'],['e','Englisch'],['s','Sachunterricht und BNT'],['g','Geschichte'],['geo','Geografie']])Preise.add('lohn',k,name,PER[k],v=>{PER[k]=v});
+for(const T of GEB)Preise.add('haus',T.id,T.e+' '+T.name,T.p,v=>{T.p=v});
+Preise.add('haus','eigen','🏡 Eigenes Haus, je 10 Bauteile',HAUS10,v=>{HAUS10=v});
+for(const id of Object.keys(COST))Preise.add('teil',id,{bruecke:'Klappbrücke für Straßen',gbruecke:'Klappbrücke für Gleise'}[id]||DEF[id].name,COST[id],v=>{COST[id]=v});
+Preise.add('teil','garten','Alles im Garten, je Teil',GARTEN,v=>{GARTEN=v});
+for(const T of Zoo.TIERE)Preise.add('tier',T.id,T.name,T.p,v=>{T.p=v});
+Preise.add('fahr','schnellzug','🚄 Schnellzug',FAST,v=>{FAST=v});
+for(const s of Schiff.SHIPS)Preise.add('fahr',s[0],s[2]+' '+s[1],s[3],v=>{s[3]=v});
+for(const l of LAND)Preise.add('land','l'+l[0],`${l[0]} × ${l[0]} Felder`,l[1],v=>{l[1]=v});
+Preise.add('mehr','porto','Porto für eine Postkarte',MAILP,v=>{MAILP=v});
+Preise.add('mehr','ziel','Verpasstes Tagesziel',FINE,v=>{FINE=v});
+Preise.apply();
 bwDays();
 // Für die Hinweise in der Elterneinstellung (schutz.js)
 window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;
