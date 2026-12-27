@@ -393,6 +393,9 @@ function render(){
  }else if(S.view==='pw'){
   // Eingang zur Elterneinstellung (beim ersten Mal wird das Passwort festgelegt)
   const has=!!pwGet();
+  // Ohne Eltern-Passwort könnte das Kind hier selbst eines festlegen und sich freigeben
+  if(!has&&window.sperreBis&&KIDS.some(k=>sperreBis(k.name))){
+   app.append(btn('← Zurück',()=>go({view:'home'})),h('h1',{textContent:'🔒 Elterneinstellung'}),h('p',{textContent:'Die App ist gesperrt und auf diesem Gerät gibt es noch kein Eltern-Passwort. Bitte auf dem Gerät der Eltern freigeben.'}));return}
   const i1=h('input',{type:'password',autocomplete:'off',placeholder:has?'Eltern-Passwort':'Neues Eltern-Passwort (mind. 4 Zeichen)'});
   const i2=h('input',{type:'password',autocomplete:'off',placeholder:'Passwort wiederholen'});
   const fail=m=>{S.err=m;render()};
@@ -416,6 +419,7 @@ function render(){
   const ask=(key,label)=>go({view:'parent',cf:{key,label}});
   const parts=[btn('← Fertig',()=>go({view:'home'})),h('h1',{textContent:'👪 Elterneinstellung'})];
   if(S.done)parts.push(h('div',{className:'fb ok',role:'status',textContent:S.done}));
+  if(window.sperreParent)parts.push(...sperreParent());
   if(window.schutzParent)parts.push(...schutzParent());
   if(window.lernParent)parts.push(...lernParent());
   parts.push(sec('☁ Geräte-Sync'),h('div',{className:'list'},btn(sync?'Verbunden · '+(syncMsg||'noch nicht abgeglichen'):'Geräte-Sync einrichten',()=>go({view:'syncset',m:''}),'row')));
