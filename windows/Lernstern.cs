@@ -97,7 +97,7 @@ class Fenster : Form {
       var pfad = new Uri(e.Request.Uri).AbsolutePath.TrimStart('/'); if (pfad == "") pfad = "index.html";
       var b = Program.Res("web/" + pfad); string typ;
       // Im Test nie den echten Sync-Server ansprechen
-      if (test && pfad == "config.js") b = System.Text.Encoding.UTF8.GetBytes("window.SYNC_URL='" + Adresse + "test-sync';");
+      if (test && pfad == "config.js") b = System.Text.Encoding.UTF8.GetBytes("window.SYNC_URL='https://sync.example';");
       if (!Typ.TryGetValue(Path.GetExtension(pfad), out typ)) typ = "application/octet-stream";
       e.Response = b == null ? env.CreateWebResourceResponse(null, 404, "Not Found", "")
         : env.CreateWebResourceResponse(new MemoryStream(b), 200, "OK", "Content-Type: " + typ + "\r\nCache-Control: no-store");

@@ -31,10 +31,10 @@ const worker=(await import(pathToFileURL(resolve('worker/worker.js')))).default,
 const KV={get:async(k,t)=>{const v=kv.get(k)??null;return v&&t==='json'?JSON.parse(v):v},put:async(k,v)=>{kv.set(k,v)},delete:async k=>{kv.delete(k)}};
 const cloudHat=t=>[...kv.values()].some(v=>v.includes(t));
 let laut=false;   // Anfragen beim Schließen ins Protokoll
-const cloud=s=>s.route('**/test-sync/**',async r=>{
- const q=r.request(),a=await worker.fetch(new Request('https://x'+new URL(q.url()).pathname.replace('/test-sync',''),{method:q.method(),body:q.postData()}),{KV});
+const cloud=s=>s.route('https://sync.example/**',async r=>{
+ const q=r.request(),a=await worker.fetch(new Request('https://x'+new URL(q.url()).pathname,{method:q.method(),body:q.postData()}),{KV});
  if(laut)console.log('  Anfrage',Date.now()%1e6,q.url().slice(-6),(q.postData()||'').slice(75,130),a.status);
- await r.fulfill({status:a.status,body:await a.text(),contentType:'application/json'});
+ await r.fulfill({status:a.status,body:await a.text(),headers:Object.fromEntries(a.headers)});
 });
 // Tippt in das vorderste Fenster (Datei-Fenster von Windows)
 const tippe=t=>new Promise(r=>spawn('powershell',['-NoProfile','-Command',`Add-Type -A System.Windows.Forms;[Windows.Forms.SendKeys]::SendWait('${t}')`],{stdio:'inherit'}).on('exit',r));
@@ -44,7 +44,7 @@ let app=starten(),[b,s]=await verbinden();await cloud(s);
 const fehler=[];s.on('pageerror',e=>fehler.push(e.message));
 await s.waitForSelector('.av');await warte(1500);await zeig(s,'1-start');
 console.log('Browser:',await s.evaluate(()=>navigator.userAgent));
-assert.equal(await s.evaluate(()=>SYNC_URL),'https://lernstern.example/test-sync');
+assert.equal(await s.evaluate(()=>SYNC_URL),'https://sync.example');
 assert.ok(await s.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.status==='loaded')}),'Schrift fehlt');
 
 // Familien-Code, Stadt gründen, schieben, zoomen
@@ -55,7 +55,7 @@ assert.equal(await sicht(s),'bau');
 const r=await s.locator('.bwc').first().boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
 await s.mouse.move(x,y);await s.mouse.wheel(0,-200);
 await s.mouse.down({button:'right'});await s.mouse.move(x+60,y+20,{steps:4});await s.mouse.up({button:'right'});
-await warte(800);await zeig(s,'3-stadt');
+await warte(2500);await zeig(s,'3-stadt');assert.ok(cloudHat('Stadt 1'),'Geräte-Sync geht nicht');
 
 // Stimmen: fehlt eine Sprache, kommt der passende Hinweis
 const stimmen=await s.evaluate(()=>speechSynthesis.getVoices().map(v=>v.lang+' '+v.name));console.log('Stimmen:',stimmen);
