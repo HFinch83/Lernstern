@@ -11,7 +11,7 @@ const saveP=()=>{try{localStorage.setItem(MK,JSON.stringify(P))}catch(e){}};
 // „E5:2“ = Ton und Länge in Schritten. Ohne Länge gilt die letzte. „-“ = Pause, „+“ = Akkord, „|“ = Taktstrich (nur zum Lesen).
 const mal=(n,s)=>Array(n).fill(s).join(' | ');
 // Begleitungen: Walzer (Bass, Akkord, Akkord) und gebrochene Akkorde
-const W={D:'D3:1 F#3+A3 F#3+A3',DA:'A2:1 F#3+A3 F#3+A3',A:'A2:1 E3+G3 E3+G3',E:'E3:1 G3+C#4 G3+C#4',G:'G2:1 G3+B3 G3+B3',Em:'E3:1 G3+B3 G3+B3'};
+const W={D:'D3:1 F#3+A3 F#3+A3',DA:'A2:1 F#3+A3 F#3+A3',A:'A2:1 E3+G3 E3+G3',G:'G2:1 G3+B3 G3+B3',Em:'E3:1 G3+B3 G3+B3',E7:'E3:1 G#3+D4 G#3+D4',Ad:'A2:1 C#4+E4 C#4+E4'};
 const walzer=s=>s.split(' ').map(x=>W[x]).join(' | ');
 const bach=`C4 E4 G4 C5 E5|C4 D4 A4 D5 F5|B3 D4 G4 D5 F5|C4 E4 G4 C5 E5|C4 E4 A4 E5 A5|C4 D4 F#4 A4 D5|B3 D4 G4 D5 G5|B3 C4 E4 G4 C5|A3 C4 E4 G4 C5|D3 A3 D4 F#4 C5|G3 B3 D4 G4 B4|G3 Bb3 E4 G4 C#5|F3 A3 D4 A4 D5|F3 Ab3 D4 F4 B4|E3 G3 C4 G4 C5|E3 F3 A3 C4 F4|D3 F3 A3 C4 F4|G2 D3 G3 B3 F4|C3 E3 G3 C4 E4|C3 G3 Bb3 C4 E4|F2 F3 A3 C4 E4|F#2 C3 A3 C4 Eb4|Ab2 F3 B3 C4 D4|G2 F3 G3 B3 D4|G2 E3 G3 C4 E4|G2 D3 G3 C4 F4|G2 D3 G3 B3 F4|G2 Eb3 A3 C4 F#4|G2 E3 G3 C4 G4|G2 D3 G3 C4 F4|G2 D3 G3 B3 F4|C2 C3 G3 Bb3 E4`.split('|').map(t=>t.split(' '));
 const elA='E5:1 D#5 E5 B4 D5 C5 | A4:2 -:1 C4 E4 A4 | B4:2 -:1 E4 G#4 B4 | C5:2 -:1 E4 E5 D#5 | E5 D#5 E5 B4 D5 C5 | A4:2 -:1 C4 E4 A4 | B4:2 -:1 E4 C5 B4',
@@ -21,8 +21,13 @@ const odA='F#4:2 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4:3 E4:1 E4:4 | F#4
  odL1='D3:2 A3 D3 A3 | A2 E3 C#3 E3 | B2 F#3 G2 D3 | A2 E3 A2 E3 | D3 A3 D3 A3 | A2 E3 C#3 E3 | B2 F#3 G2 D3 | A2 A2 D3:4',
  odL2='A2:2 E3 D3 A3 | A2 E3 D3 A3 | A2 E3 A#2 F#3 | B2 E3 A2 A2 | D3 A3 D3 A3 | A2 E3 C#3 E3 | B2 F#3 G2 D3 | A2 A2 D3:4';
 const hoch=s=>s.replace(/([A-G][#b]?)(\d)/g,(_,n,o)=>n+(+o+1));
-const doA='D4 F#4 A4 | A4:2 A5:1 | A5:2 F#5:1 | F#5:2 D4:1 | D4 F#4 A4 | A4:2 A5:1 | A5:2 G5:1 | G5:2 C#4:1 | C#4 E4 B4 | B4:2 B5:1 | B5:2 G5:1 | G5:2 C#4:1 | C#4 E4 B4 | B4:2 B5:1 | B5:2 F#5:1 | F#5:2 D4:1 | D4 F#4 A4 | D5:2 D6:1 | D6:2 A5:1 | A5:2 D4:1 | D4 F#4 A4 | D5:2 D6:1 | D6:2 B5:1 | B5:2 E4:1 | E4 G4 B4 | B4:3 | B4:1 G#4 A4 | F#5:3 | F#5:2 D5:1 | F#4:2 E4:1 | B4:2 A4:1',
- doL='D D D D D D A A A A A A A A D D D D D D D D G G Em Em Em DA DA A A';
+// Donauwalzer: Melodie, dazu als eigene Stimme die hellen Doppelschläge („so blau, so blau“)
+const doA='D4 F#4 A4 | A4:3 | - | -:2 D4:1 | D4 F#4 A4 | A4:3 | - | -:2 C#4:1 | C#4 E4 B4 | B4:3 | - | -:2 C#4:1 | C#4 E4 B4 | B4:3 | - | -:2 D4:1 | D4 F#4 A4 | D5:3 | - | -:2 D4:1 | D4 F#4 A4 | D5:3 | - | -:2 E4:1 | E4 G4 B4 | B4:3 | B4:1 G#4 A4 | F#5:3 | F#5:2 D5:1 | F#4:2 E4:1 | B4:2 A4:1',
+ hell=(a,b)=>`-:3 | -:2 ${a}:1 | ${a} - ${b} | ${b} -:2`,
+ doH=[hell('F#5+A5','D5+F#5'),hell('F#5+A5','E5+G5'),hell('G5+B5','E5+G5'),hell('G5+B5','D5+F#5'),hell('F#5+D6','F#5+A5'),'-:3 | -:2 F#5+D6:1 | G5+D6 - G5+B5 | G5+B5 -:2',mal(7,'-:3')].join(' | '),
+ doB='C#6:1 B5 B5 | - B5 A#5 | A#5 B5 B5 | - E5 E5 | F#5:2 E5:1 | - E5 E5 | B5:2 A5:1 | - D6 C#6 | C#6 B5 B5 | - B5 C#6 | E6 D6 D6 | - G#5 B5 | B5:2 A5:1 | G#5:1.5 F#5:.5 D5 B4 | F#5 F#5 F#5:1 E5',
+ okt=s=>s.replace(/([A-G]#?)(\d)/g,(_,n,o)=>n+o+'+'+n+(+o+1)),
+ doL='D D D D D D A A A A A A A A D D D D D D D D G G Em Em Em DA DA A A',doM='E7 E7 E7 E7 Ad Ad Ad Ad E7 E7 E7 E7 Ad E7 E7';
 const meA='D5:2 G4:1 A4 B4 C5 | D5:2 G4 G4 | E5 C5:1 D5 E5 F#5 | G5:2 G4 G4 | C5 D5:1 C5 B4 A4 | B4:2 C5:1 B4 A4 G4',
  meB='B5:2 G5:1 A5 B5 G5 | A5:2 D5:1 E5 F#5 D5 | G5:2 E5:1 F#5 G5 D5 | C#5:2 B4:1 C#5 A4:2 | A4:1 B4 C#5 D5 E5 F#5 | G5:2 F#5 E5 | F#5 A4 C#5 | D5:6 | D5:2 G4:1 F#4 G4:2 | E5 G4:1 F#4 G4:2 | D5 C5 B4 | A4:1 G4 F#4 G4 A4:2 | D4:1 E4 F#4 G4 A4 B4 | C5:2 B4 A4 | B4:1 D5 G4:2 F#4 | G4:6',
  meLA='G3+B3+D4:4 A3:2 | B3:6 | C4 | B3 | A3 | G3 | D4:2 B3 G3 | D4 D3:1 C4 B3 A3 | B3:4 A3:2 | G3 B3 G3 | C4:6 | B3:2 C4:1 B3 A3 G3 | A3:4 F#3:2 | G3:4 B3:2 | C4 D4 D3 | G3:4 G2:2',
@@ -48,7 +53,8 @@ const STUECKE=[
  {k:'Wolfgang Amadeus Mozart',t:'Sonate C-Dur, KV 545',tp:416,takt:16,ped:.12,st:[[1,k1+k2+k1+' | G5:4 F5:2 E5:1 D5 C5:8'],[.5,k1L+k2L+k1L+' | B3 G4 D4 F4 C4:8']]},
  {k:'Ludwig van Beethoven',t:'Für Elise',tp:330,takt:6,auf:2,ped:.45,st:[[1,`E5:1 D#5 | ${elA} | A4:4 E5:1 D#5 | ${elA} | A4:2 -:1 B4 C5 D5 | E5:3 G4:1 F5 E5 | D5:3 F4:1 E5 D5 | C5:3 E4:1 D5 C5 | B4:2 -:1 E4 E5 - | - E5 E6 - - D#5 | E5 - - D#5 E5 D#5 | ${elA} | A4:6`],
   [.6,`-:2 | ${elL} | A2:1 E3 A3 -:3 | ${elL} | A2:1 E3 A3 -:3 | C3:1 G3 C4 -:3 | G2:1 G3 B3 -:3 | A2:1 E3 A3 -:3 | E2:1 E3 E4 -:3 | -:6 | - | ${elL} | A2:1 E3 A3:4`]]},
- {k:'Johann Strauss (Sohn)',t:'An der schönen blauen Donau',tp:168,takt:3,auf:1,ped:.12,st:[[1,`D4:1 | ${doA} | D4:2 D5:1 | ${hoch(doA)} | D5:3`],[.5,`-:1 | ${walzer(doL)} | ${walzer('D')} | ${walzer(doL)} | D3+F#3+A3:3`]]},
+ {k:'Johann Strauss (Sohn)',t:'An der schönen blauen Donau',tp:160,takt:3,auf:1,ped:.15,st:[[1.2,`D4:1 | ${doA} | D4 D6 C#6 | ${doB} | A4 D6 C#6 | ${doB} | A4:2 D4+D5:1 | ${okt(doA)} | D4+D5:3`],
+  [.65,`-:1 | ${doH} | -:3 | ${mal(32,'-:3')} | ${doH} | -:3`],[.4,`-:1 | ${walzer(doL+' D '+doM+' Ad '+doM+' Ad '+doL)} | D3+F#3+A3:3`]]},
  {k:'Johann Sebastian Bach',t:'Präludium C-Dur, BWV 846',tp:264,takt:16,ped:.5,st:[
   [.85,bach.map(t=>`-:2 ${t.slice(2).join(':1 ')} ${t.slice(2).join(' ')} - - ${t.slice(2).join(' ')} ${t.slice(2).join(' ')}`).join(' | ')+' | -:2 F3:1 A3 C4 F4 C4 A3 C4 A3 F3 A3 F3 D3 F3 D3 | -:2 G4:1 B4 D5 F5 D5 B4 D5 B4 G4 B4 D4 F4 E4 D4 | E4+G4+C5:16'],
   [.7,bach.map(t=>`${t[0]}:8 ${t[0]}`).join(' | ')+' | C2:16 | C2 | C2+C3'],[.6,bach.map(t=>`-:1 ${t[1]}:7 -:1 ${t[1]}:7`).join(' | ')+' | -:1 C3:15 | -:1 B2:15 | -:16']]},
