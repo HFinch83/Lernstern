@@ -166,7 +166,9 @@ function start(cl,id,name,t){
  let qs;
  if(id==='m'){const g=mix(t?MT[cl][t].map(i=>M[cl][i]):M[cl]);const da=new Set(),frei=q=>!alt(q)&&!da.has(q.q+'|'+q.a);
   qs=Array.from({length:N},(_,i)=>{let q=g[i%g.length]();for(let k=1;k<40&&!frei(q);k++)q=g[(i+k)%g.length]();da.add(q.q+'|'+q.a);return q})}
- else{const p=mix(pool(id,t)),old=p.filter(([q,a])=>alt({q,a})),neu=p.filter(x=>!old.includes(x));qs=mix([...neu,...old].slice(0,N)).map(([q,a,x,y,why])=>({q,a,why,opts:mix([a,x,y])}))}
+ else{const p=mix(pool(id,t)),old=p.filter(([q,a])=>alt({q,a})),neu=p.filter(x=>!old.includes(x));
+  if(!t)neu.sort((a,b)=>!!a[5]-!!b[5]);   // „Alles gemischt“: Hör-Aufgaben (hoeren.js) erst, wenn sonst nichts mehr neu ist
+  qs=mix([...neu,...old].slice(0,N)).map(([q,a,x,y,why,say])=>({q,a,why,say,opts:mix([a,x,y])}))}
  go({view:'quiz',cl,id,name,t,qs,i:0,right:0,neu:0,input:'',given:null});
 }
 function answer(v){

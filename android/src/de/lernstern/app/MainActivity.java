@@ -40,37 +40,52 @@ public class MainActivity extends Activity {
   }
 }
 // Vorlese-Stimme: die Sprachausgabe des Geräts (funktioniert offline). In JavaScript als window.LernTTS.
+// Deutsch zum Vorlesen (speak), Englisch für die Hör-Aufgaben (speakEn, siehe web/hoeren.js).
 class Voice extends UtteranceProgressListener implements TextToSpeech.OnInitListener {
+  private static final String DE = "lernstern", EN = "en";
   private final Activity act;
   private final WebView web;
   private TextToSpeech tts;
-  private int state = 0; // 0 = startet, 1 = bereit, -1 = keine deutsche Stimme
-  private String pending;
+  private int state = 0; // 0 = startet, 1 = bereit, -1 = keine Sprachausgabe
+  private String lang = ""; // zuletzt eingestellte Sprache
+  private Runnable pending;
   Voice(Activity act, WebView web) { this.act = act; this.web = web; }
   @Override public void onInit(int status) {
-    if (status != TextToSpeech.SUCCESS) { fail(); return; }
-    int r = tts.setLanguage(Locale.GERMANY);
-    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { fail(); return; }
-    tts.setSpeechRate(0.9f);
-    tts.setOnUtteranceProgressListener(this);
-    state = 1;
-    if (pending != null) { say(pending); pending = null; }
+    state = status == TextToSpeech.SUCCESS ? 1 : -1;
+    if (state == 1) tts.setOnUtteranceProgressListener(this);
+    if (pending != null) { Runnable r = pending; pending = null; r.run(); }
   }
-  private void fail() { state = -1; pending = null; js("ttsErr"); }
-  private void say(String text) { tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lernstern"); }
-  private void js(String fn) { act.runOnUiThread(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "()", null)); }
-  @JavascriptInterface public void speak(String text) {
+  private boolean set(Locale l) {
+    int r = tts.setLanguage(l);
+    return r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+  }
+  // id: DE oder EN + laufende Nummer
+  private void say(String text, String id, float rate) {
+    String l = id.equals(DE) ? DE : EN;
+    if (state == 1 && !l.equals(lang)) lang = (l.equals(DE) ? set(Locale.GERMANY) : set(Locale.UK) || set(Locale.US)) ? l : "";
+    if (state != 1 || !l.equals(lang)) { end(id, false); return; }
+    tts.setSpeechRate(rate);
+    if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) end(id, false);
+  }
+  private void start(String text, String id, float rate) {
     act.runOnUiThread(() -> {
       if (tts == null) tts = new TextToSpeech(act, this);
-      if (state == 1) say(text); else if (state == 0) pending = text; else js("ttsErr");
+      if (state == 0) pending = () -> say(text, id, rate); else say(text, id, rate);
     });
   }
+  private void end(String id, boolean ok) {
+    if (id.equals(DE)) js(ok ? "ttsDone" : "ttsErr", ""); else js("hoerEnde", id.substring(EN.length()) + "," + ok);
+  }
+  private void js(String fn, String args) { act.runOnUiThread(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + args + ")", null)); }
+  @JavascriptInterface public void speak(String text) { start(text, DE, 0.9f); }
+  @JavascriptInterface public void speakEn(String text, boolean slow, int nr) { start(text, EN + nr, slow ? 0.6f : 0.9f); }
   @JavascriptInterface public void stop() {
     act.runOnUiThread(() -> { pending = null; if (state == 1) tts.stop(); });
   }
   void pause() { if (state == 1) tts.stop(); }
   void shutdown() { if (tts != null) tts.shutdown(); }
   @Override public void onStart(String id) {}
-  @Override public void onDone(String id) { js("ttsDone"); }
-  @Override public void onError(String id) { js("ttsDone"); }
+  @Override public void onDone(String id) { end(id, true); }
+  @Override public void onStop(String id, boolean interrupted) { if (!id.equals(DE)) end(id, true); }
+  @Override public void onError(String id) { end(id, id.equals(DE)); }
 }
