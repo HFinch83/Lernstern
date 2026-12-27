@@ -11,9 +11,10 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radi
 .bwpal button{padding:6px 4px;min-height:98px;justify-content:center;hyphens:auto;-webkit-hyphens:auto;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.1}
 .bwpal canvas,.bwpal .fi{width:48px;height:48px;display:block}.bwpal .fi svg{width:100%;height:100%}
 .bwpal button:disabled{opacity:.45}.bwpal .lk{color:var(--star);font-weight:700}
-.bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.bwlib{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
-.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
+.bwhs{display:flex;flex-direction:column;gap:6px}.bwhs>button:first-child{flex:1}.bwlib .bwvh{min-height:44px;flex-direction:row;justify-content:center;font-size:.9rem}
+.bwlib .fb button{font-size:1rem;padding:10px}.bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
 .bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px}.bwob{position:absolute;top:18px;left:18px;right:84px;display:flex;gap:8px;align-items:center;pointer-events:none}.bwob>*{pointer-events:auto}
 .bwcv button{border:0;background:var(--card);min-height:44px;border-radius:14px;padding:4px 12px;font-size:.9rem;font-weight:700;box-shadow:0 2px 8px rgba(10,18,38,.16)}.bwcv .bk{width:44px;height:44px;padding:0}.bwcv .bwk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:1rem;align-content:center}.bwk.up{animation:bwcUp .6s}.bwk.down{animation:bwcDn .6s}.bwcv .on{background:var(--acc);color:var(--bg)}
 .v-bau .bwcv{margin:-18px -18px 14px}.v-bau .bwcv .bwc{margin:0;border-radius:0}.bwzm{position:absolute;right:18px;top:84px;display:grid;gap:8px}.bwzm button{width:44px;padding:0;font-size:1.15rem}.bwcv .bwtop{position:absolute;left:18px;bottom:14px;margin:0;gap:8px}.bwcv .bwtop .bwtopv{position:static}
@@ -1588,20 +1589,44 @@ window.bwLibRender=function(app){
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
+// ---------- Gebäude in der Stadt B wegnehmen (Stadt und Haus-Werkstatt) ----------
+// Nimmt die Gruppe gid aus der Stadt. Münzen bucht der Aufrufer. Gibt Felder und Eintrag für Rückgängig zurück
+function grpOut(B,gid){
+ const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
+ const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
+ return {gid,keys,m};
+}
+const siteHas=(B,gid)=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+// Steht auf dem Gebäude ein Hubschrauberplatz?
+const padOn=(B,gid)=>Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [x,y,z]=q.split(',').map(Number),v=B.b[x+','+y+','+(z+1)],d=v&&DEF[parseB(v)[0]];return !!d&&d.p==='heli'});
+// Wo steht das eigene Haus id in den Städten des Kindes? Verkäufliche zuerst, dann das teuerste. no = warum es gerade nicht geht
+const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).filter(g=>C.gp[g].t===id).map(g=>({C,g,m:C.gp[g],
+ no:siteHas(C,g)?'🚧 Es ist gerade eine Baustelle. Schaffe dein Tagesziel, dann kannst du es verkaufen.':padOn(C,g)?'🚁 Auf dem Dach steht ein Hubschrauberplatz. Nimm ihn zuerst in der Stadt weg.':''})))
+ .sort((a,b)=>!!a.no-!!b.no||(b.m.p||0)-(a.m.p||0));
+
 // ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
 let PEND=null;
 const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer.'}));
+  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Steht ein Haus in der Stadt, kannst du es hier wieder verkaufen.'}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
  if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
  const g=h('div',{className:'bwlib'}),cvs=[];
- for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});
-  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:T?`in der Stadt 🪙 ${T.p}`:'noch leer'}));b.setAttribute('aria-label',B.name+' öffnen');g.append(b);cvs.push([c,B])}
+ // Verkaufen: nur Häuser, die in einer Stadt stehen, denn nur dafür hat das Kind bezahlt (Bauen in der Werkstatt kostet nichts)
+ for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),x=W[0],box=h('div',{className:'bwhs'},b);
+  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:!T?'noch leer':x?`${W.length>1?W.length+'-mal':'steht'} in der Stadt`:`Aufstellen: 🪙 ${T.p}`}));b.setAttribute('aria-label',B.name+' öffnen');g.append(box);cvs.push([c,B]);
+  if(!x)continue;
+  const v=btn(`Verkaufen 🪙 ${erloes(x.m)}`,()=>{S.vh=S.vh===B.id?null:B.id;S.msg='';render()},'bwvh');v.setAttribute('aria-label',`${B.name} verkaufen für ${muenzen(erloes(x.m))}`);box.append(v);
+  if(S.vh!==B.id)continue;
+  const row=h('div',{className:'subj'}),zu=()=>{S.vh=null;render()};row.style.marginTop='8px';
+  if(!x.no)row.append(btn('Ja, verkaufen',()=>{const y=stehen(n,B.id)[0];if(!y||y.no||y.g!==x.g){render();return}   // inzwischen vom Abgleich geändert: neu fragen
+   const e=erloes(y.m);grpOut(y.C,y.g);addCoin(n,e);y.C.t=Date.now();saveB();go({view:'werkstatt',cl:S.cl,who:n,msg:`💰 Verkauft: ${B.name}! +${muenzen(e)} für deine Stadtkasse.`})},'pri'));
+  row.append(btn(x.no?'OK':'Nein, behalten',zu));
+  g.append(h('div',{className:'fb '+(x.no?'no':'ok'),role:'alert',style:'grid-column:1/-1;margin:0'},h('p',{textContent:x.no||`🏡 ${B.name} in „${x.C.name}“ verkaufen? Gekostet hat es ${muenzen(x.m.p||0)}. Du bekommst ${muenzen(erloes(x.m))}. Es verschwindet aus der Stadt. Dein Bauplan bleibt hier.`}),row))}
  app.append(g);
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
@@ -1665,9 +1690,7 @@ window.bwRender=function(app){
   return ''};
  // Gebäude als Gruppe: B.grp[Feld]=Gruppe, B.gp[Gruppe]={p Preis, name, e Zeichen, t Bauplan}
  // v = Münzen, die es dafür gibt bzw. die es kostet (fehlt: der volle Preis)
- function takeGroup(gid,v){const keys={};for(const k in B.grp)if(B.grp[k]===gid){keys[k]=[B.b[k]||null,B.f[k]||null];delete B.b[k];delete B.f[k];delete B.grp[k];if(B.dmg)delete B.dmg[k]}
-  const m=B.gp[gid]||{p:0,name:'Gebäude'};delete B.gp[gid];for(const k in m.u||{})if(k in keys||m.v&&B.b[k]===m.v[k])B.b[k]=m.u[k];   // die alte Straße kommt zurück
-  addCoin(n,v===undefined?m.p||0:v);return {gid,keys,m}}
+ function takeGroup(gid,v){const g=grpOut(B,gid);addCoin(n,v===undefined?g.m.p||0:v);return g}
  function putGroup(gid,keys,m,v){for(const k in keys){const [b,f]=keys[k];if(b)B.b[k]=b;if(f)B.f[k]=f;B.grp[k]=gid}Object.assign(B.b,m.v);B.gp[gid]=m;addCoin(n,-(v===undefined?m.p||0:v))}
  const V0=(vx,vy)=>{const [x,y]=unrot(vx,vy,ED.cam.r);return B.b[at(x,y,0)]};
  // Der Hafen dreht sich von selbst zum Wasser und rückt höchstens 3 Felder ans Ufer. Gibt [Drehung, x, y] zurück
@@ -1714,11 +1737,10 @@ window.bwRender=function(app){
   tell(`🌉 Hier ist zu wenig Platz. Die ${nm} braucht auf beiden Seiten 2 freie Felder oder gerade ${g?'Gleise':'Straßen'}.`);
  }
  const PADTXT='🚁 Hier steht ein Hubschrauberplatz drauf. Nimm ihn zuerst weg.';
- const padOn=gid=>Object.keys(B.grp).some(q=>{if(B.grp[q]!==gid)return false;const [a,b,c]=q.split(',').map(Number);return isPad(a,b,c+1)});
  // Gebäude oder Brücke wegnehmen, Münzen gutschreiben und für Rückgängig merken
  const takeOut=gid=>{const v=erloes(B.gp[gid]||{}),g=takeGroup(gid,v);ED.undo.push({g:gid,put:0,keys:g.keys,m:g.m,v});if(ED.undo.length>200)ED.undo.shift();store();return v};
  const SITETXT='🚧 Hier ist gerade eine Baustelle. Schaffe dein Tagesziel, dann ist das Gebäude wieder repariert.';
- const isSite=gid=>{const G=SITE.get(B.id);return !!G&&G.has(gid)};
+ const isSite=gid=>siteHas(B,gid);
  // Speicher voll? Dann nur noch abreißen
  const full=()=>{if(weg||!B.city||cityJs(n).length<=FULL)return false;tell('Deine Städte sind randvoll, mehr passt nicht in den Speicher. Verkaufe ein Gebäude oder lösche eine alte Stadt, dann kannst du weiterbauen.');return true};
  function act(px,py){
@@ -1732,7 +1754,7 @@ window.bwRender=function(app){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    const gid=B.grp[k],m=gid&&(B.gp[gid]||{p:0,name:'Gebäude'});
    if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit „Abbauen“ weg.');return}
-   if(gid?padOn(gid):isPad(x,y,vz+1)){tell(PADTXT);return}
+   if(gid?padOn(B,gid):isPad(x,y,vz+1)){tell(PADTXT);return}
    if(gid&&isHaus(m)){S.vk=gid;render();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
    if(gid){takeOut(gid);tell(`${m.e||'🌉'} ${m.name} abgerissen.`+(m.p?` 🪙 ${m.p} zurück in die Stadtkasse.`:''));upd();redraw();return}
    ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
@@ -1945,7 +1967,7 @@ window.bwRender=function(app){
  if(S.vk&&B.city&&weg&&B.gp[S.vk]){
   const g=S.vk,m=B.gp[g],row=h('div',{className:'subj'});
   row.append(btn('Ja, verkaufen',()=>{S.vk=null;if(!B.gp[g]){render();return}
-   const no=isSite(g)?SITETXT:padOn(g)?PADTXT:'';if(no){say(no);render();return}
+   const no=isSite(g)?SITETXT:padOn(B,g)?PADTXT:'';if(no){say(no);render();return}
    const v=takeOut(g);say(`💰 Verkauft: ${m.name}! +${muenzen(v)} für deine Stadtkasse.`);render()},'pri'),btn('Nein, behalten',()=>{S.vk=null;render()}));
   row.style.marginTop='8px';
   vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
