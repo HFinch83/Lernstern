@@ -2,7 +2,7 @@
 // In der Android-App über die Sprachausgabe des Geräts (window.LernTTS), im Browser über die Web Speech API.
 (function(){
 const st=document.createElement('style');
-st.textContent=`.say{float:right;min-width:48px;min-height:48px;padding:6px 10px;margin:-8px -8px 6px 10px;font-size:1.3rem;line-height:1}
+st.textContent=`.say{float:right;min-width:48px;min-height:48px;padding:6px 10px;margin:-4px 0 6px 10px;font-size:1.3rem;line-height:1}
 .say.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sayrow{display:flex;justify-content:flex-end}.sayrow .say{float:none;margin:0}`;
 document.head.append(st);

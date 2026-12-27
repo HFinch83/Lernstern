@@ -3,20 +3,24 @@
 // und mit Abzeichen freigeschaltet. Bauten werden pro Gerät gespeichert (lernstern-bau).
 (function(){
 const st=document.createElement('style');
-st.textContent=`.bwc{display:block;width:100%;height:min(54vh,420px);border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff);touch-action:none;margin:8px 0}
+st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff);touch-action:none;margin:8px 0}
 @media (prefers-color-scheme:dark){.bwc{background:linear-gradient(#1d2b55,#2c3f73)}}
 .bwbar{display:flex;gap:4px}.bwbar button{flex:1;min-width:0;padding:4px 0;min-height:46px;font-size:1.05rem}
-.bwbar .on,.bwpal .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.bwpal{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 8px}
-.bwpal button{flex:none;width:76px;padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.72rem;line-height:1.1}
+.bwpal .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.bwpal{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:92px;gap:8px;margin:0 -18px;padding:3px 18px 12px;overflow-x:auto;scrollbar-width:thin}.bwpal>p{grid-column:1/span 3}
+.bwpal button{padding:6px 4px;min-height:98px;justify-content:center;hyphens:auto;-webkit-hyphens:auto;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.1}
 .bwpal canvas,.bwpal .fi{width:48px;height:48px;display:block}.bwpal .fi svg{width:100%;height:100%}
 .bwpal button:disabled{opacity:.45}.bwpal .lk{color:var(--star);font-weight:700}
 .bwlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .bwlib button{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:.95rem}
 .bwlib canvas{width:100%;height:110px;display:block;border-radius:10px;background:linear-gradient(#bfe6ff,#eaf7ff)}
-.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px;min-height:44px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}.bwtopv.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwcoin{position:absolute;top:16px;left:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#5d4300;font-weight:800;font-size:1.05rem;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}.bwcoin.up{animation:bwcUp .6s}.bwcoin.down{animation:bwcDn .6s}@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
-.bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bwtabs button{flex:1 1 40%;min-height:40px;padding:4px 8px;font-size:.85rem}
-.bwtabs .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwhint{font-size:.9rem;margin:2px 0 6px}.bwraub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.bwraub button{padding:6px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}.bwraub .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.bwgift{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bwgift button{flex:1 1 60px;min-height:44px;font-weight:700;flex-direction:column}.bwgn{font-size:1.1rem;font-weight:700;animation:bwgnPop .7s}@keyframes bwgnPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06)}100%{transform:none}}.bwcv{position:relative}.bwtopv{position:absolute;right:10px;bottom:10px}.bwob{position:absolute;top:18px;left:18px;right:84px;display:flex;gap:8px;align-items:center;pointer-events:none}.bwob>*{pointer-events:auto}
+.bwcv button{border:0;background:var(--card);min-height:44px;border-radius:14px;padding:4px 12px;font-size:.9rem;font-weight:700;box-shadow:0 2px 8px rgba(10,18,38,.16)}.bwcv .bk{width:44px;height:44px;padding:0}.bwcv .bwk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:1rem;align-content:center}.bwk.up{animation:bwcUp .6s}.bwk.down{animation:bwcDn .6s}.bwcv .on{background:var(--acc);color:var(--bg)}
+.v-bau .bwcv{margin:-18px -18px 14px}.v-bau .bwcv .bwc{margin:0;border-radius:0}.bwzm{position:absolute;right:18px;top:84px;display:grid;gap:8px}.bwzm button{width:44px;padding:0;font-size:1.15rem}.bwcv .bwtop{position:absolute;left:18px;bottom:14px;margin:0;gap:8px}.bwcv .bwtop .bwtopv{position:static}
+.bwseg{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:12px 0 4px}.bwseg button{flex:1;min-width:0;border:0;background:none;min-height:46px;border-radius:13px;padding:4px;font-size:.95rem}.bwseg .on{background:var(--acc);color:var(--bg)}.bwname{display:block;margin-top:18px}.bwname input{margin-top:4px}
+@keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
+.bwtabs{display:flex;gap:20px;margin:6px -18px 8px;padding:0 18px;overflow-x:auto;scrollbar-width:none}.bwtabs::-webkit-scrollbar{display:none}.bwtabs button{flex:none;min-height:44px;padding:4px 0;font-size:.98rem;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut)}
+.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -1544,6 +1548,7 @@ window.bwParent=function(){
 };
 
 // ---------- Kinderseite ----------
+window.bwNeu=n=>!!(BS.gnote&&BS.gnote[n]);   // ein Geschenk wartet noch
 window.bwRow=function(n){
  const L=lib(n),b=btn('',()=>go({view:'bauwelt',cl:S.cl,who:n}),'row');
  b.append(h('span',{},'🏰 Meine Bauwelt',h('br'),h('small',{className:'mut',textContent:BS.gnote&&BS.gnote[n]?`🎁 Ein Geschenk wartet: ${muenzen(BS.gnote[n])}!`:L.length?`${L.length} Bau${L.length>1?'ten':''} gespeichert`:'Baue Häuser, Türme und Burgen!'})),h('span',{className:'mut',textContent:'▶'}));
@@ -1726,7 +1731,7 @@ window.bwRender=function(app){
   if(weg){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    const gid=B.grp[k],m=gid&&(B.gp[gid]||{p:0,name:'Gebäude'});
-   if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit ⛏️ weg.');return}
+   if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit „Abbauen“ weg.');return}
    if(gid?padOn(gid):isPad(x,y,vz+1)){tell(PADTXT);return}
    if(gid&&isHaus(m)){S.vk=gid;render();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
    if(gid){takeOut(gid);tell(`${m.e||'🌉'} ${m.name} abgerissen.`+(m.p?` 🪙 ${m.p} zurück in die Stadtkasse.`:''));upd();redraw();return}
@@ -1771,14 +1776,14 @@ window.bwRender=function(app){
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
- const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);return b};
- const bar=h('div',{className:'bwbar'},tool('🧱','build','Bauen'),tool('⛏️','del','Abbauen'),...(B.city?[tool('💰','vk','Gebäude verkaufen')]:[]),tool('🧍','fig','Figur hinstellen'),
+ const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);b.setAttribute('aria-pressed',String(ED.mode===m));return b};
+ const bar=h('div',{className:'bwseg'},tool('Bauen','build','Bauen'),tool('Abbauen','del','Abbauen'),...(B.city?[tool('Verkaufen','vk','Gebäude verkaufen')]:[]),tool('Figuren','fig','Figur hinstellen')),zm=h('div',{className:'bwzm'},
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da. −${muenzen(u.v)}`)}store();upd();redraw();if(S.vk)render();return}
    const [k,b,f,p]=u;swap(k,b,p);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
- [...bar.children].slice(-3).forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));
+ [...zm.children].forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));
  const pal=h('div',{className:'bwpal'});
  const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell(`⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 ${GEBD.hafen.p}).`);return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
   b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
@@ -1796,7 +1801,7 @@ window.bwRender=function(app){
   for(const H of hs){const T=houseT(H),b=h('button',{type:'button',className:ED.hsel===H.id?'on':'',onclick:()=>{ED.hsel=H.id;tell(`🏡 ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T,'h:'+H.id+':'+(H.t||0)),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:H.name}),h('span',{className:'lk',textContent:'🪙 '+T.p}));
    b.setAttribute('aria-label',H.name+', kostet '+muenzen(T.p));pal.append(b)}
-  const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));wb.style.cssText='width:100%;flex:1 1 100%;min-height:44px;font-size:.95rem;flex-direction:row;justify-content:center';pal.append(wb);
+  const wb=btn('🛠️ Zur Haus-Werkstatt',()=>go({view:'werkstatt',cl:S.cl,who:n}));pal.append(wb);
  }else if(ED.mode==='build'){
   const ord=d=>typeof d.u==='number'?d.u:1e4;
   for(const d of Object.values(DEF).filter(d=>d.g===ED.cat).sort((a,b)=>ord(a)-ord(b))){const lk=isLock(n,d.u,p),b=h('button',{type:'button',className:ED.sel===d.id?'on':'',disabled:lk,onclick:()=>{ED.sel=d.id;render()}});
@@ -1805,12 +1810,12 @@ window.bwRender=function(app){
   if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
  }else if(ED.mode==='del')pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
- // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen
- const pill=h('div',{className:'bwcoin',role:'status'});let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.textContent=`🪙 ${muenzen(c)} · 👥 ${C.people} · 😊 ${C.happy}/${C.need.length}`;
-  pill.textContent=`🪙 ${muenzen(c)}`;pill.setAttribute('aria-label',`${muenzen(c)} in der Stadtkasse`);
-  if(lastC!==null&&lastC!==c){pill.classList.remove('up','down');void pill.offsetWidth;pill.classList.add(c>lastC?'up':'down')}lastC=c}
- if(B.city){upd();kasse.setAttribute('aria-label','Stadtkasse anzeigen');top.append(kasse)}else top.append(h('span',{style:'flex:1'}));
+ // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen. Antippen zeigt die Stadtkasse.
+ let lastC=null;
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.replaceChildren(...[`🪙 ${c}`,`👥 ${C.people}`,`😊 ${C.happy}/${C.need.length}`].map(t=>h('span',{textContent:t})));
+  kasse.setAttribute('aria-label',`Stadtkasse anzeigen: ${muenzen(c)}, ${C.people} Einwohner, Zufriedenheit ${C.happy} von ${C.need.length}`);
+  if(lastC!==null&&lastC!==c){kasse.classList.remove('up','down');void kasse.offsetWidth;kasse.classList.add(c>lastC?'up':'down')}lastC=c}
+ if(B.city)upd();
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  // Musik und Stadtgeräusche (startet beim ersten Tippen)
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
@@ -1946,7 +1951,12 @@ window.bwRender=function(app){
   vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
  }else S.vk=null;
  const home=B.city?'bauwelt':'werkstatt';
- const parts=[btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`})),h('h1',{textContent:B.city?'🏙️ Meine Stadt':'🛠️ Haus-Werkstatt'}),nm,top,...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),B.city?h('div',{className:'bwcv'},cv,pill,topBtn(ED,cv,B,redraw,()=>render())):cv,...zoo,...vkBox,hint,bar,...land,...zug,...sfBox,...(B.city?linkBox(n,B,()=>{store();render()}):[]),...(tabs?[tabs]:[]),pal];
+ const zu=btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`}),'bk');zu.setAttribute('aria-label','Fertig');
+ if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
+ // Bild oben mit den Knöpfen darauf, darunter Meldungen, dann Werkzeuge und Bauteile. Seltenes (Land, Verbinden, Name) steht unten.
+ const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'},cv,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top),
+  ...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),
+  ...zoo,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -1957,6 +1967,8 @@ window.bwRender=function(app){
  // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
  schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  app.append(...parts);
+ // Beim Neuzeichnen bleibt die Reihe der Bauteile dort stehen, wo das Kind hingewischt hat
+ const px=ED.mode+ED.cat;pal.scrollLeft=(ED.px||{})[px]||0;pal.onscroll=()=>{(ED.px=ED.px||{})[px]=pal.scrollLeft};
  curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;if(ED.top)topView(ED.cam,true,cv,B);redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
  let last=0,lastDraw=0,running=false,lastPull=0;
@@ -2021,7 +2033,7 @@ window.bwVisitView=function(B,head){
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
- [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Nach links drehen','Nach rechts drehen','Größer','Kleiner'][i]));
+ [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Größer','Kleiner'][i]));
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;

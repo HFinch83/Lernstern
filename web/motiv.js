@@ -2,7 +2,7 @@
 // Tagesziel, Serie, Level und Abzeichen liegen in D (app.js) und werden abgeglichen; der Rest pro Gerät (lernstern-motiv).
 (function(){
 const st=document.createElement('style');
-st.textContent=`.mbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}.mbar i{display:block;height:100%;background:var(--star);border-radius:7px;transition:width .4s}
+st.textContent=`.mbar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}.mbar i{display:block;height:100%;background:var(--acc);border-radius:7px;transition:width .4s}
 .mbar.ok i{background:var(--ok)}.kidm{display:block;font-size:.85rem;font-weight:400;color:var(--mut);margin-top:6px}
 .mcardx{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
@@ -198,25 +198,28 @@ window.motFeel=function(n,ok,seed,r){
 };
 
 const bar=(v,max,ok)=>{const b=h('div',{className:'mbar'+(ok?' ok':'')});const i=h('i');i.style.width=Math.min(100,Math.round(100*v/Math.max(1,max)))+'%';b.append(i);return b};
-// Kurzinfo unter dem Foto auf dem Startbild
+// Kurzinfo neben dem Foto auf der Startseite
 window.motKid=function(n){
  const s=streak(n),G=motGoal(),c=todayN(n);
- return h('span',{className:'kidm'},h('span',{textContent:`🔥 ${s} · Heute ${Math.min(c,G)}/${G}`}),bar(c,G,c>=G));
+ return h('span',{className:'kidm'},bar(c,G,c>=G),h('span',{textContent:`${Math.min(c,G)} von ${G} heute`+(s?` · 🔥 ${s} Tag${s>1?'e':''}`:'')}));
 };
-// Karte auf der Kinderseite: Tagesziel, Serie, Level
+// Ring mit dem Stand des Tagesziels
+function ring(v,max){
+ const r=36,c=2*Math.PI*r,p=Math.min(1,v/Math.max(1,max)),d=h('div',{className:'ring'});
+ d.innerHTML=`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}"/>${p?`<circle class="an" cx="42" cy="42" r="${r}" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 42 42)"/>`:''}</svg>`;
+ d.append(h('b',{textContent:`${Math.min(v,max)}/${max}`}));return d;
+}
+// Karten auf der Kinderseite: Tagesziel mit Serie, darunter das Level
 window.motClass=function(n){
  checkBadges(n);
- const s=streak(n),L=level(n),got=BADGES.filter(b=>hasBadge(n,b[0]));
- const G=motGoal(),cnt=todayN(n),g=cnt>=G;
- const c=h('div',{className:'mcardx'});
- c.append(h('div',{className:'mrow'},h('span',{textContent:g?'✅ Tagesziel geschafft!':'🎯 Tagesziel'}),h('span',{className:'stars',textContent:`${Math.min(cnt,G)} / ${G} Fragen`})),bar(cnt,G,g));
- c.append(h('p',{className:'mut',style:'margin:6px 0 10px;font-size:.95rem',textContent:s?(g?`🔥 ${s} Tag${s>1?'e':''} in Folge. Super!`:`🔥 ${s} Tag${s>1?'e':''} in Folge. Schaffe heute dein Ziel, damit die Serie weiterläuft!`):'🔥 Schaffe dein Tagesziel an mehreren Tagen hintereinander für eine Serie.'}));
- if(pauseOn(n))c.append(h('p',{className:'mut',style:'margin:0 0 10px;font-size:.95rem',textContent:'⏸ Pause: Gerade verlierst du keine Münzen, wenn du dein Ziel nicht schaffst.'}));
- else if(!g&&window.bwFine&&bwFine())c.append(h('p',{className:'mut',style:'margin:0 0 10px;font-size:.95rem',textContent:`🪙 Schaffst du dein Ziel heute nicht, kostet das ${muenzen(bwFine())}. Reichen sie nicht, gibt es eine Baustelle.`}));
- c.append(h('div',{className:'mrow'},h('span',{textContent:`⭐ Level ${L.l}`}),h('span',{className:'mut',style:'font-weight:400;font-size:.9rem',textContent:`noch ${L.to-L.p} ★ bis Level ${L.l+1}`})),bar(L.p-L.from,L.to-L.from));
- const b=btn('',()=>go({view:'badges',cl:S.cl,who:n}),'row');b.style.width='100%';b.style.marginTop='10px';
- b.append(h('span',{},`🏅 Abzeichen: ${got.length} von ${BADGES.length}`,h('span',{className:'bmini',textContent:got.map(x=>x[1]).join('')||'—'})),h('span',{className:'mut',textContent:'▶'}));
- c.append(b);return c;
+ const s=streak(n),L=level(n),G=motGoal(),cnt=todayN(n),g=cnt>=G,left=G-cnt;
+ const c=h('div',{className:'ziel'},ring(cnt,G),h('div',{},h('b',{textContent:g?'Tagesziel geschafft!':`Noch ${left} ${left>1?'Fragen':'Frage'}`}),
+  h('p',{textContent:g?'Super, weiter so.':'bis zum Tagesziel'}),h('p',{className:'serie',textContent:s?`🔥 ${s} Tag${s>1?'e':''} in Folge`:'🔥 Starte heute deine Serie'})));
+ const out=h('div',{className:'zielw'},c);
+ if(pauseOn(n))out.append(h('p',{className:'mut klein',textContent:'⏸ Pause: Gerade verlierst du keine Münzen, wenn du dein Ziel nicht schaffst.'}));
+ else if(!g&&window.bwFine&&bwFine())out.append(h('p',{className:'mut klein',textContent:`Schaffst du dein Ziel heute nicht, kostet das ${muenzen(bwFine())}. Reichen sie nicht, gibt es eine Baustelle.`}));
+ out.append(h('div',{className:'lvl'},h('div',{className:'mrow'},h('span',{textContent:`Level ${L.l}`}),h('span',{className:'mut klein',textContent:`noch ${L.to-L.p} ★ bis Level ${L.l+1}`})),bar(L.p-L.from,L.to-L.from)));
+ return out;
 };
 // Ergebnisseite: Tagesziel, Serie, neue Abzeichen
 window.motEnd=function(n,right,total){
@@ -233,7 +236,7 @@ window.motEnd=function(n,right,total){
 window.badgesRender=function(app){
  const n=S.who||AVCL[S.cl];checkBadges(n);
  const g=h('div',{className:'bgrid'});
- for(const [id,sym,name,why,rw] of BADGES){const on=hasBadge(n,id);g.append(h('div',{className:'bdg'+(on?'':' lock')},h('b',{textContent:on?sym:'🔒'}),h('span',{style:'font-weight:700',textContent:name}),h('small',{textContent:why}),...(rw?[h('div',{className:'rw',textContent:'🎁 '+rw})]:[])))}
+ for(const [id,zei,name,why,rw] of BADGES){const on=hasBadge(n,id);g.append(h('div',{className:'bdg'+(on?'':' lock')},h('b',{textContent:on?zei:'🔒'}),h('span',{style:'font-weight:700',textContent:name}),h('small',{textContent:why}),...(rw?[h('div',{className:'rw',textContent:'🎁 '+rw})]:[])))}
  const L=level(n);
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏅 Meine Abzeichen'}),
   h('p',{textContent:`⭐ Level ${L.l} · 🔥 längste Serie: ${best(n)} Tage`}),h('p',{className:'mut',textContent:'Manche Abzeichen schalten besondere Teile für deine Bausteinfiguren frei.'}),g);
