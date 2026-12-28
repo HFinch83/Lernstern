@@ -1,6 +1,7 @@
 package de.lernstern.app;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     web.addJavascriptInterface(voice, "LernTTS");
     datei = new Datei(this, web);
     web.addJavascriptInterface(datei, "LernDatei");
+    web.addJavascriptInterface(new Info(this), "LernInfo");
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
   }
@@ -54,6 +56,15 @@ public class MainActivity extends Activity {
   @Override public void onBackPressed() {
     if (web == null) { finish(); return; }
     web.evaluateJavascript("window.back()", r -> { if (!"true".equals(r)) finish(); });
+  }
+}
+// Die installierte Version (versionName aus AndroidManifest.xml) für die Startseite. In JavaScript als window.LernInfo.
+class Info {
+  private final Activity act;
+  Info(Activity act) { this.act = act; }
+  @JavascriptInterface public String version() {
+    try { return act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName; }
+    catch (PackageManager.NameNotFoundException e) { return ""; }
   }
 }
 // Vorlese-Stimme: die Sprachausgabe des Geräts (funktioniert offline). In JavaScript als window.LernTTS.
