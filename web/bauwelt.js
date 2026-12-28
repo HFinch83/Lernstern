@@ -1479,6 +1479,12 @@ function climbH(B,m){
  const c=q=>q[0].hb?midH(q[0]):0,e=edgeH(a,m.l,m.d),t=m.p*2;if(m.fx===m.tx&&m.fy===m.ty||e===null)return c(a);
  return t<1?c(a)+(e-c(a))*t:e+(c(b)-e)*(t-1);
 }
+// Felder für einen Räuber in einer Stadt ohne Straßen und Wege: freie Wiese, in einer ganz vollgebauten Stadt die Dächer
+function wiese(B){
+ const n=B.n||CITYN,frei=(x,y,z)=>{const k=x+','+y+','+z;return !B.b[k]&&!(B.f&&B.f[k])},gras=new Set(),dach=new Set();
+ for(let x=0;x<n;x++)for(let y=0;y<n;y++){if(frei(x,y,0)){gras.add(x+','+y+',0');continue}let z=HMAX;while(frei(x,y,z-1))z--;dach.add(x+','+y+','+z)}
+ return gras.size?gras:dach;
+}
 // figs: eigene Bausteinfiguren (höchstens 6), die auf Gehwegen (sonst am Straßenrand) herumlaufen
 function simStep(B,dt,figs){
  let sm=SIM.get(B.id);if(!sm){sm={mov:[],sig:''};SIM.set(B.id,sm)}
@@ -1495,15 +1501,15 @@ function simStep(B,dt,figs){
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
  const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
- const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),bd=DEF[parseB(B.b[key])[0]],hb=bd.hb,hh=hb?.1:bd.hh||1;
-  return {k,fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:hh,z:(hb?midH(bd):z)+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
+ const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),bd=partAt(B,x,y,z)[0],hb=bd.hb,hh=!bd.id?0:hb?.1:bd.hh||1;   // ohne Bauteil: direkt auf dem Boden
+  return {k,fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:hh,z:(hb?midH(bd):z)+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='rb'?.8:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='rb'?0:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
   ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
  ride.push(...Zoo.step(sm,B,site,dt,!same));
  if(!same){sm.zellen=Haus.zellen(B,site);sm.tore=Haus.tore(B,site)}
  ride.push(...Haus.haft(B,dstr(new Date()),sm.zellen));
- sm.road=road;sm.walk=walk;sm.fset=fset;const both=new Set([...road,...walk]);
- if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both.size?both:road),{init:1,sp:.8,off:0})}
+ sm.road=road;sm.walk=walk;sm.fset=fset;let both=new Set([...road,...walk]);if(!same)sm.frei=null;if(sm.rb&&!both.size)both=sm.frei=sm.frei||wiese(B);
+ if(sm.rb&&!sm.rb.init){Object.assign(sm.rb,spawn('rb',both),{init:1})}
  for(const m of sm.rb?[...sm.mov,sm.rb]:sm.mov){const set=m.k==='geh'?walk:m.k==='fig'?fset:m.k==='rb'?both:road;
   if(!set)continue;
   if(Kino.visit(m,dt,sm.kino))continue;
