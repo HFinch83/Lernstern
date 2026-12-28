@@ -1625,18 +1625,18 @@ const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).f
 
 // ---------- Eigene Bauwerke verkaufen (Haus-Werkstatt) ----------
 // Steht es in einer Stadt, wird es dort verkauft: VKP Prozent vom bezahlten Preis, der Bauplan bleibt.
-// Sonst wird der Bauplan selbst verkauft und ist danach weg. Bauen kostet nichts, deshalb gibt es dafür am Tag zusammen
-// höchstens WVMAX Münzen und erst ab WVMIN Teilen etwas. Die Verkäufe des Tages stehen in einer Stadt: B.wv = {d: Tag, h: {Bauwerk: Münzen}}.
-const WVMAX=10,WVMIN=10;
+// Sonst wird der Bauplan selbst verkauft und ist danach weg: 1 Münze je WVTEIL Teile. Bauen kostet nichts, deshalb gibt es
+// dafür am Tag zusammen höchstens WVMAX Münzen (Eltern können das ändern). Die Verkäufe des Tages stehen in einer Stadt: B.wv = {d: Tag, h: {Bauwerk: Münzen}}.
+let WVMAX=50;const WVTEIL=2;
 const wvLeft=n=>{const t=motDay.today();return WVMAX-lib(n).reduce((a,C)=>a+(C.wv&&C.wv.d===t?Object.values(C.wv.h).reduce((x,y)=>x+y,0):0),0)};
 // Was bringt das Bauwerk B gerade? {v Münzen, x Platz in der Stadt oder nichts, no Grund, warum es nicht geht}. null = noch leer
 function angebot(n,B){
  const x=stehen(n,B.id)[0];if(x)return {v:erloes(x.m),x,no:x.no};
- const T=houseT(B);if(!T)return null;
- const v=Math.min(WVMAX,Math.round(T.p*VKP/100)),k=Object.keys(B.b||{}).length;
- return {v,no:k<WVMIN?`🧱 Dein Bauwerk ist noch zu klein. Du brauchst mindestens ${WVMIN} Teile, jetzt sind es ${k}.`
+ if(!houseT(B))return null;
+ const v=Math.min(WVMAX,Math.floor(Object.keys(B.b||{}).length/WVTEIL)),left=wvLeft(n);
+ return {v,no:!v?`🧱 Dein Bauwerk ist noch zu klein. Du brauchst mindestens ${WVTEIL} Teile.`
   :!latestCity(n)?'🏙️ Gründe zuerst eine Stadt. Die Münzen kommen in deine Stadtkasse.'
-  :v>wvLeft(n)?`🌙 Für heute hast du genug aus der Werkstatt verkauft (höchstens ${muenzen(WVMAX)} am Tag). Morgen geht es wieder.`:''};
+  :v>left?`🌙 ${left>0?`Heute kannst du nur noch für ${muenzen(left)} verkaufen. ${B.name} bringt ${muenzen(v)}.`:`Für heute hast du genug verkauft (höchstens ${muenzen(WVMAX)} am Tag).`} Morgen geht es wieder.`:''};
 }
 // Nachfrage zum Verkaufen, offen für das Bauwerk S.vh
 function vkFrage(n,B){
@@ -1660,7 +1660,7 @@ const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:`Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Du kannst deine Bauwerke auch verkaufen. Steht eins in der Stadt, bekommst du ${VKP} % vom Preis zurück. Für die anderen gibt es zusammen höchstens ${muenzen(WVMAX)} am Tag.`}));
+  h('p',{className:'mut',textContent:`Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Du kannst deine Bauwerke auch verkaufen. Steht eins in der Stadt, bekommst du ${VKP} % vom Preis zurück. Für die anderen bekommst du 1 Münze je ${WVTEIL} Teile, zusammen höchstens ${muenzen(WVMAX)} am Tag.`}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
@@ -2135,6 +2135,7 @@ Preise.add('fahr','schnellzug','🚄 Schnellzug',FAST,v=>{FAST=v});
 for(const s of Schiff.SHIPS)Preise.add('fahr',s[0],s[2]+' '+s[1],s[3],v=>{s[3]=v});
 for(const l of LAND)Preise.add('land','l'+l[0],`${l[0]} × ${l[0]} Felder`,l[1],v=>{l[1]=v});
 Preise.add('mehr','porto','Porto für eine Postkarte',MAILP,v=>{MAILP=v});
+Preise.add('mehr','werkstatt','Verkaufen in der Haus-Werkstatt, höchstens am Tag',WVMAX,v=>{WVMAX=v});
 Preise.add('mehr','ziel','Verpasstes Tagesziel',FINE,v=>{FINE=v});
 Preise.apply();
 bwDays();

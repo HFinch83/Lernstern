@@ -13,7 +13,7 @@ const GRP=[['lohn','a_rest','🎓 Münzen verdienen','So viele Münzen bringt ei
  ['tier','a_rest','🦁 Zootiere'],
  ['fahr','a_rest','🚄 Zug und Schiffe'],
  ['land','a_rest','🌳 Land','So viel kostet es, die Stadt auf diese Größe zu erweitern.'],
- ['mehr','a_rest','📮 Porto und Tagesziel']];
+ ['mehr','a_rest','📮 Porto, Werkstatt und Tagesziel']];
 const STORE={};for(const [g,s] of GRP)STORE[g]=s;
 const key=x=>'p_'+x.g+'_'+x.k,raw=x=>Math.floor(+((D.mg||{})[STORE[x.g]]||{})[key(x)]||0);
 const add=(g,k,name,d,set)=>{const x={g,k,name:name.replace(/\u00AD/g,''),d,set,v:d};LIST.push(x);IDX.set(g+'/'+k,x)};
@@ -56,7 +56,7 @@ function page(app){
  const alle=f=>{for(const x of LIST){const v=f(x);if(v)set(x,clamp(v))}rows.forEach(f=>f());leiste()};
  const kauf=x=>x.g!=='lohn'&&x.g!=='mehr';
  app.append(btn('← Elterneinstellung',raus),h('h1',{textContent:'🪙 Preise'}),
-  h('p',{className:'mut',textContent:`Die Preise gelten für beide Kinder und auf allen verbundenen Geräten. Möglich sind 1 bis ${MAXP} Münzen. Was die Kinder schon gebaut haben, bleibt stehen. Verkaufen sie ein Gebäude, bekommen sie 30 % von dem, was sie damals bezahlt haben. Straßen und einzelne Teile geben den vollen Preis zurück.`}),
+  h('p',{className:'mut',textContent:`Die Preise gelten für beide Kinder und auf allen verbundenen Geräten. Möglich sind 1 bis ${MAXP} Münzen. Was die Kinder schon gebaut haben, bleibt stehen. Verkaufen sie ein Gebäude, bekommen sie 30 % von dem, was sie damals bezahlt haben. Bauwerke aus der Haus-Werkstatt, die nicht in der Stadt stehen, bringen 1 Münze je 2 Teile, bis zur Grenze am Tag. Straßen und einzelne Teile geben den vollen Preis zurück.`}),
   h('p',{style:'font-weight:700;margin-top:14px',textContent:'Alles zum Kaufen auf einmal ändern'}),
   h('div',{className:'prall'},btn('Halb so teuer',()=>alle(x=>kauf(x)&&now(x)/2)),btn('Doppelt so teuer',()=>alle(x=>kauf(x)&&now(x)*2))),
   h('div',{className:'prall'},btn('Alle Preise auf Standard',()=>alle(x=>x.d))));
