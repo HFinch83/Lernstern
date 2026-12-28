@@ -47,27 +47,57 @@ const mx = (a, b) => {
 };
 const ss = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
 
+// ---------- Speicher ----------
+// Mit der Bindung DB liegt alles in D1 (kostenlos 100.000 geschriebene Zeilen am Tag), ohne sie wie früher in KV (1000 Schreibzugriffe).
+// Umzug: Fehlt ein Eintrag in D1, wird er einmal aus KV geholt und in D1 abgelegt. KV wird danach nur noch gelesen, nie beschrieben.
+// v = NULL heißt gelöscht. Die Zeile bleibt stehen, sonst käme der alte Eintrag aus KV zurück.
+let tab = null;   // Tabelle einmal je Start des Workers anlegen
+const table = env => tab || (tab = env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID').run().catch(e => { tab = null; throw e; }));
+const d1Put = (env, key, s) => env.DB.prepare('INSERT INTO kv (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = ?2').bind(key, s).run();
+async function load(env, key) {
+  if (!env.DB) return env.KV.get(key, 'json');
+  await table(env);
+  const sel = () => env.DB.prepare('SELECT v FROM kv WHERE k = ?1').bind(key).first();
+  let row = await sel();
+  if (!row && env.KV) {
+    const old = await env.KV.get(key);
+    if (old !== null) {
+      // OR IGNORE: hat ein anderes Gerät inzwischen gespeichert, gilt dessen Stand
+      try { await env.DB.prepare('INSERT OR IGNORE INTO kv (k, v) VALUES (?1, ?2)').bind(key, old).run(); row = await sel(); } catch (e) { row = { v: old }; }
+    }
+  }
+  return row && row.v ? JSON.parse(row.v) : null;
+}
+// Ist das Tageslimit erreicht, wirft der Speicher einen Fehler: dann false statt Absturz.
+async function put(env, key, s) {
+  try {
+    if (env.DB) { await table(env); await d1Put(env, key, s); } else await env.KV.put(key, s);
+    return true;
+  } catch (e) { return false; }
+}
+async function del(env, key) {
+  if (env.DB) { await table(env); await d1Put(env, key, null); } else await env.KV.delete(key);
+}
+
 // ---------- Besuch: Bauwelt je Kind ----------
 // Das Kind ist nur ein Kürzel (20 Hex-Zeichen, Hash aus Familien-Code und Name).
 // p:<familie>   {kind:{s:zuletzt online (0 = getrennt), w:Welt zuletzt geändert}}  (höchstens 6 Kinder)
 // Online ist nur, wer in der App „Verbinden“ gedrückt hat; „Trennen“ (off) löscht die geteilte Welt.
 // w:<familie>:<kind>   {t, w:[Bauten]}   (Taler und Sterne gehören nicht dazu)
 const MAXW = 480000, KID = /^[a-f0-9]{20}$/, SEEN = 90000, SEEN2 = 300000;
-// KV erlaubt kostenlos 1000 Schreibzugriffe am Tag. Danach wirft put() einen Fehler: dann false statt Absturz.
-const put = async (env, key, s) => { try { await env.KV.put(key, s); return true; } catch (e) { return false; } };
 const LIMIT = () => J({ error: 'limit' }, 503);
 const ts = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 async function welt(body, env) {
   if (!KID.test(body.me || '')) return J({ error: 'bad kid' }, 400);
-  const now = Date.now(), pk = 'p:' + body.id, raw = await env.KV.get(pk, 'json'), p = {};
+  const now = Date.now(), pk = 'p:' + body.id, raw = await load(env, pk), p = {};
   if (raw && typeof raw === 'object') for (const k of Object.keys(raw).filter(x => KID.test(x)).slice(0, 6)) p[k] = { s: ts(raw[k] && raw[k].s), w: ts(raw[k] && raw[k].w) };
   if (!p[body.me]) { if (Object.keys(p).length >= 6) return J({ error: 'full' }, 400); p[body.me] = { s: 0, w: 0 }; }
   const e = p[body.me];
   let dirty = false;
   if (body.off) {   // "Trennen": sofort offline, geteilte Welt löschen
-    await env.KV.delete('w:' + body.id + ':' + body.me);
+    await del(env, 'w:' + body.id + ':' + body.me);
     p[body.me] = { s: 0, w: 0 };
-    await env.KV.put(pk, JSON.stringify(p));
+    if (!await put(env, pk, JSON.stringify(p))) return LIMIT();
     return J({ now, p });
   }
   if (body.w !== undefined) {
@@ -77,11 +107,11 @@ async function welt(body, env) {
     if (!await put(env, 'w:' + body.id + ':' + body.me, s)) return LIMIT();
     e.w = now;   // wird mit der nächsten Online-Meldung gespeichert (spart einen Schreibzugriff)
   }
-  // "online" ab App v1.30 (sp) höchstens alle 5 Minuten schreiben, bei älteren Apps alle 90 s (KV-Limit)
+  // "online" ab App v1.30 (sp) höchstens alle 5 Minuten schreiben, bei älteren Apps alle 90 s
   if (now - e.s > (body.sp ? SEEN2 : SEEN)) { e.s = now; dirty = true; }
   if (dirty) await put(env, pk, JSON.stringify(p));
   const out = { now, p };
-  if (KID.test(body.get || '')) out.w = await env.KV.get('w:' + body.id + ':' + body.get, 'json');
+  if (KID.test(body.get || '')) out.w = await load(env, 'w:' + body.id + ':' + body.get);
   return J(out);
 }
 
@@ -104,7 +134,7 @@ function cleanMz(m) {
 async function stadt(body, env) {
   if (!KIDN.test(body.kid || '')) return J({ error: 'bad kid' }, 400);
   const key = 'st:' + body.id + ':' + body.kid;
-  const cur = await env.KV.get(key, 'json');
+  const cur = await load(env, key);
   if (body.put) {
     const p = body.put || {};
     const st = { t: ts(p.t), lib: Array.isArray(p.lib) ? p.lib : [], coin: num(p.coin), start: num(p.start), gseen: num(p.gseen), gnote: num(p.gnote) };
@@ -137,7 +167,7 @@ export default {
     if (isW) return welt(body, env);
     if (isS) return stadt(body, env);
     const key = 'f:' + body.id;
-    const old = clean(await env.KV.get(key, 'json'));
+    const old = clean(await load(env, key));
     const merged = mx(old, clean(body.data));
     // Tageszählung: nur die letzten Tage behalten (Tag = Tage seit 2020-01-01, wie in motiv.js)
     const cut = Math.floor((Date.now() - Date.UTC(2020, 0, 1)) / 86400000) - 2;
@@ -149,7 +179,7 @@ export default {
     for (const sec of ['gs', 'gu']) for (const k of Object.keys(merged[sec])) if (+k.split('_').pop() < cut60) delete merged[sec][k];
     const s = ss(merged);
     if (s.length > MAX) return J({ error: 'too large' }, 413);
-    // KV nur bei Änderung beschreiben. Ist das Tageslimit erreicht, trotzdem antworten (limit: 1)
+    // Nur bei Änderung speichern. Ist das Tageslimit erreicht, trotzdem antworten (limit: 1)
     if (s !== ss(old) && !await put(env, key, s)) return J({ data: merged, limit: 1 });
     return J({ data: merged });
   },
