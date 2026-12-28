@@ -1627,7 +1627,7 @@ const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).f
 // Steht es in einer Stadt, wird es dort verkauft: VKP Prozent vom bezahlten Preis, der Bauplan bleibt.
 // Sonst wird der Bauplan selbst verkauft und ist danach weg: 1 Münze je WVTEIL Teile. Bauen kostet nichts, deshalb gibt es
 // dafür am Tag zusammen höchstens WVMAX Münzen (Eltern können das ändern). Die Verkäufe des Tages stehen in einer Stadt: B.wv = {d: Tag, h: {Bauwerk: Münzen}}.
-let WVMAX=50;const WVTEIL=2;
+let WVMAX=50;const WVTEIL=5;
 const wvLeft=n=>{const t=motDay.today();return WVMAX-lib(n).reduce((a,C)=>a+(C.wv&&C.wv.d===t?Object.values(C.wv.h).reduce((x,y)=>x+y,0):0),0)};
 // Was bringt das Bauwerk B gerade? {v Münzen, x Platz in der Stadt oder nichts, no Grund, warum es nicht geht}. null = noch leer
 function angebot(n,B){
