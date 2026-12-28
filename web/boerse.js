@@ -117,17 +117,22 @@ function diagramm(K,i){
  zeig(n-1);return h('div',{},info,e);
 }
 const wertVon=(K,x)=>x.d.reduce((a,y,i)=>a+y.n*preis(K,i),0);
-const offen=x=>Math.round(x.d.reduce((a,y)=>a+y.ek,0));
+// Bezahlt für die Aktien im Besitz. Je Firma gerundet, damit die Summe zu den einzelnen Firmen passt
+const offen=x=>x.d.reduce((a,y)=>a+Math.round(y.ek),0);
+// Gewinn oder Verlust, wenn das Kind jetzt verkauft: Wort und Münzen, z. B. „Gewinn“ und „+6 Münzen“
+const gvWort=g=>g>0?'Gewinn':g<0?'Verlust':'Gewinn und Verlust';
+const gvZahl=g=>{const e=h('span',{className:'bo-tr '+(g>0?'rauf':g<0?'runter':'')});if(g)e.append(sym(g>0?'trending-up':'trending-down'),' ');e.append((g>0?'+':g<0?'−':'')+muenzen(Math.abs(g)));return e};
 
 function liste(n){
  const K=kurse(),x=depot(n),w=wertVon(K,x),fertig=lektionFertig(n),cl=S.cl||(KIDS.find(k=>k.name===n)||{}).cl,L=h('div',{className:'list faecher'}),out=[];
- out.push(h('div',{className:'bo-kopf'},h('div',{},h('span',{textContent:'Deine Aktien'}),h('b',{textContent:muenzen(w)}),w||offen(x)?trend(w-offen(x),' seit dem Kauf'):h('small',{textContent:'noch keine gekauft'})),
-  h('div',{},h('span',{textContent:'Stadtkasse'}),h('b',{textContent:muenzen(bwCash(n))}))));
+ out.push(h('div',{className:'bo-kopf'},h('div',{},h('span',{textContent:'Deine Aktien'}),h('b',{textContent:muenzen(w)}),h('small',{textContent:w?`bezahlt: ${muenzen(offen(x))}`:'noch keine gekauft'})),
+  h('div',{},h('span',{textContent:'Stadtkasse'}),h('b',{textContent:muenzen(bwCash(n))})),
+  ...(w?[h('div',{className:'bo-gv'},h('span',{textContent:gvWort(w-offen(x))+' im Moment'}),gvZahl(w-offen(x)))]:[])));
  if(!fertig){const b=btn('🎓 Lektion starten',()=>lekStart(cl,'boerse','Börse',LT),'pri');b.style.width='100%';
   out.push(h('div',{className:'mcardx'},h('p',{textContent:`Bevor du Aktien kaufen kannst, zeigt dir eine kurze Lektion, wie die Börse geht. Dafür bekommst du ${muenzen(bwLekM)}.`}),b))}
  FIRMEN.forEach((f,i)=>{
-  const p=preis(K,i),b=h('button',{type:'button',className:'row',onclick:()=>{go({view:'boerse',cl:S.cl,who:n,fa:i});scrollTo(0,0)}});
-  b.append(fachSym(f.id),h('span',{className:'fn'},f.name,h('small',{className:'mut',textContent:f.fach+(x.d[i].n?` · du hast ${aktien(x.d[i].n)}`:'')})),h('span',{className:'bo-pr'},h('b',{textContent:'🪙 '+p}),trend(p-gestern(K,i),' heute')));
+  const p=preis(K,i),y=x.d[i],g=y.n*p-Math.round(y.ek),b=h('button',{type:'button',className:'row',onclick:()=>{go({view:'boerse',cl:S.cl,who:n,fa:i});scrollTo(0,0)}});
+  b.append(fachSym(f.id),h('span',{className:'fn'},f.name,h('small',{className:'mut',textContent:f.fach+(y.n?` · du hast ${aktien(y.n)}`:'')}),...(y.n?[h('small',{},gvWort(g)+': ',gvZahl(g))]:[])),h('span',{className:'bo-pr'},h('b',{textContent:'🪙 '+p}),trend(p-gestern(K,i),' heute')));
   L.append(b)});
  out.push(L);
  const je=KIDS.map((k,i)=>[k.name,K.heute[i].reduce((a,b)=>a+b,0)]);
@@ -145,16 +150,19 @@ function firma(n,i){
  out.push(h('p',{className:'mut',textContent:'Gehört zum Fach '+f.fach}),h('div',{className:'mcardx'},diagramm(K,i),h('p',{},trend(p-gestern(K,i),' seit gestern'))),
   h('p',{textContent:`Heute neu gelöst: ${je.map(([a,b])=>`${a} ${b}`).join(', ')}.`}));
  const g=y.n*p-Math.round(y.ek);
- out.push(h('div',{className:'mcardx'},h('div',{className:'mrow'},h('span',{textContent:y.n?`Du hast ${aktien(y.n)}`:'Du hast noch keine Aktie'}),h('span',{textContent:y.n?muenzen(y.n*p):''})),
-  ...(y.n?[h('p',{className:'mut',textContent:`Bezahlt: ${muenzen(Math.round(y.ek))}`}),h('p',{},trend(g,g>0?' Gewinn, wenn du jetzt verkaufst':g<0?' Verlust, wenn du jetzt verkaufst':''))]:[])));
+ const zeile=(a,b,c='')=>h('div',{className:'bo-z '+c},h('span',{textContent:a}),typeof b==='string'?h('span',{textContent:b}):b);
+ out.push(h('div',{className:'mcardx'},h('b',{textContent:y.n?`Du hast ${aktien(y.n)}`:'Du hast noch keine Aktie'}),
+  ...(y.n?[zeile('Bezahlt',muenzen(Math.round(y.ek))),zeile('Jetzt wert',muenzen(y.n*p)),zeile(gvWort(g)+' im Moment',gvZahl(g),'bo-gv'),
+   h('p',{className:'mut klein',textContent:g?`Den ${gvWort(g)} machst du erst, wenn du verkaufst. Bis dahin kann er sich noch ändern.`:'Du bekommst gerade genau so viel, wie du bezahlt hast.'})]:[])));
  if(!lektionFertig(n)){const b=btn('🎓 Zuerst die kurze Lektion',()=>lekStart(S.cl||(KIDS.find(k=>k.name===n)||{}).cl,'boerse','Börse',LT),'pri');b.style.width='100%';b.style.marginTop='12px';out.push(b);return out}
  if(S.tun){   // Anzahl wählen und bestätigen
   const v=S.tun==='ab',max=v?y.n:Math.min(MAXA-y.n,Math.floor(bwCash(n)/p));
   if(!kann(v)&&max>0){
-   const z=Math.max(1,Math.min(max,S.z||1)),setz=d=>{S.z=z+d;S.ok=S.msg='';render()},m=btn('－',()=>setz(-1)),q=btn('＋',()=>setz(1));m.disabled=z<=1;q.disabled=z>=max;m.setAttribute('aria-label','eine weniger');q.setAttribute('aria-label','eine mehr');
+   const z=Math.max(1,Math.min(max,S.z||1)),setz=d=>{S.z=z+d;S.ok=S.msg='';render()},vg=z=>z*p-Math.round(y.ek*z/y.n),m=btn('－',()=>setz(-1)),q=btn('＋',()=>setz(1));m.disabled=z<=1;q.disabled=z>=max;m.setAttribute('aria-label','eine weniger');q.setAttribute('aria-label','eine mehr');
    const ja=btn(`${v?'Verkaufen für':'Kaufen für'} ${muenzen(z*p)}`,()=>handeln(n,i,z,v,p),'pri');
    out.push(h('div',{className:'mcardx'},h('b',{textContent:v?'Wie viele verkaufen?':'Wie viele kaufen?'}),h('div',{className:'bo-zahl'},m,h('b',{textContent:z}),q),
     h('p',{className:'mut',textContent:v?`Danach hast du ${muenzen(bwCash(n)+z*p)} in der Stadtkasse.`:`Danach bleiben dir ${muenzen(bwCash(n)-z*p)} in der Stadtkasse. Der Kurs kann auch fallen.`}),
+    ...(v?[h('p',{},gvWort(vg(z))+' dabei: ',gvZahl(vg(z)))]:[]),
     h('div',{className:'bo-zwei'},btn('Abbrechen',()=>go({view:'boerse',cl:S.cl,who:n,fa:i})),ja)));
    return out}
  }
@@ -221,6 +229,7 @@ for(const cl of [3,6])lekAdd(cl,'boerse',LT,LEKTION);
 document.head.append(h('style',{textContent:`
 .bo-kopf{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--soft);border-radius:24px;padding:18px}.bo-kopf span,.bo-kopf b,.bo-kopf small{display:block}.bo-kopf b{font-size:1.35rem}.bo-kopf .bo-tr{font-size:.9rem}
 .bo-tr{font-weight:650;color:var(--mut);white-space:nowrap}.bo-kopf .bo-tr{white-space:normal}.bo-tr.rauf{color:var(--ok)}.bo-tr.runter{color:var(--no)}.bo-kopf .bo-tr .ic,.bo-tr .ic{display:inline-block}
+.bo-kopf .bo-gv{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}.bo-kopf .bo-gv .bo-tr{font-size:1.6rem}.bo-z.bo-gv{font-weight:700;align-items:baseline}.bo-z.bo-gv .bo-tr{font-size:1.35rem}
 .bo-pr{text-align:right}.bo-pr b{display:block}.bo-pr .bo-tr{font-size:.85rem}
 .bo-h{font-size:1.15rem;margin:24px 0 4px}.bo-lek{width:100%;margin-top:14px}
 .bo-dia svg{display:block;width:100%;touch-action:pan-y;outline-offset:4px}.bo-dia text{font-size:12px;fill:var(--mut);font-family:inherit}.bo-dia .w{font-size:15px;font-weight:700;fill:var(--ink)}
