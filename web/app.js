@@ -261,6 +261,8 @@ function wtile(id){
  render();
 }
 function wback(){if(S.res!==null)return;S.used.pop();render()}
+// Installierte Version, kommt aus der Android-App (MainActivity.java). Im Browser gibt es keine.
+const VERSION=window.LernInfo?LernInfo.version():'';
 function render(){
  if(window.schutzVor&&schutzVor())return;   // Profil gesperrt (schutz.js)
  const list=h('div',{className:'list'});app.replaceChildren();
@@ -276,7 +278,7 @@ function render(){
     btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}),
     ...(window.Musik&&Musik.elternAn()?[Musik.knopf()]:[]),
     h('button',{type:'button',onclick:()=>go({view:'pw'})},sym('settings'),' Eltern'+(window.schutzNeu&&schutzNeu()?' 🔔':''))),
-   h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}));
+   h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}),...(VERSION?[h('p',{className:'credit ver',textContent:'Version '+VERSION})]:[]));
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
   list.classList.add('faecher');
