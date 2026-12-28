@@ -199,6 +199,14 @@ function mailMerge(o,l,c){
  for(const i of new Set([...A.keys(),...C.keys()]))if(A.has(i)&&C.has(i)||!O.has(i))out.push(A.get(i)||C.get(i));
  return out.sort((a,b)=>a.i-b.i);
 }
+// Verkäufe aus der Haus-Werkstatt (wv, siehe wvLeft) zusammenführen: Der neuere Tag gilt. Dasselbe Bauwerk auf beiden Geräten
+// verkauft zählt nur einmal, back = Münzen, die dafür zurück müssen.
+function wvMerge(o,l,c){
+ if(!l||!c||l.d!==c.d)return {wv:!l||c&&c.d>l.d?c:l,back:0};
+ const old=o&&o.d===l.d?o.h:{},h=Object.assign({},l.h);let back=0;
+ for(const id in c.h){if(id in h&&!(id in old))back+=Math.min(h[id],c.h[id]);h[id]=Math.max(h[id]||0,c.h[id])}
+ return {wv:{d:l.d,h},back};
+}
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Münzen: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
 function cityMerge(o,l,c){
@@ -220,6 +228,7 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
    if(lb&&cb&&B.city){const z=Zoo.merge(ob||{},lb,cb,B);B=z[0];coin+=z[1]}   // gekaufte Zootiere
    if(lb&&cb&&B.city)B=Muell.merge(lb,cb,B);
+   if(lb&&cb&&B.city&&(lb.wv||cb.wv)){const w=wvMerge((ob||{}).wv,lb.wv,cb.wv);coin-=w.back;if(JSON.stringify(w.wv)!==JSON.stringify(B.wv))B=Object.assign({},B,{wv:w.wv})}   // Verkäufe aus der Werkstatt
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
   if(B)out.push(B);
@@ -1620,29 +1629,54 @@ const stehen=(n,id)=>lib(n).filter(C=>C.city).flatMap(C=>Object.keys(C.gp||{}).f
  no:siteHas(C,g)?'🚧 Es ist gerade eine Baustelle. Schaffe dein Tagesziel, dann kannst du es verkaufen.':padOn(C,g)?'🚁 Auf dem Dach steht ein Hubschrauberplatz. Nimm ihn zuerst in der Stadt weg.':''})))
  .sort((a,b)=>!!a.no-!!b.no||(b.m.p||0)-(a.m.p||0));
 
+// ---------- Eigene Bauwerke verkaufen (Haus-Werkstatt) ----------
+// Steht es in einer Stadt, wird es dort verkauft: VKP Prozent vom bezahlten Preis, der Bauplan bleibt.
+// Sonst wird der Bauplan selbst verkauft und ist danach weg: 1 Münze je WVTEIL Teile. Bauen kostet nichts, deshalb gibt es
+// dafür am Tag zusammen höchstens WVMAX Münzen (Eltern können das ändern). Die Verkäufe des Tages stehen in einer Stadt: B.wv = {d: Tag, h: {Bauwerk: Münzen}}.
+let WVMAX=50;const WVTEIL=5;
+const wvLeft=n=>{const t=motDay.today();return WVMAX-lib(n).reduce((a,C)=>a+(C.wv&&C.wv.d===t?Object.values(C.wv.h).reduce((x,y)=>x+y,0):0),0)};
+// Was bringt das Bauwerk B gerade? {v Münzen, x Platz in der Stadt oder nichts, no Grund, warum es nicht geht}. null = noch leer
+function angebot(n,B){
+ const x=stehen(n,B.id)[0];if(x)return {v:erloes(x.m),x,no:x.no};
+ if(!houseT(B))return null;
+ const v=Math.min(WVMAX,Math.floor(Object.keys(B.b||{}).length/WVTEIL)),left=wvLeft(n);
+ return {v,no:!v?`🧱 Dein Bauwerk ist noch zu klein. Du brauchst mindestens ${WVTEIL} Teile.`
+  :!latestCity(n)?'🏙️ Gründe zuerst eine Stadt. Die Münzen kommen in deine Stadtkasse.'
+  :v>left?`🌙 ${left>0?`Heute kannst du nur noch für ${muenzen(left)} verkaufen. ${B.name} bringt ${muenzen(v)}.`:`Für heute hast du genug verkauft (höchstens ${muenzen(WVMAX)} am Tag).`} Morgen geht es wieder.`:''};
+}
+// Nachfrage zum Verkaufen, offen für das Bauwerk S.vh
+function vkFrage(n,B){
+ const A=angebot(n,B);if(!A)return null;
+ const x=A.x,row=h('div',{className:'subj'}),zu=()=>{S.vh=null;render()};row.style.marginTop='8px';
+ if(!A.no)row.append(btn('Ja, verkaufen',()=>{
+  const H=lib(n).find(q=>q.id===B.id),y=H&&angebot(n,H);
+  if(!y||y.no||y.v!==A.v||(y.x||{}).g!==(x||{}).g){render();return}   // inzwischen vom Abgleich geändert: neu fragen
+  addCoin(n,y.v);
+  if(y.x){grpOut(y.x.C,y.x.g);y.x.C.t=Date.now()}
+  else{const C=latestCity(n),t=motDay.today(),w=C.wv&&C.wv.d===t?C.wv.h:{};C.wv={d:t,h:Object.assign({},w,{[H.id]:(w[H.id]||0)+y.v})};C.t=Date.now();BS.lib[n]=lib(n).filter(q=>q.id!==H.id);ED=null}
+  saveB();go({view:'werkstatt',cl:S.cl,who:n,msg:`💰 Verkauft: ${H.name}! +${muenzen(y.v)} für deine Stadtkasse.`})},'pri'));
+ row.append(btn(A.no?'OK':'Nein, behalten',zu));
+ return h('div',{className:'fb '+(A.no?'no':'ok'),role:'alert'},h('p',{textContent:A.no||(x?`🏡 ${B.name} in „${x.C.name}“ verkaufen? Gekostet hat es ${muenzen(x.m.p||0)}. Du bekommst ${muenzen(A.v)}. Es verschwindet aus der Stadt. Dein Bauplan bleibt hier.`
+  :`🏡 ${B.name} verkaufen? Du bekommst ${muenzen(A.v)}. Dann ist es weg, auch hier in der Werkstatt.`)}),row);
+}
+
 // ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
 let PEND=null;
 const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
-  h('p',{className:'mut',textContent:'Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Steht ein Haus in der Stadt, kannst du es hier wieder verkaufen.'}));
+  h('p',{className:'mut',textContent:`Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Du kannst deine Bauwerke auch verkaufen. Steht eins in der Stadt, bekommst du ${VKP} % vom Preis zurück. Für die anderen bekommst du 1 Münze je ${WVTEIL} Teile, zusammen höchstens ${muenzen(WVMAX)} am Tag.`}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
  nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
  if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
  const g=h('div',{className:'bwlib'}),cvs=[];
- // Verkaufen: nur Häuser, die in einer Stadt stehen, denn nur dafür hat das Kind bezahlt (Bauen in der Werkstatt kostet nichts)
- for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),x=W[0],box=h('div',{className:'bwhs'},b);
-  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:!T?'noch leer':x?`${W.length>1?W.length+'-mal':'steht'} in der Stadt`:`Aufstellen: 🪙 ${T.p}`}));b.setAttribute('aria-label',B.name+' öffnen');g.append(box);cvs.push([c,B]);
-  if(!x)continue;
-  const v=btn(`Verkaufen 🪙 ${erloes(x.m)}`,()=>{S.vh=S.vh===B.id?null:B.id;S.msg='';render()},'bwvh');v.setAttribute('aria-label',`${B.name} verkaufen für ${muenzen(erloes(x.m))}`);box.append(v);
-  if(S.vh!==B.id)continue;
-  const row=h('div',{className:'subj'}),zu=()=>{S.vh=null;render()};row.style.marginTop='8px';
-  if(!x.no)row.append(btn('Ja, verkaufen',()=>{const y=stehen(n,B.id)[0];if(!y||y.no||y.g!==x.g){render();return}   // inzwischen vom Abgleich geändert: neu fragen
-   const e=erloes(y.m);grpOut(y.C,y.g);addCoin(n,e);y.C.t=Date.now();saveB();go({view:'werkstatt',cl:S.cl,who:n,msg:`💰 Verkauft: ${B.name}! +${muenzen(e)} für deine Stadtkasse.`})},'pri'));
-  row.append(btn(x.no?'OK':'Nein, behalten',zu));
-  g.append(h('div',{className:'fb '+(x.no?'no':'ok'),role:'alert',style:'grid-column:1/-1;margin:0'},h('p',{textContent:x.no||`🏡 ${B.name} in „${x.C.name}“ verkaufen? Gekostet hat es ${muenzen(x.m.p||0)}. Du bekommst ${muenzen(erloes(x.m))}. Es verschwindet aus der Stadt. Dein Bauplan bleibt hier.`}),row))}
+ for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),A=angebot(n,B),box=h('div',{className:'bwhs'},b);
+  b.append(c,h('span',{textContent:B.name}),h('small',{className:'mut',textContent:!T?'noch leer':W.length?`${W.length>1?W.length+'-mal':'steht'} in der Stadt`:`Aufstellen: 🪙 ${T.p}`}));b.setAttribute('aria-label',B.name+' öffnen');g.append(box);cvs.push([c,B]);
+  if(!A)continue;
+  const v=btn(`Verkaufen 🪙 ${A.v}`,()=>{S.vh=S.vh===B.id?null:B.id;S.msg='';render()},'bwvh');v.setAttribute('aria-label',`${B.name} verkaufen für ${muenzen(A.v)}`);box.append(v);
+  if(S.vh===B.id){const f=vkFrage(n,B);f.style.cssText='grid-column:1/-1;margin:0';g.append(f)}}
  app.append(g);
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
@@ -1814,8 +1848,8 @@ window.bwRender=function(app){
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
- const tool=(t,m,lab)=>{const b=btn(t,()=>{ED.mode=m;render()},ED.mode===m?'on':'');b.setAttribute('aria-label',lab);b.setAttribute('aria-pressed',String(ED.mode===m));return b};
- const bar=h('div',{className:'bwseg'},tool('Bauen','build','Bauen'),tool('Abbauen','del','Abbauen'),...(B.city?[tool('Verkaufen','vk','Gebäude verkaufen')]:[]),tool('Figuren','fig','Figur hinstellen')),zm=h('div',{className:'bwzm'},
+ const tool=(t,m,lab)=>{const on=ED.mode===m&&S.vh!==B.id,b=btn(t,()=>{ED.mode=m;S.vh=null;render()},on?'on':'');b.setAttribute('aria-label',lab);b.setAttribute('aria-pressed',String(on));return b};
+ const bar=h('div',{className:'bwseg'},tool('Bauen','build','Bauen'),tool('Abbauen','del','Abbauen'),B.city?tool('Verkaufen','vk','Gebäude verkaufen'):btn('Verkaufen',()=>{if(!angebot(n,B)){tell('Hier ist noch nichts gebaut. Baue zuerst etwas, dann kannst du es verkaufen.');return}S.vh=S.vh===B.id?null:B.id;render()},S.vh===B.id?'on':''),tool('Figuren','fig','Figur hinstellen')),zm=h('div',{className:'bwzm'},
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
    if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da. −${muenzen(u.v)}`)}store();upd();redraw();if(S.vk)render();return}
@@ -1993,6 +2027,7 @@ window.bwRender=function(app){
   row.style.marginTop='8px';
   vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
  }else S.vk=null;
+ if(!B.city&&S.vh===B.id){const f=vkFrage(n,B);if(f)vkBox.push(f)}
  const home=B.city?'bauwelt':'werkstatt';
  const zu=btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`}),'bk');zu.setAttribute('aria-label','Fertig');
  if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
@@ -2106,6 +2141,7 @@ Preise.add('fahr','schnellzug','🚄 Schnellzug',FAST,v=>{FAST=v});
 for(const s of Schiff.SHIPS)Preise.add('fahr',s[0],s[2]+' '+s[1],s[3],v=>{s[3]=v});
 for(const l of LAND)Preise.add('land','l'+l[0],`${l[0]} × ${l[0]} Felder`,l[1],v=>{l[1]=v});
 Preise.add('mehr','porto','Porto für eine Postkarte',MAILP,v=>{MAILP=v});
+Preise.add('mehr','werkstatt','Verkaufen in der Haus-Werkstatt, höchstens am Tag',WVMAX,v=>{WVMAX=v});
 Preise.add('mehr','ziel','Verpasstes Tagesziel',FINE,v=>{FINE=v});
 Preise.apply();
 bwDays();
