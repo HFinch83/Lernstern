@@ -166,7 +166,7 @@ window.render=function(){
  kopf();
  const nav=menue(),s=blatt(),pop=!!app.querySelector('.fenster');
  app.className='v-'+S.view+(nav?' mitnav':'');
- document.body.classList.toggle('fest',pop);
+ document.body.classList.toggle('fest',pop);if(window.bwGross)bwGross();
  // Platz unter dem Inhalt, damit die Leiste nichts verdeckt (sie wächst noch, wenn Schrift und Bilder da sind)
  app.style.paddingBottom='';if(s){const m=()=>{if(s.isConnected)app.style.paddingBottom=s.offsetHeight+16+'px'};m();requestAnimationFrame(m);setTimeout(m,400)}
  symbole(app);wacht.takeRecords();

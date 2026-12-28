@@ -1,4 +1,5 @@
 package de.lernstern.app;
+import android.app.ActionBar;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -58,13 +59,17 @@ public class MainActivity extends Activity {
     web.evaluateJavascript("window.back()", r -> { if (!"true".equals(r)) finish(); });
   }
 }
-// Die installierte Version (versionName aus AndroidManifest.xml) für die Startseite. In JavaScript als window.LernInfo.
+// Die installierte Version (versionName aus AndroidManifest.xml) für die Startseite und die Titelzeile. In JavaScript als window.LernInfo.
 class Info {
   private final Activity act;
   Info(Activity act) { this.act = act; }
   @JavascriptInterface public String version() {
     try { return act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName; }
     catch (PackageManager.NameNotFoundException e) { return ""; }
+  }
+  // Große Stadtansicht (web/bauwelt.js): die Titelzeile macht Platz
+  @JavascriptInterface public void gross(boolean an) {
+    act.runOnUiThread(() -> { ActionBar b = act.getActionBar(); if (b != null) { if (an) b.hide(); else b.show(); } });
   }
 }
 // Vorlese-Stimme: die Sprachausgabe des Geräts (funktioniert offline). In JavaScript als window.LernTTS.

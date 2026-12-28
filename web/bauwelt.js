@@ -21,7 +21,17 @@ st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radi
 .bwseg{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:12px 0 4px}.bwseg button{flex:1;min-width:0;border:0;background:none;min-height:46px;border-radius:13px;padding:4px;font-size:.95rem}.bwseg .on{background:var(--acc);color:var(--bg)}.bwname{display:block;margin-top:18px}.bwname input{margin-top:4px}
 @keyframes bwcUp{40%{transform:scale(1.18);background:#c8f7c5}}@keyframes bwcDn{40%{transform:scale(.9);background:#ffd6d6}}
 .bwtabs{display:flex;gap:20px;margin:6px -18px 8px;padding:0 18px;overflow-x:auto;scrollbar-width:none}.bwtabs::-webkit-scrollbar{display:none}.bwtabs button{flex:none;min-height:44px;padding:4px 0;font-size:.98rem;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut)}
-.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.evm{display:flex;align-items:center;gap:8px;cursor:pointer}.evm span:first-child{flex:1;min-width:0}.evm button{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-2px -6px -2px 0;border:0;background:none;display:flex;align-items:center;justify-content:center}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}`;
+.bwtabs .on{border-color:var(--acc);color:var(--ink)}.bwtop{display:flex;gap:6px;align-items:center;margin:8px 0 0}.bwtop button{min-height:44px;padding:6px 12px}.bwtop .bwk{flex:1;text-align:left;font-weight:700;font-size:.95rem}.bwinfo p{margin:.25em 0;font-size:.95rem}.bwrep{width:100%;margin-top:6px;min-height:44px;padding:6px;font-weight:700;border-color:var(--star)}.bwev{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--card);border:2px solid var(--star);font-weight:700;font-size:.95rem}.bwev.pop{animation:mPop .35s}.evm{display:flex;align-items:center;gap:8px;cursor:pointer}.evm span:first-child{flex:1;min-width:0}.evm button{flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-2px -6px -2px 0;border:0;background:none;display:flex;align-items:center;justify-content:center}.bwland{width:100%;margin-top:8px;min-height:44px;padding:6px 10px;font-weight:700;font-size:.95rem;border-color:var(--ok)}.pcard svg,.penv svg{display:block;width:100%;height:auto}.pcard{max-width:420px;margin:8px auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.pcard.new{animation:pcIn .6s}@keyframes pcIn{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}.penv{display:block;width:80%;max-width:260px;margin:10px auto;padding:10px;background:none;border-color:var(--acc)}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:6px 0 14px}.pgrid button{padding:4px;min-height:44px;font-size:.78rem;line-height:1.2}.pgrid svg{display:block;width:100%;height:auto;border-radius:8px}.pgrid.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pgrid.t button{font-size:.92rem;padding:8px}.pgrid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pgrid.s button{font-size:1.5rem}.pgrid .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.palb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.palb .pcard{margin:0}.palb small{display:block;text-align:center}.pway{position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:2rem;height:64px;padding:0 6px 8px;border-bottom:4px dashed var(--line);overflow:hidden}.pway i{position:absolute;bottom:6px;left:15%;font-style:normal;animation:pcGo 3.2s ease-in-out both}@keyframes pcGo{0%{left:12%}100%{left:68%}}.bwzoo{margin:8px 0}.bwzoo p{margin:.3em 0;font-size:.98rem}.bwzoo .zk{display:flex;align-items:center;gap:10px}.bwzoo .zk>:first-child{flex:none}.bwzoo .zk>p:first-child{flex:1}.bwzoo .zk canvas{width:72px;height:72px}.bwzoo .zk b{flex:1;font-size:1.2rem}.bwzoo .say{float:none;margin:0}.bwzoo .zu{min-width:48px;min-height:48px;padding:4px}.bwzoo .zw{background:var(--okbg);border-radius:12px;padding:8px 10px}.zl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.zl button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem;line-height:1.2}.zl canvas{width:72px;height:72px}.zl .da{border-color:var(--ok)}.zl .lk{color:var(--star);font-weight:700}.zl .da .lk{color:var(--ok)}.bwtabs .dreh{flex:1 1 100%;font-weight:700}
+.bwgb{position:absolute;right:18px;top:240px;display:flex;align-items:center;justify-content:center;gap:6px}.bwcv .bwgb{width:44px;padding:0}.bwgb .ic{width:20px;height:20px}.bwgb span:last-child{display:none}.v-besuchbau .bwgb{top:10px;right:10px}
+@media (max-height:479px){.bwgb{top:84px;right:70px}}
+@media (min-width:600px) and (min-height:480px){.bwcv .bwgb{width:auto;padding:4px 14px}.bwgb span:last-child{display:inline}.v-bau .bwgb,.bwgr .bwgb{top:auto;right:18px;bottom:14px}}
+.bwgr{overflow:hidden}.bwgr .bwcv.gross{position:fixed;z-index:25;top:0;left:0;right:0;bottom:0;margin:0;background:var(--bg)}.gross .bwc{height:100%;margin:0;border-radius:0}.bwgr .badge{position:fixed;z-index:26}
+.gross .bwtop{right:18px;flex-wrap:wrap;pointer-events:none}.gross .bwtop>*{pointer-events:auto}.gross .bwtop .bwk{flex:none;background:var(--card);border-radius:14px;padding:6px 12px}
+.bwmsg{position:absolute;left:18px;right:18px;bottom:68px;max-width:560px;margin:0 auto;pointer-events:none}.bwmsg>*{pointer-events:auto}.bwmsg .bwhint{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;margin:6px 0 0;box-shadow:0 2px 8px rgba(10,18,38,.16)}.bwmsg .bwhint:empty{display:none}.bwmsg .bwzoo{max-height:60vh;overflow-y:auto}
+.bwpan{position:fixed;z-index:25;background:var(--bg);overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch}.bwpk{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;margin:0 -18px;padding:10px 18px}.bwpk h2{margin:0;font-size:1.25rem}
+@media (orientation:landscape){.bwpan{top:0;right:0;bottom:0;width:380px;width:min(380px,46vw);border-left:1px solid var(--line)}.bwgp .bwcv.gross{right:380px;right:min(380px,46vw)}.bwgp .badge{right:398px;right:calc(min(380px,46vw) + 18px)}}
+@media (orientation:portrait){.bwpan{left:0;right:0;bottom:0;height:42vh;border-top:1px solid var(--line)}.bwgp .bwcv.gross{bottom:42vh}}
+@media (max-width:599px) and (orientation:portrait){.bwmsg{bottom:120px}}`;
 document.head.append(st);
 
 let N=12;const HMAX=12,TW=64,TH=32,BH=34,MAXB=24,CITYN=20;
@@ -330,6 +340,26 @@ function topView(cam,on,cv,B){
 function topBtn(E,cv,B,redraw,done){
  const b=btn('',()=>{if(!E.cam)return;E.top=!E.top;topView(E.cam,E.top,cv,B);show();redraw();if(done)done()});
  const show=()=>{b.textContent=E.top?'🏙️ Schräg':'🗺️ Von oben';b.className='bwtopv'+(E.top?' on':'');b.setAttribute('aria-label',E.top?'Stadt wieder schräg ansehen':'Stadt von oben ansehen')};show();return b;
+}
+// ---------- Große Ansicht: die Stadt füllt den Bildschirm ----------
+// on = groß, auf = Leiste mit den Bauteilen offen (rechts, im Hochformat unten), sc = Scrollstand der Leiste.
+// Ist die Leiste zu, kann das Kind nur schauen und nichts aus Versehen bauen.
+const GROSS={on:0,auf:0,sc:0};
+const grBtn=()=>{const t=GROSS.on?'Verkleinern':'Vergrößern',b=h('button',{type:'button',className:'bwgb',onclick:()=>{GROSS.on=GROSS.on?0:1;GROSS.auf=GROSS.sc=0;render()}},sym(GROSS.on?'minimize':'maximize'),h('span',{textContent:t}));b.setAttribute('aria-label',GROSS.on?'Stadtansicht verkleinern':'Stadtansicht vergrößern');return b};
+// Nach jedem Neuzeichnen (aussehen.js): Klassen an der Seite, in der App verschwindet dazu die Titelzeile
+let grApp=false;
+window.bwGross=()=>{
+ const an=!!app.querySelector('.bwcv.gross');document.body.classList.toggle('bwgr',an);document.body.classList.toggle('bwgp',an&&!!app.querySelector('.bwpan'));
+ if(an!==grApp){grApp=an;if(window.LernInfo&&LernInfo.gross)LernInfo.gross(an)}
+};
+// Ändert sich die Größe des Bildes (groß, klein, Leiste, Tablet gedreht), bleibt derselbe Ausschnitt zu sehen. E = ED oder VE
+function camSize(E,cv){
+ const W=cv.clientWidth,H=cv.clientHeight,c=E.cam;if(!W||!H)return;
+ if(c&&E.w&&(E.w!==W||E.h!==H)){
+  const mul=(o,f)=>{o.s*=f;o.ox*=f;o.oy*=f},schraeg=Math.min(W,2*H)/Math.min(E.w,2*E.h),plan=Math.min(W,H)/Math.min(E.w,E.h);
+  mul(c,c.top?plan:schraeg);if(c.bk){mul(c.bk,schraeg);c.bk.s0*=plan}
+ }
+ E.w=W;E.h=H;
 }
 // getCam: die Kamera entsteht erst nach dem ersten Zeichnen, deshalb bei jeder Geste frisch holen
 function camGesture(cv,getCam,redraw,onTap,onDown){
@@ -689,9 +719,10 @@ function scan(B,r){
 }
 // fx: {night 0..1, mov [Fahrzeuge/Leute], drop {k,t0}, t Zeit in ms, fire {k,water}, live Zwischenebene benutzen}
 // Gibt {pick(x,y)} zurück: was liegt unter diesem Punkt?
+const MAXPX=2.5e6;   // mehr Bildpunkte zeichnen langsame Tablets in der großen Ansicht nicht flüssig
 function draw(cv,B,cam,redraw,fx){
  fx=fx||{};N=B.n||12;CLK=fx.t||0;const n=N,night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
- const dpr=window.devicePixelRatio||1,W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height;
+ const W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height,dpr=Math.min(window.devicePixelRatio||1,Math.max(1,Math.sqrt(MAXPX/(W*Hh))));
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
  const top=!!cam.top,th=top?TW:TH,bh=top?0:BH,s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-n*th*s/2;TOP=top;
  // Stufenlos drehen: cam.r = Viertel (0..3), cam.a = Restwinkel (−45° bis +45°) um die Mitte des Bauplatzes.
@@ -1712,7 +1743,9 @@ window.bwRender=function(app){
  if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
  if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
  if(!S.da){S.da=1;ED.undo=[]}   // Rückgängig gibt den vollen Preis zurück und gilt deshalb nur, bis das Kind die Stadt verlässt
- const weg=ED.mode==='del'||ED.mode==='vk';   // Abbauen oder Verkaufen
+ const schau=GROSS.on&&!GROSS.auf;   // große Ansicht ohne Leiste: nur schauen
+ const zeig=()=>{if(GROSS.on){GROSS.auf=1;GROSS.sc=0}render()};   // Fragen und Kästen stehen in der Leiste
+ const weg=!schau&&(ED.mode==='del'||ED.mode==='vk');   // Abbauen oder Verkaufen
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
@@ -1720,13 +1753,13 @@ window.bwRender=function(app){
  const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
  if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
- let hits=null,mov=[];const redraw=()=>{hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
+ let hits=null,mov=[];const redraw=()=>{camSize(ED,cv);hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
  // Teil in Feld k austauschen (v = null: weg) und bezahlen; p = damals bezahlter Preis, wenn Rückgängig ein Teil zurückholt
  const swap=(k,v,p)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setPaid(B,k,p===undefined?costOf(v):p);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
  const at=(x,y,z)=>x+','+y+','+z;
  const taken=(x,y,z)=>!!(B.b[at(x,y,z)]||B.f[at(x,y,z)]||B.f[at(x,y,z-1)]);
- const tell=t=>{hint.textContent=t};
+ let tellT=0;const tell=t=>{hint.textContent=t;if(schau){clearTimeout(tellT);tellT=setTimeout(()=>{hint.textContent=''},6000)}};
  const defAt=(x,y,z)=>{const v=B.b[at(x,y,z)];return v?DEF[parseB(v)[0]]:null};
  const isPad=(x,y,z)=>{const d=defAt(x,y,z);return !!d&&d.p==='heli'};
  // Straßen gehören auf den Boden, der Hubschrauberplatz auf ein flaches Dach. Gibt den Grund zurück, wenn es nicht geht.
@@ -1765,7 +1798,7 @@ window.bwRender=function(app){
   const m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
   tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
-  if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};render()}
+  if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};zeig()}
  }
  // Brücke über die angetippte Straße (oder das Gleis): 2 Rampen, Fahrbahn, 2 Rampen. Straßen unter den Rampen werden ersetzt
  // und kommen beim Abreißen zurück (m.u = vorher, m.v = Straße oder Gleis unter der Brücke, wenn dort ein Bahnübergang war).
@@ -1799,13 +1832,14 @@ window.bwRender=function(app){
   const [vx,vy,vz]=t.c;
   if(vz>=0&&!weg){const [x,y]=unrot(vx,vy,ED.cam.r),g=B.gp[B.grp[at(x,y,vz)]];if(g&&g.t==='postamt'){openPost(n,B);return}}   // Postamt antippen
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
-  if(!weg&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};render();return}}
+  if(!weg&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};zeig();return}}
+  if(schau){tell('🔨 Zum Bauen tippe unten auf „Bauen“.');return}
   if(weg){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
    const gid=B.grp[k],m=gid&&(B.gp[gid]||{p:0,name:'Gebäude'});
    if(ED.mode==='vk'&&!(m&&isHaus(m))){tell('💰 Verkaufen kannst du nur ganze Gebäude. Straßen und einzelne Teile nimmst du mit „Abbauen“ weg.');return}
    if(gid?padOn(B,gid):isPad(x,y,vz+1)){tell(PADTXT);return}
-   if(gid&&isHaus(m)){S.vk=gid;render();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
+   if(gid&&isHaus(m)){S.vk=gid;zeig();return}   // ein ganzes Gebäude: erst fragen, dann verkaufen (siehe vkBox)
    if(gid){takeOut(gid);tell(`${m.e||'🌉'} ${m.name} abgerissen.`+(m.p?` 🪙 ${m.p} zurück in die Stadtkasse.`:''));upd();redraw();return}
    ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
@@ -1844,7 +1878,7 @@ window.bwRender=function(app){
  // Was fehlt noch, damit ein Zug fährt?
  function railTip(){if(siteOf(B).cells.size)return '';const t=bahnNet(B,siteOf(B));return !t.stations.length?'🚆 Stelle einen Bahnhof neben die Gleise, dann fährt ein Zug.':simOf(B).bahn&&(Bahn.plan(simOf(B).bahn,Object.assign(t,{link:linkInfo(B)})),simOf(B).bahn.trains.length)?'':'🚆 Baue mindestens 4 Gleise hintereinander, direkt am Bahnhof vorbei.'}
  // Ein Finger waagerecht wischen = drehen, zwei Finger = zoomen und schieben, Tippen = bauen
- camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>full()||act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
+ camGesture(cv,()=>ED&&ED.cam,redraw,(x,y)=>!schau&&full()||act(x,y),()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=ED.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
  // Werkzeuge
@@ -1855,7 +1889,7 @@ window.bwRender=function(app){
    if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da. −${muenzen(u.v)}`)}store();upd();redraw();if(S.vk)render();return}
    const [k,b,f,p]=u;swap(k,b,p);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
- [...zm.children].forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));
+ [...zm.children].forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));if(schau)zm.firstElementChild.style.display='none';
  const pal=h('div',{className:'bwpal'});
  const shipTile=([t,name,e,c])=>{const has=(B.sf||'').includes(t),b=h('button',{type:'button',disabled:has,onclick:()=>{if(!seeNet(B,NOSITE).ports.length){tell(`⚓ Zuerst brauchst du einen Hafen (🏘️ Gebäude, 🪙 ${GEBD.hafen.p}).`);return}S.sf=t;render()}},shipIcon(t),h('span',{textContent:t==='k'?'Kreuz\u00ADfahrt\u00ADschiff':name}),h('span',{className:'lk',textContent:has?'✓ gekauft':'🪙 '+c}));
   b.setAttribute('aria-label',name+(has?', schon gekauft':', kostet '+muenzen(c)));pal.append(b)};
@@ -1881,7 +1915,7 @@ window.bwRender=function(app){
    if(lk)b.append(h('span',{className:'lk',textContent:lockTxt(d.u)}));b.setAttribute('aria-label',d.name+(lk?', gesperrt':''));pal.append(b)}
   if(ED.cat==='w')for(const T of Schiff.SHIPS)shipTile(T);
  }else if(ED.mode==='del')pal.append(h('p',{className:'mut',textContent:'Tippe auf einen Block oder eine Figur, um sie wegzunehmen.'}));
- const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=!S.kasse;render()}});
+ const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=schau||!S.kasse;zeig()}});
  // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen. Antippen zeigt die Stadtkasse.
  let lastC=null;
  function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.replaceChildren(...[`🪙 ${c}`,`👥 ${C.people}`,`😊 ${C.happy}/${C.need.length}`].map(t=>h('span',{textContent:t})));
@@ -1981,7 +2015,7 @@ window.bwRender=function(app){
    h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
  const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='vk'?`Tippe auf ein Gebäude, um es zu verkaufen. Auch deine selbst gebauten Häuser gehen. Du bekommst ${VKP} % vom Kaufpreis.`:B.city&&ED.mode==='del'?`Tippe auf etwas, um es abzureißen. Bei Straßen und einzelnen Teilen bekommst du den Preis zurück, für ganze Gebäude ${VKP} %.`:''});
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:schau?'':placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='vk'?`Tippe auf ein Gebäude, um es zu verkaufen. Auch deine selbst gebauten Häuser gehen. Du bekommst ${VKP} % vom Kaufpreis.`:B.city&&ED.mode==='del'?`Tippe auf etwas, um es abzureißen. Bei Straßen und einzelnen Teilen bekommst du den Preis zurück, für ganze Gebäude ${VKP} %.`:''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
@@ -2031,8 +2065,9 @@ window.bwRender=function(app){
  const home=B.city?'bauwelt':'werkstatt';
  const zu=btn('← Fertig',()=>go({view:home,cl:S.cl,who:n,msg:`✓ „${B.name}“ ist gespeichert.`}),'bk');zu.setAttribute('aria-label','Fertig');
  if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
+ if(schau)top.append(btn('🔨 Bauen',()=>zeig()));
  // Bild oben mit den Knöpfen darauf, darunter Meldungen, dann Werkzeuge und Bauteile. Seltenes (Land, Verbinden, Name) steht unten.
- const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'},cv,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top),
+ const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'+(GROSS.on?' gross':'')},cv,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top,grBtn()),
   ...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),
   ...zoo,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
@@ -2044,10 +2079,17 @@ window.bwRender=function(app){
   const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
  // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
  schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
+ if(GROSS.on){
+  // Alles unter dem Bild kommt in die Leiste. Ist sie zu, liegen nur die Meldungen auf dem Bild
+  const rest=parts.splice(2);
+  if(schau)parts[1].append(h('div',{className:'bwmsg'},...(B.city?[mbx]:[]),evb,hint));
+  else{const x=h('button',{type:'button',className:'bk',onclick:()=>{GROSS.auf=0;render()}},sym('x')),pan=h('div',{className:'bwpan'},h('div',{className:'bwpk'},h('h2',{textContent:'Bauen'}),x),...rest);x.setAttribute('aria-label','Leiste schließen');
+   parts.push(pan);pan.onscroll=()=>{GROSS.sc=pan.scrollTop};requestAnimationFrame(()=>{pan.scrollTop=GROSS.sc})}
+ }
  app.append(...parts);
  // Beim Neuzeichnen bleibt die Reihe der Bauteile dort stehen, wo das Kind hingewischt hat
  const px=ED.mode+ED.cat;pal.scrollLeft=(ED.px||{})[px]||0;pal.onscroll=()=>{(ED.px=ED.px||{})[px]=pal.scrollLeft};
- curRedraw=redraw;requestAnimationFrame(()=>{if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;if(ED.top)topView(ED.cam,true,cv,B);redraw();kick()});
+ curRedraw=redraw;requestAnimationFrame(()=>{camSize(ED,cv);if(!ED.cam)ED.cam=ED.all?fit(cv,B):startCam(cv,B);ED.all=0;if(ED.top)topView(ED.cam,true,cv,B);redraw();kick()});
  // Bewegung: Fahrzeuge, Leute, Ampeln, Tag/Nacht und fallende Blöcke
  let last=0,lastDraw=0,running=false,lastPull=0;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -2104,19 +2146,19 @@ window.bwVisitView=function(B,head){
  const cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bau ansehen');
  // Der eigene Räuber läuft auch beim Besuch durch die Stadt
  let rob=null;for(const k of KIDS)for(const x of lib(k.name))if('v'+x.id===B.id)rob=rob||robIn(k.name,x);if(B.city)simOf(B).rb=rob?{k:'rb',w:rob.k}:null;
- let mov=[];const redraw=()=>{draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
+ let mov=[];const redraw=()=>{camSize(VE,cv);draw(cv,B,VE.cam,redraw,{live:1,night:VE.nv,mov,t:performance.now()})};
  // Im Zoo ein Tier antippen: Steckbrief lesen (kaufen geht beim Besuch nicht)
  const zoo=S.zoo&&(B.gp||{})[S.zoo.g]&&S.zoo.v===B.id?zooBox(B.gp[S.zoo.g],0,null):null,look=(x,y)=>{const m=Zoo.hit(mov,x,y);if(m){S.zoo={g:m.g,a:m.a,w:0,v:B.id};render()}};
  camGesture(cv,()=>VE.cam,redraw,look,()=>{if(B.city&&window.cityTone)cityTone.tap()});
  cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)};
  const zoom=f=>{const c=VE.cam,s=Math.max(.07,Math.min(3,c.s*f));f=s/c.s;c.s=s;c.ox*=f;c.oy*=f;redraw()};
- const bar=h('div',{className:'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
+ const bar=h('div',{className:GROSS.on?'bwzm':'bwbar'},btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...bar.children].forEach((b,i)=>b.setAttribute('aria-label',['Größer','Kleiner'][i]));
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
  if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv)}
- requestAnimationFrame(()=>{if(!VE.cam)VE.cam=startCam(cv,B);if(VE.top)topView(VE.cam,true,cv,B);redraw();kick()});
+ requestAnimationFrame(()=>{camSize(VE,cv);if(!VE.cam)VE.cam=startCam(cv,B);if(VE.top)topView(VE.cam,true,cv,B);redraw();kick()});
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
  function loop(ts){
@@ -2128,7 +2170,9 @@ window.bwVisitView=function(B,head){
   if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
- return [top,B.city?h('div',{className:'bwcv'},cv,topBtn(VE,cv,B,redraw)):cv,...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
+ const tv=B.city?[topBtn(VE,cv,B,redraw)]:[];
+ if(GROSS.on){top.append(...tv);return [h('div',{className:'bwcv gross'},cv,bar,top,grBtn(),h('div',{className:'bwmsg'},...(zoo?[zoo]:[])))]}
+ return [top,h('div',{className:'bwcv'},cv,...tv,grBtn()),...(zoo?[zoo]:[]),h('p',{className:'mut bwhint',textContent:'Ein Finger wischt waagerecht und dreht, zwei Finger zoomen und schieben. Hier kannst du nur schauen, nicht bauen.'}),bar];
 };
 // ---------- Preise, die Eltern ändern können (preise.js) ----------
 for(const [k,name] of [['m','Mathe'],['d','Deutsch'],['e','Englisch'],['s','Sachunterricht und BNT'],['g','Geschichte'],['geo','Geografie']])Preise.add('lohn',k,name,PER[k],v=>{PER[k]=v});
@@ -2148,8 +2192,8 @@ bwDays();
 // Für die Hinweise in der Elterneinstellung (schutz.js)
 window.bwFind=(n,id)=>lib(n).find(B=>B.id===id)||null;
 window.bwPic=(n,id)=>{const B=bwFind(n,id);if(!B)return null;const c=h('canvas',{className:'bwc'});c.setAttribute('aria-label','Bild von '+B.name);requestAnimationFrame(()=>{const rd=()=>{if(c.isConnected)draw(c,B,fit(c,B))};rd();setTimeout(rd,300)});return c};
-let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw)curRedraw()});
+let curRedraw=null;window.addEventListener('resize',()=>{if(S.view==='bau'&&curRedraw&&ED&&ED.cam)curRedraw()});
 // Zurück-Taste in der Android-App
 const ob=window.back;
-window.back=()=>{if(S.view==='post'){go({view:'bau',cl:S.cl,who:S.who,bid:S.bid});return true}if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
+window.back=()=>{if(GROSS.on&&(S.view==='bau'||S.view==='besuchbau')){if(GROSS.auf)GROSS.auf=0;else GROSS.on=0;render();return true}if(S.view==='post'){go({view:'bau',cl:S.cl,who:S.who,bid:S.bid});return true}if(S.view==='bau'){const B=lib(kidName()).find(x=>x.id===S.bid);go({view:B&&!B.city?'werkstatt':'bauwelt',cl:S.cl});return true}if(S.view==='werkstatt'){go({view:'bauwelt',cl:S.cl});return true}if(S.view==='bauwelt'){go({view:'class',cl:S.cl});return true}return ob?ob():false};
 })();
