@@ -364,22 +364,26 @@ function camSize(E,cv){
 // getCam: die Kamera entsteht erst nach dem ersten Zeichnen, deshalb bei jeder Geste frisch holen
 function camGesture(cv,getCam,redraw,onTap,onDown){
  const pts=new Map();let start=null,moved=false,pinch=0,mid=null;
+ // Höchstens einmal je Bildwechsel zeichnen: entweder hier oder in loop(), wer zuerst dran ist (draw löscht cv._neu).
+ // cv._halt = der Finger bewegt die Stadt noch, so lange bleibt es bei der groben Zeichnung
+ const neu=()=>{cv._halt=1;if(cv._neu)return;cv._neu=1;requestAnimationFrame(()=>{if(cv._neu&&cv.isConnected)redraw()})};
+ const los=()=>{if(!pts.size&&cv._halt){cv._halt=0;setTimeout(()=>{if(cv.isConnected)redraw()},170)}};
  const two=()=>{const [a,b]=[...pts.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]};
  const zoomBy=f=>{const cam=getCam();const s=Math.max(.07,Math.min(3,cam.s*f));f=s/cam.s;cam.s=s;cam.ox*=f;cam.oy*=f};
  cv.onpointerdown=e=>{if(onDown)onDown();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pts.size===1){start=[e.offsetX,e.offsetY];moved=false}
   if(pts.size===2){mid=two();pinch=mid[2]}};
  cv.onpointermove=e=>{const o=pts.get(e.pointerId),cam=getCam();if(!o||!cam)return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
-  if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;redraw();return}
+  if(pts.size===2){const [x,y,d]=two();if(pinch){zoomBy(d/pinch);cam.ox+=x-mid[0];cam.oy+=y-mid[1]}mid=[x,y,d];pinch=d;neu();return}
   if(pts.size!==1)return;
   if(!moved){if(Math.hypot(e.offsetX-start[0],e.offsetY-start[1])<9)return;moved=true}
   if(cam.top){const m=N*TILE*cam.s/2,L=v=>Math.max(-m,Math.min(m,v));cam.ox=L(cam.ox+e.offsetX-o[0]);cam.oy=L(cam.oy+e.offsetY-o[1])}   // im Plan schiebt ein Finger
-  else turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);redraw();
+  else turn(cam,(e.offsetX-o[0])/CAM_PX*Q4);neu();
  };
  cv.onpointerup=e=>{
   if(pts.size===1&&!moved&&onTap)onTap(e.offsetX,e.offsetY);
-  pts.delete(e.pointerId);if(!pts.size)pinch=0};
- cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+  pts.delete(e.pointerId);if(!pts.size)pinch=0;los()};
+ cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;los()};
 }
 const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 // Schattierung der Seitenflächen folgt dem Drehwinkel (SHA), damit beim Drehen nichts springt.
@@ -387,7 +391,7 @@ const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 let SHA=0;
 // Zeichnung von oben (cam.top): nur die Oberseiten sind zu sehen
 let TOP=false;
-const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return a+(b-a)*t};
+const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return Math.round((a+(b-a)*t)*200)/200};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
  if(d.p==='haus'&&(f===1||f===2||d.kn==='dach')){if(ctx!==NOP)Haus.face(ctx,o,e1,e2,d,f,f?sideK(f,-.16,-.32):0,sh,false,seed);const q=[o,[o[0]+e1[0],o[1]+e1[1]],[o[0]+e1[0]+e2[0],o[1]+e1[1]+e2[1]],[o[0]+e2[0],o[1]+e2[1]]];
@@ -698,12 +702,26 @@ function siteSign(ctx,x,y,u){
 // Abgedunkelte Bilder für die Nacht (Deko, Figuren) merken: der Helligkeitsfilter ist auf vielen Geräten sehr langsam.
 // fn zeichnet mit dem Fußpunkt bei (0,0); l/t/w/hh = Platz links, oben, Breite, Höhe um diesen Punkt.
 const DARK=new Map();
-function dark(ctx,key,x,y,l,t,w,hh,dpr,q,fn){
+function dark(ctx,key,x,y,l,t,w,hh,dpr,q,fn,f=1){
  key+='|'+q+'|'+dpr;let c=DARK.get(key);
  if(!c){if(DARK.size>250)DARK.clear();const a=document.createElement('canvas');c=document.createElement('canvas');a.width=c.width=Math.max(1,Math.ceil(w*dpr));a.height=c.height=Math.max(1,Math.ceil(hh*dpr));
-  const ax=a.getContext('2d');ax.setTransform(dpr,0,0,dpr,l*dpr,t*dpr);fn(ax);const cx=c.getContext('2d');cx.filter=`brightness(${(1-.6*q).toFixed(2)})`;cx.drawImage(a,0,0);DARK.set(key,c)}
- ctx.drawImage(c,x-l,y-t,c.width/dpr,c.height/dpr);
+  const ax=a.getContext('2d');ax.setTransform(dpr,0,0,dpr,l*dpr,t*dpr);fn(ax);const cx=c.getContext('2d');if(q)cx.filter=`brightness(${(1-.6*q).toFixed(2)})`;cx.drawImage(a,0,0);DARK.set(key,c)}
+ ctx.drawImage(c,x-l*f,y-t*f,c.width/dpr*f,c.height/dpr*f);
 }
+// Lichtschein als fertiges Bild, ein Farbverlauf je Lampe und Bild ist teuer
+let SCHEIN=null;
+const schein=()=>{if(SCHEIN)return SCHEIN;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,220,120,1)');g.addColorStop(1,'rgba(255,220,120,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return SCHEIN=c};
+// Rechtecke [x0,y0,x1,y1], die sich berühren, zusammenfassen
+function merge(L){
+ const o=[];for(let q of L){for(let i=0;i<o.length;i++)if(cross(o[i],q)){const b=o.splice(i,1)[0];q=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])];i=-1}o.push(q)}
+ return o;
+}
+// Bodenplatten, die in der groben Zeichnung aus dem fertigen Bodenbild kommen (siehe boden in draw)
+const platt=a=>{const d=a[3];return !!d&&!a[2]&&!a[6]&&d.k==='c'&&d.hh<=.15&&!d.ml&&!d.hb&&!d.br&&!d.a&&d.p!=='steg'&&d.p!=='heli'};
+// Einfache Würfel zeichnet die grobe Zeichnung ohne den Umweg über face()
+const EIGEN=new Set(['haus','kino','zoo','heli','see','steg','road','rail','xing']);
+const wuerfel=d=>!!d&&d.k==='c'&&!d.hb&&!d.a&&!d.auto&&!EIGEN.has(d.p);
+
 const NOP=(()=>{const o={},f=()=>{};for(const k of ['beginPath','moveTo','lineTo','closePath','fill','stroke','save','restore','transform','fillText'])o[k]=f;return o})();
 const cross=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 // Auf einem flachen Dach (halbe Höhe) liegt der Hubschrauberplatz direkt auf, statt darüber zu schweben
@@ -721,9 +739,9 @@ function scan(B,r){
 // Gibt {pick(x,y)} zurück: was liegt unter diesem Punkt?
 const MAXPX=2.5e6;   // mehr Bildpunkte zeichnen langsame Tablets in der großen Ansicht nicht flüssig
 function draw(cv,B,cam,redraw,fx){
- fx=fx||{};N=B.n||12;CLK=fx.t||0;const n=N,night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
+ fx=fx||{};cv._neu=0;N=B.n||12;CLK=fx.t||0;const n=N,night=fx.night||0,dim=night>.01?`rgba(10,16,52,${(.6*night).toFixed(3)})`:null;
  const W=cv.clientWidth||cv.width,Hh=cv.clientHeight||cv.height,dpr=Math.min(window.devicePixelRatio||1,Math.max(1,Math.sqrt(MAXPX/(W*Hh))));
- if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);if(cv._c)cv._c.ganz=1}
  const top=!!cam.top,th=top?TW:TH,bh=top?0:BH,s=cam.s,r=cam.r,ox=W/2+cam.ox,oy=Hh/2+cam.oy-n*th*s/2;TOP=top;
  // Stufenlos drehen: cam.r = Viertel (0..3), cam.a = Restwinkel (−45° bis +45°) um die Mitte des Bauplatzes.
  // Bis 45° bleiben dieselben Seitenflächen sichtbar, deshalb stimmt die Zeichnung in jedem Winkel.
@@ -750,9 +768,12 @@ function draw(cv,B,cam,redraw,fx){
  const screen=[0,0,W,Hh];
 
  // Himmel in der Nacht, Boden und Rand
- function ground(ctx){
+ function himmel(ctx){
   ctx.clearRect(0,0,W,Hh);
   if(night>.01){ctx.fillStyle=`rgba(8,12,40,${(.85*night).toFixed(3)})`;ctx.fillRect(0,0,W,Hh);ctx.fillStyle=`rgba(255,255,255,${(.8*night).toFixed(3)})`;for(let i=0;i<40;i++)ctx.fillRect(rnd(i)*W,rnd(i+99)*Hh*.6,1.4,1.4)}
+ }
+ function ground(ctx){
+  himmel(ctx);
   ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fillStyle='#86d167';ctx.fill();
   ctx.beginPath();for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2){const [cx,cy]=P(x+.5,y+.5,0),m=TW*s;if(cx>-m&&cx<W+m&&cy>-m&&cy<Hh+m)path(ctx,[P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)])}
   ctx.fillStyle='#7cc95e';ctx.fill();
@@ -777,10 +798,37 @@ function draw(cv,B,cam,redraw,fx){
  const sea=fx.live&&SIM.get(B.id)&&SIM.get(B.id).sea,openS=sea&&sea.open||'',opened=new Set(openS?openS.split(' ').map(k=>k+',0'):[]);
  const dmg=B.dmg||{},site=siteOf(B);
  const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
+ const scheine=(ctx,L,wie='lighter')=>{if(!L.length)return;ctx.save();ctx.globalCompositeOperation=wie;for(const [gx,gy,gr,ga=.75] of L){ctx.globalAlpha=ga*night;ctx.drawImage(schein(),gx-gr,gy-gr,gr*2,gr*2)}ctx.restore()};
+ // Grobe Zeichnung einfacher Würfel: höchstens drei Farbflächen, Fenster und Rand. Die Farben gelten für das ganze Bild,
+ // die Nacht ist schon eingerechnet. Welche Seiten zu sehen sind, steht danach in a[13] (gilt bis zur nächsten Änderung).
+ function flott(ctx){
+  const O=P(0,0,0),ex=sub(P(1,0,0),O),ey=sub(P(0,1,0),O),k1=sideK(1,-.16,-.32),k2=sideK(2,-.16,-.32),lw=Math.max(.6,Math.hypot(ex[0],ex[1])/40),FC=new Map(),nv=.6*night;
+  const mix=(c,al,r,g,b)=>{const q=c.match(/\d+/g);return `rgb(${Math.round(q[0]*(1-al)+r*al)},${Math.round(q[1]*(1-al)+g*al)},${Math.round(q[2]*(1-al)+b*al)})`},nf=c=>dim?mix(c,nv,10,16,52):c;
+  const farben=d=>{const w=k=>{const c=nf(sh('#8fcdf2',k));return [c,night>.01?mix(c,night*.92,255,216,102):c]};return [nf(sh(d.t||d.c,0)),nf(sh(d.c,k1)),nf(sh(d.c,k2)),w(k1),w(k2)]};
+  const q=(x,y,ax,ay,bx,by)=>{ctx.moveTo(x,y);ctx.lineTo(x+ax,y+ay);ctx.lineTo(x+ax+bx,y+ay+by);ctx.lineTo(x+bx,y+by);ctx.closePath()};
+  const f=(x,y,ax,ay,bx,by,c)=>{ctx.beginPath();q(x,y,ax,ay,bx,by);ctx.fillStyle=c;ctx.fill()};
+  return a=>{
+   const [x,y,z,d]=a,hh=d.hh||1,z0=z+a[6];let m=a[13];
+   if(m===undefined){const c=(dx,dy,dz)=>!a[6]&&cov(d,x+dx,y+dy,z+dz);m=a[13]=(hh===1&&c(0,0,1)?0:1)|(hh===1&&c(0,1,0)?0:2)|(hh===1&&c(1,0,0)?0:4)}
+   if(top)m&=1;if(!m)return;
+   let F=FC.get(d);if(!F)FC.set(d,F=farben(d));
+   const p=P(x,y,z0+hh),px=p[0],py=p[1],h=hh*bh*s,L=LOD<2&&LIT[d.p],lx=px+ey[0],ly=py+ey[1],rx=lx+ex[0],ry=ly+ex[1];
+   if(m&1)f(px,py,ex[0],ex[1],ey[0],ey[1],F[0]);
+   if(m&2)f(lx,ly,ex[0],ex[1],0,h,F[1]);
+   if(m&4)f(rx,ry,-ey[0],-ey[1],0,h,F[2]);
+   if(L)for(const w of [1,2]){if(!(m&2*w))continue;const X=w>1?rx:lx,Y=w>1?ry:ly,e=w>1?[-ey[0],-ey[1]]:ex;
+    for(let i=0;i<L.length;i++){const [u0,v0,u1,v1]=L[i],an=!(d.p==='office'&&rnd(x*7+y*13+z*5+i+(w>1?3:0))<.3);f(X+u0*e[0],Y+u0*e[1]+v0*h,(u1-u0)*e[0],(u1-u0)*e[1],0,(v1-v0)*h,F[2+w][an?1:0])}}
+   if(LOD<2){ctx.beginPath();if(m&1)q(px,py,ex[0],ex[1],ey[0],ey[1]);if(m&2)q(lx,ly,ex[0],ex[1],0,h);if(m&4)q(rx,ry,-ey[0],-ey[1],0,h);ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke()}
+  };
+ }
+ // Bauteil mit Umgebung: Straße kennt ihre Ränder, Wasser seine Ufer, Gleise ihre Anschlüsse
+ const teil=(d0,x,y,z,o,wk)=>d0.p==='see'||d0.p==='steg'||opened.has(wk)?seeOf(x,y):d0.hb?d0:d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
  // Blöcke, Figuren, Fahrzeuge und Leute (nach Tiefe sortiert) zeichnen
- function paint(ctx,list){
-  const nq=Math.round(night*10)/10,sprF=nq>0&&'filter' in ctx,glows=[];
-  for(const [x,y,z,d0,fg,o,lf,m,mx,my,wk] of list){
+ // gl = Sammelstelle für Lichtscheine, wenn sie erst später gezeichnet werden sollen
+ function paint(ctx,list,gl){
+  const nq=Math.round(night*10)/10,sprF=nq>0&&'filter' in ctx,glows=gl||[],flink=LOD&&!gl?flott(ctx):null;
+  for(const a of list){
+   const [x,y,z,d0,fg,o,lf,m,mx,my,wk]=a;
    if(m){
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='schiff'||m.k==='klapp'||m.k==='boje'){Schiff[m.k==='schiff'?'ship':m.k==='klapp'?'flap':'buoy'](ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
@@ -791,9 +839,10 @@ function draw(cv,B,cam,redraw,fx){
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
     else if(m.k==='fig')walkFig(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs,o,redraw,fs,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,PF,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='rb')robber(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='geh')walker(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
+   if(flink&&wuerfel(d0)&&!(dmg[wk]||site.cells.has(wk)||site.top.has(wk))){flink(a);continue}
    if(d0&&d0.ml){Muell.piece(ctx,d0.ml.k,...P(mx,my,.1),TW/2*s,night);continue}
    if(d0&&d0.k!=='x'){
-    const d=d0.p==='see'||d0.p==='steg'||opened.has(wk)?seeOf(x,y):d0.hb?d0:d0.p==='road'?roadOf(d0,x,y,z):d0.p==='rail'||d0.p==='xing'?Object.assign({},d0,{rl:Bahn.links(isRail,x,y)}):d0.p==='heli'||d0.p==='piste'?Object.assign({},d0,{q:o%2}):d0;
+    const d=teil(d0,x,y,z,o,wk);
     const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
     if(d0.p==='steg')jetty(ctx,P,x,y,o,night);else if(d0.br&&d.br)railing(ctx,P,x,y,d.p==='road'?!d.ry||d.rx:d.rl[0]||d.rl[2],isSee);
     if(dim&&d.p!=='see'){ctx.fillStyle=dim;for(const t of out){ctx.beginPath();path(ctx,t.poly);ctx.fill()}
@@ -808,12 +857,12 @@ function draw(cv,B,cam,redraw,fx){
     if(d.auto)vehicle(ctx,P,{k:'auto',c:nightC(Haus.AUTO[wk?wk.split(',').reduce((a,b)=>a*5+ +b,0)%Haus.AUTO.length:0],Math.round(night*10)/10)},x+.5,y+.5,z+lf+d.hh,o,0,0,s);
    }else{
     const [cx,cy]=PF(x+.5,y+.5,z+lf),u=TW/2*fs;
-    if(d0){const e=u*.9;if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,...(d0.id==='kran'?[e*2,e*4,e*4,e*4.3]:[e,e*2,e*2,e*2.3]),dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
+    if(d0){const e=u*.9;if(LOD&&d0.id!=='ampel'){const g=Math.pow(1.25,Math.ceil(Math.log(e)/Math.log(1.25)-.01));dark(ctx,'k'+d0.id+g.toFixed(2),cx,cy,...(d0.id==='kran'?[g*2,g*4,g*4,g*4.3]:[g,g*2,g*2,g*2.3]),dpr,sprF?nq:0,x=>sprite(x,d0.id,0,0,g),e/g)}else if(sprF)dark(ctx,d0.id+e.toFixed(2)+(d0.id==='ampel'?Math.floor(CLK/2500)%4:''),cx,cy,...(d0.id==='kran'?[e*2,e*4,e*4,e*4.3]:[e,e*2,e*2,e*2.3]),dpr,nq,x=>sprite(x,d0.id,0,0,e));else sprite(ctx,d0.id,cx,cy,e);const lp=LAMP[d0.id];if(lp&&night>.05)glows.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
     else{const im=figPic(fg,inval),hh=BH*fs*2,w=hh*.8;if(im&&im.complete&&im.naturalWidth){if(sprF)dark(ctx,'f'+im.src+'|'+w.toFixed(1),cx,cy,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh));else ctx.drawImage(im,cx-w/2,cy-hh*.95,w,hh)}}
    }
    if(site.top.has(wk)&&d0){const [cx,cy]=PF(x+.5,y+.5,z+lf+(d0.hh||(d0.k==='x'?0:1)));siteSign(ctx,cx,cy,TW/2*fs)}
   }
-  if(glows.length){ctx.save();ctx.globalCompositeOperation='lighter';for(const [gx,gy,gr,ga=.75] of glows){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);g.addColorStop(0,`rgba(255,220,120,${(ga*night).toFixed(2)})`);g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill()}ctx.restore()}
+  if(!gl)scheine(ctx,glows);
  }
  // Ein Flugzeug am Boden ist breiter als ein Feld: Häuser daneben liegen ganz dahinter oder ganz davor
  const planeDepth=(m,vx,vy,x,y)=>{let K=depth(x,y);if(m.z>1.5)return K;const wx=Math.floor(m.x),wy=Math.floor(m.y);
@@ -846,49 +895,98 @@ function draw(cv,B,cam,redraw,fx){
  if(!fx.live){
   const S0=scan(B,r);V=S0.V;list=visible(S0.items);ground(main);paint(main,list.concat(dyn).sort(byDepth));
  }else{
-  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,top,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0;
+  // Ebenen: g = Boden, s = fertiges Bild ohne Bewegliches, t = neues scharfes Bild (entsteht in Stücken), m = nur das Bewegliche
+  const C=cv._c=cv._c||{},now=performance.now(),ck=[s,ox,oy,r,ga,top,W,Hh,dpr,night,n].join(),ph=Math.floor(CLK/2500)%4,far=s<.22,still=s<.16?1:0,um=Math.floor(Date.now()/6e4);
   const layer=k=>{const c=C[k]=C[k]||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return x};
+  const kopie=(ctx,c)=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(c,0,0);ctx.restore()};
   // Ausschnitt q genau neu aufbauen: Boden aus der Zwischenebene, darüber alles, was hineinragt
   const patch=(ctx,q,L)=>{const x0=Math.max(0,Math.floor(q[0]*dpr)),y0=Math.max(0,Math.floor(q[1]*dpr)),w=Math.min(cv.width,Math.ceil(q[2]*dpr))-x0,hh=Math.min(cv.height,Math.ceil(q[3]*dpr))-y0;if(w<=0||hh<=0)return;
    const R=[x0/dpr,y0/dpr,(x0+w)/dpr,(y0+hh)/dpr];ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.clearRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);
-   ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore()};
-  const ml=Muell.list(B),fresh=C.B!==B||C.bt!==B.t||C.ml!==ml||C.drop!==dropK||C.r!==r||C.n!==n||C.site!==site.sig||C.open!==openS;
-  let old=null;
-  if(fresh){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;const S0=scan(B,r);C.V=S0.V;C.all=S0.items;C.dropIt=null;
-   C.snap=new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]));
-   if(dropK)C.all=C.all.filter(a=>a[10]!==dropK||(C.dropIt=a,false))}
+   ctx.drawImage(C.g,x0,y0,w,hh,R[0],R[1],R[2]-R[0],R[3]-R[1]);paint(ctx,L.filter(a=>cross(mbox(a),R)));ctx.restore();C.ganz=1};
+  // Bodenbild für die grobe Zeichnung: Wiese und Wasser (0), Straßen und Wege (1) flach von oben. Beim Drehen wird nur noch
+  // dieses Bild verzerrt, statt jedes Feld einzeln zu zeichnen. Br = Blickrichtung, in der es entstanden ist.
+  const boden=()=>{
+   const z=Math.max(8,Math.min(48,Math.floor(1536/n))),PB=(x,y)=>[x*z,y*z],L=LOD,T=TOP;C.bo=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=n*z;return c});C.Br=r;LOD=0;TOP=true;
+   const [w,st]=C.bo.map(c=>c.getContext('2d'));w.fillStyle='#86d167';w.fillRect(0,0,n*z,n*z);w.fillStyle='#7cc95e';for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2)w.fillRect(x*z,y*z,z,z);
+   w.fillStyle='rgba(0,0,0,.42)';for(let i=0;i<=n;i++){w.fillRect(i*z-z/80,0,z/40,n*z);w.fillRect(0,i*z-z/80,n*z,z/40)}
+   for(const a of C.all)if(platt(a)){const [x,y,q,d0,,o,,,,,wk]=a,d=teil(d0,x,y,q,o,wk);if(d.nq)d.nq=0;part(d.p==='see'?w:st,PB,x,y,q,d,o,x*31+y*17+q*7,()=>false)}
+   LOD=L;TOP=T};
+  const grob=ctx=>{
+   if(!C.bo)boden();
+   himmel(ctx);const dz=.4,quad=(c,...L)=>{ctx.beginPath();path(ctx,L);ctx.fillStyle=c;ctx.fill()};
+   const E=(x,y,z)=>{const [u,v]=rotc(x,y,(4-C.Br)%4);return P(...rotc(u,v,r),z)};
+   C.bo.forEach((c,i)=>{const z=i&&!top?.11:0,o=E(0,0,z),u=sub(E(n,0,z),o),v=sub(E(0,n,z),o);ctx.save();ctx.imageSmoothingQuality=TILE*s*dpr*n<c.width*.6?'medium':'low';ctx.transform(u[0]/c.width,u[1]/c.width,v[0]/c.width,v[1]/c.width,o[0],o[1]);ctx.drawImage(c,0,0);ctx.restore()});
+   const rand=[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)];
+   if(!top){quad(sh('#8b5a2b',sideK(1,-.16,-.32)),P(0,n,0),P(n,n,0),P(n,n,-dz),P(0,n,-dz));quad(sh('#8b5a2b',sideK(2,-.16,-.32)),P(n,n,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz))}
+   if(dim)quad(dim,...(top?rand:[P(0,0,.11),P(n,0,.11),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,.11)]));
+   if(top){ctx.beginPath();path(ctx,rand);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=Math.max(2,5*s);ctx.stroke()}
+   paint(ctx,C.list)};
+  const ml=Muell.list(B),anders=C.B!==B||C.bt!==B.t||C.ml!==ml||C.drop!==dropK||C.n!==n||C.site!==site.sig||C.open!==openS;
+  let fresh=anders||C.r!==r,old=null;
+  if(fresh){
+   if(anders){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;C.sc={};C.bo=null;C.frisch=now}
+   // Für jede der vier Blickrichtungen nur einmal nachsehen, was in der Stadt steht
+   let q=C.sc[r];if(!q){const S0=scan(B,r);q=C.sc[r]={V:S0.V,all:S0.items,dropIt:null,
+     snap:new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]))};
+    if(dropK)q.all=q.all.filter(a=>a[10]!==dropK||(q.dropIt=a,false))}
+   C.V=q.V;C.all=q.all;C.snap=q.snap;C.dropIt=q.dropIt}
   V=C.V;C.B=B;C.bt=B.t;C.ml=ml;C.site=site.sig;C.open=openS;C.drop=dropK;C.r=r;C.n=n;
-  const settled=C.lod&&now-C.at>150;
-  let full=C.ck!==ck||settled;
-  if(full||fresh)C.list=visible(C.all);
+  const settled=C.lod&&!cv._halt&&now-C.at>150;
+  let full=C.ck!==ck||fresh&&(!!C.lod||!old);
   if(!full&&fresh){
-   const chg=[];if(old){for(const [k,v] of C.snap)if(old.get(k)!==v)chg.push(k);for(const k of old.keys())if(!C.snap.has(k))chg.push(k)}
-   if(!old)full=true;
-   else if(chg.length){let q=null;for(const k of chg){const [x,y,z]=k.replace('f','').split(',').map(Number),[vx,vy]=rot(x,y,r),b=box([vx,vy,z,{id:'laterne'},0,0,0]),m=54*s;
+   C.list=visible(C.all);
+   const chg=[];for(const [k,v] of C.snap)if(old.get(k)!==v)chg.push(k);for(const k of old.keys())if(!C.snap.has(k))chg.push(k);
+   if(chg.length){let q=null;for(const k of chg){const [x,y,z]=k.replace('f','').split(',').map(Number),[vx,vy]=rot(x,y,r),b=box([vx,vy,z,{id:'laterne'},0,0,0]),m=54*s;
      q=q?[Math.min(q[0],b[0]-m),Math.min(q[1],b[1]-m),Math.max(q[2],b[2]+m),Math.max(q[3],b[3]+m)]:[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
-    LOD=C.lod||still;patch(layer('s'),q,C.list);LOD=0}
+    LOD=still;patch(layer('s'),q,C.list);LOD=0}
   }
+  const wieder=()=>{clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},C.job?45:170)};
   if(full){
-   C.lod=C.ck&&!settled&&C.cost>20?far?2:1:0;LOD=C.lod||still;C.at=now;C.ck=ck;C.ph=ph;
-   ground(layer('g'));const x=layer('s');x.clearRect(0,0,W,Hh);x.drawImage(C.g,0,0,W,Hh);paint(x,C.list);
-   LOD=0;if(C.lod){clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},170)}else C.cost=performance.now()-now;
-  }else if(C.ph!==ph){C.ph=ph;const x=layer('s');LOD=C.lod||still;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=0}
+   C.lod=C.ck&&(C.cost>12||C.lod)?far?2:1:0;C.job=null;C.at=now;C.ck=ck;C.ganz=1;
+   if(C.lod){LOD=C.lod;C.list=visible(C.all.filter(a=>!platt(a)));grob(layer('s'));LOD=0;wieder()}
+   else{LOD=still;C.list=visible(C.all);C.ph=ph;C.um=um;ground(layer('g'));const x=layer('s');kopie(x,C.g);paint(x,C.list);LOD=0;C.cost=performance.now()-now}
+  }else if(settled){
+   // Das scharfe Bild entsteht in kleinen Stücken über mehrere Bilder, damit nach dem Drehen nichts hängt
+   let J=C.job;LOD=still;
+   if(!J){J=C.job={list:visible(C.all),i:0,gl:[],ms:0,ph,um};ground(layer('g'));kopie(layer('t'),C.g)}
+   else{const x=layer('t');do{paint(x,J.list.slice(J.i,J.i+24),J.gl);J.i+=24}while(J.i<J.list.length&&performance.now()-now<12)
+    J.ms+=performance.now()-now;
+    if(J.i>=J.list.length){scheine(x,J.gl);[C.s,C.t]=[C.t,C.s];C.list=J.list;C.lod=0;C.job=null;C.cost=J.ms;C.ph=J.ph;C.um=J.um;C.ganz=1}}
+   LOD=0;if(C.lod)wieder();
+  }else if(!C.lod&&C.ph!==ph){C.ph=ph;const x=layer('s');LOD=still;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=0}
+  // Ruhige Zeit nutzen: Bodenbild für das nächste Drehen vorbereiten
+  else if(!C.lod&&!C.bo&&C.cost>12&&now-C.frisch>600)boden();
   // Turmuhren zeigen die echte Uhrzeit: jede Minute neu zeichnen, auch wenn die Bewegungen ausgeschaltet sind
-  const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr'),um=Math.floor(Date.now()/6e4);
-  if(uhren.length){if(!full&&C.um!==um){const x=layer('s');LOD=C.lod||still;for(const a of uhren)patch(x,box(a),C.list);LOD=0}
-   if(C.um!==um||!C.tu){clearTimeout(C.tu);C.tu=setTimeout(()=>{C.tu=0;if(cv.isConnected&&redraw)redraw()},6e4-Date.now()%6e4+50)}}
-  C.um=um;
-  if(C.dropIt){const a=C.dropIt.slice();a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
-  main.clearRect(0,0,W,Hh);main.drawImage(C.s,0,0,W,Hh);
-  // Steht etwas davor, wird der Ausschnitt neu aufgebaut, sonst kommt das Bewegliche einfach obendrauf
-  dyn.sort(byDepth);let all=null;LOD=C.lod||still;
-  for(const a of dyn){const q=mbox(a);if(!cross(q,screen))continue;
-   const front=b=>(b[11]>a[11]||b[11]===a[11]&&b[2]>a[2]||night>.05&&b[3]&&LAMP[b[3].id])&&!(b[3]&&b[3].hh<=.15)&&cross(b[12],q);
+  if(!C.lod){const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr');
+   if(uhren.length){if(C.um!==um){const x=layer('s');LOD=still;for(const a of uhren)patch(x,box(a),C.list);LOD=0}
+    if(C.um!==um||!C.tu){clearTimeout(C.tu);C.tu=setTimeout(()=>{C.tu=0;if(cv.isConnected&&redraw)redraw()},6e4-Date.now()%6e4+50)}}
+   C.um=um}
+  if(C.dropIt){const a=C.dropIt.slice(0,11);a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
+  // Bewegliches kommt auf eine eigene durchsichtige Ebene. Was davor steht, wird dort wieder ausgeschnitten. So muss von den
+  // Gebäuden nichts neu gezeichnet werden, und auf dem Bildschirm ändern sich nur die Stellen, an denen sich etwas bewegt.
+  dyn.sort(byDepth);LOD=C.lod||still;
+  const mc=layer('m'),px=q=>[Math.max(0,Math.floor(q[0]*dpr)-6),Math.max(0,Math.floor(q[1]*dpr)-6),Math.min(cv.width,Math.ceil(q[2]*dpr)+6),Math.min(cv.height,Math.ceil(q[3]*dpr)+6)];
+  const D=[];for(const a of dyn){const q=mbox(a);if(cross(q,screen))D.push([a,q,px(q)])}
+  const jetzt=D.map(e=>e[2]),alles=C.ganz||top||dyn.some(a=>a[7]&&a[7].label),R=merge(jetzt.concat(C.vor||[]));
+  mc.save();mc.setTransform(1,0,0,1,0,0);if(C.mw!==cv.width+'x'+cv.height)mc.clearRect(0,0,cv.width,cv.height);else for(const q of R)mc.clearRect(q[0],q[1],q[2]-q[0],q[3]-q[1]);mc.restore();C.mw=cv.width+'x'+cv.height;
+  const huelle=a=>{const [x,y,z,d]=a,z0=z+a[6],z1=z0+(d.hh||1);mc.beginPath();path(mc,[P(x,y,z1),P(x+1,y,z1),P(x+1,y,z0),P(x+1,y+1,z0),P(x,y+1,z0),P(x,y+1,z1)]);mc.fillStyle='#000';mc.fill()};
+  for(const [a,q,p] of D){
    // Ganze große Stadt im Bild: Autos sind nur wenige Punkte groß, da reicht „verdeckt oder nicht“
-   if(far&&a[7]&&a[7].k!=='feuer'){if(top){paint(main,[a]);continue}const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(!C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))paint(main,[a]);continue}
-   if(C.list.some(front))patch(main,q,all=all||C.list.concat(dyn).sort(byDepth));else paint(main,[a])}
+   if(far&&a[7]&&a[7].k!=='feuer'&&!top){const mx=(q[0]+q[2])/2,my=(q[1]+q[3])/2;if(C.list.some(b=>b[11]>a[11]&&b[3]&&b[3].k!=='x'&&!(b[3].hh<=.15)&&mx>b[12][0]+4*s&&mx<b[12][2]-4*s&&my>b[12][1]+18*s&&my<b[12][3]))continue}
+   mc.save();mc.beginPath();mc.rect(p[0]/dpr,p[1]/dpr,(p[2]-p[0])/dpr,(p[3]-p[1])/dpr);mc.clip();paint(mc,[a]);
+   if(!far||!a[7]||a[7].k==='feuer'){
+    const G=[];if(night>.05)for(const b of C.list)if(b[3]&&LAMP[b[3].id]&&cross(b[12],q)){const lp=LAMP[b[3].id],[cx,cy]=PF(b[0]+.5,b[1]+.5,b[2]+b[6]),u=TW/2*fs;if(lp[2])G.push([cx+lp[0]*u*.9,cy+lp[1]*u*.9,lp[2]*u*1.6])}
+    scheine(mc,G,'source-atop');
+    mc.globalCompositeOperation='destination-out';const L=LOD;LOD=2;
+    for(const b of C.list)if((b[11]>a[11]||b[11]===a[11]&&b[2]>a[2])&&!(b[3]&&b[3].hh<=.15)&&cross(b[12],q)){if(b[3]&&b[3].k==='c'&&!b[3].hb&&!b[3].a)huelle(b);else paint(mc,[b],[])}
+    LOD=L}
+   mc.restore()}
+  main.save();main.setTransform(1,0,0,1,0,0);
+  if(alles){main.clearRect(0,0,cv.width,cv.height);main.drawImage(C.s,0,0)}
+  for(const q of alles?merge(jetzt):R){const [x,y]=q,w=q[2]-x,hh=q[3]-y;if(w<=0||hh<=0)continue;if(!alles){main.clearRect(x,y,w,hh);main.drawImage(C.s,x,y,w,hh,x,y,w,hh)}main.drawImage(C.m,x,y,w,hh,x,y,w,hh)}
+  main.restore();C.vor=jetzt;C.ganz=dyn.some(a=>a[7]&&a[7].label)?1:0;
   LOD=0;
-  list=C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
+  list=C.lod?null:C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
  // Schilder der verbundenen Stadt ganz oben, damit man sie immer lesen kann
  for(const a of dyn)if(a[7]&&a[7].label)Bahn.label(main,P(a[8],a[9],a[7].z+(a[7].k==='tor'?.95:.75)),a[7].label,s);
@@ -898,7 +996,7 @@ function draw(cv,B,cam,redraw,fx){
  // Boden: aus dem Punkt das Feld zurückrechnen
  const field=(px,py)=>{const a=(px-ox)/(TW/2*s),b=(py-oy)/(th/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);return x>=0&&y>=0&&x<n&&y<n?[x,y]:null};
  return {pick(px,py){
-  V=VV;
+  V=VV;if(!list)list=visible(cv._c.dropIt?cv._c.all.concat([cv._c.dropIt]):cv._c.all);   // nach der groben Zeichnung
   if(top){   // Plan: das oberste Teil im angetippten Feld
    for(const a of list)if(a[3]&&a[3].ml){const [cx,cy]=P(a[8],a[9],.1);if(Math.hypot(px-cx,py-cy)<Math.max(10,TILE*s*.4))return {c:[a[0],a[1],0],n:null,ml:a[3].ml}}
    const g=field(px,py);if(!g)return null;let b=null;for(const a of list)if(a[0]===g[0]&&a[1]===g[1]&&!(a[3]&&a[3].ml)&&(!b||a[2]>b[2]))b=a;
@@ -2104,7 +2202,7 @@ window.bwRender=function(app){
   if(B.city&&moving){evTick(ts);mailTick(n,B,ts,say)}
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
-  if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
+  if(cv._neu||ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
 };
@@ -2167,7 +2265,7 @@ window.bwVisitView=function(B,head){
   if(VE.nv!==VE.nt)VE.nv=moving?(VE.nt>VE.nv?Math.min(VE.nt,VE.nv+dt/1.2):Math.max(VE.nt,VE.nv-dt/1.2)):VE.nt;
   if(B.city)mov=moving||!mov.length?simStep(B,moving?dt:0,B.wf):mov;
   const busy=(B.city&&moving)||VE.nv!==VE.nt;
-  if(ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
+  if(cv._neu||ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
   if(busy)requestAnimationFrame(loop);else running=false;
  }
  const tv=B.city?[topBtn(VE,cv,B,redraw)]:[];
