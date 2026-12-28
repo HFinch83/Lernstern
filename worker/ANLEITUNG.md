@@ -66,3 +66,18 @@ Solange der alte Worker läuft, bucht die App mit eingeschaltetem Geräte-Sync n
 Cloudflare KV erlaubt kostenlos 1000 Schreibzugriffe am Tag für alle Geräte zusammen (Neustart um 0 Uhr UTC). Die App lädt deshalb die erste Änderung gleich hoch und danach Sterne, Stadt und Bauwelt je höchstens jede Minute, außerdem beim Verlassen der App. Nach 150 Uploads an einem Tag wartet ein Gerät 5 Minuten, nach 250 Uploads 20 Minuten. „Online“ beim Besuch wird je Kind höchstens alle 5 Minuten gespeichert.
 
 Ist das Limit trotzdem erreicht, bleibt alles auf dem Gerät gespeichert und wird später abgeglichen. Dafür die neue `worker.js` hochladen (wie oben). Alte Apps laufen damit weiter.
+
+## Umzug auf D1 (höheres Tageslimit)
+
+Mit der neuen `worker.js` kann der Worker statt in KV in einer D1-Datenbank speichern. Dort sind kostenlos 100.000 geschriebene Zeilen am Tag erlaubt statt 1000 Schreibzugriffe. Ein Upload schreibt eine Zeile. Die App bleibt gleich.
+
+Am besten machen, wenn gerade niemand spielt:
+
+1. Cloudflare-Dashboard → **Workers & Pages** → `lernstern-sync` → **Edit code** → alles durch die neue `worker.js` ersetzen → **Deploy**. Bis Schritt 3 läuft alles weiter wie bisher über KV.
+2. Seite **D1 SQL database** → **Create Database**, Name `lernstern` → **Create**.
+3. **Workers & Pages** → `lernstern-sync` → **Bindings** → **Add binding** → **D1 database**. Variablenname **`DB`**, Datenbank `lernstern` → **Add binding**.
+
+Die Tabelle legt der Worker selbst an. Alte Daten holt er beim ersten Zugriff aus KV.
+
+- Die KV-Bindung `KV` und den Namespace nicht löschen: Was noch nicht umgezogen ist, liegt nur dort.
+- Die Bindung `DB` danach nicht mehr entfernen: Der Worker würde sonst wieder den alten Stand aus KV benutzen.

@@ -5,3 +5,9 @@ compatibility_date = "2025-01-01"
 [[kv_namespaces]]
 binding = "KV"
 id = "HIER_DIE_KV_ID_EINTRAGEN"
+
+# Optional, für das höhere Tageslimit (siehe ANLEITUNG.md, „Umzug auf D1“)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "lernstern"
+# database_id = "HIER_DIE_D1_ID_EINTRAGEN"
