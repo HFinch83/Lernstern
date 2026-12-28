@@ -118,7 +118,7 @@ window.render=function(){
    const row=document.createElement('div');row.className='a-row';row.setAttribute('aria-hidden','true');
    for(let i=0;i<tot;i++){const s=document.createElement('span');s.textContent='⭐';if(i>=S.neu)s.className='off';s.style.setProperty('--d',(.15+i*.09)+'s');row.append(s)}
    h1.after(row)}
-  if(S.right>=8)setTimeout(()=>rain(S.right===tot?46:30,['⭐','✨','🎉','⭐','🌟']),500);
+  if(S.right>=.8*tot)setTimeout(()=>rain(S.right===tot?46:30,['⭐','✨','🎉','⭐','🌟']),500);
  }
  // Figur bauen: geänderte Figur hüpft kurz
  if(S.view==='figur'){const bx=app.querySelector('.fbox .big'),h=bx?bx.innerHTML:'';if(bx&&!fresh&&h!==lastFig)bx.classList.add('a-pop');lastFig=h}else lastFig='';

@@ -92,9 +92,11 @@ const qid=(n,key,d)=>n.toLowerCase()+key+'_'+dIdx(d);
 const qsum=id=>{let t=0;for(const v in (D.mq||{}))t+=((D.mq[v])||{})[id]||0;return t};
 const qCount=(n,key)=>{const id=qid(n,key,today());return Math.max(0,qsum(id)-((D.mqb||{})[id]||0))};
 const todayN=n=>keysOf(n).reduce((a,k)=>a+qCount(n,k),0);
-function motGoal(){let best=null;for(const dv in (D.mg||{}))for(const k in D.mg[dv]){if(k[0]!=='g')continue;const v=+k.slice(1),t=D.mg[dv][k];if(!best||t>best.t||(t===best.t&&v>best.v))best={v,t}}return best?best.v:(M.goal||10)}
+function goalNow(){let best=null;for(const dv in (D.mg||{}))for(const k in D.mg[dv]){if(k[0]!=='g')continue;const v=+k.slice(1),t=D.mg[dv][k];if(!best||t>best.t||(t===best.t&&v>best.v))best={v,t}}return best}
+function motGoal(){const b=goalNow();return b?b.v:(M.goal||10)}
 const motDone=n=>todayN(n)>=motGoal();
-function setGoal(v){const t=Math.floor((Date.now()-MEP)/600000);D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+v]=Math.max(t,D.mg[dev]['g'+v]||0);M.goal=v;saveD();save()}
+// Die neue Wahl muss jünger sein als die letzte, auch innerhalb derselben 10 Minuten. Sonst gewinnt das größere Ziel
+function setGoal(v){const b=goalNow(),t=Math.max(Math.floor((Date.now()-MEP)/600000),b&&b.v!==v?b.t+1:0);D.mg=D.mg||{};D.mg[dev]=D.mg[dev]||{};D.mg[dev]['g'+v]=Math.max(t,D.mg[dev]['g'+v]||0);M.goal=v;saveD();save()}
 // alte Tage aus dem Zähler entfernen (Sync-Server behält ohnehin nur die letzten Tage)
 function pruneMq(){const cut=dIdx(today())-2,cut60=dIdx(today())-60;for(const dv in (D.mq||{}))for(const k in D.mq[dv])if(+k.split('_').pop()<cut)delete D.mq[dv][k];for(const k in (D.mqb||{}))if(+k.split('_').pop()<cut)delete D.mqb[k];for(const sec of ['gs','gu'])for(const k in (D[sec]||{}))if(+k.split('_').pop()<cut60)delete D[sec][k]}
 // Tagesziel erreicht (Serie): gs = Zeit der letzten Erreichung, gu = Zeit der letzten Rücknahme durch Zurücksetzen. Erreicht = gs > gu.
@@ -223,7 +225,7 @@ window.motClass=function(n){
 };
 // Ergebnisseite: Tagesziel, Serie, neue Abzeichen
 window.motEnd=function(n,right,total){
- if(right===total)M.perf[n]=(M.perf[n]||0)+1;save();
+ if(right===total&&total>=N)M.perf[n]=(M.perf[n]||0)+1;save();
  const nw=checkBadges(n),out=[],s=streak(n),G=motGoal(),cnt=todayN(n);
  let say=null;
  if(S.goalNow){say=s>1?`Tagesziel geschafft! 🔥 ${s} Tage in Folge!`:'Tagesziel geschafft! 🎯'}

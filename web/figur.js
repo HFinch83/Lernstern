@@ -13,8 +13,8 @@ st.textContent=`.fbox{display:flex;gap:12px;align-items:center;justify-content:c
 .ftabs .on,.fsw .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .fgrid button{padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.15}
-.fgrid button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.fgrid svg{width:70px;height:70px;display:block}
-.fgrid.kit{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.fgrid.kit svg{width:104px;height:130px;border-radius:10px}.fgrid button:disabled{opacity:.45}.fgrid .lk{color:var(--star);font-weight:700}
+.fgrid button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.fgrid button>div svg{width:70px;height:70px;display:block}
+.fgrid.kit{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.fgrid.kit button>div svg{width:104px;height:130px;border-radius:10px}.fgrid button:disabled{opacity:.45}.fgrid .lk{color:var(--star);font-weight:700}
 .fsw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.fsw button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:.8rem}
 .fsw button:disabled{opacity:.35}.fnew{background:var(--card);border:2px solid var(--star);border-radius:14px;padding:10px 12px;margin:10px 0}`;
 document.head.append(st);
