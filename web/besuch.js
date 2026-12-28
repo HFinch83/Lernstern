@@ -135,5 +135,5 @@ st.textContent=`.bsbox{margin-top:12px}.bsbox>button{width:100%;margin-top:8px}.
 document.head.append(st);
 
 const ob=window.back;
-window.back=()=>{if(S.view==='besuchbau'){go({view:'besuch',cl:S.cl});return true}if(S.view==='besuch'){go({view:'bauwelt',cl:S.cl});return true}return ob?ob():false};
+window.back=()=>{if(S.view==='besuchbau'&&!document.body.classList.contains('bwgr')){go({view:'besuch',cl:S.cl});return true}if(S.view==='besuch'){go({view:'bauwelt',cl:S.cl});return true}return ob?ob():false};
 })();
