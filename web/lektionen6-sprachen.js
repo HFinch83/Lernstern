@@ -217,7 +217,7 @@ L('Adjektive steigern',[
  [`Vergleichen: größer als heißt ${e('bigger than')}. So groß wie heißt ${e('as big as')}.`,pr([['bigger than','größer als'],['as big as','so groß wie']])]],
  sort('Wie wird das Adjektiv gesteigert?',['-er / -est','more / most'],[['big',0],['interesting',1],['tall',0],['expensive',1],['happy',0],['beautiful',1]],'Kurz oder lang? Zähle die Silben.','The best!'),
  ['big – bigger – biggest<br>more … – most …','than = als, as … as = so … wie'],
- [[1,'Es ist ein langes Adjektiv. Nimm „more“.'],[4,'bad ist eine Ausnahme: bad, worse, …']]);
+ [[1,'Es ist ein langes Adjektiv. Nimm „more“.'],[4,'Das Adjektiv ist lang, und davor steht „the“. Du brauchst die höchste Stufe.']]);
 L('Mehrzahl, Genitiv und Artikel',[
  [`Die Mehrzahl hat meistens ein s. Nach x, s, sh und ch kommt es: ${e('boxes.')} Aus y wird ies: ${e('babies.')}`,pr([['box','boxes'],['baby','babies']])],
  [`Besondere Formen: ${e('one child, two children.')} ${e('one woman, two women.')} ${e('one man, two men.')}`,pr([['child','children'],['woman','women'],['man','men']])],

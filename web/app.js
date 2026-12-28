@@ -211,7 +211,7 @@ function gend(ok,text,quiet){
  go({view:'gend',ok,cl:o.cl,who:o.who,kind:o.view,id:o.id,title:o.title,fach:o.fach,gain:o.gain,text,tries:ok?0:(o.tries||1)-1});
 }
 function tick(){
- if(!GAMEV.includes(S.view))return;
+ if(!GAMEV.includes(S.view)||S.aus)return;   // aus = letzte Aufgabe ist beantwortet, die Uhr steht
  const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
  if(tEl)tEl.textContent='⏱ '+left+' s';
  if(left<=0)gend(false,'Die Zeit ist abgelaufen.');
@@ -223,14 +223,14 @@ function mclick(i){
   S.moves++;const [a,b]=S.open;
   if(S.cards[a].p===S.cards[b].p){
    sound(true);S.done.push(a,b);S.open=[];const p=S.pairs[S.cards[a].p];gearn(p[0],p[1],S.fach);
-   if(S.done.length===S.cards.length){const m=S.moves,st=S;render();setTimeout(()=>{if(S===st)gend(true,`Alle Paare in ${m} Zügen.`,true)},700);return}
+   if(S.done.length===S.cards.length){S.aus=1;const m=S.moves,st=S;render();setTimeout(()=>{if(S===st)gend(true,`Alle Paare in ${m} Zügen.`,true)},700);return}
   }else{sound(false);S.lock=true;const st=S;setTimeout(()=>{if(S!==st)return;if(S.moves>=Profi.REGEL.mem.zug){gend(false,'Zu viele Züge.',true);return}S.open=[];S.lock=false;render()},800)}
  }
  render();
 }
 function bans(o){
  if(S.view!=='blitz'||S.given!==null)return;
- const ok=o===S.q.a,G=Profi.REGEL.blitz;S.given=o;sound(ok);if(ok){S.score++;gearn(S.q.q,S.q.a,S.fach)}else S.err++;render();
+ const ok=o===S.q.a,G=Profi.REGEL.blitz;S.given=o;sound(ok);if(ok){S.score++;gearn(S.q.q,S.q.a,S.fach)}else S.err++;if(S.score>=G.n)S.aus=1;render();
  const st=S;setTimeout(()=>{if(S!==st)return;
   if(S.err>G.err){gend(false,'Zu viele Fehler.',true);return}
   if(S.score>=G.n){gend(true,`${S.score} Aufgaben richtig gelöst.`,true);return}
@@ -238,7 +238,7 @@ function bans(o){
 }
 function sclick(c){
  if(S.given!==null)return;
- const it=S.items[S.i],ok=c===it.c;S.given=c;sound(ok);if(ok){S.score++;gearn(S.id+' '+it.w,it.c,S.fach)}else S.err++;render();
+ const it=S.items[S.i],ok=c===it.c;S.given=c;sound(ok);if(ok){S.score++;gearn(S.id+' '+it.w,it.c,S.fach)}else S.err++;if(S.i>=S.items.length-1)S.aus=1;render();
  const st=S;setTimeout(()=>{if(S!==st)return;
   if(S.err>Profi.REGEL.sort.err){gend(false,'Zu viele Fehler.',true);return}
   S.i++;S.given=null;
@@ -250,7 +250,7 @@ function wtile(id){
  const word=S.ws[S.i][0];
  if(S.used.length===word.length){
   const built=S.used.map(u=>S.tiles.find(t=>t.id===u).ch).join(''),ok=built===word;
-  sound(ok);if(ok){S.correct++;gearn(S.ws[S.i][1],word,S.ws[S.i][2])}else S.err++;S.res=ok?'ok':'no';render();
+  sound(ok);if(ok){S.correct++;gearn(S.ws[S.i][1],word,S.ws[S.i][2])}else S.err++;S.res=ok?'ok':'no';if(S.i>=S.ws.length-1)S.aus=1;render();
   const st=S;setTimeout(()=>{if(S!==st)return;
    if(S.err>Profi.REGEL.word.err){gend(false,'Zu viele Fehler.',true);return}
    S.i++;
@@ -468,7 +468,7 @@ function render(){
    const n=btn('Weiter →',next,'pri');n.style.width='100%';f.setAttribute('role','status');app.append(f,n)}
  }else{
   list.append(btn('Noch eine Runde',()=>start(S.cl,S.id,S.name,S.t),'pri'),btn('Anderes Fach',()=>go({view:'class',cl:S.cl})));
-  app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=8?'Super gemacht! 🏆':S.right>=5?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
+  app.append(h('h1',{textContent:`${S.right} von ${S.qs.length} richtig`}),h('p',{textContent:S.right>=.8*S.qs.length?'Super gemacht! 🏆':S.right>=.5*S.qs.length?'Gut! Übung macht den Meister. 💪':'Dranbleiben – beim nächsten Mal klappt mehr. 🌱'}));
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.neu,t)}if(S.nw)app.append(S.nw);
   if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.id):null;if(S.bwn)app.append(S.bwn);

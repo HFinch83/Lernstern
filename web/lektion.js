@@ -219,7 +219,7 @@ function probe(L,app){
  const letzte=S.k===ps.length-1;
  if(letzte){if(S.lohn===undefined)S.lohn=bwLek(wer(),lekQ(keyOf(S.cl,S.id,S.t)));
   app.append(h('p',{className:'lkfin',textContent:'🎓 Lektion geschafft!'+(S.lohn?` Du bekommst ${muenzen(S.lohn)} 🪙`:'')}))}
- const w=letzte&&L.ende?btn(L.ende[0],L.ende[1],'pri'):letzte?btn(`✏️ Jetzt die ${N} Fragen 🪙`,()=>start(S.cl,S.id,S.name,S.t),'pri'):btn('Weiter ▶',()=>{S.k++;render()},'pri');w.style.width='100%';app.append(w);
+ const w=letzte&&L.ende?btn(L.ende[0],L.ende[1],'pri'):letzte?btn(`✏️ Jetzt die ${S.id==='m'||L.fragen?N:Math.min(N,T[S.id][S.t].length)} Fragen 🪙`,()=>start(S.cl,S.id,S.name,S.t),'pri'):btn('Weiter ▶',()=>{S.k++;render()},'pri');w.style.width='100%';app.append(w);
 }
 
 window.lekRender=function(app){
