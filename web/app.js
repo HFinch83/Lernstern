@@ -145,7 +145,7 @@ async function syncNow(){
  }catch(e){syncMsg='Kein Abgleich möglich (offline?)'}
  syncBusy=false;
  if(syncAgain){syncAgain=false;schedSync(2500)}
- if(['home','class','games','syncset','parent','bauwelt','badges','boerse'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
+ if(['home','class','games','syncset','parent','bauwelt','badges','boerse','auftrag'].includes(S.view)||neuP&&['bau','topics'].includes(S.view))render();
 }
 let S={view:'home'};
 const KIDS=[{name:'Johannes',cl:6,img:'img/johannes.jpg'},{name:'Alexander',cl:3,img:'img/alexander.jpg'}];
@@ -180,7 +180,7 @@ function answer(v){
  if(ok)S.right++;
  // Eine wiederholte Aufgabe bringt nichts mehr
  if(!S.old){
-  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q,S.id)}
+  if(ok){S.neu++;addStar(S.cl+S.id);if(window.bwEarn)bwEarn(n,q,S.id);if(window.Auftrag)Auftrag.antwort(n,S.id,S.t)}
   if(window.motAnswer)motAnswer(n,ok,S.cl+S.id);
  }
  render();
@@ -292,6 +292,7 @@ function render(){
   if(kid&&window.bwRobbed)app.append(...bwRobbed(kid.name));
   if(kid&&window.bwMail)app.append(...bwMail(kid.name));
   if(kid&&window.motClass)app.append(motClass(kid.name));
+  if(kid&&window.Auftrag)app.append(Auftrag.zeile(kid.name));
   app.append(list);
  }else if(S.view==='topics'){
   const {cl,id,name}=S,alt=istAlt(wer()),fertig=t=>id!=='m'&&pool(id,t).every(([q,a])=>alt({q,a}))?' ✓':'';   // ✓ = alles schon gelöst
@@ -317,6 +318,8 @@ function render(){
   if(window.bsRender)bsRender(app);
  }else if(S.view==='boerse'){
   Boerse.page(app);
+ }else if(S.view==='auftrag'){
+  Auftrag.page(app);
  }else if(S.view==='badges'){
   badgesRender(app);
  }else if(S.view==='lektion'){
@@ -474,6 +477,7 @@ function render(){
   if(S.me===undefined)S.me=window.motEnd?motEnd(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.qs.length):[];app.append(...S.me);
   if(S.nw===undefined){const n=AV[S.who]?S.who:AVCL[S.cl],t=figStars(n);S.nw=figNew(n,t-S.neu,t)}if(S.nw)app.append(S.nw);
   if(S.bwn===undefined)S.bwn=window.bwEndNote?bwEndNote(AV[S.who]?S.who:AVCL[S.cl],S.neu,S.id):null;if(S.bwn)app.append(S.bwn);
+  if(S.aufE===undefined)S.aufE=window.Auftrag?Auftrag.ende(wer()):[];app.append(...S.aufE);
   if(S.neu<S.right)app.append(h('p',{className:'mut',textContent:S.neu?`🔁 ${S.right-S.neu} davon ${S.right-S.neu>1?'waren Wiederholungen und zählen':'war eine Wiederholung und zählt'} nicht noch einmal.`:'🔁 Das waren alles Wiederholungen. Neue Aufgaben findest du immer in Mathe bei „Alles gemischt“.'}));
   app.append(list);
  }

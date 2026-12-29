@@ -88,7 +88,7 @@ const CB=[
  ['gleis','Gleise',{c:'#a39a8c',p:'rail',hh:.1}],['bahnsteig','Bahnsteig',{c:'#c9c2b4',p:'platform',hh:.3}],
  // Nicht einzeln in der Auswahl (g 'x'): Bahnübergang entsteht aus Straße + Gleis, die anderen gehören zu Flughafen und Postamt
  // Wasser: eine Straße oder ein Gleis darüber wird zur Klappbrücke (br). Steg gehört zum Hafen
- ['see','Wasser',{c:'#3f9be8',p:'see',hh:.01,g:'w'}],['bruecke','Brücke',{c:'#4a4f55',p:'road',hh:.1,g:'x',br:1}],['gbruecke','Eisenbahnbrücke',{c:'#a39a8c',p:'rail',hh:.1,g:'x',br:1}],['steg','Steg',{c:'#a8743f',p:'steg',hh:.1,g:'x',dir:1}],
+ ['see','Wasser',{c:'#3f9be8',p:'see',hh:.01,g:'w'}],['bruecke','Brücke',{c:'#4a4f55',p:'road',hh:.1,g:'x',br:1}],['gbruecke','Eisenbahnbrücke',{c:'#a39a8c',p:'rail',hh:.1,g:'x',br:1}],['steg','Steg',{c:'#a8743f',p:'steg',hh:.1,g:'x',dir:1}],['sandbogen','Bogen aus Sandstein',{c:'#e9d38f',p:'archwin',g:'x'}],['marmorbogen','Bogen aus Marmor',{c:'#f1eee9',p:'archwin',g:'x'}],
  // Brücken über Straßen und Gleise (hb: 1 untere Rampe, 2 obere Rampe, 3 Fahrbahn oben im Feld z=1), Richtung = bergauf
  ['hoch','Straßen\u00ADbrücke',{c:'#4a4f55',p:'road',hh:.7,dir:1,hb:3}],['ghoch','Gleis\u00ADbrücke',{c:'#a39a8c',p:'rail',hh:.7,dir:1,hb:3}],
  ['rampe1','Rampe',{c:'#4a4f55',p:'road',hh:.35,g:'x',dir:1,hb:1}],['rampe2','Rampe',{c:'#4a4f55',p:'road',hh:.7,g:'x',dir:1,hb:2}],
@@ -114,9 +114,9 @@ const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','
  ['kaktus','Kaktus',80],['huette','Hundehütte',85],['schaukel','Schaukel',95],['pilz','Pilz',100],['schirm','Sonnenschirm',105],
  ['zwerg','Gartenzwerg',120],['baum','Bäumchen',140],['rosen','Rosenbogen',150],['palme','Palme',170],['schneem','Schneemann',200],['fackel','Fackel','streak7']];
 const TALL=new Set(['kran','bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
-const GR=[['h','🏘️ Gebäude'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+const GR=[['h','🏘️ Gebäude'],['v','🏛️ Weltwunder'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
 // In der Stadt: fertige Gebäude, Straßen, eigene Häuser, Garten. Einzelteile gibt es in der Haus-Werkstatt.
-const CITYG=new Set(['h','s','w','m','g']),SHOPG=new Set(['b','f','d','g']);
+const CITYG=new Set(['h','s','w','m','g','v']),SHOPG=new Set(['b','f','d','g']);
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
 for(const [id,name,st] of Haus.BL)DEF[id]=Object.assign({id,name,u:0,k:'c'},st);for(const [id,name] of Haus.SP)DEF[id]={id,name,u:0,k:'s2',g:'x'};Haus.TALL.forEach(id=>TALL.add(id));   // siehe haeuser.js
@@ -796,7 +796,7 @@ function draw(cv,B,cam,redraw,fx){
  const isSee=(x,y)=>{if(x<0||y<0||x>=n||y>=n)return true;const e=at(x,y,0);return !!e&&(e.p==='see'||e.p==='steg'||!!e.br)};
  const seeOf=(x,y)=>Object.assign({},DEF.see,{nq:night>.01?night:0,uf:[[1,0],[0,1],[-1,0],[0,-1]].map(([a,b])=>!isSee(x+a,y+b))});
  const sea=fx.live&&SIM.get(B.id)&&SIM.get(B.id).sea,openS=sea&&sea.open||'',opened=new Set(openS?openS.split(' ').map(k=>k+',0'):[]);
- const dmg=B.dmg||{},site=siteOf(B);
+ const dmg=B.dmg||{},site=geruest(B);
  const inval=()=>{if(cv._c)cv._c.ck=null;if(redraw)redraw()};
  const scheine=(ctx,L,wie='lighter')=>{if(!L.length)return;ctx.save();ctx.globalCompositeOperation=wie;for(const [gx,gy,gr,ga=.75] of L){ctx.globalAlpha=ga*night;ctx.drawImage(schein(),gx-gr,gy-gr,gr*2,gr*2)}ctx.restore()};
  // Grobe Zeichnung einfacher Würfel: höchstens drei Farbflächen, Fenster und Rand. Die Farben gelten für das ganze Bild,
@@ -995,7 +995,7 @@ function draw(cv,B,cam,redraw,fx){
  const VV=V;
  // Boden: aus dem Punkt das Feld zurückrechnen
  const field=(px,py)=>{const a=(px-ox)/(TW/2*s),b=(py-oy)/(th/2*s),dx=(a+b)/2-gm,dy=(b-a)/2-gm,x=Math.floor(gm+dx*gc+dy*gs),y=Math.floor(gm-dx*gs+dy*gc);return x>=0&&y>=0&&x<n&&y<n?[x,y]:null};
- return {pick(px,py){
+ return {ort:(x,y,z)=>P(...rotc(x,y,r),z),pick(px,py){
   V=VV;if(!list)list=visible(cv._c.dropIt?cv._c.all.concat([cv._c.dropIt]):cv._c.all);   // nach der groben Zeichnung
   if(top){   // Plan: das oberste Teil im angetippten Feld
    for(const a of list)if(a[3]&&a[3].ml){const [cx,cy]=P(a[8],a[9],.1);if(Math.hypot(px-cx,py-cy)<Math.max(10,TILE*s*.4))return {c:[a[0],a[1],0],n:null,ml:a[3].ml}}
@@ -1093,6 +1093,16 @@ const GEB=[
  Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
 const GEBD={};for(const T of GEB)GEBD[T.id]=T;
+// ---------- Weltwunder (Baupläne: wunder.js) ----------
+// Ein Weltwunder ist eine Gruppe wie ein Gebäude: B.gp[Gruppe] = {t 'ww_'+id, p 0, w0, s Stufe, q Drehung, x, y}. w0 = Zahl der gelösten
+// Aufgaben beim Hinstellen. Wie weit es ist, wird daraus berechnet. In B.ww[id] steht w0 noch einmal: Nimmt das Kind das Weltwunder weg,
+// kann es damit später woanders weiterbauen. Zuerst liegt überall der Boden, mit jeder Stufe kommen Blöcke dazu.
+const WW=Wunder.LISTE.map(([id,name,e,w,d,boden,f,info])=>{const T=mkT(w,d,f),plan=Object.keys(T.b).sort((a,b)=>{const A=a.split(',').map(Number),C=b.split(',').map(Number);return A[2]-C[2]||A[1]-C[1]||A[0]-C[0]});
+ return Object.assign(T,{id:'ww_'+id,ww:id,name,e,u:0,p:0,info,plan,boden})}),WWD={};for(const T of WW)WWD[T.id]=T;
+const isWW=m=>!!m&&typeof m.t==='string'&&m.t.startsWith('ww_');
+// Der Bauplan in Stufe s: unten Boden, darüber die ersten Blöcke
+function wwStufe(T,s){const b={};for(let x=0;x<T.w;x++)for(let y=0;y<T.d;y++)b[x+','+y+',0']=T.boden==='sand'?'kies':'weg';
+ for(const k of T.plan.slice(0,Math.ceil(T.plan.length*s/Wunder.STUFEN)))b[k]=T.b[k];return {id:T.id,w:T.w,d:T.d,b}}
 // eigenes Haus aus der Haus-Werkstatt als Bauplan: zusammengeschoben auf die kleinste Fläche
 function houseT(H){
  const ks=[...Object.keys(H.b||{}),...Object.keys(H.f||{})].map(k=>k.split(',').map(Number));if(!ks.length)return null;
@@ -1172,7 +1182,7 @@ function giveTaler(n,v){D.g=D.g||{};const k=gKey(n);D.g[k]=(D.g[k]||0)+v;saveD()
 const giftNote=n=>{const v=BS.gnote&&BS.gnote[n];if(!v)return null;delete BS.gnote[n];saveB();return `🎁 Geschenk von deinen Eltern: +${muenzen(v)} für deine Stadtkasse!`};
 // Für den Lernfortschritt im Elternbereich (fortschritt.js): alle gelösten Aufgaben des Kindes und der Schlüssel einer Aufgabe
 // (ohne die Käufe und Verkäufe der Börse, die mit im Buch stehen)
-window.bwDone=n=>new Set([...pdMap(BS.pd[n])].filter(([,d])=>!isTrade(d)).map(x=>x[0]));window.bwKey=q=>taskKey(q);
+window.bwDone=n=>new Set([...pdMap(BS.pd[n])].filter(([k,d])=>!isTrade(d)&&!aufK().has(k)).map(x=>x[0]));window.bwKey=q=>taskKey(q);
 // ---------- Richtige Antwort: Münzen für die Stadtkasse ----------
 // Jede Aufgabe zählt nur einmal. Wiederholen geht immer, bringt aber nichts mehr: keine Münzen, keinen Stern, nichts fürs
 // Tagesziel und nichts gegen Räuber (siehe answer in app.js).
@@ -1198,12 +1208,17 @@ let fachK=null;
 const LEKM=10;let lekS=null;window.bwLekM=LEKM;
 const lekK=()=>lekS||(lekS=new Set(lekKeys()));
 window.bwLek=function(n,q){const m=pdMap(BS.pd[n]),key=taskKey(q);if(!n||m.has(key))return 0;m.set(key,motDay.today());BS.pd[n]=pdStr(m);addCoin(n,LEKM);saveB();return LEKM};
+// Erledigte Aufträge (auftrag.js) stehen auch im Buch: je Tag und Nummer ein Eintrag, jeder bringt einmal AUFM Münzen
+let AUFM=5,aufS=null,aufT=0;const AUF0=2554,aufQ=(d,i)=>taskKey({q:'Auftrag '+d+' '+i,a:''});   // AUF0 = erster Tag mit Aufträgen (29.12.2026)
+const aufK=()=>{const T=motDay.today()+2;if(!aufS||aufT!==T){aufS=new Set();aufT=T;for(let d=AUF0;d<=T;d++)for(let i=0;i<3;i++)aufS.add(aufQ(d,i))}return aufS};
+window.bwAufM=()=>AUFM;window.bwAuftragDa=(n,d,i)=>pdMap(BS.pd[n]).has(aufQ(d,i));
+window.bwAuftrag=function(n,i){const d=motDay.today(),k=aufQ(d,i),m=pdMap(BS.pd[n]);if(m.has(k))return 0;m.set(k,d);BS.pd[n]=pdStr(m);addCoin(n,AUFM);saveB();return AUFM};
 const fachMap=()=>{if(!fachK){fachK=new Map();for(const id of Object.keys(T))for(const [q,a] of pool(id))fachK.set(taskKey({q,a}),id)}return fachK};
 // Münzen, die der Eintrag k mit dem Wert d gebracht hat (ein Aktienkauf ist negativ)
-const perKey=(k,d)=>{if(isTrade(d))return Boerse.wert(k,d);if(lekK().has(k))return LEKM;return window.Profi&&Profi.werte().get(k)||perOf(fachMap().get(k)||'m')};
+const perKey=(k,d)=>{if(isTrade(d))return Boerse.wert(k,d);if(lekK().has(k))return LEKM;if(aufK().has(k))return AUFM;return window.Profi&&Profi.werte().get(k)||perOf(fachMap().get(k)||'m')};
 // Für die Börse: das ganze Buch, das Fach eines Eintrags (null = Lektion), freie Münzen, Kauf oder Verkauf buchen
 window.bwBuch=n=>pdMap(BS.pd[n]);window.bwUn64=un64;window.bwCash=n=>cash(n);
-window.bwFach=k=>lekK().has(k)?null:window.Profi&&Profi.faecher().get(k)||fachMap().get(k)||'m';
+window.bwFach=k=>lekK().has(k)||aufK().has(k)?null:window.Profi&&Profi.faecher().get(k)||fachMap().get(k)||'m';
 window.bwHandel=function(n,neu,coin){const m=pdMap(BS.pd[n]);let e;do{e=neu();e[0]=p64(e[0],5)}while(m.has(e[0]));m.set(e[0],e[1]);BS.pd[n]=pdStr(m);addCoin(n,coin);saveB()};
 // back = Münzen für Aufgaben, die seit dem gemeinsamen Stand auf beiden Geräten bezahlt wurden: das zweite Mal muss zurück
 function pdMerge(o,l,c){
@@ -1242,7 +1257,7 @@ const siteInfo=([bid,gid])=>{for(const n in BS.lib)for(const B of BS.lib[n])if(B
 // Ein Gebäude aussuchen, das noch keine Baustelle ist (je nach Tag ein anderes)
 function pickSite(n,i,z){
  const used=new Set(Object.values(z.s).map(a=>a[1])),a=[];
- for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g)&&B.gp[g].t!=='hoch')a.push([B.id,g]);
+ for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g)&&B.gp[g].t!=='hoch'&&!isWW(B.gp[g]))a.push([B.id,g]);
  return a.length?a[Math.floor(rnd(i)*a.length)]:null;
 }
 // Verpasste Tage bis gestern buchen. Gibt true zurück, wenn sich etwas geändert hat.
@@ -1702,6 +1717,40 @@ window.bwParent=function(){
  return out;
 };
 
+// ---------- Weltwunder und Aufträge: Stand des Kindes ----------
+let wwC={};
+// {auf: erledigte Aufträge, geloest: gelöste Aufgaben (ohne Lektionen)}
+function wwBuch(n){const s=BS.pd[n]||'',o=wwC[n];if(o&&o.s===s)return o;let auf=0,geloest=0;for(const [k,d] of pdMap(s)){if(aufK().has(k))auf++;else if(!isTrade(d)&&!lekK().has(k))geloest++}return wwC[n]={s,auf,geloest}}
+// Begonnene Weltwunder {id: w0} aus allen Städten des Kindes
+function wwAlle(n){const o={},add=(id,v)=>{if(WWD['ww_'+id])o[id]=Math.min(o[id]===undefined?Infinity:o[id],+v||0)};for(const C of lib(n)){for(const id in C.ww||{})add(id,C.ww[id]);for(const m of Object.values(C.gp||{}))if(isWW(m))add(m.t.slice(3),m.w0)}return o}
+const wwZahl=(n,w0)=>Math.max(0,Math.min(Wunder.ZIEL,wwBuch(n).geloest-w0));
+// jetzt = Weltwunder, das gerade wächst; frei = freie Bauplätze; fehlt = Aufträge bis zum nächsten; offen = noch nicht alle begonnen
+window.bwWunder=function(n){
+ const alle=wwAlle(n),ids=Object.keys(alle),auf=wwBuch(n).auf,id=ids.find(i=>wwZahl(n,alle[i])<Wunder.ZIEL),T=id&&WWD['ww_'+id],offen=ids.length<WW.length;
+ return {alle:!offen&&!id,offen,frei:offen?Math.max(0,Math.floor(auf/Wunder.PLATZ)-ids.length):0,fehlt:Math.max(1,Wunder.PLATZ*(ids.length+1)-auf),jetzt:T?{id,name:T.name,e:T.e,z:wwZahl(n,alle[id])}:null};
+};
+// Fertige Stufen in der Stadt B nachbauen. Gibt das gewachsene Weltwunder zurück: {T, s, k: ein neues Feld}
+function wwWachs(n,B){
+ let neu=null;
+ for(const g in B.gp||{}){const m=B.gp[g];if(!isWW(m)||!WWD[m.t])continue;const T=WWD[m.t],s=Math.floor(wwZahl(n,m.w0)/Wunder.JE);if(s<=(m.s||0))continue;
+  const R=rotT(wwStufe(T,s),m.q||0);let k0='';for(const k in R.b){const [x,y,z]=k.split(',').map(Number),k1=(x+m.x)+','+(y+m.y)+','+z;if(B.b[k1]!==R.b[k])k0=k1;B.b[k1]=R.b[k];B.grp[k1]=g}
+  m.s=s;neu={T,s,k:k0}}
+ return neu;
+}
+// Für auftrag.js: Stadt, in der die Leute wohnen (hs = [Gruppe, Bauplan]), Bild eines Gebäudes, Sprung zum Weltwunder
+window.bwAufStadt=n=>{const C=latestCity(n);return C?{id:C.id,hs:Object.keys(C.gp||{}).filter(g=>C.gp[g].t&&isHaus(C.gp[g])&&!isWW(C.gp[g])).sort().map(g=>[g,C.gp[g].t])}:null};
+window.bwAufBild=(n,t)=>{let T=GEBD[t]||WWD[t],key=t;if(!T){const H=lib(n).find(x=>x.id===t);T=H&&houseT(H);if(!T)return null;key='h:'+t+':'+(H.t||0)}const src=tIcon(T,key),c=src.cloneNode();c.getContext('2d').drawImage(src,0,0);c.setAttribute('aria-hidden','true');return c};
+window.bwZumWunder=n=>{const w=bwWunder(n),C=w.jetzt&&lib(n).find(x=>Object.values(x.gp||{}).some(m=>m.t==='ww_'+w.jetzt.id))||latestCity(n);if(!C)return;PEND={bid:C.id,cat:'v'};go({view:'bau',cl:S.cl,who:n,bid:C.id})};
+// Gerüst am Gebäude, das heute repariert wird. Nur im Bild, alles andere in der Stadt läuft weiter
+const GER=new WeakMap();
+function geruest(B){
+ const S0=siteOf(B);if(!B.city||!window.Auftrag)return S0;const k=KIDS.find(k=>(BS.lib[k.name]||[]).includes(B));if(!k)return S0;
+ const o=Auftrag.inStadt(k.name,B).find(o=>o.r&&!o.da&&B.gp&&B.gp[o.g]);if(!o)return S0;
+ const sig=S0.sig+'|'+o.g,alt=GER.get(B);if(alt&&alt.sig===sig&&alt.t===B.t)return alt;
+ const cells=new Set(S0.cells);for(const q in B.grp)if(B.grp[q]===o.g)cells.add(q);
+ const r={cells,top:S0.top,sig,t:B.t};GER.set(B,r);return r;
+}
+
 // ---------- Kinderseite ----------
 window.bwNeu=n=>!!(BS.gnote&&BS.gnote[n]);   // ein Geschenk wartet noch
 window.bwRow=function(n){
@@ -1837,7 +1886,7 @@ window.bwRender=function(app){
  if(!B){go({view:'bauwelt',cl:S.cl,who:n});return}
  B.f=B.f||{};
  if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'h':'b',gsel:'wohnhaus',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
- if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel;PEND=null}
+ if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel||null;PEND=null}
  if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
  if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
  if(!S.da){S.da=1;ED.undo=[]}   // Rückgängig gibt den vollen Preis zurück und gilt deshalb nur, bis das Kind die Stadt verlässt
@@ -1847,11 +1896,16 @@ window.bwRender=function(app){
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
- const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
- const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m');
+ const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];if(ED.cat==='v')return WWD[ED.wsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
+ const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m'||ED.cat==='v');
  if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
- const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'});cv.setAttribute('aria-label','Bauplatz');
- let hits=null,mov=[];const redraw=()=>{camSize(ED,cv);hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null})};
+ const wuchs=B.city?wwWachs(n,B):null;if(wuchs){B.t=Date.now();saveB();ED.undo=[];if(wuchs.k)ED.drop={k:wuchs.k,t0:performance.now()}}
+ const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'}),mk=h('div',{className:'bwauf'}),MK=[];cv.setAttribute('aria-label','Bauplatz');
+ // Sprechblasen über den Häusern, in denen heute jemand Hilfe braucht (auftrag.js)
+ if(B.city&&window.Auftrag)for(const o of Auftrag.inStadt(n,B)){if(!B.gp[o.g])continue;let q=null;for(const k in B.grp){if(B.grp[k]!==o.g)continue;const [x,y,z]=k.split(',').map(Number);q=q?[Math.min(q[0],x),Math.min(q[1],y),Math.max(q[2],x),Math.max(q[3],y),Math.max(q[4],z)]:[x,y,x,y,z]}
+  if(!q)continue;const b=btn(o.da?'💛':o.r?'🔧':'❗',()=>go({view:'auftrag',cl:S.cl,who:n,von:B.id}),o.da?'da':'');b.setAttribute('aria-label',o.da?o.wer+' ist zufrieden':o.wer+' braucht Hilfe. Auftrag ansehen');mk.append(b);MK.push([b,(q[0]+q[2]+1)/2,(q[1]+q[3]+1)/2,q[4]+1])}
+ const marken=()=>{if(hits)for(const [b,x,y,z] of MK){const [a,c]=hits.ort(x,y,z);b.style.transform=`translate(${a.toFixed(1)}px,${c.toFixed(1)}px)`}};
+ let hits=null,mov=[];const redraw=()=>{camSize(ED,cv);hits=draw(cv,B,ED.cam,redraw,{live:1,night:ED.nv,mov,drop:ED.drop,t:performance.now(),fire:ED.ev&&ED.ev.type==='fire'?{k:ED.ev.k,water:ED.ev.water}:null});marken()};
  // Teil in Feld k austauschen (v = null: weg) und bezahlen; p = damals bezahlter Preis, wenn Rückgängig ein Teil zurückholt
  const swap=(k,v,p)=>{const was=B.city?paid(B,k):0;if(v)B.b[k]=v;else delete B.b[k];if(!B.city)return;setPaid(B,k,p===undefined?costOf(v):p);addCoin(n,was-paid(B,k))};
  const store=()=>{B.t=Date.now();saveB()};
@@ -1883,9 +1937,9 @@ window.bwRender=function(app){
   return best;
  }
  function placeT(vx,vy,vz){
-  const T0=tplNow();if(!T0){tell(ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
+  const T0=tplNow();if(T0&&T0.ww){const no=wwNein(T0);if(no){tell(no);return}}if(!T0){tell(ED.cat==='v'?'Wähle zuerst ein Weltwunder aus.':ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
   if(T0.id==='hafen'?vz!==-1&&!(vz===0&&V0(vx,vy)==='see'):vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
-  const q0=(ED.dir-ED.cam.r+4)%4,[cx,cy]=unrot(vx,vy,ED.cam.r),sh=T0.id==='hafen'?shore(T0,cx,cy,q0):null,T=rotT(T0,sh?sh[0]:q0),x0=sh?sh[1]:cx-Math.floor((T.w-1)/2),y0=sh?sh[2]:cy-Math.floor((T.d-1)/2);
+  const q0=(ED.dir-ED.cam.r+4)%4,[cx,cy]=unrot(vx,vy,ED.cam.r),sh=T0.id==='hafen'?shore(T0,cx,cy,q0):null,w0=T0.ww?wwStart(T0):0,sw=T0.ww?Math.floor(wwZahl(n,w0)/Wunder.JE):0,T=rotT(T0.ww?wwStufe(T0,sw):T0,sh?sh[0]:q0),x0=sh?sh[1]:cx-Math.floor((T.w-1)/2),y0=sh?sh[2]:cy-Math.floor((T.d-1)/2);
   if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
@@ -1893,11 +1947,16 @@ window.bwRender=function(app){
   const keys={},mv=k=>{const [x,y,z]=k.split(',').map(Number);return at(x+x0,y+y0,z)};
   for(const k in T.b)keys[mv(k)]=[T.b[k],null];for(const k in T.f)keys[mv(k)]=[(keys[mv(k)]||[])[0]||null,T.f[k]];
   let gid;do gid='g'+Math.random().toString(36).slice(2,6);while(B.gp[gid]);   // kurz, denn er steht an jedem Block des Gebäudes
-  const m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};
+  const m={p:T0.p,name:T0.name,e:T0.e,t:T0.id};if(T0.ww){Object.assign(m,{w0,s:sw,q:q0,x:x0,y:y0});B.ww=Object.assign({},B.ww,{[T0.ww]:w0})}
   putGroup(gid,keys,m);ED.undo.push({g:gid,put:1,keys,m});if(ED.undo.length>200)ED.undo.shift();
-  tell(`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
+  tell(T0.ww?`${T0.e} Der Bauplatz für ${T0.name} ist fertig. Nach je ${Wunder.JE} neuen richtigen Antworten wächst dein Weltwunder.`:`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
   if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};zeig()}
+  if(T0.ww){ED.wsel=null;S.wun=gid;zeig()}
  }
+ // Weltwunder: schon begonnene behalten ihren Stand, ein neues braucht einen freien Bauplatz. wwNein = Grund, warum es nicht geht
+ const wwHier=T=>lib(n).some(C=>Object.values(C.gp||{}).some(m=>m.t===T.id));
+ function wwStart(T){const a=wwAlle(n)[T.ww];return a===undefined?wwBuch(n).geloest:a}
+ function wwNein(T){const w=bwWunder(n);return wwHier(T)?`${T.e} ${T.name} steht schon in deiner Stadt.`:wwAlle(n)[T.ww]!==undefined?'':w.jetzt?`Zuerst wird ${w.jetzt.e} ${w.jetzt.name} fertig gebaut.`:w.frei?'':`📋 Dafür brauchst du einen Bauplatz. Erledige noch ${w.fehlt} ${w.fehlt>1?'Aufträge':'Auftrag'}.`}
  // Brücke über die angetippte Straße (oder das Gleis): 2 Rampen, Fahrbahn, 2 Rampen. Straßen unter den Rampen werden ersetzt
  // und kommen beim Abreißen zurück (m.u = vorher, m.v = Straße oder Gleis unter der Brücke, wenn dort ein Bahnübergang war).
  function buildOver(vx,vy,vz){
@@ -1931,6 +1990,7 @@ window.bwRender=function(app){
   if(vz>=0&&!weg){const [x,y]=unrot(vx,vy,ED.cam.r),g=B.gp[B.grp[at(x,y,vz)]];if(g&&g.t==='postamt'){openPost(n,B);return}}   // Postamt antippen
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
   if(!weg&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};zeig();return}}
+  if(!weg&&vz>=0){const g=B.grp[at(...unrot(vx,vy,ED.cam.r),vz)];if(isWW(B.gp[g])){S.wun=g;zeig();return}}   // Weltwunder antippen: Stand und Wissen
   if(schau){tell('🔨 Zum Bauen tippe unten auf „Bauen“.');return}
   if(weg){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
@@ -1949,6 +2009,7 @@ window.bwRender=function(app){
   if(tx<0||ty<0||tx>=N||ty>=N||tz>=HMAX){tell('Hier ist der Bauplatz zu Ende.');return}
   const [x,y]=unrot(tx,ty,ED.cam.r),k=at(x,y,tz);
   if(taken(x,y,tz)){tell('Hier ist kein Platz.');return}
+  if(isWW(B.gp[B.grp[at(x,y,0)]])){tell('🏛️ Hier wächst dein Weltwunder. Der Platz bleibt frei.');return}
   // Straße und Gleis kreuzen sich: daraus wird ein Bahnübergang
   if(ED.mode==='build'&&tz===1){const g=at(x,y,0),was=B.b[g];
    if(!B.grp[g]&&(was==='strasse'&&ED.sel==='gleis'||was==='gleis'&&ED.sel==='strasse')){const c=costOf('uebergang')-paid(B,g);
@@ -1984,7 +2045,7 @@ window.bwRender=function(app){
  const bar=h('div',{className:'bwseg'},tool('Bauen','build','Bauen'),tool('Abbauen','del','Abbauen'),B.city?tool('Verkaufen','vk','Gebäude verkaufen'):btn('Verkaufen',()=>{if(!angebot(n,B)){tell('Hier ist noch nichts gebaut. Baue zuerst etwas, dann kannst du es verkaufen.');return}S.vh=S.vh===B.id?null:B.id;render()},S.vh===B.id?'on':''),tool('Figuren','fig','Figur hinstellen')),zm=h('div',{className:'bwzm'},
   btn('↶',()=>{const u=ED.undo.pop();if(!u)return;
    if(u.g&&u.put&&isSite(u.g)){ED.undo.push(u);tell(SITETXT);return}
-   if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da. −${muenzen(u.v)}`)}store();upd();redraw();if(S.vk)render();return}
+   if(u.g){if(u.put)takeGroup(u.g);else{if(u.v>cash(n)){ED.undo.push(u);tell(`Zum Wiederaufbauen fehlen Münzen (🪙 ${u.v}).`);return}putGroup(u.g,u.keys,u.m,u.v);if(isHaus(u.m))say(`↶ ${u.m.name} steht wieder da.`+(u.v?` −${muenzen(u.v)}`:''))}store();upd();redraw();if(S.vk)render();return}
    const [k,b,f,p]=u;swap(k,b,p);delete B.f[k];if(f)B.f[k]=f;store();upd();redraw()}),
   btn('＋',()=>zoom(1.25)),btn('－',()=>zoom(.8)));
  [...zm.children].forEach((b,i)=>b.setAttribute('aria-label',['Rückgängig','Größer','Kleiner'][i]));if(schau)zm.firstElementChild.style.display='none';
@@ -1999,6 +2060,9 @@ window.bwRender=function(app){
     ;[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:T.name}),h('span',{className:'lk',textContent:lk?lockTxt(T.u):'🪙 '+T.p}));
    b.setAttribute('aria-label',T.name+(lk?', gesperrt':', kostet '+muenzen(T.p)));pal.append(b)}
+ }else if(placing()&&ED.cat==='v'){
+  for(const T of WW){const no=wwNein(T),st=wwHier(T),b=h('button',{type:'button',className:ED.wsel===T.id?'on':'',onclick:()=>{if(no){tell(no);return}ED.wsel=T.id;tell(`${T.e} ${T.name} (${T.w}×${T.d} Felder): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
+   b.append(bwAufBild(n,T.id),h('span',{textContent:T.name.replace('Leuchtturm','Leucht\u00ADturm')}),h('span',{className:'lk',textContent:st?'✓ steht':no?'🔒':'Bauplatz frei'}));if(no&&!st)b.style.opacity='.55';b.setAttribute('aria-label',T.name+(st?', steht schon':no?', gesperrt':', Bauplatz frei'));pal.append(b)}
  }else if(placing()&&ED.cat==='m'){
   const hs=houses();
   if(!hs.length)pal.append(h('p',{className:'mut',textContent:'Du hast noch kein eigenes Haus. In der Haus-Werkstatt kannst du eins aus Einzelteilen bauen.'}));
@@ -2041,10 +2105,11 @@ window.bwRender=function(app){
  const say=t=>{const e=ED;e.evMsg=t;evt.textContent=t;evb.style.display='';evb.classList.remove('pop');void evb.offsetWidth;evb.classList.add('pop');
   clearTimeout(e.evT);e.evT=setTimeout(()=>{if(ED===e)e.evZu()},15000)};
  if(B.city){const gn=giftNote(n);if(gn)say(gn)}
+ if(wuchs)say(wuchs.s>=Wunder.STUFEN?`🎉 Dein Weltwunder ist fertig: ${wuchs.T.name}!`:`🏛️ ${wuchs.T.name} ist gewachsen! Stufe ${wuchs.s} von ${Wunder.STUFEN}. Tippe das Weltwunder an.`)
  const dmgN=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).length,repCost=()=>Object.keys(B.dmg||{}).filter(k=>B.b[k]).reduce((a,k)=>a+Math.max(2,costOf(B.b[k])),0);
  const rep=btn('',()=>{const c=repCost();if(c>cash(n)){say(`🔧 Die Reparatur kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du Münzen!`);return}addCoin(n,-c);B.dmg={};store();say(`🔧 Alles repariert für 🪙 ${c}. Die Stadt sieht wieder schön aus!`);render()},'bwrep');
  if(B.city&&dmgN()){rep.textContent=`🔧 ${dmgN()} reparieren · 🪙 ${repCost()}`}
- const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])&&!siteOf(B).cells.has(k)});
+ const bigs=()=>Object.keys(B.b).filter(k=>{const d=DEF[parseB(B.b[k])[0]];if(!d||d.k==='x'||d.p==='road'||d.p==='sidewalk'||d.hh)return false;const [x,y,z]=k.split(',').map(Number);return !isWW(B.gp[B.grp[k]])&&!B.b[x+','+y+','+(z+1)]&&!(B.dmg&&B.dmg[k])&&!siteOf(B).cells.has(k)});
  const pickOne=a=>a[Math.floor(Math.random()*a.length)];
  if(ED.evNext===undefined)ED.evNext=performance.now()+25000+Math.random()*20000;
  const own=k=>!!census(B).c[k==='pol'?'polizei':'feuerwehr'],from=H=>`aus „${H.X.name}“`;
@@ -2149,15 +2214,24 @@ window.bwRender=function(app){
  if(S.zoo&&B.city&&B.gp[S.zoo.g]&&!weg)zoo.push(zooBox(B.gp[S.zoo.g],cash(n),T=>{
   const g=S.zoo.g,m=B.gp[g];if(!m||T.p>cash(n)||Zoo.ok(m.tz).includes(T.id)){render();return}
   addCoin(n,-T.p);B.gp[g]=Object.assign({},m,{p:(m.p||0)+T.p,tz:Zoo.ok((m.tz||'')+T.id)});store();S.zoo={g,a:T.id,w:0,neu:1};render()}));else S.zoo=null;
+ // Weltwunder angetippt: Stand und Wissen, je Stufe ein Satz
+ const wun=[];
+ if(S.wun&&B.city&&!weg&&isWW(B.gp[S.wun])&&WWD[B.gp[S.wun].t]){
+  const m=B.gp[S.wun],T=WWD[m.t],z=wwZahl(n,m.w0),s=m.s||0,x=btn('✕',()=>{if(window.sayStop)sayStop();S.wun=null;render()},'zu');x.setAttribute('aria-label','Schließen');
+  const i=h('i');i.style.width=100*z/Wunder.ZIEL+'%';
+  wun.push(h('div',{className:'mcardx bwzoo'},h('div',{className:'zk'},h('b',{textContent:`${T.e} ${T.name}`}),...(s&&window.sayBtn?[sayBtn('wun',T.name+' vorlesen',()=>[T.name,...T.info.slice(0,s)].join('. '))]:[]),x),
+   h('div',{className:'mbar'+(z>=Wunder.ZIEL?' ok':'')},i),h('p',{textContent:z>=Wunder.ZIEL?'🎉 Fertig gebaut!':`${z} von ${Wunder.ZIEL} richtigen Antworten. Noch ${Wunder.JE-z%Wunder.JE} bis zur nächsten Stufe.`}),
+   ...T.info.slice(0,s).map(t=>h('p',{className:'zw',textContent:'💡 '+t})),...(s<Wunder.STUFEN?[h('p',{className:'mut',textContent:'Mit jeder Stufe erfährst du etwas Neues.'})]:[])));
+ }else S.wun=null;
  // Gebäude mit ⛏️ oder 💰 angetippt: erst fragen, dann verkaufen
  const vkBox=[];
  if(S.vk&&B.city&&weg&&B.gp[S.vk]){
   const g=S.vk,m=B.gp[g],row=h('div',{className:'subj'});
-  row.append(btn('Ja, verkaufen',()=>{S.vk=null;if(!B.gp[g]){render();return}
+  row.append(btn(isWW(m)?'Ja, wegnehmen':'Ja, verkaufen',()=>{S.vk=null;if(!B.gp[g]){render();return}
    const no=isSite(g)?SITETXT:padOn(B,g)?PADTXT:'';if(no){say(no);render();return}
-   const v=takeOut(g);say(`💰 Verkauft: ${m.name}! +${muenzen(v)} für deine Stadtkasse.`);render()},'pri'),btn('Nein, behalten',()=>{S.vk=null;render()}));
+   const v=takeOut(g);say(isWW(m)?`${m.e} ${m.name} ist weg. Unter „🏛️ Weltwunder“ kannst du es wieder aufstellen.`:`💰 Verkauft: ${m.name}! +${muenzen(v)} für deine Stadtkasse.`);render()},'pri'),btn('Nein, behalten',()=>{S.vk=null;render()}));
   row.style.marginTop='8px';
-  vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
+  vkBox.push(h('div',{className:'fb ok',role:'alert'},h('p',{textContent:isWW(m)?`${m.e} ${m.name} wegnehmen? Dein Fortschritt bleibt. Du kannst es kostenlos woanders wieder aufstellen.`:`${m.e||'🏠'} ${m.name} verkaufen? Gekostet hat es ${muenzen(m.p||0)}${m.t==='zoo'&&m.tz?' (mit allen Tieren)':''}. Du bekommst ${muenzen(erloes(m))}.`}),row));
  }else S.vk=null;
  if(!B.city&&S.vh===B.id){const f=vkFrage(n,B);if(f)vkBox.push(f)}
  const home=B.city?'bauwelt':'werkstatt';
@@ -2165,9 +2239,9 @@ window.bwRender=function(app){
  if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
  if(schau)top.append(btn('🔨 Bauen',()=>zeig()));
  // Bild oben mit den Knöpfen darauf, darunter Meldungen, dann Werkzeuge und Bauteile. Seltenes (Land, Verbinden, Name) steht unten.
- const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'+(GROSS.on?' gross':'')},cv,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top,grBtn()),
+ const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'+(GROSS.on?' gross':'')},cv,mk,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top,grBtn()),
   ...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),
-  ...zoo,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
+  ...zoo,...wun,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
@@ -2284,6 +2358,7 @@ for(const s of Schiff.SHIPS)Preise.add('fahr',s[0],s[2]+' '+s[1],s[3],v=>{s[3]=v
 for(const l of LAND)Preise.add('land','l'+l[0],`${l[0]} × ${l[0]} Felder`,l[1],v=>{l[1]=v});
 Preise.add('mehr','porto','Porto für eine Postkarte',MAILP,v=>{MAILP=v});
 Preise.add('mehr','werkstatt','Verkaufen in der Haus-Werkstatt, höchstens am Tag',WVMAX,v=>{WVMAX=v});
+Preise.add('mehr','auftrag','Ein erledigter Auftrag aus der Stadt',AUFM,v=>{AUFM=v});
 Preise.add('mehr','ziel','Verpasstes Tagesziel',FINE,v=>{FINE=v});
 Preise.apply();
 bwDays();
