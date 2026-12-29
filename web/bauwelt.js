@@ -217,6 +217,17 @@ function wvMerge(o,l,c){
  for(const id in c.h){if(id in h&&!(id in old))back+=Math.min(h[id],c.h[id]);h[id]=Math.max(h[id]||0,c.h[id])}
  return {wv:{d:l.d,h},back};
 }
+// Weltwunder aus zwei Ständen derselben Stadt: Begonnene bleiben immer in B.ww. Hat das andere Gerät gerade eines hingestellt und
+// ist der Platz noch frei, bleibt es auch stehen. Sonst kann das Kind es kostenlos wieder aufstellen.
+function wwMerge(ob,lb,cb,B){
+ const ww=Object.assign({},lb.ww);for(const id in cb.ww||{})ww[id]=id in ww?Math.min(ww[id],cb.ww[id]):cb.ww[id];
+ if(!Object.keys(ww).length)return B;
+ B=Object.assign({},B,{ww});const X=(cb.t||0)>(lb.t||0)?lb:cb,col=k=>k.split(',').slice(0,2).join();
+ for(const g in X.gp||{}){const m=X.gp[g];if(!isWW(m)||(ob.gp||{})[g]||Object.values(B.gp||{}).some(x=>x.t===m.t))continue;
+  const voll=new Set([...Object.keys(B.b),...Object.keys(B.f||{})].map(col)),ks=Object.keys(X.grp).filter(k=>X.grp[k]===g);if(ks.some(k=>voll.has(col(k))))continue;
+  B.b=Object.assign({},B.b);B.grp=Object.assign({},B.grp);B.gp=Object.assign({},B.gp,{[g]:m});for(const k of ks){B.b[k]=X.b[k];B.grp[k]=g}}
+ return B;
+}
 // Drei Stände zusammenführen: o = letzter gemeinsamer Stand, l = dieses Gerät, c = Cloud.
 // Münzen: beide Änderungen zählen; was beide schon gebucht haben (Geschenk, Startgeld, Steuern), nur einmal.
 function cityMerge(o,l,c){
@@ -238,6 +249,7 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city)B=robMerge(ob||{},lb,cb,B);
    if(lb&&cb&&B.city){const z=Zoo.merge(ob||{},lb,cb,B);B=z[0];coin+=z[1]}   // gekaufte Zootiere
    if(lb&&cb&&B.city)B=Muell.merge(lb,cb,B);
+   if(lb&&cb&&B.city)B=wwMerge(ob||{},lb,cb,B);
    if(lb&&cb&&B.city&&(lb.wv||cb.wv)){const w=wvMerge((ob||{}).wv,lb.wv,cb.wv);coin-=w.back;if(JSON.stringify(w.wv)!==JSON.stringify(B.wv))B=Object.assign({},B,{wv:w.wv})}   // Verkäufe aus der Werkstatt
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
@@ -1721,18 +1733,20 @@ window.bwParent=function(){
 let wwC={};
 // {auf: erledigte Aufträge, geloest: gelöste Aufgaben (ohne Lektionen)}
 function wwBuch(n){const s=BS.pd[n]||'',o=wwC[n];if(o&&o.s===s)return o;let auf=0,geloest=0;for(const [k,d] of pdMap(s)){if(aufK().has(k))auf++;else if(!isTrade(d)&&!lekK().has(k))geloest++}return wwC[n]={s,auf,geloest}}
-// Begonnene Weltwunder {id: w0} aus allen Städten des Kindes
-function wwAlle(n){const o={},add=(id,v)=>{if(WWD['ww_'+id])o[id]=Math.min(o[id]===undefined?Infinity:o[id],+v||0)};for(const C of lib(n)){for(const id in C.ww||{})add(id,C.ww[id]);for(const m of Object.values(C.gp||{}))if(isWW(m))add(m.t.slice(3),m.w0)}return o}
+// Begonnene Weltwunder {id: w0} aus allen Städten des Kindes. Sie wachsen nacheinander: Haben zwei Geräte ohne Netz je eines begonnen,
+// fängt das zweite erst an, wenn das erste fertig ist. So zählt keine Antwort doppelt.
+function wwAlle(n){const o={},add=(id,v)=>{if(WWD['ww_'+id])o[id]=Math.min(o[id]===undefined?Infinity:o[id],+v||0)};for(const C of lib(n)){for(const id in C.ww||{})add(id,C.ww[id]);for(const m of Object.values(C.gp||{}))if(isWW(m))add(m.t.slice(3),m.w0)}
+ let bis=0;for(const id of Object.keys(o).sort((a,b)=>o[a]-o[b]||(a<b?-1:1))){o[id]=Math.max(o[id],bis);bis=o[id]+Wunder.ZIEL}return o}
 const wwZahl=(n,w0)=>Math.max(0,Math.min(Wunder.ZIEL,wwBuch(n).geloest-w0));
 // jetzt = Weltwunder, das gerade wächst; frei = freie Bauplätze; fehlt = Aufträge bis zum nächsten; offen = noch nicht alle begonnen
 window.bwWunder=function(n){
- const alle=wwAlle(n),ids=Object.keys(alle),auf=wwBuch(n).auf,id=ids.find(i=>wwZahl(n,alle[i])<Wunder.ZIEL),T=id&&WWD['ww_'+id],offen=ids.length<WW.length;
+ const alle=wwAlle(n),ids=Object.keys(alle),auf=wwBuch(n).auf,id=ids.sort((a,b)=>alle[a]-alle[b]).find(i=>wwZahl(n,alle[i])<Wunder.ZIEL),T=id&&WWD['ww_'+id],offen=ids.length<WW.length;
  return {alle:!offen&&!id,offen,frei:offen?Math.max(0,Math.floor(auf/Wunder.PLATZ)-ids.length):0,fehlt:Math.max(1,Wunder.PLATZ*(ids.length+1)-auf),jetzt:T?{id,name:T.name,e:T.e,z:wwZahl(n,alle[id])}:null};
 };
 // Fertige Stufen in der Stadt B nachbauen. Gibt das gewachsene Weltwunder zurück: {T, s, k: ein neues Feld}
 function wwWachs(n,B){
- let neu=null;
- for(const g in B.gp||{}){const m=B.gp[g];if(!isWW(m)||!WWD[m.t])continue;const T=WWD[m.t],s=Math.floor(wwZahl(n,m.w0)/Wunder.JE);if(s<=(m.s||0))continue;
+ let neu=null;const alle=wwAlle(n);
+ for(const g in B.gp||{}){const m=B.gp[g];if(!isWW(m)||!WWD[m.t])continue;const T=WWD[m.t],s=Math.floor(wwZahl(n,alle[m.t.slice(3)])/Wunder.JE);if(s<=(m.s||0))continue;
   const R=rotT(wwStufe(T,s),m.q||0);let k0='';for(const k in R.b){const [x,y,z]=k.split(',').map(Number),k1=(x+m.x)+','+(y+m.y)+','+z;if(B.b[k1]!==R.b[k])k0=k1;B.b[k1]=R.b[k];B.grp[k1]=g}
   m.s=s;neu={T,s,k:k0}}
  return neu;
@@ -2217,7 +2231,7 @@ window.bwRender=function(app){
  // Weltwunder angetippt: Stand und Wissen, je Stufe ein Satz
  const wun=[];
  if(S.wun&&B.city&&!weg&&isWW(B.gp[S.wun])&&WWD[B.gp[S.wun].t]){
-  const m=B.gp[S.wun],T=WWD[m.t],z=wwZahl(n,m.w0),s=m.s||0,x=btn('✕',()=>{if(window.sayStop)sayStop();S.wun=null;render()},'zu');x.setAttribute('aria-label','Schließen');
+  const m=B.gp[S.wun],T=WWD[m.t],z=wwZahl(n,wwAlle(n)[T.ww]),s=m.s||0,x=btn('✕',()=>{if(window.sayStop)sayStop();S.wun=null;render()},'zu');x.setAttribute('aria-label','Schließen');
   const i=h('i');i.style.width=100*z/Wunder.ZIEL+'%';
   wun.push(h('div',{className:'mcardx bwzoo'},h('div',{className:'zk'},h('b',{textContent:`${T.e} ${T.name}`}),...(s&&window.sayBtn?[sayBtn('wun',T.name+' vorlesen',()=>[T.name,...T.info.slice(0,s)].join('. '))]:[]),x),
    h('div',{className:'mbar'+(z>=Wunder.ZIEL?' ok':'')},i),h('p',{textContent:z>=Wunder.ZIEL?'🎉 Fertig gebaut!':`${z} von ${Wunder.ZIEL} richtigen Antworten. Noch ${Wunder.JE-z%Wunder.JE} bis zur nächsten Stufe.`}),
