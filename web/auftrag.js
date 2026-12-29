@@ -88,6 +88,7 @@ function ende(n){
  const w=bwWunder(n);
  if(S.neu&&w.jetzt)out.push(h('p',{className:'mut',textContent:`${w.jetzt.e} ${w.jetzt.name}: ${w.jetzt.z} von ${Wunder.ZIEL} Antworten. ${w.jetzt.z>=Wunder.ZIEL?'Fertig! Schau in deine Stadt.':'Sie bringen dein Weltwunder zum Wachsen.'}`}));
  if((S.aufF||[]).length&&w.frei&&!w.jetzt)out.push(h('p',{className:'stars',textContent:'🏛️ Du hast einen Bauplatz für ein Weltwunder!'}));
+ if(S.neu)for(const t of bwWeltTexte(n))out.push(h('p',{className:'mut',textContent:t}));
  if(out.length)out.push(btn('📋 Zu den Aufträgen',()=>go({view:'auftrag',cl:S.cl,who:n}),'bwland'));
  return out;
 }

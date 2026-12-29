@@ -14,7 +14,7 @@ const hash=(a,b,c)=>{let v=Math.imul(a+11,374761393)^Math.imul(b+7,668265263)^Ma
 const CACHE=new WeakMap(),NONE=[];
 // Liste der Müllstücke {i Schritt, x, y Feld, u, v Stelle auf dem Feld, k Sorte}. Dieselbe Liste, solange sich nichts ändert.
 function list(B){
- if(!B.city||!B.ml)return NONE;
+ if(!B.city||!B.ml||B.mo!=null)return NONE;
  const t=now(),c=CACHE.get(B);if(c&&c.t===t&&c.bt===B.t&&c.b===B.b&&c.ml===B.ml)return c.L;
  const road=[];for(const k in B.b)if(B.b[k]==='strasse'){const [x,y,z]=k.split(',').map(Number),up=x+','+y+',1';if(!z&&!B.b[up]&&!(B.f&&B.f[up]))road.push([x,y])}
  const max=Math.min(MAXM,Math.floor(road.length/5)),ids=B.ml.o.slice(0,max),L=[],used=new Set();

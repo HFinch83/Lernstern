@@ -25,7 +25,7 @@ function engine(ctx,out){
  for(let i=0;i<d.length;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
  const hum=ctx.createBufferSource();hum.buffer=nb;hum.loop=true;
  const hl=ctx.createBiquadFilter();hl.type='lowpass';hl.frequency.value=420;const hg=ctx.createGain();hg.gain.value=VOL.amb;
- hum.connect(hl);hl.connect(hg);hg.connect(amb);hum.start();
+ hum.connect(hl);if(still!=='mond')hl.connect(hg);hg.connect(amb);hum.start();
  let night=0,stopped=false;
  const env=(g,t,a,peak,rel)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+rel)};
  function pad(t,ch,len){for(const s of ch){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=hz(s-12+(night>.5?-2:0));
@@ -55,6 +55,8 @@ function engine(ctx,out){
   while(nBar<t1){const t=Math.max(nBar,t0);pad(t,CHORDS[bar%4],bl);
    const step=night>.5?1:.5;for(let u=0;u<bl;u+=step)if(Math.random()<.55)pluck(t+u,PENTA[Math.floor(Math.random()*5)]+(Math.random()<.3?12:0));
    bar++;nBar=t+bl}
+  if(still==='mond'){nCar=nNat=t1;return}   // auf dem Mond gibt es keine Autos und keine Vögel
+  if(still)nCar=t1;   // auf der Insel nur Meer und Vögel
   while(nCar<t1){const t=Math.max(nCar,t0);if(night<.5||Math.random()<.4)car(t);nCar=t+4+Math.random()*6}
   while(nNat<t1){const t=Math.max(nNat,t0);night>.5?cricket(t):bird(t);nNat=t+(night>.5?1.5+Math.random()*2:5+Math.random()*7)}
  }
@@ -62,7 +64,7 @@ function engine(ctx,out){
 }
 
 // ---------- Live in der App ----------
-let AC2=null,E=null,timer=null,alive=null,nightFn=null;
+let still='',AC2=null,E=null,timer=null,alive=null,nightFn=null;
 function ac(){if(!AC2){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC2=new C()}if(AC2.state==='suspended')AC2.resume();return AC2}
 function start(){
  if(E||!wanted()||!alive||!alive())return;const ctx=ac();if(!ctx)return;
@@ -75,7 +77,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 
 window.cityTone={
  // Wird von der Stadtansicht aufgerufen: isAlive sagt, ob die Stadt noch offen ist
- attach(isAlive,getNight){alive=isAlive;nightFn=getNight;if(AC2&&AC2.state==='running')start()},
+ attach(isAlive,getNight,mond){alive=isAlive;nightFn=getNight;still=mond||'';if(AC2&&AC2.state==='running')start()},
  tap(){start()},
  stumm:()=>!!P.parent&&!P.kid,   // 🔇 in der Stadt schaltet auch die klassische Musik dort aus
  siren(kind){if(E&&AC2)E.horn(AC2.currentTime+.05,kind)},
