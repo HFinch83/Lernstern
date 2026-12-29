@@ -166,7 +166,7 @@ window.chatPapa=function(app){
  marken2();app.append(tabs,...verlauf(n,'p'));
  const weg=h('div',{className:'chw'});
  if(S.weg)weg.append(h('p',{textContent:`Alle Nachrichten mit ${n} auf allen Geräten löschen? Das kann man nicht rückgängig machen.`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{loeschen(n);go({view:'papachat',ck:n})},'no'),btn('Abbrechen',()=>go({view:'papachat',ck:n}))));
- else weg.append(btn('Verlauf löschen',()=>go({view:'papachat',ck:n,weg:1})));
+ else weg.append(...meldeTeil(),btn('Verlauf löschen',()=>go({view:'papachat',ck:n,weg:1})));
  app.append(weg);
 };
 // Zeile auf der Kinderseite
@@ -177,10 +177,30 @@ window.chatZeile=function(n){
 };
 window.chatStand=()=>geht()&&summe()?'!'+summe()+' neu':'';
 
+// ---------- Benachrichtigung auf Papas Handy (Nachsehen.java) ----------
+// Gilt nur für das Gerät, auf dem Papa sie einschaltet. Android sieht dann etwa alle 15 Minuten nach, auch bei geschlossener App.
+const melde=()=>window.LernMelde?LernMelde.stand():-1;
+const meldeAn=frag=>LernMelde.an(JSON.stringify({url:SYNC_URL,id:sha256('lernstern:'+sync.code),key:sha256('lernstern-chat:'+sync.code),kinder:KIDS.map(k=>({name:k.name,slot:slot(k.name)}))}),frag);
+window.meldeFertig=()=>{if(S.view==='papachat')render()};
+function meldeTeil(){
+ const s=melde();if(s<0)return [];
+ const out=[btn(s===2?'Benachrichtigung ausschalten':s?'🔔 Benachrichtigung ist an':'Benachrichtigung auf diesem Handy einschalten',()=>{if(s)LernMelde.aus();else meldeAn(true);render()})];
+ if(s===2)out.push(h('p',{className:'klein',textContent:'Android erlaubt Lernstern noch keine Benachrichtigungen.'}),btn('In Android erlauben',()=>LernMelde.einstellung()));
+ else out.push(h('p',{className:'mut klein',textContent:s?'Zum Ausschalten antippen. Eine neue Nachricht wird meist nach etwa 15 Minuten gemeldet, manchmal später.':'Nur auf deinem eigenen Gerät einschalten, nicht auf den Tablets der Kinder.'}));
+ return out;
+}
+// Familien-Code geändert oder Sync ausgeschaltet: Die Benachrichtigung zieht mit
+let meldeCode;
+function meldePflege(){
+ const c=sync?sync.code:'';if(c===meldeCode)return;meldeCode=c;
+ if(melde()>0){if(c&&SYNC_URL)meldeAn(false);else LernMelde.aus()}
+}
+
 // ---------- Regelmäßig nachsehen ----------
 // Nur lesen, das kostet keinen Schreibzugriff. Im offenen Chat alle 5 Sekunden, sonst jede Minute
 let letzte=0;
 setInterval(()=>{
+ meldePflege();
  if(document.hidden||!geht())return;
  const a=wo(),jetzt=Date.now();if(jetzt-letzte<(a?NAH:FERN))return;letzte=jetzt;
  if(a&&a[1]==='k')return abgleich(a[0]);
