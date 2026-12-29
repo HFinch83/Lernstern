@@ -152,6 +152,7 @@ function face(ctx,o,e1,e2,d,f,k,sh,lit,seed){
 const SOCKEL={[KIR]:'#c9bfa8',[GEF]:'#8f999f',[FIT]:'#22363f',[PIZ]:'#c9945a',[EIS]:'#e59dba'};   // Fuß der Wand
 const GOLD='#f2c230',AUTO=['#e53935','#1e88e5','','#43a047','#fb8c00','#f4f4f4','','#8e24aa'];
 const NACHT=new Set(['kfenster','uhr','glocke','gitter','gtuer','zelle','fglas','lauf','hantel','gltuer','markise','theke','gfenster','htuer','schild','deck','tor','treppe','P']);
+const nachts=(d,vd,f)=>NACHT.has(d.kn)&&!(d.dir&&vd!==(f===1?1:0));   // leuchtet diese Seite nachts?
 // Nachts leuchten Fenster, Schilder und die Turmuhr. out = gezeichnete Flächen des Bauteils, vd = Blickrichtung, q = wie dunkel es ist
 function night(ctx,out,d,vd,q,sh,seed){
  if(!NACHT.has(d.kn))return;
@@ -221,5 +222,5 @@ function parken(m,dt,T){
  else{m.parkt=null;m.satt=15;m.d=p.o;m.tx=m.fx;m.ty=m.fy;m.p=1;m.x=xe;m.y=ye}
  return true;
 }
-window.Haus={tore,parken,AUTO:AUTO.filter(Boolean),BL,SP,TALL,GEB,face,night,spitze,sprite,fangen,zellen,haft,haftBild};
+window.Haus={nachts,tore,parken,AUTO:AUTO.filter(Boolean),BL,SP,TALL,GEB,face,night,spitze,sprite,fangen,zellen,haft,haftBild};
 })();

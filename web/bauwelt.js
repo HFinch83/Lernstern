@@ -391,7 +391,9 @@ const solid=d=>d&&d.k==='c'&&!d.a&&!d.hh;
 let SHA=0;
 // Zeichnung von oben (cam.top): nur die Oberseiten sind zu sehen
 let TOP=false;
-const sideK=(f,a,b)=>{const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return Math.round((a+(b-a)*t)*200)/200};
+// Kacheln für den Grafikchip (stadtgl.js) haben eine mittlere Schattierung, den Rest rechnet er selbst dazu
+let GLATT=false;
+const sideK=(f,a,b)=>{if(GLATT)return (a+b)/2;const c=Math.cos(SHA),s=Math.sin(SHA),d=f===2?c-s:-s-c,t=Math.max(0,Math.min(1,(d+1)/2));return Math.round((a+(b-a)*t)*200)/200};
 // Fläche mit Muster: o Ecke, e1/e2 Kanten, f 0 oben, 1 links, 2 rechts
 function face(ctx,o,e1,e2,d,f,seed){
  if(d.p==='haus'&&(f===1||f===2||d.kn==='dach')){if(ctx!==NOP)Haus.face(ctx,o,e1,e2,d,f,f?sideK(f,-.16,-.32):0,sh,false,seed);const q=[o,[o[0]+e1[0],o[1]+e1[1]],[o[0]+e1[0]+e2[0],o[1]+e1[1]+e2[1]],[o[0]+e2[0],o[1]+e2[1]]];
@@ -546,11 +548,13 @@ function sprite(ctx,id,x,y,u){
 }
 // Zeichnet ein Bauteil (Würfel, Platte, Treppe, Dachschräge) in Feld x,y,z mit Blickrichtung v.
 // P projiziert, cov(dx,dy,dz) sagt, ob der Nachbar die Seite verdeckt. Gibt antippbare Flächen zurück.
+// Ist NETZ gesetzt, wird nicht gezeichnet: die Flächen gehen mit ihren Ecken im Bauplatz an NETZ (für stadtgl.js).
+let NETZ=null;
 function part(ctx,P,x,y,z,d,v,seed,cov){
  if(d.p==='kino'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite des Kinos
  if(d.p==='zoo')d=Object.assign({},d,{q:v});   // Ränder der Gehege drehen mit
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],out=[],lw=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);
- const F=(o3,a3,b3,f,n)=>{const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
+ const F=(o3,a3,b3,f,n)=>{if(NETZ){NETZ.flaeche(o3,a3,b3,f,d,seed,n);return}const o=P(...o3);out.push({poly:face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,seed),n})};
  if(d.p==='haus'&&d.dir)d=Object.assign({},d,{q:v});   // Vorderseite
  if(d.k==='p')return Haus.spitze(ctx,P,x,y,z,d,sideK(1,-.02,-.3),sideK(2,-.02,-.3),sh);
  const box=(x0,y0,z0,x1,y1,z1)=>{
@@ -574,7 +578,7 @@ function part(ctx,P,x,y,z,d,v,seed,cov){
   const H=[[1,0,1,0],[1,1,0,0],[0,1,0,1],[0,0,1,1]][v],X=[x,x+1,x,x+1],Y=[y,y,y+1,y+1];
   const S=[[[x,y,z+1],[x,y+1,z+1],[x+1,y,z]],[[x,y,z+1],[x+1,y,z+1],[x,y+1,z]],[[x+1,y,z+1],[x+1,y+1,z+1],[x,y,z]],[[x,y+1,z+1],[x+1,y+1,z+1],[x,y,z]]][v];
   F(S[0],S[1],S[2],3+v,[0,0,1]);
-  const wall=(ids,f,n)=>{const pts=[[X[ids[0]],Y[ids[0]],z],[X[ids[1]],Y[ids[1]],z]];for(const i of [ids[1],ids[0]])if(H[i])pts.push([X[i],Y[i],z+1]);if(pts.length<3)return;
+  const wall=(ids,f,n)=>{const pts=[[X[ids[0]],Y[ids[0]],z],[X[ids[1]],Y[ids[1]],z]];for(const i of [ids[1],ids[0]])if(H[i])pts.push([X[i],Y[i],z+1]);if(pts.length<3)return;if(NETZ){NETZ.wand(pts,f,d);return}
    const q=pts.map(p=>P(...p));ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath();ctx.fillStyle=sh(d.c,sideK(f,-.2,-.36));ctx.fill();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=lw;ctx.stroke();out.push({poly:q,n})};
   if(TOP)return out;
   if(!cov(0,1,0))wall([2,3],1,[0,1,0]);if(!cov(1,0,0))wall([3,1],2,[1,0,0]);
@@ -720,6 +724,8 @@ function merge(L){
 const platt=a=>{const d=a[3];return !!d&&!a[2]&&!a[6]&&d.k==='c'&&d.hh<=.15&&!d.ml&&!d.hb&&!d.br&&!d.a&&d.p!=='steg'&&d.p!=='heli'};
 // Einfache Würfel zeichnet die grobe Zeichnung ohne den Umweg über face()
 const EIGEN=new Set(['haus','kino','zoo','heli','see','steg','road','rail','xing']);
+// So viele Fassungen eines Musters bekommt der Grafikchip (sonst eine)
+const VARI={cobble:4,grass:4,dots:4,leaf:4,plaster:4,straw:4,glow:4,star:4,zoo:4,planks:2,shop:4,flowerwin:4,bed:6,stained:6,books:6};
 const wuerfel=d=>!!d&&d.k==='c'&&!d.hb&&!d.a&&!d.auto&&!EIGEN.has(d.p);
 
 const NOP=(()=>{const o={},f=()=>{};for(const k of ['beginPath','moveTo','lineTo','closePath','fill','stroke','save','restore','transform','fillText'])o[k]=f;return o})();
@@ -921,18 +927,78 @@ function draw(cv,B,cam,redraw,fx){
    if(dim)quad(dim,...(top?rand:[P(0,0,.11),P(n,0,.11),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,.11)]));
    if(top){ctx.beginPath();path(ctx,rand);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=Math.max(2,5*s);ctx.stroke()}
    paint(ctx,C.list)};
+  const seite=r=>{let q=C.sc[r];if(q)return q;const S0=scan(B,r);q=C.sc[r]={V:S0.V,all:S0.items,dropIt:null,
+    snap:new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]))};
+   if(dropK)q.all=q.all.filter(a=>a[10]!==dropK||(q.dropIt=a,false));return q};
+  // Netz der Stadt in Blickrichtung w für den Grafikchip bauen, höchstens ms lang am Stück. true = fertig
+  const netz=(g,w,ms)=>{
+   if(g.netz[w])return true;const X=StadtGL,t0=performance.now(),q=seite(w),V0=V,L0=LOD;let J=g.bau;
+   if(!J||J.w!==w)J=g.bau={w,i:0,fest:X.liste(),hell:X.liste(),misch:[],licht:[],extra:[]};
+   V=q.V;LOD=0;const kante=48,U0=[0,0,0,0];
+   try{while(J.i<q.all.length){
+    if(!(J.i%16)&&performance.now()-t0>ms)return false;
+    const a=q.all[J.i++],[x,y,z,d0,fg,o,lf,,mx,my,wk]=a;if(platt(a))continue;
+    const bild=(U,l,t,b,hh,px=x+.5,py=y+.5,pz=z+lf)=>{const L=X.liste();for(const u of U){if(!u)return;X.steh(L,px,py,pz,l,t,b,hh,u,3,.45)}J.misch.push({x,y,z,v:L.daten().slice()})};
+    if(!d0){const im=figPic(fg,()=>{X.neu();inval()});if(im&&im.complete&&im.naturalWidth)bild([X.bild(g,'f'+im.src,77,96,c=>c.drawImage(im,0,0,77,96))],-BH*.8,-BH*1.9,BH*1.6,BH*2);continue}
+    if(d0.ml){bild([X.bild(g,'m'+d0.ml.k,96,96,c=>Muell.piece(c,d0.ml.k,48,72,48,0))],-TW/2,-TW*.75,TW,TW,mx,my,.1);continue}
+    // Seltene Teile mit eigener Zeichnung malt paint() für jedes Bild neu
+    if(d0.hb||d0.br||d0.p==='steg'||d0.p==='heli'||d0.k==='p'||d0.auto||d0.kn==='uhr'||d0.p==='kino'&&d0.dir||opened.has(wk)||dmg[wk]||site.cells.has(wk)||site.top.has(wk)){J.extra.push(a);continue}
+    if(d0.k==='x'){
+     const e=TW/2*.9,k=d0.id==='kran'?[2,4,4,4.3]:[1,2,2,2.3],m=d0.id==='kran'?44:41,C0=CLK;
+     bild((d0.id==='ampel'?[0,1,2,3]:[-1]).map(ph=>X.bild(g,'k'+d0.id+ph,Math.ceil(k[2]*m),Math.ceil(k[3]*m),c=>{if(ph>=0)CLK=ph*2500;sprite(c,d0.id,k[0]*m,k[1]*m,m);CLK=C0})),-k[0]*e,-k[1]*e,k[2]*e,k[3]*e);
+     const lp=LAMP[d0.id];if(lp&&lp[2])J.licht.push({x:x+.5,y:y+.5,z:z+lf,l:lp[0]*e,t:lp[1]*e,r:lp[2]*TW*.8});continue}
+    const d=teil(d0,x,y,z,o,wk),sd=x*31+y*17+z*7,dicht=!d.a,L=dicht?J.fest:X.liste();
+    const hell=dicht?J.hell:L;
+    NETZ={flaeche(o3,a3,b3,f,dd,seed,nn){
+      const sn=seed%(dd.kn==='deck'?8:VARI[dd.p]||1),kenn=dd.id+'|'+(dd.q||0)+'|'+f+'|'+(dd.p==='road'?[dd.rx,dd.ry,dd.ex0,dd.ex1,dd.ey0,dd.ey1]:dd.rl||'')+'|',grund=f===0&&dd.t?dd.t:dd.c;
+      const mal=n=>X.kachel(g,kenn+n,dicht?grund:null,(c,px,py)=>{GLATT=true;face(c,[px,py],[kante,0],[0,kante],dd,f,n);GLATT=false;if(dicht&&dd.p!=='zoo'){c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=2;c.strokeRect(px,py,kante,kante)}});
+      X.flaeche(L,o3,a3,b3,mal(sn)||mal(0)||X.kachel(g,'erde','#8b5a2b',()=>{})||U0,f===1||f===2?f:0,0);
+      if(!f||f>2)return;
+      if(LIT[dd.p]){const u=X.kachel(g,'hell',null,(c,px,py)=>{c.fillStyle='rgba(255,216,102,.92)';c.fillRect(px-4,py-4,56,56)});
+       if(u)LIT[dd.p].forEach((R,i)=>{if(!(dd.p==='office'&&rnd(x*7+y*13+z*5+i+nn[0]*3)<.3))X.flaeche(hell,o3,a3,b3,u,4,.03,R)})}
+      if(dd.p==='haus'&&Haus.nachts(dd,o,f)){const u=X.kachel(g,kenn+'n'+sn,null,(c,px,py)=>Haus.night(c,[{n:nn,poly:[[px,py],[px+kante,py],[px+kante,py+kante],[px,py+kante]]}],dd,o,1,sh,sn));if(u)X.flaeche(hell,o3,a3,b3,u,4,.03)}},
+     wand(p,f,dd){const u=X.kachel(g,'w'+dd.c,sh(dd.c,-.28),(c,px,py)=>{c.fillStyle=sh(dd.c,-.28);c.fillRect(px,py,kante,kante)})||U0,m=[(u[0]+u[2])/2,(u[1]+u[3])/2];for(const i of [0,1,2,p[3]?3:2])J.fest.ecke(...p[i],0,0,...m,f,0)}};
+    try{part(NOP,P,x,y,z+lf,d,o,sd,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz))}finally{NETZ=null}
+    if(!dicht&&L.n)J.misch.push({x,y,z,v:L.daten().slice()});
+   }}finally{V=V0;LOD=L0}
+   // Farbe des Rands und Lichtschein
+   const erde=X.kachel(g,'erde','#8b5a2b',(c,px,py)=>{GLATT=true;face(c,[px,py],[kante,0],[0,kante],{c:'#8b5a2b',p:'dots'},1,1);GLATT=false})||U0,sch=X.bild(g,'schein',96,96,c=>{c.globalAlpha=.75;c.drawImage(schein(),0,0,96,96)});
+   g.erde=erde;g.bau=null;X.fertig(g,w,J.fest,J.hell,{misch:J.misch,extra:J.extra,licht:sch?J.licht.map(m=>{const L=X.liste();X.steh(L,m.x,m.y,m.z,m.l-m.r,m.t-m.r,2*m.r,2*m.r,sch,4,0);const v=L.daten().slice();return v}):[]});return true};
+  // Alles, was sich bewegt oder selten ist, malt paint() auf ein kleines Bild. Der Grafikchip setzt es an die richtige Stelle und Tiefe.
+  const mitChip=g=>{
+   const X=StadtGL,N=g.netz[r],M=[],D=g.dyn,x=g.dx,ph=Math.floor(CLK/2500)%4,L0=LOD;const oben=[];let fx0=0,fy=0,fh=0;
+   for(const m of N.misch){const [cx,cy]=P(m.x+.5,m.y+.5,m.z);if(cx<-130*s||cx>W+130*s||cy<-60*s||cy>Hh+130*s)continue;M.push([depth(m.x,m.y),m.z,m.v.length===144?m.v.subarray(ph*36,ph*36+36):m.v])}
+   // Erst Plätze vergeben, dann malen: das Bild soll nur so hoch sein wie nötig
+   const Q=[],leg=(q,a,m)=>{if(!cross(q,screen))return;const b=Math.ceil((q[2]-q[0])*dpr)+2,hh=Math.ceil((q[3]-q[1])*dpr)+2;if(fx0+b>D.width){fx0=0;fy+=fh;fh=0}
+    if(b>D.width||fy+hh>2048)return;Q.push([q,a,m,fx0,fy,b,hh]);fx0+=b;fh=Math.max(fh,hh)};
+   for(const a of N.extra.map(a=>{const b=a.slice(0,11);b[11]=depth(a[0],a[1]);return b}).concat(dyn))leg(mbox(a),a);
+   // Schilder der verbundenen Stadt liegen über allem
+   for(const a of dyn)if(a[7]&&a[7].label){const m=a[7],q=P(a[8],a[9],m.z+(m.k==='tor'?.95:.75));leg([q[0]-130,q[1]-28,q[0]+130,q[1]+4],q,m)}
+   while(D.height<fy+fh)D.height*=2;
+   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,D.width,D.height);LOD=1;
+   for(const [q,a,sm,X0,Y0,b,hh] of Q){
+    x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(X0,Y0,b,hh);x.clip();x.setTransform(dpr,0,0,dpr,X0+1-q[0]*dpr,Y0+1-q[1]*dpr);if(sm)Bahn.label(x,a,sm.label,s);else paint(x,[a],[]);x.restore();
+    const e=sm?[gm,gm]:a[7]?[a[8],a[9]]:[a[0]+.5,a[1]+.5],[cx,cy]=P(e[0],e[1],0),L=X.liste(),dx=e[0]-gm,dy=e[1]-gm;
+    // Tiefe wie beim Malen: die des Feldes (a[11]), nicht die des genauen Orts
+    X.steh(L,e[0],e[1],0,(q[0]-1/dpr-cx)/s,(q[1]-1/dpr-cy)/s,b/dpr/s,hh/dpr/s,[X0/D.width,Y0/D.height,(X0+b)/D.width,(Y0+hh)/D.height],5,sm?0:a[11]/1000-(dx*(gc+gs)+dy*(gc-gs))+.45);
+    if(sm)oben.push(L.daten());else M.push([a[11],a[2],L.daten()])}
+   LOD=L0;M.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   const E=(x,y)=>{const [u,v]=rotc(x,y,(4-C.Br)%4);return rotc(u,v,r)};
+   X.zeig(g,{W,H:Hh,dpr,px:ox,py:oy,s,cos:gc,sin:gs,n,k1:sideK(1,-.16,-.32),k2:sideK(2,-.16,-.32),night,TW,TH,BH,netz:N,bo:C.bo,eck:[E(0,0),E(n,0),E(n,n),E(0,n)],erde:g.erde,misch:M.map(m=>m[2]),dyn:Q.length,oben,licht:night>.05?N.licht:[]});
+   // Das Bild liegt als eigene Ebene über der Zeichenfläche, darunter bleibt nur der Himmel
+   const hk=[W,Hh,dpr,night].join();if(X.auf(g,cv)||C.hk!==hk){C.hk=hk;himmel(main)}};
+  // Grafikchip bereit? null = nicht vorhanden, zu langsam oder Ansicht von oben. g.st hängt an der Stadt, nicht an der Zeichenfläche
+  const chip=()=>{if(top||dropK||!window.StadtGL)return null;const g=StadtGL.hol();if(!g)return null;StadtGL.stand(g,[B,B.t,ml,n,site.sig,openS,Object.keys(dmg).length]);if(!C.bo&&g.boB){C.bo=g.boB;C.Br=g.boR}else if(C.bo){g.boB=C.bo;g.boR=C.Br}return g};
   const ml=Muell.list(B),anders=C.B!==B||C.bt!==B.t||C.ml!==ml||C.drop!==dropK||C.n!==n||C.site!==site.sig||C.open!==openS;
   let fresh=anders||C.r!==r,old=null;
   if(fresh){
    if(anders){old=C.B===B&&C.r===r&&C.n===n?C.snap:null;C.sc={};C.bo=null;C.frisch=now}
    // Für jede der vier Blickrichtungen nur einmal nachsehen, was in der Stadt steht
-   let q=C.sc[r];if(!q){const S0=scan(B,r);q=C.sc[r]={V:S0.V,all:S0.items,dropIt:null,
-     snap:new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]))};
-    if(dropK)q.all=q.all.filter(a=>a[10]!==dropK||(q.dropIt=a,false))}
+   const q=seite(r);
    C.V=q.V;C.all=q.all;C.snap=q.snap;C.dropIt=q.dropIt}
   V=C.V;C.B=B;C.bt=B.t;C.ml=ml;C.site=site.sig;C.open=openS;C.drop=dropK;C.r=r;C.n=n;
   const settled=C.lod&&!cv._halt&&now-C.at>150;
-  let full=C.ck!==ck||fresh&&(!!C.lod||!old);
+  let full=C.ck!==ck||fresh&&(!!C.lod||!old)||C.lod&&C.gl&&!StadtGL.da(r);
   if(!full&&fresh){
    C.list=visible(C.all);
    const chg=[];for(const [k,v] of C.snap)if(old.get(k)!==v)chg.push(k);for(const k of old.keys())if(!C.snap.has(k))chg.push(k);
@@ -943,7 +1009,10 @@ function draw(cv,B,cam,redraw,fx){
   const wieder=()=>{clearTimeout(C.to);C.to=setTimeout(()=>{if(cv.isConnected&&redraw)redraw()},C.job?45:170)};
   if(full){
    C.lod=C.ck&&(C.cost>12||C.lod)?far?2:1:0;C.job=null;C.at=now;C.ck=ck;C.ganz=1;
-   if(C.lod){LOD=C.lod;C.list=visible(C.all.filter(a=>!platt(a)));grob(layer('s'));LOD=0;wieder()}
+   const g=C.lod&&chip();C.gl=0;
+   if(g){if(!C.bo){boden();chip()}if(netz(g,r,8)&&(!cv._halt||StadtGL.takt(g,now-(C.gt||0)))){C.gl=1;C.gt=now}}
+   if(C.gl)wieder();
+   else if(C.lod){LOD=C.lod;C.list=visible(C.all.filter(a=>!platt(a)));grob(layer('s'));LOD=0;wieder()}
    else{LOD=still;C.list=visible(C.all);C.ph=ph;C.um=um;ground(layer('g'));const x=layer('s');kopie(x,C.g);paint(x,C.list);LOD=0;C.cost=performance.now()-now}
   }else if(settled){
    // Das scharfe Bild entsteht in kleinen Stücken über mehrere Bilder, damit nach dem Drehen nichts hängt
@@ -955,7 +1024,8 @@ function draw(cv,B,cam,redraw,fx){
    LOD=0;if(C.lod)wieder();
   }else if(!C.lod&&C.ph!==ph){C.ph=ph;const x=layer('s');LOD=still;for(const a of C.list)if(a[3]&&a[3].id==='ampel')patch(x,box(a),C.list);LOD=0}
   // Ruhige Zeit nutzen: Bodenbild für das nächste Drehen vorbereiten
-  else if(!C.lod&&!C.bo&&C.cost>12&&now-C.frisch>600)boden();
+  else if(!C.lod&&C.cost>12&&now-C.frisch>600){
+   const g=chip();if(!C.bo)boden();else if(g)for(const w of [r,(r+1)%4,(r+3)%4,(r+2)%4])if(!g.netz[w]){netz(g,w,5);break}}
   // Turmuhren zeigen die echte Uhrzeit: jede Minute neu zeichnen, auch wenn die Bewegungen ausgeschaltet sind
   if(!C.lod){const uhren=C.list.filter(a=>a[3]&&a[3].id==='kirchuhr');
    if(uhren.length){if(C.um!==um){const x=layer('s');LOD=still;for(const a of uhren)patch(x,box(a),C.list);LOD=0}
@@ -964,7 +1034,12 @@ function draw(cv,B,cam,redraw,fx){
   if(C.dropIt){const a=C.dropIt.slice(0,11);a[6]+=lift;a[11]=depth(a[0],a[1]);dyn.push(a)}
   // Bewegliches kommt auf eine eigene durchsichtige Ebene. Was davor steht, wird dort wieder ausgeschnitten. So muss von den
   // Gebäuden nichts neu gezeichnet werden, und auf dem Bildschirm ändern sich nur die Stellen, an denen sich etwas bewegt.
-  dyn.sort(byDepth);LOD=C.lod||still;
+  dyn.sort(byDepth);
+  const g=C.lod&&C.gl?StadtGL.hol():null;
+  if(window.StadtGL&&!g)StadtGL.ab(cv);
+  if(g&&g.netz[r]){mitChip(g);C.ganz=1;C.vor=[];C.mw=''}
+  else{
+  LOD=C.lod||still;
   const mc=layer('m'),px=q=>[Math.max(0,Math.floor(q[0]*dpr)-6),Math.max(0,Math.floor(q[1]*dpr)-6),Math.min(cv.width,Math.ceil(q[2]*dpr)+6),Math.min(cv.height,Math.ceil(q[3]*dpr)+6)];
   const D=[];for(const a of dyn){const q=mbox(a);if(cross(q,screen))D.push([a,q,px(q)])}
   const jetzt=D.map(e=>e[2]),alles=C.ganz||top||dyn.some(a=>a[7]&&a[7].label),R=merge(jetzt.concat(C.vor||[]));
@@ -985,6 +1060,7 @@ function draw(cv,B,cam,redraw,fx){
   if(alles){main.clearRect(0,0,cv.width,cv.height);main.drawImage(C.s,0,0)}
   for(const q of alles?merge(jetzt):R){const [x,y]=q,w=q[2]-x,hh=q[3]-y;if(w<=0||hh<=0)continue;if(!alles){main.clearRect(x,y,w,hh);main.drawImage(C.s,x,y,w,hh,x,y,w,hh)}main.drawImage(C.m,x,y,w,hh,x,y,w,hh)}
   main.restore();C.vor=jetzt;C.ganz=dyn.some(a=>a[7]&&a[7].label)?1:0;
+  }
   LOD=0;
   list=C.lod?null:C.dropIt?C.list.concat([C.dropIt.concat(depth(C.dropIt[0],C.dropIt[1]))]).sort(byDepth):C.list;
  }
