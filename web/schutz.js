@@ -46,7 +46,7 @@ window.schutzWort=function(s){
 };
 
 // ---------- Sperre und Hinweise ----------
-const ART={1:'Name in der Bauwelt',2:'Name einer Figur',3:'Form eines Bauwerks'};
+const ART={1:'Name in der Bauwelt',2:'Name einer Figur',3:'Form eines Bauwerks',4:'Nachricht an Papa'};
 const SK='lernstern-schutz';
 // ev = Hinweise dieses Geräts mit Text, sig = schon gemeldete Formen
 let L={ev:[],sig:[]};try{L=Object.assign(L,JSON.parse(localStorage.getItem(SK)))}catch(e){}
@@ -68,6 +68,11 @@ function check(n,txt,a){
 }
 const toLock=n=>({view:'class',cl:(KIDS.find(k=>k.name===n)||{}).cl,who:n});
 window.schutzText=(n,txt,a)=>{if(rendering||!check(n,txt,a))return false;go(toLock(n));return true};
+
+// Chat mit Papa (chat.js): Ein gesperrtes Wort sperrt das Profil wie überall. Die Nachricht kommt aber an und der Chat bleibt
+// offen (Wunsch von Finch), damit das Kind Papa alles erzählen kann. Nur die Sperre durch die Eltern (sperre.js) schließt auch ihn.
+window.schutzNachricht=(n,txt)=>{check(n,txt,4)};
+window.schutzWortSperre=locked;
 
 // Eingabefeld für einen Namen: geprüft und gespeichert wird erst, wenn das Kind fertig ist (Feld verlassen, Enter,
 // andere Seite). Beim Tippen von „Sextant“ steht sonst kurz ein gesperrtes Wort da.
@@ -132,7 +137,7 @@ function checkBuild(n,bid){
 }
 
 // ---------- Anzeige ----------
-const FREE=['home','pw','parent','pwchg','syncset','preise','sicher'];
+const FREE=['home','pw','parent','pwchg','syncset','preise','sicher','papachat'];
 const kidNow=()=>FREE.includes(S.view)?null:AV[S.who]?S.who:AVCL[S.cl]||null;
 window.schutzKind=kidNow;
 // Läuft vor jedem Zeichnen (render in app.js). true = die Sperr-Seite steht da, nichts weiter zeichnen.
@@ -144,14 +149,14 @@ window.schutzVor=function(){
   if(S.view==='bau')last={n:kidNow(),bid:S.bid};
   // Das Feld verschwindet gleich beim Neuzeichnen. Das ist kein „fertig geschrieben“.
   const f=document.activeElement;if(f&&app.contains(f))f.onchange=null;
-  const n=kidNow();if(!locked(n)&&!el(n))return false;
+  const n=kidNow();if(!el(n)&&(!locked(n)||S.view==='chat'))return false;
   last=null;S=toLock(n);
   app.replaceChildren(btn('← Zurück',()=>go({view:'home'})),
    h('h1',{className:'hi'},h('img',{className:'av-s',src:AV[n],alt:'Foto von '+n}),h('span',{textContent:locked(n)?'🔒 Dein Profil ist gesperrt':'🔒 Gerade gesperrt'})),
    h('div',{className:'q',style:'font-size:1.1rem'},
     ...(locked(n)?['Du hast ein Wort geschrieben, das nicht in diese App gehört.','Sprich bitte mit Mama oder Papa. Sie können dein Profil wieder öffnen.']:sperreInfo(n)).map(t=>h('p',{textContent:t})),
     h('p',{textContent:'Deine Sterne und deine Städte bleiben erhalten.'})),
-   btn('👪 Zur Elterneinstellung',()=>go({view:'pw'})));
+   ...(!el(n)&&window.chatZeile?chatZeile(n):[]),btn('👪 Zur Elterneinstellung',()=>go({view:'pw'})));
   return true;
  }finally{rendering=false}
 };

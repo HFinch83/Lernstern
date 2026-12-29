@@ -137,7 +137,7 @@ const LAUT=[.25,.5,.9],LNAME=['leise','mittel','lauter'];
 let ctx=null,E=null,timer=null,nr=Math.floor(Math.random()*STUECKE.length),S1=null,pos=0,t0=0,probe=-1;
 // Hier wird gelernt oder gesprochen: keine Musik
 const STILL=['quiz','lektion','mem','blitz','sort','word','pw'];
-const ELTERN=['parent','preise','syncset','sicher','pwchg'];
+const ELTERN=['parent','preise','syncset','sicher','pwchg','papachat'];
 const an=()=>!!P.parent&&!!P.kid&&snd;
 function darf(){
  if(document.hidden||document.querySelector('.say.on'))return false;   // .say.on: die Stimme liest gerade vor
