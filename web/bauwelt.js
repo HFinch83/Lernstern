@@ -5,6 +5,7 @@
 const st=document.createElement('style');
 st.textContent=`.bwc{display:block;width:100%;height:min(54vh,460px);border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff);touch-action:none;margin:8px 0}
 @media (prefers-color-scheme:dark){.bwc{background:linear-gradient(#1d2b55,#2c3f73)}}
+.mondbild{display:block;width:100%;height:190px;border-radius:12px;margin-bottom:8px}.mondflug{display:block;width:100%;height:70vh;border-radius:16px;margin:8px 0}
 .bwbar{display:flex;gap:4px}.bwbar button{flex:1;min-width:0;padding:4px 0;min-height:46px;font-size:1.05rem}
 .bwpal .on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .bwpal{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:92px;gap:8px;margin:0 -18px;padding:3px 18px 12px;overflow-x:auto;scrollbar-width:thin}.bwpal>p{grid-column:1/span 3}
@@ -114,12 +115,13 @@ const SP=[['blume','Blume',0],['zaun','Zaun',0],['steine','Steine',5],['tulpe','
  ['kaktus','Kaktus',80],['huette','Hundehütte',85],['schaukel','Schaukel',95],['pilz','Pilz',100],['schirm','Sonnenschirm',105],
  ['zwerg','Gartenzwerg',120],['baum','Bäumchen',140],['rosen','Rosenbogen',150],['palme','Palme',170],['schneem','Schneemann',200],['fackel','Fackel','streak7']];
 const TALL=new Set(['kran','bahnuhr','windsack','ampel','haltestelle','stadtbaum','fahne','laterne','baum','apfel','tanne','palme','schaukel','rosen','schirm','sonnenbl','vogelhaus']);
-const GR=[['h','🏘️ Gebäude'],['v','🏛️ Weltwunder'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten']];
+const GR=[['h','🏘️ Gebäude'],['v','🏛️ Weltwunder'],['s','🚦 Straßen & Gleise'],['w','🌊 Wasser & Schiffe'],['m','🛠️ Meine Häuser'],['b','🧱 Blöcke'],['f','🚪 Türen & Fenster'],['d','🏠 Dach'],['g','🌷 Garten'],['mh','🚀 Gebäude'],['mw','🛣️ Wege & Deko'],['ih','🏝️ Gebäude'],['iw','🌴 Wege & Deko']];
 // In der Stadt: fertige Gebäude, Straßen, eigene Häuser, Garten. Einzelteile gibt es in der Haus-Werkstatt.
-const CITYG=new Set(['h','s','w','m','g','v']),SHOPG=new Set(['b','f','d','g']);
+const CITYG=new Set(['h','s','w','m','g','v']),SHOPG=new Set(['b','f','d','g']),WELTEN=[Mond,Insel],weltOf=B=>Insel.ist(B)?Insel:Mond.ist(B)?Mond:null,grSet=B=>Mond.ist(B)?new Set([weltOf(B).txt.cat,weltOf(B).txt.deko]):B.city?CITYG:SHOPG;
 const DEF={};for(const [id,name,u,s] of BL)DEF[id]=Object.assign({id,name,u,k:'c',g:'b'},s);for(const [id,name,u] of SP)DEF[id]={id,name,u,k:'s2',g:'g'};
 for(const [id,name,st] of CB)DEF[id]=Object.assign({id,name,u:0,k:'c',g:'s'},st);for(const [id,name,g] of CSP)DEF[id]={id,name,u:0,k:'s2',g:g||'s'};
 for(const [id,name,st] of Haus.BL)DEF[id]=Object.assign({id,name,u:0,k:'c'},st);for(const [id,name] of Haus.SP)DEF[id]={id,name,u:0,k:'s2',g:'x'};Haus.TALL.forEach(id=>TALL.add(id));   // siehe haeuser.js
+for(const W of WELTEN){for(const [id,name,st] of W.BL)DEF[id]=Object.assign({id,name,u:0,k:'c'},st);for(const [id,name,g,mr,mh] of W.SP)DEF[id]={id,name,u:0,k:'s2',g,mr,mh,low:1};Object.assign(COST,W.PREIS)}   // Mondstation und Insel: siehe mond.js und insel.js
 for(const d of Object.values(DEF)){d.dir=!!d.dir||d.k==='s'||d.k==='r';if(d.k==='s2')d.k='x'}
 for(const [id] of Zoo.SP)DEF[id].low=1;   // steht auf der Bodenplatte darunter
 Object.assign(DEF,Muell.DEF);   // Müllabfuhr: siehe muell.js
@@ -250,6 +252,8 @@ function cityMerge(o,l,c){
    if(lb&&cb&&B.city){const z=Zoo.merge(ob||{},lb,cb,B);B=z[0];coin+=z[1]}   // gekaufte Zootiere
    if(lb&&cb&&B.city)B=Muell.merge(lb,cb,B);
    if(lb&&cb&&B.city)B=wwMerge(ob||{},lb,cb,B);
+   // Mondstation oder Insel auf beiden Geräten gestartet: der frühere Start zählt, wer schon angekommen ist, geht vor
+   if(lb&&cb&&Mond.ist(lb)&&Mond.ist(cb)){if(!B.ld&&(lb.ld||cb.ld))B=lb.ld?lb:cb;const mo=Math.min(lb.mo,cb.mo);if(B.mo!==mo)B=Object.assign({},B,{mo})}
    if(lb&&cb&&B.city&&(lb.wv||cb.wv)){const w=wvMerge((ob||{}).wv,lb.wv,cb.wv);coin-=w.back;if(JSON.stringify(w.wv)!==JSON.stringify(B.wv))B=Object.assign({},B,{wv:w.wv})}   // Verkäufe aus der Werkstatt
    if(ob&&lb&&cb&&lb.day===cb.day&&cb.day!==ob.day&&cb.last)coin-=cb.last.inc-cb.last.out;
   }
@@ -612,7 +616,7 @@ const DIRV=[[1,0],[0,1],[-1,0],[0,-1]];
 // Quader mit Mustern (für Fahrzeuge)
 function bx(ctx,P,x0,y0,z0,x1,y1,z1,d){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],F=(o3,a3,b3,f)=>{const o=P(...o3);face(ctx,o,sub(P(...a3),o),sub(P(...b3),o),d,f,1)};
  F([x0,y0,z1],[x1,y0,z1],[x0,y1,z1],0);F([x0,y1,z1],[x1,y1,z1],[x0,y1,z0],1);F([x1,y1,z1],[x1,y0,z1],[x1,y1,z0],2)}
-const CARS={post:{l:.6,w:.3,c:'#00897b',s:'#ff7043',van:1},auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'},ma:{l:.76,w:.33,c:'#fb8c00'}};
+const CARS={post:{l:.6,w:.3,c:'#00897b',s:'#ff7043',van:1},auto:{l:.5,w:.28,c:null},kw:{l:.56,w:.3,c:'#fafafa',s:'#e53935',bl:1},pol:{l:.52,w:.28,c:'#1e4fa3',top:'#fafafa',bl:1},fw:{l:.74,w:.32,c:'#d32f2f',bl:1,lad:1},bus:{l:.86,w:.32,c:'#fdd835'},ma:{l:.76,w:.33,c:'#fb8c00'},mobil:{l:.7,w:.4,c:'#f28c38'},buggy:{l:.7,w:.4,c:'#f28c38'}};
 // Aufbau des Postautos: vorne das Fahrerhaus, dahinter ein hoher Kasten mit Umschlag. Was näher am Betrachter ist, kommt zuletzt.
 function postBox(ctx,P,vx,vy,z,vd,hl,hw){
  const [fx,fy]=DIRV[vd],q=(a0,a1,z0,z1,d)=>{const x=[vx+fx*a0-fy*hw,vx+fx*a1+fy*hw],y=[vy+fy*a0+fx*hw,vy+fy*a1-fx*hw];bx(ctx,P,Math.min(...x),Math.min(...y),z+z0,Math.max(...x),Math.max(...y),z+z1,d)};
@@ -620,6 +624,7 @@ function postBox(ctx,P,vx,vy,z,vd,hl,hw){
  if(fx+fy>0){back();cab()}else{cab();back()}
 }
 function vehicle(ctx,P,m,vx,vy,z,vd,night,t,s){
+ if(m.k==='mobil'||m.k==='buggy'){Mond.auto(ctx,P,bx,m,vx,vy,z,vd,night,s);return}
  if(m.k==='ma'){Muell.truck(ctx,P,bx,m,vx,vy,z,vd,night,t,s);return}
  const T=CARS[m.k],hl=T.l/2,hw=T.w/2,ax=vd%2===0,L=ax?hl:hw,W=ax?hw:hl,x0=vx-L,x1=vx+L,y0=vy-W,y1=vy+W,col=m.c||T.c;
  const dd={c:col},glass={c:'#9fd3f5'};
@@ -772,9 +777,10 @@ function draw(cv,B,cam,redraw,fx){
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
  const path=(ctx,q)=>{q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.closePath()};
  // Platz, den ein Feldinhalt im Bild höchstens braucht (großzügig)
- const box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(top){const m=(d&&d.id==='kran'?1.3:d&&d.k!=='x'?.56:.75)*TILE*s+2;return [cx-m,cy-m,cx+m,cy+m]}if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];if(d&&d.hb)return [cx-36*s-2,cy-58*s-2,cx+36*s+2,cy+42*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
+ const insel=Insel.ist(B),mond=Mond.ist(B)&&!insel,box=([x,y,z,d,,,lf])=>{const [cx,cy]=P(x+.5,y+.5,z+lf);if(d&&d.mr){const m=(d.mr*(top?1.1:1.5)*TILE+(night>.05?30:6))*s+2;return [cx-m,cy-(top?m:(d.mh+.3)*BH*s+d.mr*24*s+(night>.05?20*s:0)),cx+m,cy+(top?m:d.mr*28*s+6*s)]}if(top){const m=(d&&d.id==='kran'?1.3:d&&d.k!=='x'?.56:.75)*TILE*s+2;return [cx-m,cy-m,cx+m,cy+m]}if(d&&d.id==='kran')return [cx-62*s-2,cy-122*s-2,cx+66*s+2,cy+18*s+2];if(d&&d.hb)return [cx-36*s-2,cy-58*s-2,cx+36*s+2,cy+42*s+2];const g=night>.05&&d&&LAMP[d.id];return g?[cx-48*s-2,cy-88*s-2,cx+48*s+2,cy+18*s+2]:[cx-36*s-2,cy-68*s-2,cx+36*s+2,cy+18*s+2]};
  const mbox=a=>{if(!a[7])return box(a);const m=a[7],fi=m.k==='feuer',[cx,cy]=fi?P(a[0]+.5,a[1]+.5,a[2]):P(a[8],a[9],m.z);
   if(top&&['fig','geh','rb','mail','tier'].includes(m.k))return [cx-50*s-2,cy-50*s-2,cx+50*s+2,cy+34*s+2];
+  if(m.k==='meer')return [cx-52*s-2,cy-62*s-2,cx+52*s+2,cy+16*s+2];
   if(m.k==='schiff')return [cx-66*s-2,cy-66*s-2,cx+66*s+2,cy+36*s+2];
   if(m.k==='klapp'||m.k==='boje')return [cx-42*s-2,cy-46*s-2,cx+42*s+2,cy+24*s+2];
   if(m.k==='tier')return [cx-46*s-2,cy-76*s-2,cx+46*s+2,cy+26*s+2];
@@ -788,17 +794,23 @@ function draw(cv,B,cam,redraw,fx){
  // Himmel in der Nacht, Boden und Rand
  function himmel(ctx){
   ctx.clearRect(0,0,W,Hh);
+  if(insel){if(B.city)Insel.himmel(ctx,W,Hh);return}
+  if(mond){if(B.city)Mond.himmel(ctx,W,Hh,!top);return}
   if(night>.01){ctx.fillStyle=`rgba(8,12,40,${(.85*night).toFixed(3)})`;ctx.fillRect(0,0,W,Hh);ctx.fillStyle=`rgba(255,255,255,${(.8*night).toFixed(3)})`;for(let i=0;i<40;i++)ctx.fillRect(rnd(i)*W,rnd(i+99)*Hh*.6,1.4,1.4)}
  }
+ // Insel: Meer, Strand und Wiese haben eine eigene Form statt der eckigen Platte
+ const kuesteBild=ctx=>Insel.boden(ctx,P,n,(x,y)=>rotc(x,y,r),Math.max(.5,TILE*s/50));
+ const GF=insel?['#f2dfaa','#ecd59b','rgba(90,70,20,.2)','#d9bd7c']:mond?[Mond.GRUND.a,Mond.GRUND.b,Mond.GRUND.l,Mond.GRUND.s]:['#86d167','#7cc95e','rgba(0,0,0,.42)','#8b5a2b'];
  function ground(ctx){
   himmel(ctx);
-  ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fillStyle='#86d167';ctx.fill();
+  if(insel&&B.city){kuesteBild(ctx);if(dim){ctx.fillStyle=dim;ctx.fillRect(0,0,W,Hh)}return}
+  ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fillStyle=GF[0];ctx.fill();
   ctx.beginPath();for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2){const [cx,cy]=P(x+.5,y+.5,0),m=TW*s;if(cx>-m&&cx<W+m&&cy>-m&&cy<Hh+m)path(ctx,[P(x,y,0),P(x+1,y,0),P(x+1,y+1,0),P(x,y+1,0)])}
-  ctx.fillStyle='#7cc95e';ctx.fill();
+  ctx.fillStyle=GF[1];ctx.fill();if(mond&&B.city)Mond.kraterBild(ctx,P,n,(x,y)=>rotc(x,y,r));
   ctx.beginPath();for(let i=0;i<=n;i++)for(const [a,b] of [[P(i,0,0),P(i,n,0)],[P(0,i,0),P(n,i,0)]]){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
-  ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);ctx.stroke();
-  if(top){if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fill()}ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=Math.max(2,5*s);ctx.stroke();return}
-  const slab={c:'#8b5a2b',p:'dots'},dz=.4;
+  ctx.strokeStyle=GF[2];ctx.lineWidth=Math.max(.6,Math.hypot(...sub(P(1,0,0),P(0,0,0)))/40);ctx.stroke();
+  if(top){if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.fill()}ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)]);ctx.strokeStyle=GF[3];ctx.lineWidth=Math.max(2,5*s);ctx.stroke();return}
+  const slab={c:GF[3],p:'dots'},dz=.4;
   for(let i=0;i<n;i++){let o=P(i,n,0);face(ctx,o,sub(P(i+1,n,0),o),[0,dz*BH*s],slab,1,i);o=P(n,n-i,0);face(ctx,o,sub(P(n,n-1-i,0),o),[0,dz*BH*s],slab,2,i+5)}
   if(dim){ctx.fillStyle=dim;ctx.beginPath();path(ctx,[P(0,0,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,0)]);ctx.fill()}
  }
@@ -848,6 +860,7 @@ function draw(cv,B,cam,redraw,fx){
   for(const a of list){
    const [x,y,z,d0,fg,o,lf,m,mx,my,wk]=a;
    if(m){
+    if(m.k==='meer'){Insel.meer(ctx,P,m,mx,my,s,night);continue}
     if(m.k==='zug'){Bahn.car(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='schiff'||m.k==='klapp'||m.k==='boje'){Schiff[m.k==='schiff'?'ship':m.k==='klapp'?'flap':'buoy'](ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tor'){Bahn.portal(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
@@ -855,11 +868,12 @@ function draw(cv,B,cam,redraw,fx){
     if(m.k==='flug'){Bahn.plane(ctx,P,m,mx,my,m.ang+r*Q4,night,s);continue}
     if(m.k==='tier'){Zoo.draw(ctx,PT,m,mx,my,m.ang+r*Q4,night,TW/2*s);continue}
     if(m.k==='feuer'){const [fxp,fyp]=P(x+.5,y+.5,m.z);flames(ctx,fxp,fyp,TW/2*s,CLK,m.water,night)}
-    else if(m.k==='fig')walkFig(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs,o,redraw,fs,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,PF,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='rb')robber(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='geh')walker(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
+    else if(m.k==='fig')walkFig(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs,o,redraw,fs,sprF?(im,w,hh)=>dark(ctx,'w'+im.src+'|'+w.toFixed(1),0,0,w/2,hh*.95,w,hh,dpr,nq,x=>x.drawImage(im,-w/2,-hh*.95,w,hh)):null);else if(m.k==='mail')mailSign(ctx,PF,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='rb')robber(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else if(m.k==='geh'&&mond)Mond.astro(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs,night);else if(m.k==='geh')walker(ctx,PF,m,mx,my,m.z,CLK,TW/2*fs);else vehicle(ctx,P,m,mx,my,m.z,o,night,CLK,s);
     continue}
    if(flink&&wuerfel(d0)&&!(dmg[wk]||site.cells.has(wk)||site.top.has(wk))){flink(a);continue}
    if(d0&&d0.ml){Muell.piece(ctx,d0.ml.k,...P(mx,my,.1),TW/2*s,night);continue}
-   if(d0&&d0.k!=='x'){
+   if(d0&&d0.mr)Mond.koerper(ctx,P,x+.5,y+.5,z+lf,d0.id,night,s,top);
+   else if(d0&&d0.k!=='x'){
     const d=teil(d0,x,y,z,o,wk);
     const out=part(ctx,P,x,y,z+lf,d,o,x*31+y*17+z*7,(dx,dy,dz)=>!lf&&cov(d,x+dx,y+dy,z+dz));
     if(d0.p==='steg')jetty(ctx,P,x,y,o,night);else if(d0.br&&d.br)railing(ctx,P,x,y,d.p==='road'?!d.ry||d.rx:d.rl[0]||d.rl[2],isSee);
@@ -925,19 +939,21 @@ function draw(cv,B,cam,redraw,fx){
   // dieses Bild verzerrt, statt jedes Feld einzeln zu zeichnen. Br = Blickrichtung, in der es entstanden ist.
   const boden=()=>{
    const z=Math.max(8,Math.min(48,Math.floor(1536/n))),PB=(x,y)=>[x*z,y*z],L=LOD,T=TOP;C.bo=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=n*z;return c});C.Br=r;LOD=0;TOP=true;
-   const [w,st]=C.bo.map(c=>c.getContext('2d'));w.fillStyle='#86d167';w.fillRect(0,0,n*z,n*z);w.fillStyle='#7cc95e';for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2)w.fillRect(x*z,y*z,z,z);
-   w.fillStyle='rgba(0,0,0,.42)';for(let i=0;i<=n;i++){w.fillRect(i*z-z/80,0,z/40,n*z);w.fillRect(0,i*z-z/80,n*z,z/40)}
+   const [w,st]=C.bo.map(c=>c.getContext('2d'));if(!insel){w.fillStyle=GF[0];w.fillRect(0,0,n*z,n*z);w.fillStyle=GF[1];for(let x=0;x<n;x++)for(let y=(x+1)%2;y<n;y+=2)w.fillRect(x*z,y*z,z,z);
+   if(mond)Mond.kraterBild(w,PB,n,(x,y)=>rotc(x,y,r));w.fillStyle=GF[2];for(let i=0;i<=n;i++){w.fillRect(i*z-z/80,0,z/40,n*z);w.fillRect(0,i*z-z/80,n*z,z/40)}}
    for(const a of C.all)if(platt(a)){const [x,y,q,d0,,o,,,,,wk]=a,d=teil(d0,x,y,q,o,wk);if(d.nq)d.nq=0;part(d.p==='see'?w:st,PB,x,y,q,d,o,x*31+y*17+q*7,()=>false)}
    LOD=L;TOP=T};
   const grob=ctx=>{
    if(!C.bo)boden();
    himmel(ctx);const dz=.4,quad=(c,...L)=>{ctx.beginPath();path(ctx,L);ctx.fillStyle=c;ctx.fill()};
    const E=(x,y,z)=>{const [u,v]=rotc(x,y,(4-C.Br)%4);return P(...rotc(u,v,r),z)};
+   if(insel)kuesteBild(ctx);
    C.bo.forEach((c,i)=>{const z=i&&!top?.11:0,o=E(0,0,z),u=sub(E(n,0,z),o),v=sub(E(0,n,z),o);ctx.save();ctx.imageSmoothingQuality=TILE*s*dpr*n<c.width*.6?'medium':'low';ctx.transform(u[0]/c.width,u[1]/c.width,v[0]/c.width,v[1]/c.width,o[0],o[1]);ctx.drawImage(c,0,0);ctx.restore()});
    const rand=[P(0,0,0),P(n,0,0),P(n,n,0),P(0,n,0)];
-   if(!top){quad(sh('#8b5a2b',sideK(1,-.16,-.32)),P(0,n,0),P(n,n,0),P(n,n,-dz),P(0,n,-dz));quad(sh('#8b5a2b',sideK(2,-.16,-.32)),P(n,n,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz))}
+   if(insel){if(dim){ctx.fillStyle=dim;ctx.fillRect(0,0,W,Hh)}paint(ctx,C.list);return}
+   if(!top){quad(sh(GF[3],sideK(1,-.16,-.32)),P(0,n,0),P(n,n,0),P(n,n,-dz),P(0,n,-dz));quad(sh(GF[3],sideK(2,-.16,-.32)),P(n,n,0),P(n,0,0),P(n,0,-dz),P(n,n,-dz))}
    if(dim)quad(dim,...(top?rand:[P(0,0,.11),P(n,0,.11),P(n,0,-dz),P(n,n,-dz),P(0,n,-dz),P(0,n,.11)]));
-   if(top){ctx.beginPath();path(ctx,rand);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=Math.max(2,5*s);ctx.stroke()}
+   if(top){ctx.beginPath();path(ctx,rand);ctx.strokeStyle=GF[3];ctx.lineWidth=Math.max(2,5*s);ctx.stroke()}
    paint(ctx,C.list)};
   const seite=r=>{let q=C.sc[r];if(q)return q;const S0=scan(B,r);q=C.sc[r]={V:S0.V,all:S0.items,dropIt:null,
     snap:new Map(S0.items.map(a=>[a[10]+(a[3]?'':'f'),(a[3]?B.b[a[10]]:JSON.stringify(a[4]))+(dmg[a[10]]?'!':'')+(site.cells.has(a[10])?'b':'')+(opened.has(a[10])?'o':'')+(a[10]===dropK?'?':'')]))};
@@ -1000,7 +1016,7 @@ function draw(cv,B,cam,redraw,fx){
    // Das Bild liegt als eigene Ebene über der Zeichenfläche, darunter bleibt nur der Himmel
    const hk=[W,Hh,dpr,night].join();if(X.auf(g,cv)||C.hk!==hk){C.hk=hk;himmel(main)}};
   // Grafikchip bereit? null = nicht vorhanden, zu langsam oder Ansicht von oben. g.st hängt an der Stadt, nicht an der Zeichenfläche
-  const chip=()=>{if(top||dropK||!window.StadtGL)return null;const g=StadtGL.hol();if(!g)return null;StadtGL.stand(g,[B,B.t,ml,n,site.sig,openS,Object.keys(dmg).length]);if(!C.bo&&g.boB){C.bo=g.boB;C.Br=g.boR}else if(C.bo){g.boB=C.bo;g.boR=C.Br}return g};
+  const chip=()=>{if(top||dropK||mond||insel||!window.StadtGL)return null;const g=StadtGL.hol();if(!g)return null;StadtGL.stand(g,[B,B.t,ml,n,site.sig,openS,Object.keys(dmg).length]);if(!C.bo&&g.boB){C.bo=g.boB;C.Br=g.boR}else if(C.bo){g.boB=C.bo;g.boR=C.Br}return g};
   const ml=Muell.list(B),anders=C.B!==B||C.bt!==B.t||C.ml!==ml||C.drop!==dropK||C.n!==n||C.site!==site.sig||C.open!==openS;
   let fresh=anders||C.r!==r,old=null;
   if(fresh){
@@ -1094,6 +1110,7 @@ function draw(cv,B,cam,redraw,fx){
    if(px<q[0]||px>q[2]||py<q[1]||py>q[3])continue;
    if(d&&d.k!=='x'){const out=part(NOP,P,x,y,z,d,o,0,(dx,dy,dz)=>cov(d,x+dx,y+dy,z+dz));for(let j=out.length-1;j>=0;j--)if(inPoly([px,py],out[j].poly))return {c:[x,y,z0],n:out[j].n};
     if(d.p==='heli'){const [cx,cy]=P(x+.5,y+.5,z+d.hh);if(Math.abs(px-cx)<TW*s*.25&&py<cy&&py>cy-BH*s*.75)return {c:[x,y,z0],n:[0,0,1]}}}
+   else if(d&&d.mr){const [cx,cy]=P(x+.5,y+.5,z);if(Math.abs(px-cx)<d.mr*40*s&&py>cy-d.mh*BH*s&&py<cy+d.mr*16*s)return {c:[x,y,z0],n:null}}
    else{const [cx,cy]=P(x+.5,y+.5,z),u=TW/2*s,b=d?[cx-u*.6,cy-u*(TALL.has(d.id)?1.6:1),cx+u*.6]:[cx-BH*s*1.6/3,cy-BH*s*1.9,cx+BH*s*1.6/3];if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=cy+u*.2)return {c:[x,y,z0],n:null}}}
   const g=field(px,py);return g?{c:[g[0],g[1],-1],n:[0,0,1]}:null;
  }};
@@ -1123,7 +1140,7 @@ function fit(cv,B){
  return {s,ox:0,oy:h*s,h,r:0};
 }
 function icon(d,v){const c=h('canvas');c.width=96;c.height=96;const ctx=c.getContext('2d'),u=20,ox=48,oy=12,P=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2+(1-z)*u*1.1];
- if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false),d.p==='heli'&&heli(ctx,P,.5,.5,d.hh,0,0);
+ if(d.mr){const q=Math.min(48,72/(Math.max(1,d.mh)*1.06));Mond.koerper(ctx,(x,y,z)=>[48+(x-y)*q-(d.id==='mflagge'?14:0),82+(x+y)*q/2-z*q*1.06],0,0,0,d.id,0,q/32,false)}else if(d.k!=='x')part(ctx,P,0,0,0,d,v||0,3,()=>false),d.p==='heli'&&heli(ctx,P,.5,.5,d.hh,0,0);
  else sprite(ctx,d.id,48,86,TALL.has(d.id)?44:62);return c}
 function shipIcon(t){const c=h('canvas');c.width=c.height=96;const u={s:46,f:38,k:29}[t],l={s:.9,f:1.3,k:1.8}[t];Schiff.ship(c.getContext('2d'),(x,y,z)=>[48+(x-y)*u,(t==='s'?76:62)+(x+y)*u/2-z*u*1.06],{t,l,z:0,a0:-l/2,a1:l/2,alpha:1,go:0,c:{s:'#e53935',f:'#00897b',k:'#3949ab'}[t]},0,0,0,0,u/32);return c}
 const icons={};const iconOf=(id,v)=>{const k=DEF[id].dir?id+':'+(v||0):id;return icons[k]=icons[k]||icon(DEF[id],v)};
@@ -1181,6 +1198,9 @@ const GEB=[
  Zoo.GEB
 ].map(([id,name,u,p,e,w,d,f])=>Object.assign(mkT(w,d,f),{id,name,u,p,e}));
 const GEBD={};for(const T of GEB)GEBD[T.id]=T;
+// Gebäude der Mondstation (mond.js): fo = frei nach so vielen Forschungen, info = ein Satz Wissen
+for(const W of WELTEN){W.T=W.GEB.map(([id,name,fo,p,e,w,d,f,info])=>Object.assign(mkT(w,d,t=>f(Object.assign(t,{w,d}))),{id,name,u:0,fo,p,e,info,welt:W}));for(const T of W.T)GEBD[T.id]=T}
+const WGEB=[].concat(...WELTEN.map(W=>W.T));
 // ---------- Weltwunder (Baupläne: wunder.js) ----------
 // Ein Weltwunder ist eine Gruppe wie ein Gebäude: B.gp[Gruppe] = {t 'ww_'+id, p 0, w0, s Stufe, q Drehung, x, y}. w0 = Zahl der gelösten
 // Aufgaben beim Hinstellen. Wie weit es ist, wird daraus berechnet. In B.ww[id] steht w0 noch einmal: Nimmt das Kind das Weltwunder weg,
@@ -1210,7 +1230,7 @@ function rotT(T,q){
 }
 // Vorschaubild eines Bauplans
 const tIcons={};
-function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h('canvas');c.width=96;c.height=96;const B={b:T.b,f:T.f||{},n:Math.max(T.w,T.d)};draw(c,B,fit(c,B));return tIcons[key]=c}
+function tIcon(T,key){key=key||T.id;if(tIcons[key])return tIcons[key];const c=h('canvas');c.width=96;c.height=96;const B={b:T.b,f:T.f||{},n:Math.max(T.w,T.d)};if(T.welt){B.mo=0;if(T.welt===Insel)B.ins=1}draw(c,B,fit(c,B));return tIcons[key]=c}
 
 // ---------- Stadt: Stadtkasse, Fahrzeuge und Leute ----------
 BS.coin=BS.coin||{};BS.start=BS.start||{};
@@ -1345,7 +1365,7 @@ const siteInfo=([bid,gid])=>{for(const n in BS.lib)for(const B of BS.lib[n])if(B
 // Ein Gebäude aussuchen, das noch keine Baustelle ist (je nach Tag ein anderes)
 function pickSite(n,i,z){
  const used=new Set(Object.values(z.s).map(a=>a[1])),a=[];
- for(const B of lib(n))if(B.city)for(const g in B.gp||{})if(!used.has(g)&&B.gp[g].t!=='hoch'&&!isWW(B.gp[g]))a.push([B.id,g]);
+ for(const B of lib(n))if(B.city&&!Mond.ist(B))for(const g in B.gp||{})if(!used.has(g)&&B.gp[g].t!=='hoch'&&!isWW(B.gp[g]))a.push([B.id,g]);
  return a.length?a[Math.floor(rnd(i)*a.length)]:null;
 }
 // Verpasste Tage bis gestern buchen. Gibt true zurück, wenn sich etwas geändert hat.
@@ -1390,6 +1410,7 @@ window.bwMissed=function(n){
  const b=btn('Alles klar',()=>{z.n=T;saveB();render()},'pri');b.style.cssText='width:100%;margin-top:6px';box.append(b);return box;
 };
 function census(B){
+ if(Mond.ist(B))return Mond.census(B,weltOf(B).NEED,weltOf(B).BETT);
  const c={},site=siteOf(B).cells;for(const k in B.b){if(B.dmg&&B.dmg[k]||site.has(k))continue;const [id]=parseB(B.b[k]);c[id]=(c[id]||0)+1}
  const g=id=>c[id]||0,inc=Math.floor(Object.keys(TAX).reduce((a,id)=>a+TAX[id]*g(id),0)),out=Object.keys(WAGE).reduce((a,id)=>a+(g(id)?WAGE[id]:0),0);
  const people=g('wohnung')*4+(g('tuer')+g('tuerrot')+g('glastuer'))*3;
@@ -1401,6 +1422,7 @@ function census(B){
 function taxOf(n,B,C){let left=TAXMAX;for(const X of lib(n)){if(X.id===B.id)break;if(X.city)left-=census(X).inc}return Math.max(0,Math.min(left,C.inc))}
 // einmal am Tag: Steuern rein, Gehälter raus (höchstens 7 Tage nachgerechnet)
 function settle(B,n){
+ if(Mond.ist(B))return;
  const t=dstr(new Date());if(!B.day){B.day=t;return}if(B.day===t)return;
  const days=Math.min(7,Math.round((new Date(t)-new Date(B.day))/864e5));B.day=t;if(days<1)return;
  const C=census(B),inc=taxOf(n,B,C),net=days*(inc-C.out);addCoin(n,net);B.last={days,inc:days*inc,out:days*C.out};saveB();
@@ -1472,7 +1494,7 @@ function linkBox(n,B,done){
    row(btn('✂️ Verbindung trennen',()=>{if(B.vl.r)B.vn=B.vl.r;else if(X.vl.t)B.vn=X.vl.t;delete B.vl;done()}))),sendBox(n,B,L,done));
  }else if(L.st==='wait')out.push(card(p(`⏳ Du hast ${o} gefragt, ob ihr eure Städte verbindet.`,1),p(`${o} muss noch Ja sagen. Das geht in der Stadt „${L.X.name}“.`),row(btn('Anfrage zurücknehmen',()=>{delete B.vl;done()}))));
  else if(L.st==='no')out.push(card(p(`${o} möchte die Städte gerade nicht verbinden.`,1),row(btn('OK',()=>{delete B.vl;done()}))));
- else if(!out.length){const cs=lib(o).filter(x=>x.city);
+ else if(!out.length){const cs=lib(o).filter(x=>x.city&&!Mond.ist(x));
   if(S.lnk)out.push(card(p(cs.length?`Mit welcher Stadt von ${o} möchtest du „${B.name}“ verbinden?`:`${o} hat noch keine Stadt.`,1),
    ...cs.map(X=>{const b=btn('🏙️ '+X.name,()=>{B.vl={c:X.id,t:Date.now()};S.lnk=false;done()});b.style.cssText='width:100%;margin-top:6px';return b}),row(btn('Abbrechen',()=>{S.lnk=false;render()}))));
   else out.push(btn(`🔗 Mit einer Stadt von ${o} verbinden`,()=>{S.lnk=true;render()},'bwland'))}
@@ -1735,17 +1757,19 @@ function simStep(B,dt,figs){
  // Klappbrücke geht erst auf, wenn niemand mehr darauf ist
  ride.push(...Schiff.step(sm.sea,dt,k=>near.has(k)||[...sm.mov,...(sm.rb&&sm.rb.init?[sm.rb]:[]),...(sm.mt?[sm.mt]:[])].some(m=>m.fx+','+m.fy===k||m.p>=.4&&m.tx+','+m.ty===k)||!!g&&Math.floor(g.x)+','+Math.floor(g.y)===k));
  const lift=sm.sea.hold,shut=new Set([...sm.bahn.block,...sm.sea.shut]);
- if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;const ob=B.b[x+','+y+','+(z+1)];if(ob&&!(DEF[parseB(ob)[0]]||{}).hb||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(['strasse','uebergang','bruecke','rampe1','rampe2','hoch'].includes(id))road.add(k);else if(id==='gehweg'||id==='weg'||id==='kies')walk.add(k)}
- const kinds=[];if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');if(C.postamt)kinds.push('post');
+ if(!same)for(const k in B.b){const [x,y,z]=k.split(',').map(Number),[id]=parseB(B.b[k]);C[id]=1;const ob=B.b[x+','+y+','+(z+1)];if(ob&&!(DEF[parseB(ob)[0]]||{}).hb||(B.f&&B.f[x+','+y+','+(z+1)]))continue;if(['strasse','uebergang','bruecke','rampe1','rampe2','hoch','mondweg','inselweg'].includes(id))road.add(k);else if(id==='gehweg'||id==='mondpfad'||id==='holzweg'||id==='weg'||id==='kies')walk.add(k)}
+ const kinds=[];if(Mond.ist(B)){if(road.size>=2){let i=Math.min(6,1+(Object.values(B.gp||{}).some(m=>m.t==='mo_garage')||Insel.ist(B)?1+Math.floor(road.size/16):0));while(i--)kinds.push(Insel.ist(B)?'buggy':'mobil')}}
+ else if(road.size>=2){if(C.krankenhaus)kinds.push('kw');if(C.polizei)kinds.push('pol');if(C.feuerwehr)kinds.push('fw');if(C.haltestelle)kinds.push('bus');if(C.postamt)kinds.push('post');
   const n=Math.min(Math.round(8*Math.max(1,(B.n||CITYN)/CITYN)),Math.max(1,Math.floor(road.size/5)));for(let i=0;i<n;i++)kinds.push('auto')}
  if(!same)sm.kino=Kino.plan(B,site,walk);
  const nw=walk.size>=2?Math.min(Math.round(10*Math.max(1,(B.n||CITYN)/CITYN)),Math.ceil(walk.size/3)):0;
  const fset=walk.size>=2?walk:road.size>=2?road:null,FG=fset?(figs||[]).slice(-6):[];
  const sig=road.size+'|'+walk.size+'|'+kinds.join()+'|'+nw+'|'+FG.length+':'+(FG.length?JSON.stringify(FG).length:0);
  const spawn=(k,set)=>{const a=[...set],key=a[Math.floor(Math.random()*a.length)],[x,y,z]=key.split(',').map(Number),bd=partAt(B,x,y,z)[0],hb=bd.hb,hh=!bd.id?0:hb?.1:bd.hh||1;   // ohne Bauteil: direkt auf dem Boden
-  return {k,fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:hh,z:(hb?midH(bd):z)+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='rb'?.8:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='rb'?0:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
+  return {k,fx:x,fy:y,tx:x,ty:y,l:z,tl:z,b:hh,z:(hb?midH(bd):z)+hh,p:1,d:Math.floor(Math.random()*4),sp:k==='rb'?.8:k==='geh'?.55+Math.random()*.25:k==='bus'?1:k==='auto'?1.3+Math.random()*.5:2,c:k==='auto'||k==='mobil'||k==='buggy'?COLS[Math.floor(Math.random()*COLS.length)]:k==='geh'?COLS[Math.floor(Math.random()*COLS.length)]:null,s:['#ffcc99','#e0a676','#8d5524','#f1c27d'][Math.floor(Math.random()*4)],off:k==='rb'?0:k==='geh'?(Math.random()*.5-.25):.17,ph:Math.random()*6,x:x+.5,y:y+.5}};
  if(sig!==sm.sig){sm.sig=sig;sm.mov=[...kinds.map(k=>spawn(k,road)),...Array.from({length:nw},()=>spawn('geh',walk)),
   ...FG.map(f=>Object.assign(spawn('fig',fset),{f,sp:.45+Math.random()*.2,off:fset===road?(Math.random()<.5?-.36:.36):Math.random()*.3-.15}))]}
+ if(Insel.ist(B)&&B.ld)ride.push(...Insel.fahrt(sm,B,dt));
  ride.push(...Zoo.step(sm,B,site,dt,!same));
  if(!same){sm.zellen=Haus.zellen(B,site);sm.tore=Haus.tore(B,site)}
  ride.push(...Haus.haft(B,dstr(new Date()),sm.zellen));
@@ -1850,19 +1874,51 @@ window.bwRow=function(n){
 };
 function nextUnlock(n,p){let best=null;for(const d of Object.values(DEF))if(typeof d.u==='number'&&d.u>p&&(!best||d.u<best.u))best=d;return best}
 
+// ---------- Mondstation und Insel (Regeln und Bilder: mond.js, insel.js) ----------
+// W = Mond oder Insel. Der Stand zählt alle neuen richtigen Antworten seit dem Start der Reise
+const weltVon=(n,W)=>lib(n).find(B=>weltOf(B)===W),weltStand=(n,W)=>{const M=weltVon(n,W);return M?Mond.stand(Math.max(0,wwBuch(n).geloest-M.mo)):null};
+// Reise vorbereiten. Die feste id sorgt dafür, dass zwei Geräte dieselbe Welt haben
+function weltStart(n,W){if(weltVon(n,W)||!latestCity(n))return;const k=KIDS.find(k=>k.name===n);lib(n).push(Object.assign({id:W.txt.id+(k?k.cl:''),name:W.txt.name,b:{},f:{},grp:{},gp:{},op:'',city:true,n:CITYN,mo:wwBuch(n).geloest,t:Date.now()},W===Insel?{ins:1}:{}));saveB()}
+// Angekommen: Die ersten Wege und Gebäude sind geschenkt
+function weltDa(n,W){
+ const B=weltVon(n,W);if(!B||B.ld||!weltStand(n,W).voll)return;const [b,G]=W.anfang();
+ Object.assign(B.b,b);B.op=Object.keys(b).map(k=>opKey(k)+'0').join('');
+ G.forEach(([id,x0,y0],i)=>{const T=GEBD[id],g='g'+i;for(const k in T.b){const [x,y,z]=k.split(',').map(Number),q=(x+x0)+','+(y+y0)+','+z;B.b[q]=T.b[k];B.grp[q]=g}B.gp[g]={p:0,name:T.name,e:T.e,t:T.id}});
+ B.ld=1;B.t=Date.now();saveB();
+}
+// Für auftrag.js: was die letzten Antworten für Mond und Insel gebracht haben
+const weltText=(n,W)=>{const M=weltVon(n,W),s=weltStand(n,W),X=W.txt;if(!M||s.alle)return '';if(!M.ld)return s.voll?X.kurzVoll:X.kurz(s.tank);const T=W.T.find(T=>T.fo===s.f+1);return `${X.e} ${X.titel}: noch ${s.rest} richtige Antworten bis ${T.e} ${T.name}.`};
+window.bwWeltTexte=n=>WELTEN.map(W=>weltText(n,W)).filter(Boolean);
+function weltBox(n,W,tile){
+ const X=W.txt,M=weltVon(n,W),st=weltStand(n,W),out=[h('h2',{textContent:X.e+' '+X.titel,style:'font-size:1.2rem;margin:22px 0 0'})];
+ if(M&&M.ld){out.push(tile(M));const t=weltText(n,W);if(t)out.push(h('p',{className:'mut',textContent:t}));return out}
+ const c=h('canvas',{className:'mondbild'}),box=h('div',{className:'mcardx'},c),z=st?st.tank:0;c.setAttribute('aria-hidden','true');
+ requestAnimationFrame(()=>{const B=c.clientWidth||300,H=c.clientHeight||170,d=Math.min(2,window.devicePixelRatio||1),x=c.getContext('2d');c.width=B*d;c.height=H*d;x.scale(d,d);W.start(x,B,H,0,0,z/W.JE)});
+ const b=(t,f)=>{const x=btn(t,f,'pri');x.style.width='100%';x.style.marginTop='8px';return x};
+ if(!M)box.append(h('p',{textContent:X.los}),b(X.start,()=>{weltStart(n,W);render()}));
+ else if(!st.voll){const i=h('i');i.style.width=100*z/W.JE+'%';box.append(h('p',{textContent:X.warten(z,W.JE-z)}),h('div',{className:'mbar'},i))}
+ else box.append(h('p',{textContent:X.voll}),b(X.ab,()=>go({view:'mondflug',cl:S.cl,who:n,welt:X.id})));
+ out.push(box);return out;
+}
+window.bwFlugRender=function(app){
+ const n=kidName(),W=WELTEN.find(W=>W.txt.id===S.welt)||Mond,M=weltVon(n,W),st=weltStand(n,W);if(!M||!st.voll){go({view:'bauwelt',cl:S.cl,who:n});return}
+ let zu=0;const da=()=>{if(zu)return;zu=1;weltDa(n,W);go({view:'bau',cl:S.cl,who:n,bid:M.id})};
+ W.flug(app,da);
+};
+
 // ---------- Bibliothek der Bauten ----------
 window.bwLibRender=function(app){
- const n=kidName(),L=lib(n),p=peak(n),nx=nextUnlock(n,p),all=Object.values(DEF).filter(d=>d.g!=='x'),free=all.filter(d=>!isLock(n,d.u,p)).length;
+ const n=kidName(),L=lib(n),p=peak(n),nx=nextUnlock(n,p),all=Object.values(DEF).filter(d=>d.g!=='x'&&d.g!=='mw'),free=all.filter(d=>!isLock(n,d.u,p)).length;
  app.append(btn('← Zurück',()=>go({view:'class',cl:S.cl,who:n})),h('h1',{textContent:'🏰 Meine Bauwelt'}),
   h('p',{className:'stars',textContent:`★ ${p} Sterne · ${free} von ${all.length} Bausteinen frei`}),
   h('p',{className:'mut',textContent:'Baue deine eigene Stadt. Mit mehr Sternen und Abzeichen bekommst du neue Bauteile, deine Sterne bleiben dabei erhalten.'+(nx?` Nächstes Bauteil: ${nx.name} ab ${nx.u} ★.`:'')}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
  const gn=giftNote(n);if(gn)app.append(h('div',{className:'fb ok bwgn',role:'status',textContent:gn}));
- const city=btn(L.length<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city).length+1),b:{},f:{},city:true,n:CITYN};
+ const belegt=L.filter(B=>!Mond.ist(B)).length,city=btn(belegt<MAXB?'🏙️ Neue Stadt gründen':`Alle ${MAXB} Bauplätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Stadt '+(L.filter(x=>x.city&&!Mond.ist(x)).length+1),b:{},f:{},city:true,n:CITYN};
   for(let i=4;i<16;i++)for(const [x,y] of [[i,4],[i,15],[4,i],[15,i],[i,10]])B.b[x+','+y+',0']='strasse';
   B.op=Object.keys(B.b).map(k=>opKey(k)+'0').join('');   // geschenkt: gibt beim Abbauen nichts zurück
   if(!BS.start[n]){BS.start[n]=1;addCoin(n,START)}L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
- city.disabled=L.length>=MAXB;city.style.width='100%';
+ city.disabled=belegt>=MAXB;city.style.width='100%';
  app.append(city);
  if(hasCity(n))app.append(h('p',{className:'stars',style:'margin-top:8px',textContent:`🪙 ${muenzen(cash(n))} in deiner Stadtkasse`}));
  app.append(...bwRobbed(n),...bwMail(n));
@@ -1871,14 +1927,14 @@ window.bwLibRender=function(app){
  cityPull();
  // Städte zuerst; alte Einzelbauten (von früher) bleiben erhalten und können weiter bearbeitet werden
  const cvs=[],tile=(grid,B)=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})});b.append(c,h('span',{textContent:B.name}));b.setAttribute('aria-label',B.name+' öffnen');grid.append(b);cvs.push([c,B])};
- const cs=L.filter(B=>B.city).reverse(),old=L.filter(B=>!B.city).reverse();
- if(cs.length){const g=h('div',{className:'bwlib'});cs.forEach(B=>tile(g,B));app.append(g)}
+ const cs=L.filter(B=>B.city&&!Mond.ist(B)).reverse(),old=L.filter(B=>!B.city).reverse();
+ if(cs.length){const g=h('div',{className:'bwlib'});cs.forEach(B=>tile(g,B));app.append(g);for(const W of WELTEN)app.append(...weltBox(n,W,B=>{const g=h('div',{className:'bwlib'});tile(g,B);return g}))}
  else app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch keine Stadt. Gründe deine erste Stadt! 🏙️'}));
  // Eigene Häuser (auch die früheren Einzelbauten) entstehen in der Haus-Werkstatt
  const ws=btn('',()=>go({view:'werkstatt',cl:S.cl,who:n}),'row');ws.style.marginTop='16px';
  ws.append(h('span',{},'🛠️ Haus-Werkstatt',h('br'),h('small',{className:'mut',textContent:old.length?`${old.length} eigene${old.length>1?' Häuser':'s Haus'} · selbst bauen und in die Stadt stellen`:'Baue dein eigenes Haus aus Einzelteilen'})),h('span',{className:'mut',textContent:'▶'}));
  app.append(ws);
- app.append(h('p',{className:'mut',textContent:`${L.length} von ${MAXB} Plätzen belegt (Städte und Häuser). Tippe auf eine Stadt, um weiterzubauen.`}));
+ app.append(h('p',{className:'mut',textContent:`${belegt} von ${MAXB} Plätzen belegt (Städte und Häuser). Tippe auf eine Stadt, um weiterzubauen.`}));
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
 };
 
@@ -1930,14 +1986,14 @@ function vkFrage(n,B){
 
 // ---------- Haus-Werkstatt: eigene Häuser aus Einzelteilen bauen (kostet nichts) ----------
 let PEND=null;
-const latestCity=n=>lib(n).filter(x=>x.city).sort((a,b)=>(b.t||0)-(a.t||0))[0];
+const latestCity=n=>lib(n).filter(x=>x.city&&!Mond.ist(x)).sort((a,b)=>(b.t||0)-(a.t||0))[0];
 window.bwShopRender=function(app){
  const n=kidName(),L=lib(n),hs=L.filter(B=>!B.city).reverse();
  app.append(btn('← Zurück',()=>go({view:'bauwelt',cl:S.cl,who:n})),h('h1',{textContent:'🛠️ Haus-Werkstatt'}),
   h('p',{className:'mut',textContent:`Hier baust du dein eigenes Haus aus Blöcken, Türen, Fenstern und Dächern. Das kostet nichts. Wenn es fertig ist, stellst du es in deiner Stadt unter „🛠️ Meine Häuser“ auf. Das kostet Münzen, je mehr Teile, desto teurer. Du kannst deine Bauwerke auch verkaufen. Steht eins in der Stadt, bekommst du ${VKP} % vom Preis zurück. Für die anderen bekommst du 1 Münze je ${WVTEIL} Teile, zusammen höchstens ${muenzen(WVMAX)} am Tag.`}));
  if(S.msg)app.append(h('div',{className:'fb ok',role:'status',textContent:S.msg}));
- const nb=btn(L.length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
- nb.disabled=L.length>=MAXB;nb.style.width='100%';app.append(nb);
+ const nb=btn(L.filter(B=>!Mond.ist(B)).length<MAXB?'🔨 Neues Haus bauen':`Alle ${MAXB} Plätze belegt`,()=>{const B={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'Haus '+(hs.length+1),b:{},f:{},n:8};L.push(B);saveB();go({view:'bau',cl:S.cl,who:n,bid:B.id})},'pri');
+ nb.disabled=L.filter(B=>!Mond.ist(B)).length>=MAXB;nb.style.width='100%';app.append(nb);
  if(!hs.length){app.append(h('p',{className:'mut',style:'text-align:center;margin-top:18px',textContent:'Noch kein eigenes Haus. Bau dein erstes! 🏡'}));return}
  const g=h('div',{className:'bwlib'}),cvs=[];
  for(const B of hs){const c=h('canvas'),T=houseT(B),b=h('button',{type:'button',onclick:()=>go({view:'bau',cl:S.cl,who:n,bid:B.id})}),W=stehen(n,B.id),A=angebot(n,B),box=h('div',{className:'bwhs'},b);
@@ -1975,10 +2031,12 @@ window.bwRender=function(app){
  const n=kidName(),L=lib(n),B=L.find(x=>x.id===S.bid);
  if(!B){go({view:'bauwelt',cl:S.cl,who:n});return}
  B.f=B.f||{};
- if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:B.city?'strasse':'holz',cat:B.city?'h':'b',gsel:'wohnhaus',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
+ if(!ED||ED.id!==B.id||(PEND&&PEND.bid===B.id))ED={id:B.id,mode:'build',sel:Mond.ist(B)?weltOf(B).txt.weg:B.city?'strasse':'holz',cat:Mond.ist(B)?weltOf(B).txt.cat:B.city?'h':'b',gsel:'wohnhaus',msel:Mond.ist(B)?weltOf(B).txt.std:'',hsel:null,dir:0,fig:0,undo:[],cam:null,nv:0,nt:0,drop:null};
  if(PEND&&PEND.bid===B.id){ED.cat=PEND.cat;ED.hsel=PEND.hsel||null;PEND=null}
- if(!(B.city?CITYG:SHOPG).has(ED.cat))ED.cat=B.city?'h':'b';
- if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
+ const mond=Mond.ist(B),W=weltOf(B),X=W&&W.txt,FREI=mond?X.frei:'eine freie Wiese',nass=(x,y)=>W===Insel&&!Insel.land(x,y,B.n);   // mond = Mondstation oder Insel, W = welche
+ if(!grSet(B).has(ED.cat))ED.cat=mond?X.cat:B.city?'h':'b';
+ if(mond){if((DEF[ED.sel]||{}).g!==X.deko)ED.sel=X.weg}
+ else if(B.city&&!(DEF[ED.sel]&&['s','g','w'].includes(DEF[ED.sel].g)))ED.sel='strasse';
  if(!S.da){S.da=1;ED.undo=[]}   // Rückgängig gibt den vollen Preis zurück und gilt deshalb nur, bis das Kind die Stadt verlässt
  const schau=GROSS.on&&!GROSS.auf;   // große Ansicht ohne Leiste: nur schauen
  const zeig=()=>{if(GROSS.on){GROSS.auf=1;GROSS.sc=0}render()};   // Fragen und Kästen stehen in der Leiste
@@ -1986,9 +2044,9 @@ window.bwRender=function(app){
  B.grp=B.grp||{};B.gp=B.gp||{};
  const houses=()=>lib(n).filter(x=>!x.city&&Object.keys(x.b||{}).length);
  if(B.city&&!houses().some(x=>x.id===ED.hsel))ED.hsel=(houses()[0]||{}).id||null;
- const tplNow=()=>{if(ED.cat==='h')return GEBD[ED.gsel];if(ED.cat==='v')return WWD[ED.wsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
- const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m'||ED.cat==='v');
- if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml){B.ml={t:Muell.now(),o:[]};saveB()}}
+ const tplNow=()=>{if(mond)return GEBD[ED.msel];if(ED.cat==='h')return GEBD[ED.gsel];if(ED.cat==='v')return WWD[ED.wsel];const H=houses().find(x=>x.id===ED.hsel);return H?houseT(H):null};
+ const placing=()=>B.city&&ED.mode==='build'&&(ED.cat==='h'||ED.cat==='m'||ED.cat==='v'||mond&&ED.cat===X.cat);
+ if(B.city){if(markOld(B))saveB();settle(B,n);robSee(n);if(!B.ml&&!mond){B.ml={t:Muell.now(),o:[]};saveB()}}
  const wuchs=B.city?wwWachs(n,B):null;if(wuchs){B.t=Date.now();saveB();ED.undo=[];if(wuchs.k)ED.drop={k:wuchs.k,t0:performance.now()}}
  const p=peak(n),figs=myFigs(n),cv=h('canvas',{className:'bwc'}),mk=h('div',{className:'bwauf'}),MK=[];cv.setAttribute('aria-label','Bauplatz');
  // Sprechblasen über den Häusern, in denen heute jemand Hilfe braucht (auftrag.js)
@@ -2006,6 +2064,7 @@ window.bwRender=function(app){
  const isPad=(x,y,z)=>{const d=defAt(x,y,z);return !!d&&d.p==='heli'};
  // Straßen gehören auf den Boden, der Hubschrauberplatz auf ein flaches Dach. Gibt den Grund zurück, wenn es nicht geht.
  const noFit=(id,x,y,z)=>{
+  if(['mondweg','mondpfad','mplatte','inselweg','holzweg','iboden'].includes(id)&&z>0)return 'Wege gehören auf den Boden.';
   if(id==='strasse'&&z>0)return 'Straßen gehören auf den Boden, nicht aufs Dach. Aufs Dach passt ein Hubschrauberplatz! 🚁';
   if(id==='see'&&z>0)return '🌊 Wasser gehört auf den Boden. Tippe auf eine freie Wiese.';
   if(id==='gleis'&&z>0)return '🚆 Gleise gehören auf den Boden. Tippe auf eine freie Wiese oder auf eine Straße.';
@@ -2028,9 +2087,10 @@ window.bwRender=function(app){
  }
  function placeT(vx,vy,vz){
   const T0=tplNow();if(T0&&T0.ww){const no=wwNein(T0);if(no){tell(no);return}}if(!T0){tell(ED.cat==='v'?'Wähle zuerst ein Weltwunder aus.':ED.cat==='m'?'Du hast noch kein eigenes Haus. Baue eins in der Haus-Werkstatt!':'Wähle zuerst ein Gebäude aus.');return}
-  if(T0.id==='hafen'?vz!==-1&&!(vz===0&&V0(vx,vy)==='see'):vz!==-1){tell('Tippe auf eine freie Wiese, dann steht das Gebäude dort.');return}
+  if(T0.id==='hafen'?vz!==-1&&!(vz===0&&V0(vx,vy)==='see'):vz!==-1){tell(`Tippe auf ${FREI}, dann steht das Gebäude dort.`);return}
   const q0=(ED.dir-ED.cam.r+4)%4,[cx,cy]=unrot(vx,vy,ED.cam.r),sh=T0.id==='hafen'?shore(T0,cx,cy,q0):null,w0=T0.ww?wwStart(T0):0,sw=T0.ww?Math.floor(wwZahl(n,w0)/Wunder.JE):0,T=rotT(T0.ww?wwStufe(T0,sw):T0,sh?sh[0]:q0),x0=sh?sh[1]:cx-Math.floor((T.w-1)/2),y0=sh?sh[2]:cy-Math.floor((T.d-1)/2);
-  if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist die Stadt zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
+  if(x0<0||y0<0||x0+T.w>N||y0+T.d>N){tell(`Hier ist ${mond?X.id==='insel'?'die Insel':'die Mondstation':'die Stadt'} zu Ende. ${T0.name} braucht ${T0.w}×${T0.d} Felder.`);return}
+  for(let x=0;x<T.w;x++)for(let y=0;y<T.d;y++)if(nass(x+x0,y+y0)){tell(`🌊 Hier ist das Meer zu nah. ${T0.name} braucht ${T0.w}×${T0.d} Felder an Land.`);return}
   const col=new Set();for(const k of [...Object.keys(B.b),...Object.keys(B.f)]){const [x,y]=k.split(',');col.add(x+','+y)}
   for(const k of [...Object.keys(T.b),...Object.keys(T.f)]){const [x,y,z]=k.split(',').map(Number);if(col.has((x+x0)+','+(y+y0))){tell(`Hier ist nicht genug Platz. ${T0.name} braucht ${T0.w}×${T0.d} freie Felder.`);return}if(z>=HMAX){tell('Das Haus ist zu hoch für die Stadt.');return}}
   if(T0.p>cash(n)){tell(`Dafür reichen die Münzen nicht (${T0.name} kostet 🪙 ${T0.p}, du hast ${cash(n)}). Beantworte Fragen, dann bekommst du neue Münzen!`);return}
@@ -2042,6 +2102,7 @@ window.bwRender=function(app){
   tell(T0.ww?`${T0.e} Der Bauplatz für ${T0.name} ist fertig. Nach je ${Wunder.JE} neuen richtigen Antworten wächst dein Weltwunder.`:`${T0.e} ${T0.name} gebaut! −🪙 ${T0.p}`+(T0.id==='bahnhof'||T0.id==='kbahnhof'?' Lege Gleise direkt daneben (🚦 Straßen & Gleise), dann fährt ein Zug.':T0.id==='parkhaus'?' Baue eine Straße direkt vor die Einfahrt, dann parken die Autos dort.':T0.id==='postamt'?' Tippe auf das Postamt, um eine Postkarte zu schreiben.':T0.id==='hafen'?(Schiff.sails(seeNet(B,siteOf(B)))?' Dein Fischerboot fährt los.':' Lege Wasser vor die Stege (🌊 Wasser & Schiffe), dann fährt dein Fischerboot los.'):''));store();upd();redraw();
   if(T0.id==='zoo'){S.zoo={g:gid,a:null,w:0};zeig()}
   if(T0.ww){ED.wsel=null;S.wun=gid;zeig()}
+  if(mond){S.mg=gid;zeig()}
  }
  // Weltwunder: schon begonnene behalten ihren Stand, ein neues braucht einen freien Bauplatz. wwNein = Grund, warum es nicht geht
  const wwHier=T=>lib(n).some(C=>Object.values(C.gp||{}).some(m=>m.t===T.id));
@@ -2081,6 +2142,7 @@ window.bwRender=function(app){
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r);if(siteOf(B).cells.has(at(x,y,vz))){tell(SITETXT);return}}
   if(!weg&&B.city){const m=Zoo.hit(mov,px,py),k=vz>=0?at(...unrot(vx,vy,ED.cam.r),vz):'',g=m?m.g:B.grp[k];if(g&&(B.gp[g]||{}).t==='zoo'){S.zoo={g,a:m?m.a:null,w:0};zeig();return}}
   if(!weg&&vz>=0){const g=B.grp[at(...unrot(vx,vy,ED.cam.r),vz)];if(isWW(B.gp[g])){S.wun=g;zeig();return}}   // Weltwunder antippen: Stand und Wissen
+  if(mond&&!weg&&vz>=0){const g=B.grp[at(...unrot(vx,vy,ED.cam.r),vz)];if(g&&B.gp[g]){S.mg=g;zeig();return}}   // Mondgebäude antippen: Wissen
   if(schau){tell('🔨 Zum Bauen tippe unten auf „Bauen“.');return}
   if(weg){
    if(vz<0)return;const [x,y]=unrot(vx,vy,ED.cam.r),k=at(x,y,vz);
@@ -2092,6 +2154,7 @@ window.bwRender=function(app){
    ED.undo.push([k,B.b[k]||null,B.f[k]||null,paid(B,k)]);swap(k,null);if(B.dmg)delete B.dmg[k];delete B.f[k];store();upd();redraw();return;
   }
   if(placing()){placeT(vx,vy,vz);return}
+  if(nass(...unrot(vx,vy,ED.cam.r))){tell('🌊 Das ist das Meer. Tippe auf einen freien Platz an Land.');return}
   if(vz>=0){const [x,y]=unrot(vx,vy,ED.cam.r),d=defAt(x,y,vz);if(d&&d.hb){tell('🌉 Das ist eine Brücke, da kann nichts stehen.');return}}
   if(ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')){buildOver(vx,vy,vz);return}
   if(!t.n){tell('Hier ist schon etwas. Tippe auf einen Block, um daneben zu bauen.');return}
@@ -2150,6 +2213,11 @@ window.bwRender=function(app){
     ;[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    const src=tIcon(T),ic=src.cloneNode();ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:T.name}),h('span',{className:'lk',textContent:lk?lockTxt(T.u):'🪙 '+T.p}));
    b.setAttribute('aria-label',T.name+(lk?', gesperrt':', kostet '+muenzen(T.p)));pal.append(b)}
+ }else if(placing()&&mond){
+  const st=weltStand(n,W);
+  for(const T of W.T){const lk=T.fo>st.f,b=h('button',{type:'button',className:ED.msel===T.id?'on':'',disabled:lk,onclick:()=>{ED.msel=T.id;tell(`${T.e} ${T.name} (${T.w}×${T.d} Felder, 🪙 ${T.p}): tippe auf ${FREI}.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
+   const src=tIcon(T),ic=src.cloneNode(),x=T.fo-st.f;ic.getContext('2d').drawImage(src,0,0);b.append(ic,h('span',{textContent:T.name.replace('Sauerstoff-','Sauer\u00ADstoff-').replace('Raketen-','Raketen-\u200B').replace('Mondauto-','Mondauto-\u200B').replace('Schildkröten-','Schild\u00ADkröten-').replace('Aussichts','Aussichts\u00AD')}),h('span',{className:'lk',textContent:lk?'🔒 '+(x>1?`noch ${st.rest+(x-1)*Mond.JE}`:`noch ${st.rest}`):'🪙 '+T.p}));
+   b.setAttribute('aria-label',T.name+(lk?`, noch ${st.rest+(x-1)*Mond.JE} richtige Antworten`:', kostet '+muenzen(T.p)));pal.append(b)}
  }else if(placing()&&ED.cat==='v'){
   for(const T of WW){const no=wwNein(T),st=wwHier(T),b=h('button',{type:'button',className:ED.wsel===T.id?'on':'',onclick:()=>{if(no){tell(no);return}ED.wsel=T.id;tell(`${T.e} ${T.name} (${T.w}×${T.d} Felder): tippe auf eine freie Wiese.`);[...pal.children].forEach(x=>x.classList.toggle('on',x===b))}});
    b.append(bwAufBild(n,T.id),h('span',{textContent:T.name.replace('Leuchtturm','Leucht\u00ADturm')}),h('span',{className:'lk',textContent:st?'✓ steht':no?'🔒':'Bauplatz frei'}));if(no&&!st)b.style.opacity='.55';b.setAttribute('aria-label',T.name+(st?', steht schon':no?', gesperrt':', Bauplatz frei'));pal.append(b)}
@@ -2170,13 +2238,13 @@ window.bwRender=function(app){
  const top=h('div',{className:'bwtop'}),kasse=h('button',{type:'button',className:'bwk',onclick:()=>{S.kasse=schau||!S.kasse;zeig()}});
  // Münzen immer sichtbar: Anzeige oben auf dem Bauplatz, ändert sich sofort beim Bauen und Abbauen. Antippen zeigt die Stadtkasse.
  let lastC=null;
- function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.replaceChildren(...[`🪙 ${c}`,`👥 ${C.people}`,`😊 ${C.happy}/${C.need.length}`].map(t=>h('span',{textContent:t})));
-  kasse.setAttribute('aria-label',`Stadtkasse anzeigen: ${muenzen(c)}, ${C.people} Einwohner, Zufriedenheit ${C.happy} von ${C.need.length}`);
+ function upd(){if(!B.city)return;const C=census(B),c=cash(n);kasse.replaceChildren(...[`🪙 ${c}`,`${mond?X.leute:'👥'} ${C.people}`,`😊 ${C.happy}/${C.need.length}`].map(t=>h('span',{textContent:t})));
+  kasse.setAttribute('aria-label',`Stadtkasse anzeigen: ${muenzen(c)}, ${C.people} ${mond?'Betten':'Einwohner'}, Zufriedenheit ${C.happy} von ${C.need.length}`);
   if(lastC!==null&&lastC!==c){kasse.classList.remove('up','down');void kasse.offsetWidth;kasse.classList.add(c>lastC?'up':'down')}lastC=c}
  if(B.city)upd();
  const nb=btn(ED.nt?'☀️ Tag':'🌙 Nacht',()=>{ED.nt=ED.nt?0:1;nb.textContent=ED.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  // Musik und Stadtgeräusche (startet beim ersten Tippen)
- if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv)}
+ if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view==='bau',()=>ED.nv,X?X.id:'')}
  // Müll: antippen räumt ihn weg, mit Betriebshof fährt das Müllauto. Kostet nie Münzen.
  const mbx=h('div',{className:'bwev',role:'status'});let mL=null,mD=simOf(B).mdone;
  function trash(){
@@ -2256,32 +2324,32 @@ window.bwRender=function(app){
   if(R&&(H||own('pol'))){if(H)useHelp(B,'pol',H);const t=robDone(n,B,R,1);saveB();say(`🚓 ${H?`Die Polizei ${from(H)}`:'Deine Polizei'} hat ${R.name} gefangen!${t}`)}
   const F=dmgN()?helpIn(n,B,'fw'):null;if(F){useHelp(B,'fw',F);B.dmg={};store();say(`🚒 Die Feuerwehr ${from(F)} hat alles repariert. Danke, ${F.o}!`)}
  }
- if(B.city)mailTick(n,B,0,say);
+ if(B.city&&!mond)mailTick(n,B,0,say);
  function end(t,re){ED.ev=null;ED.evNext=performance.now()+50000+Math.random()*50000;say(t);if(re)setTimeout(()=>{if(S.view==='bau')render()},50)}
  let info=null;
  if(B.city&&S.kasse){const C=census(B);info=h('div',{className:'mcardx bwinfo'},
    h('p',{style:'font-weight:700',textContent:`🪙 ${muenzen(cash(n))} in der Stadtkasse`}),
    ...(hidden(n)?[h('p',{textContent:`🦹 Dazu ${muenzen(hidden(n))}, die der Räuber versteckt hat. Du bekommst sie zurück.`})]:[]),
    h('p',{textContent:`Jede richtige Antwort bringt Münzen: ${perText(S.cl)}. Jede Aufgabe zählt nur einmal. Bauen kostet Münzen. Für ein verkauftes Gebäude bekommst du ${VKP} % vom Kaufpreis. Bei Straßen und einzelnen Teilen bekommst du zurück, was du bezahlt hast.`}),
-   h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`}),
+   ...(mond?[h('p',{textContent:`${C.people} × `+X.nichts})]:[h('p',{textContent:`Jeden Tag: +${taxOf(n,B,C)} Steuern von Läden, Büros und Wohnungen, −${C.out} Gehalt für Krankenhaus, Polizei und Feuerwehr. Alle deine Städte zusammen bringen höchstens ${muenzen(TAXMAX)} Steuern am Tag.`})]),
    ...(B.last?[h('p',{className:'mut',textContent:`Seit deinem letzten Besuch (${B.last.days} Tag${B.last.days>1?'e':''}): +${B.last.inc} Steuern, −${B.last.out} Gehälter.`})]:[]),
-   h('p',{style:'font-weight:700;margin-top:6px',textContent:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
+   h('p',{style:'font-weight:700;margin-top:6px',textContent:mond?`😊 Das braucht deine ${X.titel}: ${C.happy} von ${C.need.length}`:`😊 Zufriedenheit ${C.happy} von ${C.need.length}`}),
    ...C.need.map(([i,t,ok])=>h('p',{className:ok?'':'mut',textContent:(ok?'✅ ':'⬜ ')+i+' '+t})))}
- const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
- const hint=h('p',{className:'mut bwhint',role:'status',textContent:schau?'':placing()?'Wähle ein Gebäude und tippe auf eine freie Wiese. '+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='vk'?`Tippe auf ein Gebäude, um es zu verkaufen. Auch deine selbst gebauten Häuser gehen. Du bekommst ${VKP} % vom Kaufpreis.`:B.city&&ED.mode==='del'?`Tippe auf etwas, um es abzureißen. Bei Straßen und einzelnen Teilen bekommst du den Preis zurück, für ganze Gebäude ${VKP} %.`:''});
+ const nm=h('input',{type:'text',maxLength:24,value:B.name,placeholder:mond?'Name der '+X.titel:B.city?'Name der Stadt':'Name des Hauses',oninput:e=>{B.name=e.target.value.trim()||B.name;store()}});nm.setAttribute('aria-label','Name des Baus');
+ const hint=h('p',{className:'mut bwhint',role:'status',textContent:schau?'':placing()?`Wähle ein Gebäude und tippe auf ${FREI}. `+(ED.top?'Die Vorderseite zeigt nach unten. ':'')+'Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='build'&&B.city&&ED.sel==='heli'?'🚁 Tippe oben auf ein flaches Dach, dann landet dort ein Hubschrauber.':ED.mode==='build'&&B.city&&ED.sel==='gleis'?'🚆 Tippe auf die Wiese, um Gleise zu legen. Tippst du auf eine Straße, entsteht ein Bahnübergang. Ein Bahnhof daneben bringt den Zug.':ED.mode==='build'&&B.city&&(ED.sel==='hoch'||ED.sel==='ghoch')?(ED.sel==='hoch'?'🌉 Tippe auf eine Straße oder ein Gleis':'🌉 Tippe auf eine Straße')+'. Die Brücke führt mit Rampen darüber und braucht auf beiden Seiten 2 Felder Platz.':ED.mode==='build'&&B.city&&ED.sel==='see'?'🌊 Tippe auf die Wiese und lege einen Fluss oder See an. Straßen und Gleise darüber werden zur Klappbrücke. Schiffe brauchen einen Hafen (🏘️ Gebäude).':ED.mode==='build'?'Tippe auf den Boden oder einen Block. Ein Finger '+(ED.top?'schiebt den Plan':'wischt waagerecht und dreht die Darstellung')+', zwei Finger zoomen.':ED.mode==='vk'?`Tippe auf ein Gebäude, um es zu verkaufen. Auch deine selbst gebauten Häuser gehen. Du bekommst ${VKP} % vom Kaufpreis.`:B.city&&ED.mode==='del'?`Tippe auf etwas, um es abzureißen. Bei Straßen und einzelnen Teilen bekommst du den Preis zurück, für ganze Gebäude ${VKP} %.`:''});
  let tabs=null;
  if(ED.mode==='build'){
   tabs=h('div',{className:'bwtabs'});
-  for(const [g,t] of GR){if(!(B.city?CITYG:SHOPG).has(g))continue;const b=btn(t,()=>{ED.cat=g;if(g==='w')ED.sel='see';else if(ED.sel==='see')ED.sel='strasse';render()},ED.cat===g?'on':'');tabs.append(b)}
+  for(const [g,t] of GR){if(!grSet(B).has(g))continue;const b=btn(t,()=>{ED.cat=g;if(g==='w')ED.sel='see';else if(ED.sel==='see')ED.sel='strasse';render()},ED.cat===g?'on':'');tabs.append(b)}
  }
  // Land kaufen: neues Land kommt an den vorderen Rändern dazu, alles Gebaute bleibt auf seinem Feld
  const land=[],nx=B.city&&ED.mode==='build'?landNext(B):null;
  if(nx&&S.land){const [m,c]=nx,row=h('div',{className:'subj'}),ok=c<=cash(n),zu=()=>{S.land=false;render()};
   if(ok)row.append(btn('Ja, kaufen',()=>{if(c>cash(n)){render();return}
-   addCoin(n,-c);B.n=m;S.land=false;store();ED.cam=null;ED.all=1;say(`🌳 Neues Land! Deine Stadt ist jetzt ${m} × ${m} Felder groß.`);render()},'pri'));
+   addCoin(n,-c);B.n=m;S.land=false;store();ED.cam=null;ED.all=1;say(`${mond?X.e+' Mehr Platz! Deine '+X.titel:'🌳 Neues Land! Deine Stadt'} ist jetzt ${m} × ${m} Felder groß.`);render()},'pri'));
   row.append(btn(ok?'Nein':'OK',zu));row.style.marginTop='8px';
-  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`Land für 🪙 ${muenzen(c)} kaufen? Deine Stadt wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Münzen noch nicht. Das Land kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
- else if(nx){const b=btn(`🌳 Land kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
+  land.push(h('div',{className:'fb '+(ok?'ok':'no'),role:'alert'},h('p',{textContent:ok?`${mond?X.boden:'Land'} für 🪙 ${muenzen(c)} kaufen? Deine ${mond?X.titel:'Stadt'} wächst von ${B.n} × ${B.n} auf ${m} × ${m} Felder.`:`Dafür reichen die Münzen noch nicht. ${mond?X.derBoden:'Das Land'} kostet 🪙 ${c}, du hast ${cash(n)}. Beantworte Fragen, dann bekommst du neue Münzen!`}),row))}
+ else if(nx){const b=btn(`${mond?X.boden:'🌳 Land'} kaufen: ${nx[0]} × ${nx[0]} Felder · 🪙 ${nx[1]}`,()=>{S.land=true;render()},'bwland');land.push(b)}
  // Schnellzug kaufen, sobald ein Bahnhof steht; danach zwischen beiden Zügen wechseln
  const zug=[];
  if(B.city&&ED.mode==='build'&&(B.sz||bahnNet(B,NOSITE).stations.length)){
@@ -2313,6 +2381,14 @@ window.bwRender=function(app){
    h('div',{className:'mbar'+(z>=Wunder.ZIEL?' ok':'')},i),h('p',{textContent:z>=Wunder.ZIEL?'🎉 Fertig gebaut!':`${z} von ${Wunder.ZIEL} richtigen Antworten. Noch ${Wunder.JE-z%Wunder.JE} bis zur nächsten Stufe.`}),
    ...T.info.slice(0,s).map(t=>h('p',{className:'zw',textContent:'💡 '+t})),...(s<Wunder.STUFEN?[h('p',{className:'mut',textContent:'Mit jeder Stufe erfährst du etwas Neues.'})]:[])));
  }else S.wun=null;
+ // Stand der Forschung und das angetippte Mondgebäude mit einem Satz Wissen
+ const mo=[];
+ if(mond){const st=weltStand(n,W),i=h('i');i.style.width=(st.alle?100:100*(Mond.JE-st.rest)/Mond.JE)+'%';const nx=W.T.find(T=>T.fo===st.f+1);
+  if(S.mg&&B.gp[S.mg]&&GEBD[B.gp[S.mg].t]&&!weg){const T=GEBD[B.gp[S.mg].t],x=btn('✕',()=>{if(window.sayStop)sayStop();S.mg=null;render()},'zu');x.setAttribute('aria-label','Schließen');
+   mo.push(h('div',{className:'mcardx bwzoo'},h('div',{className:'zk'},h('b',{textContent:`${T.e} ${T.name}`}),...(window.sayBtn?[sayBtn('welt',T.name+' vorlesen',()=>T.name+'. '+T.info)]:[]),x),h('p',{className:'zw',textContent:'💡 '+T.info})))}
+  else S.mg=null;
+  if(ED.mode==='build'&&ED.cat===X.cat)mo.push(h('div',{className:'mcardx bwzoo'},h('p',{textContent:nx?`🔎 Noch ${st.rest} neue richtige Antworten, dann gibt es: ${nx.e} ${nx.name}.`:X.alle}),h('div',{className:'mbar'+(nx?'':' ok')},i)));
+ }
  // Gebäude mit ⛏️ oder 💰 angetippt: erst fragen, dann verkaufen
  const vkBox=[];
  if(S.vk&&B.city&&weg&&B.gp[S.vk]){
@@ -2329,16 +2405,16 @@ window.bwRender=function(app){
  if(B.city)top.append(topBtn(ED,cv,B,redraw,()=>render()));
  if(schau)top.append(btn('🔨 Bauen',()=>zeig()));
  // Bild oben mit den Knöpfen darauf, darunter Meldungen, dann Werkzeuge und Bauteile. Seltenes (Land, Verbinden, Name) steht unten.
- const parts=[h('h1',{className:'nurlese',textContent:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'+(GROSS.on?' gross':'')},cv,mk,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top,grBtn()),
+ const parts=[h('h1',{className:'nurlese',textContent:mond?'Meine '+X.titel:B.city?'Meine Stadt':'Haus-Werkstatt'}),h('div',{className:'bwcv'+(GROSS.on?' gross':'')},cv,mk,h('div',{className:'bwob'},zu,...(B.city?[kasse]:[])),zm,top,grBtn()),
   ...(B.city&&dmgN()?[rep]:[]),...(siteOf(B).top.size?[h('div',{className:'bwev',textContent:`🚧 ${siteOf(B).top.size>1?siteOf(B).top.size+' Baustellen':'1 Baustelle'}: Schaffe dein Tagesziel, dann ist alles wieder repariert.`})]:[]),...(B.city?[mbx]:[]),evb,...(B.city?bwRobbed(n,B):[]),...(B.city?mailBox(n,B):[]),...(info?[info]:[]),
-  ...zoo,...wun,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
+  ...zoo,...wun,...mo,...vkBox,bar,hint,...(tabs?[tabs]:[]),...sfBox,pal,...land,...zug,...(B.city&&!mond?linkBox(n,B,()=>{store();render()}):[]),h('label',{className:'bwname'},h('span',{className:'mut klein',textContent:mond?'Name der '+X.titel:B.city?'Name der Stadt':'Name des Hauses'}),nm)];
  if(S.del)parts.push(h('div',{className:'fb no',role:'alert'},h('p',{textContent:`„${B.name}“ wirklich abreißen und löschen?`}),h('div',{className:'subj'},btn('Ja, löschen',()=>{BS.lib[n]=lib(n).filter(x=>x.id!==B.id);saveB();ED=null;go({view:home,cl:S.cl,who:n,msg:'Bau gelöscht.'})},'pri'),btn('Nein',()=>{S.del=false;render()}))));
  else{
   // Fertiges eigenes Haus direkt in die (zuletzt bebaute) Stadt bringen
   const C=!B.city&&latestCity(n),T=C&&houseT(B);
   if(T){const g=btn(`🏙️ In „${C.name}“ hinstellen · 🪙 ${T.p}`,()=>{B.t=Date.now();saveB();PEND={bid:C.id,cat:'m',hsel:B.id};go({view:'bau',cl:S.cl,who:n,bid:C.id})},'pri');g.style.width='100%';g.style.marginTop='14px';parts.push(g)}
   else if(!B.city&&!latestCity(n))parts.push(h('p',{className:'mut',style:'margin-top:12px',textContent:'Gründe zuerst eine Stadt, dann kannst du dein Haus dort hinstellen.'}));
-  const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}
+  if(!mond){const d=btn(B.city?'🗑 Stadt löschen':'🗑 Haus löschen',()=>{S.del=true;render()},'no');d.style.width='100%';d.style.marginTop='14px';parts.push(d)}}
  // Name erst speichern, wenn er fertig geschrieben und geprüft ist (ersetzt oninput, siehe schutz.js)
  schutzFeld(nm,n,1,B.name,v=>{B.name=v.trim()||B.name;store()});
  if(GROSS.on){
@@ -2363,7 +2439,7 @@ window.bwRender=function(app){
   if(B.city&&Muell.list(B)!==mL){trash();upd()}
   if(mD!==simOf(B).mdone){mD=simOf(B).mdone;saveB();if(!Muell.list(B).length)tell('✨ Das Müllauto ist fertig. Die Straßen sind sauber!')}
   if(B.vl&&ts-lastPull>5000){lastPull=ts;cityPull()}   // Räuber und Hilfe kommen auch an, während die Stadt offen ist
-  if(B.city&&moving){evTick(ts);mailTick(n,B,ts,say)}
+  if(B.city&&!mond&&moving){evTick(ts);mailTick(n,B,ts,say)}
   if(ED.drop&&(!moving||ts-ED.drop.t0>340))ED.drop=null;
   const busy=(B.city&&moving)||ED.nv!==ED.nt||ED.drop;
   if(cv._neu||ts-lastDraw>=33||!busy){lastDraw=ts;redraw()}
@@ -2372,21 +2448,22 @@ window.bwRender=function(app){
 };
 // ---------- Besuch: Welt des Geschwisterkinds nur ansehen (Daten kommen aus besuch.js) ----------
 // Städte nehmen die eigenen Figuren mit (wf), damit sie auch beim Besuch herumlaufen
-window.bwMine=n=>{const F=myFigs(n).slice(-6).map(x=>x.fig);return lib(n).map(B=>{const s=siteOf(B),x=Object.assign({},B.city&&F.length?{wf:F}:{},s.cells.size?{bs:[[...s.cells],[...s.top]]}:{});return Object.keys(x).length?Object.assign({},B,x):B})};
+window.bwMine=n=>{const F=myFigs(n).slice(-6).map(x=>x.fig);return lib(n).filter(B=>!Mond.ist(B)||B.ld).map(B=>{const s=siteOf(B),x=Object.assign({},B.city&&F.length?{wf:F}:{},s.cells.size?{bs:[[...s.cells],[...s.top]]}:{});return Object.keys(x).length?Object.assign({},B,x):B})};
 const figOk=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return null;const o={};for(const k of Object.keys(v).slice(0,40))if(/^[a-zA-Z]{1,12}$/.test(k)&&typeof v[k]==='string'&&/^[#a-zA-Z0-9_]{1,24}$/.test(v[k]))o[k]=v[k];return o};
 // Fremde Daten prüfen: nur bekannte Bauteile, gültige Felder, Figuren als Objekt
 window.bwClean=function(L){
  if(!Array.isArray(L))return [];const out=[],KK=/^\d{1,2},\d{1,2},\d{1,2}$/;
- for(const B of L.slice(0,MAXB)){if(!B||typeof B!=='object')continue;
+ for(const B of L.slice(0,MAXB+WELTEN.length)){if(!B||typeof B!=='object')continue;
   const o={id:'v'+String(B.id||'').replace(/[^a-z0-9]/gi,'').slice(0,20),name:String(B.name||'Bau').slice(0,24),b:{},f:{},city:!!B.city,n:Math.max(4,Math.min(LANDMAX,+B.n||12)),t:+B.t||0,dmg:{}};
   for(const k in B.b||{}){const v=B.b[k];if(KK.test(k)&&typeof v==='string'&&DEF[parseB(v)[0]])o.b[k]=v}
   for(const k in B.f||{}){const v=B.f[k];if(KK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o.f[k]=v}
   for(const k in B.dmg||{})if(o.b[k])o.dmg[k]=1;
   if(B.sz===1)o.sz=1;
+  if(o.city&&Mond.ist(B)){o.mo=0;o.ld=1;if(B.ins)o.ins=1}
   const ml=Muell.clean(B.ml);if(ml)o.ml=ml;
   if(typeof B.sf==='string'&&/^[sfk]{1,3}$/.test(B.sf))o.sf=B.sf;
   // Bahnhöfe und Flughäfen wiedererkennen, damit auch beim Besuch Züge fahren und Flugzeuge fliegen
-  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen','hafen','zoo'].includes(t))o.gp[g]=t==='zoo'?{t,tz:Zoo.ok(B.gp[g].tz)}:{t}}
+  o.grp={};o.gp={};for(const g in B.gp||{}){const t=(B.gp[g]||{}).t;if(/^[a-z0-9]{1,24}$/.test(g)&&['bahnhof','kbahnhof','flughafen','hafen','zoo'].concat(o.ld?WGEB.map(T=>T.id):[]).includes(t))o.gp[g]=t==='zoo'?{t,tz:Zoo.ok(B.gp[g].tz)}:{t}}
   for(const k in B.grp||{})if(o.b[k]&&o.gp[B.grp[k]])o.grp[k]=B.grp[k];
   if(Array.isArray(B.bs)&&B.bs.length===2&&B.bs.every(Array.isArray)){const [c,t]=B.bs.map(a=>new Set(a.filter(k=>o.b[k])));o.sc={cells:c,top:t,sig:'v'+c.size}}
   if(o.city&&Array.isArray(B.wf)){const F=B.wf.slice(0,6).map(figOk).filter(Boolean);if(F.length)o.wf=F}
@@ -2397,7 +2474,7 @@ window.bwClean=function(L){
 // Bibliothek des Geschwisterkinds als Kacheln
 window.bwVisitGrid=function(L,open){
  const grid=h('div',{className:'bwlib'}),cvs=[];
- L.slice().reverse().forEach(B=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>open(B)});b.append(c,h('span',{textContent:(B.city?'🏙️ ':'')+B.name}));b.setAttribute('aria-label',B.name+' ansehen');grid.append(b);cvs.push([c,B])});
+ L.slice().reverse().forEach(B=>{const c=h('canvas'),b=h('button',{type:'button',onclick:()=>open(B)});b.append(c,h('span',{textContent:(Mond.ist(B)?weltOf(B).txt.e+' ':B.city?'🏙️ ':'')+B.name}));b.setAttribute('aria-label',B.name+' ansehen');grid.append(b);cvs.push([c,B])});
  requestAnimationFrame(()=>{for(const [c,B] of cvs){const rd=()=>draw(c,B,fit(c,B));rd();setTimeout(rd,300)}});
  return grid;
 };
@@ -2419,7 +2496,7 @@ window.bwVisitView=function(B,head){
  const top=h('div',{className:'bwtop'},head||h('span',{style:'flex:1'}));
  const nb=btn(VE.nt?'☀️ Tag':'🌙 Nacht',()=>{VE.nt=VE.nt?0:1;nb.textContent=VE.nt?'☀️ Tag':'🌙 Nacht';kick()});nb.setAttribute('aria-label','Tag oder Nacht');top.append(nb);
  const view=S.view;
- if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv)}
+ if(B.city&&window.cityTone){const tb=cityTone.button();if(tb)top.append(tb);cityTone.attach(()=>cv.isConnected&&S.view===view,()=>VE.nv,weltOf(B)?weltOf(B).txt.id:'')}
  requestAnimationFrame(()=>{camSize(VE,cv);if(!VE.cam)VE.cam=startCam(cv,B);if(VE.top)topView(VE.cam,true,cv,B);redraw();kick()});
  let last=0,lastDraw=0,running=false;
  function kick(){if(running)return;running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -2438,7 +2515,7 @@ window.bwVisitView=function(B,head){
 };
 // ---------- Preise, die Eltern ändern können (preise.js) ----------
 for(const [k,name] of [['m','Mathe'],['d','Deutsch'],['e','Englisch'],['s','Sachunterricht und BNT'],['g','Geschichte'],['geo','Geografie']])Preise.add('lohn',k,name,PER[k],v=>{PER[k]=v});
-for(const T of GEB)Preise.add('haus',T.id,T.e+' '+T.name,T.p,v=>{T.p=v});
+for(const T of GEB.concat(WGEB))Preise.add('haus',T.id,T.e+' '+T.name,T.p,v=>{T.p=v});
 Preise.add('haus','eigen','🏡 Eigenes Haus, je 10 Bauteile',HAUS10,v=>{HAUS10=v});
 for(const id of Object.keys(COST))Preise.add('teil',id,{bruecke:'Klappbrücke für Straßen',gbruecke:'Klappbrücke für Gleise'}[id]||DEF[id].name,COST[id],v=>{COST[id]=v});
 Preise.add('teil','garten','Alles im Garten, je Teil',GARTEN,v=>{GARTEN=v});

@@ -323,6 +323,8 @@ function render(){
   if(window.bsRender)bsRender(app);
  }else if(S.view==='boerse'){
   Boerse.page(app);
+ }else if(S.view==='mondflug'){
+  bwFlugRender(app);
  }else if(S.view==='auftrag'){
   Auftrag.page(app);
  }else if(S.view==='badges'){
