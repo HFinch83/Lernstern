@@ -8,7 +8,7 @@ rm -rf build out; mkdir -p build/classes out
 cp -r web build/web
 for f in build/web/*.js; do esbuild "$f" --target=chrome58 --charset=utf8 --log-level=warning --outfile="$f.tmp" --allow-overwrite && mv "$f.tmp" "$f"; done
 "$T/aapt2" link -o build/base.apk -I "$J" --manifest android/AndroidManifest.xml -A build/web build/res.zip
-javac -nowarn --release 11 -cp "$J" -d build/classes android/src/de/lernstern/app/MainActivity.java
+javac -nowarn --release 11 -cp "$J" -d build/classes android/src/de/lernstern/app/*.java
 "$T/d8" --min-api 26 --lib "$J" --output build $(find build/classes -name '*.class')
 (cd build && zip -q base.apk classes.dex)
 "$T/zipalign" -f 4 build/base.apk build/aligned.apk
