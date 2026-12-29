@@ -15,7 +15,7 @@ const RE=new RegExp('('+alle+')\uFE0F?','g');
 let PIKTO=/([\u2600-\u27BF]\uFE0F?)/g,ANFANG=/^[^A-Za-zÄÖÜäöü]+/;
 try{PIKTO=new RegExp('(\\p{Extended_Pictographic}\\uFE0F?)','gu')}catch(e){}
 // Aufgaben, Antworten, Filme, Postkarten und Gefühle bleiben, wie sie sind
-const FEST='.ic,.ex,.lkueb,.merk,.pcard,.penv,.pgrid,.pway,.fx,.tiles,.mgrid,.disp,svg,script,style';
+const FEST='.ic,.ex,.lkueb,.merk,.pcard,.penv,.pgrid,.pway,.fx,.tiles,.mgrid,.disp,.chat,svg,script,style';
 const OHNE='h1,h2,.bwtabs,.ftabs,.fenster h2';   // hier stehen gar keine Emojis
 function darf(p){
  if(p.closest(FEST))return false;
@@ -94,6 +94,7 @@ function blatt(){
 const an=x=>x?'aus':'an';
 const LISTE=[
  ['Kinder',[
+  ['Chat','Chat mit den Kindern','message-circle',()=>window.chatStand?chatStand():'','papachat'],
   ['App sperren','App sperren','lock',()=>{const g=window.sperreBis?KIDS.filter(k=>sperreBis(k.name)):[];return g.length===KIDS.length?'beide gesperrt':g.length?g[0].name+' gesperrt':''}],
   ['Lernfortschritt','Lernfortschritt','chart-line'],
   ['Motivation','Motivation und Tagesziel','target'],
@@ -113,7 +114,7 @@ const LISTE=[
   ['Animationen','Animationen','wand-sparkles'],
   ['Musik und Geräusche in der Stadt','Musik und Geräusche','music'],
   ['Passwort','Passwort','key-round',null,'pwchg']]]];
-const SEITEN=['preise','syncset','sicher','pwchg'];
+const SEITEN=['preise','syncset','sicher','pwchg','papachat'];
 let offen='',tiefe=0,vorher='';   // offener Abschnitt, Scrollstand im Fenster, zuletzt gezeigtes Fenster
 const titel=e=>e.textContent.replace(PIKTO,'').replace(ANFANG,'').trim();
 const zu=()=>{if(S.view==='preise'){Preise.raus();return}offen='';go({view:'parent'})};

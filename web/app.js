@@ -277,7 +277,7 @@ function render(){
    h('div',{className:'fuss'},
     btn(snd?'🔊 Ton an':'🔇 Ton aus',()=>{snd=!snd;try{localStorage.setItem('lernstern-snd',snd?'1':'0')}catch(e){}if(snd)sound(true);render()}),
     ...(window.Musik&&Musik.elternAn()?[Musik.knopf()]:[]),
-    h('button',{type:'button',onclick:()=>go({view:'pw'})},sym('settings'),' Eltern'+(window.schutzNeu&&schutzNeu()?' 🔔':''))),
+    h('button',{type:'button',onclick:()=>go({view:'pw'})},sym('settings'),' Eltern'+(window.schutzNeu&&schutzNeu()||window.chatNeuPapa&&chatNeuPapa()?' 🔔':''))),
    h('p',{className:'credit',textContent:'von Dr W. T. B. de Sousa entwickelt'}),...(VERSION?[h('p',{className:'credit ver',textContent:'Version '+VERSION})]:[]));
  }else if(S.view==='class'){
   const kid=KIDS.find(k=>k.name===S.who)||KIDS.find(k=>k.cl===S.cl);
@@ -291,6 +291,7 @@ function render(){
   if(kid&&window.bwNeu&&bwNeu(kid.name))app.append(bwRow(kid.name));   // ein Geschenk der Eltern wartet
   if(kid&&window.bwRobbed)app.append(...bwRobbed(kid.name));
   if(kid&&window.bwMail)app.append(...bwMail(kid.name));
+  if(kid&&window.chatZeile)app.append(...chatZeile(kid.name));
   if(kid&&window.motClass)app.append(motClass(kid.name));
   if(kid&&window.Auftrag)app.append(Auftrag.zeile(kid.name));
   app.append(list);
@@ -302,6 +303,10 @@ function render(){
    if(!da)b.append(h('small',{className:'lkneu',textContent:`🎓 Zuerst eine kurze Lektion: +${muenzen(bwLekM)}`}));
    v.setAttribute('aria-label','Lektion ansehen: '+t);v.style.minWidth='54px';b.style.flex='1';return h('div',{className:'subj'},b,v)}));
   app.append(btn('← Zurück',()=>go({view:'class',cl})),h('h1',{textContent:name}),...(window.bwPer?[h('p',{className:'mut',textContent:`🪙 Jede neue richtige Antwort bringt ${muenzen(bwPer(id))}.`})]:[]),list);
+ }else if(S.view==='chat'){
+  chatSeite(app);
+ }else if(S.view==='papachat'){
+  chatPapa(app);
  }else if(S.view==='figur'){
   figRender(app);
  }else if(S.view==='figlib'){
@@ -486,7 +491,7 @@ function render(){
 // Avatar des Kindes, das gerade lernt, immer oben rechts
 const AV={Johannes:'img/johannes.jpg',Alexander:'img/alexander.jpg'},AVCL={6:'Johannes',3:'Alexander'};
 function badge(){
- if(['home','pw','parent','pwchg','syncset','preise','sicher'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
+ if(['home','pw','parent','pwchg','syncset','preise','sicher','papachat'].includes(S.view)||app.querySelector('.av-s'))return;const n=AV[S.who]?S.who:AVCL[S.cl];if(!n)return;
  app.append(h('img',{className:'badge',src:AV[n],alt:'Foto von '+n,title:n}));
 }
 function press(k){
@@ -501,7 +506,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&S.given===null){e.preventDefault();answer(S.input)}
 });
 window.claude?.hot?.snapshot(()=>S);
-const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise','sicher'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
+const boot=d=>{if(d&&d.view)S=GAMEV.includes(d.view)?{view:'games',cl:d.cl,who:d.who}:['pw','parent','pwchg','syncset','preise','sicher','papachat'].includes(d.view)?{view:'home'}:d;render();setTimeout(syncNow,600)};
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){if(window.bwDays)bwDays();syncNow();return}
  // App wird verlassen: Rest gleich hochladen, damit das nächste Gerät alles hat
@@ -513,4 +518,4 @@ document.addEventListener('visibilitychange',()=>{
 });addEventListener('online',syncNow);
 function boot2(){window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}
 // Zurück-Taste in der Android-App
-window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'||S.view==='sicher'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};
+window.back=()=>{if(S.view==='home')return false;if(S.view==='pw'||S.view==='parent'){go({view:'home'});return true}if(S.view==='syncset'||S.view==='pwchg'||S.view==='sicher'||S.view==='papachat'){go({view:'parent'});return true}if(S.view==='preise'){Preise.raus();return true}if(S.view==='figur'){go({view:'figlib',cl:S.cl});return true}if(S.view==='figlib'||S.view==='badges'||S.view==='chat'){go({view:'class',cl:S.cl});return true}if(GAMEV.includes(S.view)||S.view==='gend'){go({view:'games',cl:S.cl});return true}if(S.view==='games'){go({view:'class',cl:S.cl});return true}go(S.view==='class'?{view:'home'}:S.view==='topics'?{view:'class',cl:S.cl}:{view:'topics',cl:S.cl,id:S.id,name:S.name});return true};

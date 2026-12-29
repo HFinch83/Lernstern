@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
   private WebView web;
   private Voice voice;
   private Datei datei;
+  private Melde melde;   // Nachsehen.java
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     try { start(); } catch (Throwable t) { showError(t); }
@@ -38,6 +39,8 @@ public class MainActivity extends Activity {
     datei = new Datei(this, web);
     web.addJavascriptInterface(datei, "LernDatei");
     web.addJavascriptInterface(new Info(this), "LernInfo");
+    melde = new Melde(this, web);
+    web.addJavascriptInterface(melde, "LernMelde");
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
   }
@@ -52,7 +55,15 @@ public class MainActivity extends Activity {
     super.onActivityResult(req, res, d);
     if (datei != null) datei.ergebnis(req, res, d);
   }
-  @Override protected void onPause() { super.onPause(); if (voice != null) voice.pause(); }
+  @Override public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+    super.onRequestPermissionsResult(req, p, r);
+    if (req == Melde.FRAGE && melde != null) melde.fertig();
+  }
+  @Override protected void onResume() {
+    super.onResume(); Melder.sichtbar = true; Melder.nm(this).cancel(Melder.NR);
+    if (melde != null) melde.fertig();   // vielleicht aus den Einstellungen zurück
+  }
+  @Override protected void onPause() { super.onPause(); Melder.sichtbar = false; if (voice != null) voice.pause(); }
   @Override protected void onDestroy() { if (voice != null) voice.shutdown(); super.onDestroy(); }
   @Override public void onBackPressed() {
     if (web == null) { finish(); return; }
